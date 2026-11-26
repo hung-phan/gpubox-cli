@@ -149,7 +149,11 @@ def stop_recorded(pids: Path, instance: str) -> bool:
         pid = int(pids.read_text(encoding="utf-8").strip())
     except (OSError, ValueError):
         return False
-    ps = subprocess.run(["ps", "-o", "command=", "-p", str(pid)], capture_output=True, text=True, check=False)  # noqa: S603, S607  ps, argv only
+    # -ww: unlimited width. Without it ps cuts the line at the screen width, 80 columns where there is no terminal,
+    # and `aws ssm start-session --target i-...` sits past that, so a forward of gpubox's own read as a stranger's
+    # and was never ended (a GitHub runner's ps, 2026-11-26).
+    argv = ["ps", "-ww", "-o", "command=", "-p", str(pid)]
+    ps = subprocess.run(argv, capture_output=True, text=True, check=False)  # noqa: S603  ps, argv only
     if "start-session" not in ps.stdout or instance not in ps.stdout:
         return False
     _end_group(pid)

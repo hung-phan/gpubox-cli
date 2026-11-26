@@ -25,9 +25,12 @@ The first run went red, on the unit tests and not on lint, for three reasons tha
   3.14.4 parses that depth without one. They skip where the build raises nothing, and `test_safe_read`'s input now
   closes its brackets: it was passing locally as a syntax error, not as a depth error.
 
-One real race came out with them. `test_stop_recorded_ends_only_gpubox_s_own_forward` wrote the child's PID and
-read its command line at once, but `Popen` returns before the child execs, so a busy runner showed the old argv and
-`stop_recorded` left the forward alone. The test now waits for the argv.
+**The runner also found a real product bug.** `tunnel.stop_recorded` reads a recorded forward's command line with
+`ps -o command= -p <pid>`, and `ps` cuts that line at the screen width, which is 80 columns where there is no
+terminal. `aws ssm start-session --target i-...` sits past column 80, so on such a machine gpubox read its own
+forward as a stranger's and never ended it: the port stayed held by a dead session. The call now passes `-ww`,
+which is unlimited width. The test that caught it waits for the child's argv as well, because `Popen` returns
+before the child execs.
 
 **From now on** gpubox work goes through a pull request, and lint and the unit tests pass before it merges.
 

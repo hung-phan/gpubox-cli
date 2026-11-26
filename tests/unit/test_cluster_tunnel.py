@@ -293,7 +293,7 @@ def test_stop_ends_a_child_that_outlives_aws_and_ignores_sigterm():
 
 def _command_of(pid: int) -> str:
     """That process's command line, as tunnel.stop_recorded reads it."""
-    ps = ["ps", "-o", "command=", "-p", str(pid)]
+    ps = ["ps", "-ww", "-o", "command=", "-p", str(pid)]
     return subprocess.run(ps, capture_output=True, text=True, check=False).stdout
 
 

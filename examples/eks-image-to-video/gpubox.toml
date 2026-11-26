@@ -1,0 +1,37 @@
+v = 3
+deployment = "eks-image-to-video-000000"
+app = "LTX-2.5-Diffusers"
+model = "Lightricks/LTX-2.5-Diffusers"
+revision = "4791a1100e0cf97f7ed5c55c12dd71dce13f9dd3"
+task = "text-to-video"
+target = "eks"
+idle = "on"
+warm_window = "4h"
+model_files = [
+    "*.json",
+    "scheduler/*",
+    "tokenizer/*",
+    "processor/*",
+    "transformer/*",
+    "text_encoder/*",
+    "connectors/*",
+    "vae/*",
+    "audio_vae/*",
+    "vocoder/*",
+    "diffusion_decoder/*",
+    "duration_head/*",
+    "prompt_enhancer/*",
+]
+
+[eks]
+context = "my-cluster"
+namespace = "gpubox"
+tolerations = []
+
+[eks.node_selector]
+"node.kubernetes.io/instance-type" = "p4d.24xlarge"
+
+[invoke]
+content_type = "application/json"
+accept = "application/json"
+example = "examples/jobs-ping.json"

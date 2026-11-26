@@ -1,0 +1,75 @@
+{
+  "eks_nemotron": {
+    "embed": {
+      "deploy_s": 216.0,
+      "image_embedded": true,
+      "kinds": [
+        "serviceaccount",
+        "configmap",
+        "rayservice"
+      ],
+      "left": [],
+      "similarity": {
+        "answers": 0.457987,
+        "unrelated": 0.112974
+      },
+      "warnings": [
+        "eks-idle",
+        "eks-replicas",
+        "eks-in-cluster-callers",
+        "eks-gpu",
+        "eks-fill",
+        "eks-tracing"
+      ]
+    },
+    "parse": {
+      "deploy_s": 588.7,
+      "heading_found": true,
+      "kinds": [
+        "serviceaccount",
+        "configmap",
+        "rayservice"
+      ],
+      "left": [],
+      "parsed_chars": 374,
+      "warnings": [
+        "eks-idle",
+        "eks-replicas",
+        "eks-in-cluster-callers",
+        "eks-gpu",
+        "eks-fill",
+        "eks-tracing",
+        "runs-repo-code",
+        "repo-requirements"
+      ]
+    },
+    "rerank": {
+      "deploy_s": 811.7,
+      "kinds": [
+        "serviceaccount",
+        "configmap",
+        "rayservice"
+      ],
+      "left": [],
+      "ranking": [
+        [
+          0,
+          0.108102
+        ],
+        [
+          1,
+          0.049251
+        ]
+      ],
+      "warnings": [
+        "eks-idle",
+        "eks-replicas",
+        "eks-in-cluster-callers",
+        "eks-gpu",
+        "eks-fill",
+        "eks-tracing",
+        "runs-repo-code"
+      ]
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "account": "<test-account>",
+  "image": "763104351884.dkr.ecr.us-east-1.amazonaws.com/vllm@sha256:64fa565e864edb53c376b754bd3813935a78298edc1b9ed940d052bda7c63c4f",
+  "ami": "al2023-ami-sagemaker-inference-gpu-4-1",
+  "endpoint_s": 136.7,
+  "placement": [
+    {
+      "ic": "gpubox-m0j-b04f6a",
+      "ok": true,
+      "seconds": 381.4,
+      "copies": 1
+    }
+  ],
+  "ic_s": 381.4,
+  "first_ok_after_ready_s": 0.5,
+  "tries_to_first_ok": 1,
+  "chat": {
+    "status": 200,
+    "has_choices": true
+  },
+  "completions": {
+    "status": 200,
+    "text": " Paris. The capital of Germany is Berlin",
+    "object": "text_completion"
+  },
+  "stream": {
+    "chunks": 67,
+    "first_chunk_s": 0.56,
+    "total_s": 0.75,
+    "sse": true,
+    "done": true,
+    "head": "data: {\"id\":\"chatcmpl-91f2df1a36593a25\",\"object\":\"chat.completion.chunk\",\"created\":1791750581,\"model\":\"qwen3-0.6b\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"logprobs\":null,\"fini"
+  },
+  "idle_to_zero_copies_s": 762.1,
+  "idle_to_zero_instances_s": 1522.6,
+  "no_capacity_status": 400,
+  "no_capacity_message": "Inference Component has no capacity to process this request. ApplicationAutoScaling may be in-progress (if configured) or try to increase the capacity by invoking UpdateInferenceComponentRuntimeConfig",
+  "wake_s": 879.7,
+  "leftovers": []
+}

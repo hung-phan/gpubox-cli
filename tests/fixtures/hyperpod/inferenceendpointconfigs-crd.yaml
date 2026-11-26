@@ -1,0 +1,24 @@
+# The HyperPod Inference Add-on's InferenceEndpointConfig CRD, cut to its identity for the k3d detection test (M4d
+# Task 10): the name, group, kind and versions of the chart's
+# helm_chart/HyperPodHelmChart/charts/inference-operator/config/crd/inference.sagemaker.aws.amazon.com_inferenceendpointconfigs.yaml
+# (sagemaker-hyperpod-cli v3.12.0), whose 480 KB schema, Helm templating and conversion webhook the read doesn't need.
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: inferenceendpointconfigs.inference.sagemaker.aws.amazon.com
+spec:
+  group: inference.sagemaker.aws.amazon.com
+  names:
+    kind: InferenceEndpointConfig
+    listKind: InferenceEndpointConfigList
+    plural: inferenceendpointconfigs
+    singular: inferenceendpointconfig
+  scope: Namespaced
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          x-kubernetes-preserve-unknown-fields: true

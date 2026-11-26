@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/mark.png">
+<title>gpubox: approve a plan</title>
+<style nonce="{{nonce}}">
+  /* The dashboard's look (frontend/src/app.css, Tailwind's zinc and indigo) in plain CSS, so this page stays one file
+     under its own CSP. System fonts only, and no url(). */
+  :root { color-scheme: light dark; --bg: #fafafa; --fg: #18181b; --muted: #52525b; --line: #e4e4e7; --card: #fff;
+    --code: #f4f4f5; --accent: #6d28d9; --link: #6d28d9; --sel: #ddd6fe; --warn-bg: #fffbeb; --warn-line: #fcd34d;
+    --warn-fg: #78350f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #09090b; --fg: #f4f4f5; --muted: #a1a1aa; --line: #27272a; --card: #18181b; --code: #09090b;
+      --accent: #c4b5fd; --link: #c4b5fd; --sel: #4c1d95; --warn-bg: #451a0366; --warn-line: #92400e;
+      --warn-fg: #fde68a; }
+  }
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 0; padding: 0 0 2rem; color: var(--fg); background: var(--bg);
+    -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+  ::selection { background: var(--sel); }
+  /* the dashboard's header and container, so both screens line up on one left edge (frontend/src/App.tsx: a
+     centred 72rem box with 1.5rem of padding, in the bar and in the content alike) */
+  .bar { position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--line); background: var(--card); }
+  /* border-box, as Tailwind's preflight gives the dashboard its own container: without it the 72rem excludes the
+     padding and this page's left edge sits 24px inside the dashboard's */
+  .bar > div, .wrap { box-sizing: border-box; margin: 0 auto; max-width: 72rem; padding: 0 1.5rem; }
+  .bar > div { display: flex; align-items: center; gap: .6rem; padding-top: .75rem; padding-bottom: .75rem; }
+  .bar img { width: 28px; height: 28px; }
+  .bar a { color: inherit; text-decoration: none; font-size: 1.125rem; font-weight: 700; letter-spacing: -.01em; }
+  /* the way back, where the dashboard keeps its own link to here */
+  .bar .back { margin-left: auto; font-size: .875rem; font-weight: 500; padding: .375rem .75rem; border-radius: 6px;
+    border: 1px solid var(--line); background: var(--card); box-shadow: 0 1px 2px #0000000d; }
+  .bar .back:hover { border-color: var(--muted); }
+  .wrap { padding-top: 2rem; }
+  h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -.01em; margin: 0 0 1rem; }
+  a { color: var(--link); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  .muted { color: var(--muted); }
+  .banner { padding: .75rem 1rem; border-radius: 8px; margin: .75rem 0; border: 1px solid var(--warn-line); }
+  .partial { background: var(--warn-bg); color: var(--warn-fg); }
+  .header { font-weight: 600; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem; background: var(--card);
+    box-shadow: 0 1px 2px #0000000d; }
+  .problem { font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* The card's lines as gpubox approve prints them: a wrapped line hangs further in, so a long value that wraps
+     never lines up as a line of the card's own. */
+  .lines { font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .line { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 6ch; text-indent: -6ch; }
+  .first { font-weight: 600; }
+  .recap { font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: .8rem; }
+  pre { font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code); padding: 1rem;
+    border: 1px solid var(--line); border-radius: 8px; overflow: auto; max-height: 30rem; }
+  button { font: inherit; font-size: .875rem; font-weight: 500; margin-right: .4rem; padding: .375rem .75rem;
+    border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer;
+    box-shadow: 0 1px 2px #0000000d; }
+  button:hover { border-color: var(--muted); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.more { margin: .1rem 0 .3rem 4ch; padding: .125rem .5rem; font-size: .8rem; }
+  /* What the person decides with: the recap and the two buttons, kept together (review I-1) and stuck to the bottom
+     of the card, because a real plan is longer than the window. Neither button is styled as the expected answer
+     (design 6 change 7). */
+  .decide { position: sticky; bottom: 0; padding: .8rem 0 .3rem; background: var(--card);
+    border-top: 1px solid var(--line); }
+  .decide p { margin: .6rem 0 0; }
+</style>
+</head>
+<body>
+<div class="bar"><div><img src="/mark.png" alt=""><a href="/">gpubox</a><a class="back" href="/">Deployments</a></div></div>
+<div class="wrap">
+<h1>Approve a plan</h1>
+<p id="header" class="header">Your coding agent runs as you. Consent is a check it agrees to respect, not a lock.</p>
+<p id="count" class="muted"></p>
+<p id="damaged" class="banner partial" role="status" hidden></p>
+<p class="muted">gpubox renders each plan again itself and shows that render. Approving runs exactly this plan. Plans
+expire after 30 minutes.</p>
+<div id="replaced" class="banner partial" role="status" hidden></div>
+<div id="card" class="card" hidden></div>
+<p id="msg" class="muted" role="status" aria-live="polite"></p>
+</div>
+<script nonce="{{nonce}}">
+// The deployment whose plan shows first: the home's link names it in the fragment (one typed by hand may not decode).
+const want = (() => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ""; } })();
+// gpubox ui's own port, filled in by the server (web.page): behind a local port forward location.port is the
+// forward's, and the cookie carries the server's, so reading location.port sent no token (human 2026-11-17).
+const csrf = ((document.cookie.split("; ").find(c => c.startsWith(`gpubox_csrf_{{port}}=`)) || "").split("=")[1]) || "";
+// pure:begin (no DOM: tests/integration/local/test_ui_pages_js.py runs this block in Node)
+function sentence(text) { return /[.!?]$/.test(text) ? text : text + "."; }
+// What the message line says when the listing failed (an error answer {error}), else "".
+function listingProblem(data) {
+  if (data && Array.isArray(data.pending)) return "";
+  const e = data && data.error;
+  if (!e) return "gpubox ui didn't answer with the pending plans. Check that it is still running, then reload.";
+  return sentence(`${e.code}: ${e.cause}`) + (e.fix ? ` Fix: ${sentence(e.fix)}` : "");
+}
+// What the message line says after a decision: its outcome, or its error with the fix.
+function decisionLine(deployment, ok, out) {
+  if (ok && out) return `${deployment}: ${out.status}`;
+  const e = out && out.error;
+  if (!e) return listingProblem(null);
+  return sentence(`${deployment}: ${e.code}: ${e.cause}`) + (e.fix ? ` Fix: ${sentence(e.fix)}` : "");
+}
+// One plan at a time, oldest first (design 2.3): the server sorts by created_at; only a pending one shows, as its
+// card, or (P6 T2) as its problem's line when gpubox ui couldn't render it as the plan filed, or (fix 1, M5) as a
+// line that says it is being rendered, when this server hasn't rendered it yet. The home's link names a deployment,
+// `want`, in the URL's fragment: its plan shows first (one plan per deployment waits; a newer one supersedes it).
+function firstPlan(pending, want) {
+  const waiting = (pending || []).filter(p => p.status === "pending");
+  return waiting.find(p => p.deployment === want) || waiting[0] || null;
+}
+// The most of a problem's cause, and of its fix, the line shows (fix 1, M1): the server caps both already
+// (consent.PROBLEM_SHOWN); past it, the start, the end and the length.
+const PROBLEM_SHOWN = 400;
+function shorten(text) {
+  const t = String(text);
+  return t.length <= PROBLEM_SHOWN ? t : `${t.slice(0, 180)}...${t.slice(-180)} (${t.length} characters)`;
+}
+// Why a pending plan has no card (P6 T2): plan-changed (the filed plan isn't the one gpubox renders now), or the
+// render's own error, each with its fix. Set as text only, like everything on this page.
+function problemLine(p) {
+  const e = p.problem;
+  return `${p.deployment}: ` + sentence(`${e.code}: ${shorten(e.cause)}`) +
+         (e.fix ? ` Fix: ${sentence(shorten(e.fix))}` : "");
+}
+// A pending plan this server hasn't rendered yet (fix 1, M5): a listing renders one plan at most, the oldest first.
+function renderingLine(p) {
+  return `${p.deployment}: gpubox is rendering this plan (plan ${p.plan_hash.slice(0, 12)}); it shows here when ` +
+         "the render is done.";
+}
+// The one thing of a pending record the page shows besides its identity: its expiry, capped by the server.
+function expiresLine(p) { return `This plan waits for approval until ${p.expires_at}.`; }
+function countLine(pending) {
+  const waiting = (pending || []).filter(p => p.status === "pending").length;
+  const applying = (pending || []).filter(p => p.status === "applying").length;
+  const after = waiting > 1 ? `${waiting - 1} more plan(s) wait after this one.` : "";
+  const now = applying ? `${applying} plan(s) being applied: gpubox events --follow shows each.` : "";
+  return waiting ? [after, now].filter(Boolean).join(" ") : (now || "No plan waits for approval.");
+}
+// What the card shows of one section: its first items; the rest behind "+N more".
+function head(section) { return section.items.slice(0, section.items.length - section.more); }
+// The card is drawn again only when the plan it shows changes (a new nonce, a decision, a Retry that rendered it):
+// the person's open lists stay while the page polls.
+function cardKey(p) {
+  return p ? `${p.plan_hash}/${p.nonce}/${p.status}/${p.approvable}/${p.problem ? p.problem.code : ""}` : "";
+}
+// What the poll does with the first plan it got, `p`, while the page shows `shown` (Task 17 review I-2): "same" keeps
+// the card; "none" clears it; "draw" draws it when nothing was shown, or when it is the plan shown (a new nonce, a
+// status); any other plan (a newer one that superseded the shown one, the next plan after a decision) is "notice":
+// the card the person reads stays, its Approve off, until they open the new plan. A newer plan never lands under a
+// click meant for the one they read.
+function nextCard(shown, p) {
+  if (cardKey(p) === cardKey(shown)) return "same";
+  if (!p) return "none";
+  if (!shown || shown.plan_hash === p.plan_hash) return "draw";
+  return "notice";
+}
+// The listing's damaged records (Task 17 review M-11): one line, so one bad file never blanks the page. A record that
+// fails its identity checks (P6 T2: damaged-record) says why; a bug, its traceback ID. The listing names a capped
+// number of them (fix 4, Nit 1) and counts the rest (`more`: damaged_more): the line counts them all.
+function damagedLine(damaged, more) {
+  const d = damaged || [], rest = more || 0, n = d.length + rest, one = n === 1;
+  if (!d.length) return "";
+  const why = x => x.error.code === "damaged-record" ? x.error.cause : x.error.fix;
+  const which = d.map(x => `${x.deployment} plan ${x.plan_hash.slice(0, 12)} (${why(x)})`).join("; ") +
+                (rest ? `; and ${rest} more` : "");
+  return `${n} pending plan${one ? "" : "s"} can't be shown, ${one ? "its record is" : "their records are"} ` +
+         `damaged: ${which}. Ask your agent to run ${one ? "its" : "each one's"} command again: it files a fresh plan.`;
+}
+// The damaged records the person can refuse (fix 3, M-a): each one whose file is named by a plan hash (the listing's
+// `refusable`), by its folder and file name. Its refusal carries no nonce (none of a damaged record is believed), so
+// one filed again, sound, since the page drew it is refused nothing (stale-nonce).
+function damagedRefusals(damaged) {
+  return (damaged || []).filter(d => d.refusable).map(d => ({
+    label: `Refuse ${d.deployment} plan ${d.plan_hash.slice(0, 12)}`, deployment: d.deployment, plan_hash: d.plan_hash,
+  }));
+}
+// The damaged line is drawn again only when the listing's damaged records change, so a poll never swaps a Refuse
+// under the person's pointer (a bug's new traceback ID on each listing isn't a change: its terminal logs each).
+function damagedKey(damaged, more) {
+  const why = d => d.error && d.error.code === "damaged-record" ? d.error.cause : "";
+  return JSON.stringify([more || 0, (damaged || []).map(d => [d.deployment, d.plan_hash, d.refusable,
+                                                              d.error && d.error.code, why(d)])]);
+}
+function noticeLine(shown, p) {
+  const was = `plan ${shown.plan_hash.slice(0, 12)}`, now = `plan ${p.plan_hash.slice(0, 12)}`;
+  const which = shown.deployment === p.deployment ? `${now} waits` : `another plan waits (${p.deployment}, ${now})`;
+  return `${shown.deployment}: the plan you were shown (${was}) no longer waits; ${which}. ` +
+         "Approve stays off until you open the new plan.";
+}
+// pure:end
+const $ = id => document.getElementById(id);
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;  // text only: nothing on this page is ever parsed as markup
+  if (cls) e.className = cls;
+  return e;
+}
+function say(text) { $("msg").textContent = text; }
+async function post(path, body) {
+  const r = await fetch(path, {method: "POST", headers: {"content-type": "application/json", "x-gpubox-csrf": csrf},
+                               body: JSON.stringify(body)});
+  let out = null;
+  try { out = await r.json(); } catch { out = null; }
+  return [r, out];
+}
+async function decide(p, approve) {
+  const body = {approve, nonce: p.nonce};  // the plan as this page showed it: a newer one answers 409 stale-nonce
+  const [r, out] = await post(`/api/consent/${encodeURIComponent(p.deployment)}/${encodeURIComponent(p.plan_hash)}`, body);
+  say(decisionLine(p.deployment, r.ok, out));
+  await load();
+}
+function section(parent, s) {
+  parent.appendChild(el("div", s.line, s.first ? "line first" : "line"));
+  const items = el("div");
+  const fill = list => items.replaceChildren(...list.map(x => el("div", x, "line")));
+  fill(head(s));
+  parent.appendChild(items);
+  if (s.more > 0) {
+    const b = el("button", `+${s.more} more`, "more");
+    b.type = "button";
+    b.addEventListener("click", () => { fill(s.items); b.remove(); });
+    parent.appendChild(b);
+  }
+}
+async function retry(p) {
+  say(`${p.deployment}: rendering the plan again...`);
+  const path = `/api/consent/${encodeURIComponent(p.deployment)}/${encodeURIComponent(p.plan_hash)}/retry`;
+  const [r, out] = await post(path, {});
+  say(r.ok ? "" : decisionLine(p.deployment, false, out));
+  await load();
+}
+// A pending plan gpubox ui couldn't show as the plan filed (P6 T2), or hasn't rendered yet (fix 1, M5): its line
+// (and fix), Retry when a render can help, and Refuse; never an Approve.
+function drawProblem(c, p) {
+  c.appendChild(el("p", p.problem ? problemLine(p) : renderingLine(p), p.problem ? "problem" : "muted"));
+  c.appendChild(el("p", expiresLine(p), "muted"));
+  const row = el("p");
+  if (p.problem && p.problem.retry) {
+    const b = el("button", "Retry");
+    b.type = "button";
+    b.addEventListener("click", () => retry(p));
+    row.appendChild(b);
+  }
+  const no = el("button", "Refuse");  // a refusal needs no render: it ends the plan, and the agent's wait
+  no.type = "button";
+  no.addEventListener("click", () => decide(p, false));
+  row.appendChild(no);
+  armed.push(no);
+  c.appendChild(el("div", undefined, "decide")).appendChild(row);
+  c.hidden = false;
+}
+function card(p) {
+  const c = $("card");
+  c.replaceChildren();
+  armed = [];
+  $("replaced").replaceChildren();
+  $("replaced").hidden = true;
+  if (!p.card) return drawProblem(c, p);
+  const lines = el("div", undefined, "lines");
+  for (const s of p.card.sections) section(lines, s);
+  c.appendChild(lines);
+  const raw = el("pre");
+  raw.hidden = true;
+  const toggle = el("button", "Show raw requests");
+  toggle.type = "button";
+  toggle.addEventListener("click", async () => {
+    if (raw.hidden && !raw.textContent) {  // fetched once, for this plan only: the poll serves none (Task 17 review M-7)
+      const path = `/api/consent/${encodeURIComponent(p.deployment)}/${encodeURIComponent(p.plan_hash)}/raw`;
+      let out = null;
+      try { out = await (await fetch(path)).json(); } catch { out = null; }
+      // the requests as sent, escaped by the server (printable ASCII), or why they can't be shown
+      raw.textContent = out && typeof out.raw_text === "string" ? out.raw_text : decisionLine(p.deployment, false, out);
+    }
+    raw.hidden = !raw.hidden;
+    toggle.textContent = raw.hidden ? "Show raw requests" : "Hide raw requests";
+  });
+  c.appendChild(el("p")).appendChild(toggle);
+  c.appendChild(raw);
+  c.appendChild(el("p", expiresLine(p), "muted"));
+  // The cost and the deletes again, beside Approve (Task 17 review I-1): the card's first lines are far above it.
+  // Both sit in one sticky block, so the money stays next to the button however long the plan is.
+  const decide = c.appendChild(el("div", undefined, "decide"));
+  decide.appendChild(el("div", p.card.recap, "lines recap"));
+  const row = el("p");
+  if (p.approvable) {
+    for (const [label, ok] of [["Approve", true], ["Refuse", false]]) {
+      const b = el("button", label);
+      b.type = "button";  // never a default: no form, no autofocus (design 6 change 7)
+      b.addEventListener("click", () => decide(p, ok));
+      row.appendChild(b);
+      armed.push(b);
+    }
+  } else {
+    row.appendChild(el("span", `Status: ${p.status}`, "muted"));
+  }
+  decide.appendChild(row);
+  c.hidden = false;
+}
+// The plan the card shows, or showed last (kept when the card goes: Task 17 re-review N-7, so a plan filed after an
+// empty poll gets the notice too), whether its card is on the page, and the card's Approve and Refuse, which a notice
+// turns off.
+let shown = null, visible = false, armed = [];
+function draw(p) {
+  shown = p;
+  visible = true;
+  card(p);
+}
+function hide() {
+  $("card").replaceChildren();
+  $("card").hidden = true;
+  $("replaced").hidden = true;
+  visible = false;
+  armed = [];
+}
+function replaced(p) {
+  for (const x of armed) x.disabled = true;
+  const open = el("button", "Show the new plan");
+  open.type = "button";
+  open.addEventListener("click", () => draw(p));
+  $("replaced").replaceChildren(el("span", noticeLine(shown, p)), open);
+  $("replaced").hidden = false;
+}
+// The damaged line, and a Refuse for each damaged record the person can refuse (fix 3, M-a), drawn again only when
+// the damaged records change (damagedKey). `more`: how many the capped listing left out (fix 4, Nit 1).
+let drawnDamaged = null;
+function drawDamaged(damaged, more) {
+  const key = damagedKey(damaged, more);
+  if (key === drawnDamaged) return;
+  drawnDamaged = key;
+  const refusals = damagedRefusals(damaged).map(d => {
+    const b = el("button", d.label);
+    b.type = "button";
+    b.addEventListener("click", () => decide({deployment: d.deployment, plan_hash: d.plan_hash, nonce: ""}, false));
+    return b;
+  });
+  const line = damagedLine(damaged, more);
+  $("damaged").replaceChildren(el("span", line), ...refusals);
+  $("damaged").hidden = !line;
+}
+// One listing at a time (fix 1, M5): the 5 s poll that comes while one is in flight is dropped, so slow renders never
+// pile up requests; any other call (after a decision, a Retry) gets one more listing after the one in flight, and
+// resolves when that is drawn.
+let inFlight = null, pollAgain = false;
+function load(again = true) {
+  if (inFlight) {
+    pollAgain = pollAgain || again;
+    return inFlight;
+  }
+  inFlight = (async () => {
+    try {
+      do { pollAgain = false; await poll(); } while (pollAgain);
+    } finally {
+      inFlight = null;
+    }
+  })();
+  return inFlight;
+}
+async function poll() {
+  let data = null;
+  try { data = await (await fetch("/api/consent")).json(); } catch { data = null; }
+  const problem = listingProblem(data);
+  if (problem) { say(problem); return; }
+  $("count").textContent = countLine(data.pending);
+  drawDamaged(data.damaged, data.damaged_more);
+  const p = firstPlan(data.pending, want), next = nextCard(shown, p);
+  if (next === "none") hide();  // the card goes; the page keeps the plan it showed
+  else if (next === "same" && (visible || !p)) return;  // nothing shown and nothing to show (fix 3): no card to draw
+  else if (next === "notice") replaced(p);
+  else draw(p);
+}
+load();
+setInterval(() => load(false), 5000);
+</script>
+</body>
+</html>

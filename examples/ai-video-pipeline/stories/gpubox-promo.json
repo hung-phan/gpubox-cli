@@ -1,0 +1,43 @@
+{
+  "title": "gpubox promo",
+  "logline": "One command puts a model in your own cloud. One takes it down.",
+  "out_dir": "demo/out",
+  "final": "demo/gpubox-promo.mp4",
+  "app_dir": "video",
+  "seed": 7,
+  "seconds": [
+    6,
+    6,
+    6,
+    6,
+    6
+  ],
+  "short_edge": 768,
+  "aspect": "16:9",
+  "transitions": [
+    "match",
+    "match",
+    "match",
+    "match"
+  ],
+  "grade": "cool",
+  "audio_chain": false,
+  "prev_frame": true,
+  "style": "The target video is in a clean 3D cartoon style, soft even studio light, a seamless white backdrop and a shallow depth of field.",
+  "soundscape": "Quiet room tone in a small studio. The steady whir of a graphics card fan rises and falls with the action, with small plastic clicks and the soft shuffle of paws on a smooth floor.",
+  "characters": [
+    {
+      "name": "Gee",
+      "image": "stories/ref-mascot.jpg",
+      "desc": "a small round white cartoon axolotl with purple and blue frilled fins, violet goggles with a cube badge resting on top of its head, and a purple cape with a white G on it",
+      "keep": "face, fins, goggles and cape"
+    }
+  ],
+  "scenes": [
+    "[Shot 1] The camera holds a static medium shot of <Gee> on a seamless white backdrop, with a dark graphics card with two fans lying on the white floor in front of it. <Gee> puts both front paws flat on the card, leans over it, and pats it twice. It raises its head, looks straight past the camera and, in a small bright high-pitched voice, quick and cheerful, says <d>[English] Deploy it.</d> It closes its mouth and then holds completely still, both paws on the card, for the rest of the shot. The camera stays in one position and this is one single continuous take with no cuts and no change of location. The backdrop, the floor, the card and the light stay exactly as established for every second of the shot.",
+    "[Shot 1] The camera holds the same static medium shot of <Gee> on the seamless white backdrop, with the same dark two-fan graphics card on the white floor. The two fans start to turn, then spin fast, and a thin band of light along the card's edge brightens until a purple glow washes across the white floor. <Gee> sits back on its haunches and does not move again: head tilted, eyes wide, mouth closed, the purple glow on its white face, watching the card. The camera stays in one position and this is one single continuous take with no cuts and no change of location. The backdrop, the floor, the card and the light stay exactly as established for every second of the shot.",
+    "[Shot 1] The camera holds the same static medium shot of <Gee> on the seamless white backdrop, with the same dark two-fan graphics card glowing purple on the white floor. <Gee> raises one front paw and holds it up, reading something past the camera, its eyes moving down line by line. It stays like that a moment. Then, in its small bright high-pitched voice, it says <d>[English] Approved.</d> It closes its mouth, nods once, slowly, and lowers the paw flat onto the card. The camera stays in one position and this is one single continuous take with no cuts and no change of location. The backdrop, the floor, the card and the light stay exactly as established for every second of the shot.",
+    "[Shot 1] The camera holds the same static medium shot of <Gee> on the seamless white backdrop, with the same dark two-fan graphics card on the white floor. The card's purple glow steadies into an even light and the fans settle into a smooth spin. <Gee> throws both front paws straight up above its head, opens its mouth wide in a laugh, and holds that pose, paws up, for the rest of the shot, its cape falling back behind it. Its feet stay planted and its head stays up. The camera stays in one position and this is one single continuous take with no cuts and no change of location. The backdrop, the floor, the card and the light stay exactly as established for every second of the shot.",
+    "[Shot 1] The camera holds the same static medium shot of <Gee> on the seamless white backdrop, with the same dark two-fan graphics card glowing purple on the white floor. <Gee> reaches out one front paw and presses a single small button on the card's edge. The fans slow and stop, the band of light along the edge fades out, and the floor goes plain white again. <Gee> lowers its head, rests one cheek on the dark card, and closes its eyes. In its small bright high-pitched voice, quietly, it says <d>[English] And it is gone.</d> It closes its mouth and does not move again. The camera stays in one position and this is one single continuous take with no cuts and no change of location. The backdrop, the floor, the card and the light stay exactly as established for every second of the shot."
+  ]
+}

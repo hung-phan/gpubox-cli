@@ -1,0 +1,1777 @@
+{
+  "cpu": {
+    "status": "complete",
+    "run": "perf-ps1c-38cc2a",
+    "account": "<test-account>",
+    "instance": "ml.c6i.xlarge",
+    "image": "763104351884.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:1034b43dc77db55e45752be37ba487e1feb0d4ed7c5ab700ed28dded9aa4cb2d",
+    "app": "tests/spike/perf/apps/gliner2 (no knobs: the template's behavior)",
+    "client": {
+      "host": "<client-host>",
+      "region": "us-west-2",
+      "tcp_connect_ms": [
+        64.8,
+        65.3,
+        65.8,
+        66.0,
+        66.6
+      ]
+    },
+    "endpoint_s": 136.6,
+    "ic_s": 213.8,
+    "first_ok_after_inservice": {
+      "first_ok_s": 1.0,
+      "codes": {
+        "200": 1
+      },
+      "body": {
+        "entities": [
+          {
+            "label": "person",
+            "text": "Ada Lovelace",
+            "start": 0,
+            "end": 12,
+            "score": 1.0
+          },
+          {
+            "label": "company",
+            "text": "Acme Corp",
+            "start": 20,
+            "end": 29,
+            "score": 1.0
+          },
+          {
+            "label": "location",
+            "text": "London",
+            "start": 33,
+            "end": 39,
+            "score": 1.0
+          },
+          {
+            "label": "date",
+            "text": "March 2024",
+            "start": 43,
+            "end": 53,
+            "score": 1.0
+          }
+        ],
+        "host": "eU8uhoJudveILYWYjPoRzHTc3eG0ON0HuzXn"
+      }
+    },
+    "ps3": {
+      "ps3": {
+        "status": 200,
+        "facts": {
+          "pid": 430,
+          "time": 1791828946.0873885,
+          "nproc": "1",
+          "nproc_without_omp_env": "4",
+          "nproc_all": "4",
+          "os_cpu_count": 4,
+          "sched_getaffinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "cgroup": {
+            "cpu/cpu.cfs_quota_us": "200000",
+            "cpu/cpu.cfs_period_us": "100000",
+            "cpu/cpu.shares": "512",
+            "cpuset/cpuset.cpus": "0-3",
+            "memory/memory.limit_in_bytes": "6967787520"
+          },
+          "proc_self_cgroup": "11:cpuset:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n10:perf_event:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n9:memory:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n8:pids:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n7:freezer:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n6:devices:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n5:net_cls,net_prio:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n4:blkio:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n3:cpu,cpuacct:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n2:hugetlb:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n1:name=systemd:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e",
+          "topology": {
+            "model name": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+            "siblings": "4",
+            "cpu cores": "2",
+            "thread_siblings_cpu0": "0,2",
+            "online": "0-3",
+            "mem_total": "8004964 kB"
+          },
+          "env": {
+            "OMP_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": null,
+            "OPENBLAS_NUM_THREADS": null,
+            "TORCH_NUM_THREADS": null,
+            "CUDA_VISIBLE_DEVICES": null,
+            "NVIDIA_VISIBLE_DEVICES": null,
+            "RAY_SERVE_RUN_USER_CODE_IN_SEPARATE_THREAD": null,
+            "SM_VLLM_MODEL": null,
+            "GPUBOX_THREADS": null,
+            "GPUBOX_NUM_CPUS": null,
+            "GPUBOX_BATCH": null,
+            "GPUBOX_OFFLOAD": null
+          },
+          "torch_num_threads": 1,
+          "torch_num_interop_threads": 2,
+          "processes": [
+            {
+              "pid": 116,
+              "cmd": "/usr/local/bin/python3 -u /usr/local/lib/python3.13/site-packages/ray/_private/log_monitor.py --session-dir=/tmp/ray/session_2026-10-12_18-14-58_835417_16 --log",
+              "Name": "python3",
+              "VmRSS": "83456 kB",
+              "Threads": "17",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 117,
+              "cmd": "/usr/local/lib/python3.13/site-packages/ray/core/src/ray/raylet/raylet --raylet_socket_name=/tmp/ray/session_2026-10-12_18-14-58_835417_16/sockets/raylet --stor",
+              "Name": "raylet",
+              "VmRSS": "31480 kB",
+              "Threads": "30",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 142,
+              "cmd": "ray::DashboardAgent",
+              "Name": "ray::DashboardA",
+              "VmRSS": "140724 kB",
+              "Threads": "29",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 144,
+              "cmd": "ray::RuntimeEnvAgent",
+              "Name": "ray::RuntimeEnv",
+              "VmRSS": "89700 kB",
+              "Threads": "18",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 22,
+              "cmd": "/usr/local/lib/python3.13/site-packages/ray/core/src/ray/gcs/gcs_server --log_dir=/tmp/ray/session_2026-10-12_18-14-58_835417_16/logs --config_list=eyJhdXRvbWF0",
+              "Name": "gcs_server",
+              "VmRSS": "50448 kB",
+              "Threads": "28",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 258,
+              "cmd": "ray::ServeController.listen_for_change",
+              "Name": "ray::ServeContr",
+              "VmRSS": "169716 kB",
+              "Threads": "30",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 292,
+              "cmd": "ray::ProxyActor.receive_asgi_messages",
+              "Name": "ray::ProxyActor",
+              "VmRSS": "172780 kB",
+              "Threads": "37",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 332,
+              "cmd": "/usr/local/bin/python3 /usr/local/bin/serve run /opt/ml/model/config.yaml",
+              "Name": "serve",
+              "VmRSS": "173204 kB",
+              "Threads": "31",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 430,
+              "cmd": "ray::ServeReplica:gliner2:Gliner2.handle_request_with_rejection",
+              "Name": "ray::ServeRepli",
+              "VmRSS": "1903064 kB",
+              "Threads": "39",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 474,
+              "cmd": "python /app/sagemaker_serve.py",
+              "Name": "python",
+              "VmRSS": "67324 kB",
+              "Threads": "5",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 58,
+              "cmd": "/usr/local/bin/python3 -u /usr/local/lib/python3.13/site-packages/ray/autoscaler/_private/monitor.py --logs-dir=/tmp/ray/session_2026-10-12_18-14-58_835417_16/l",
+              "Name": "python3",
+              "VmRSS": "87060 kB",
+              "Threads": "20",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 59,
+              "cmd": "/usr/local/bin/python3 -m ray.util.client.server --address=169.254.181.82:6379 --host=169.254.181.82 --port=10001 --mode=proxy --runtime-env-agent-address=http:",
+              "Name": "python3",
+              "VmRSS": "94616 kB",
+              "Threads": "21",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 60,
+              "cmd": "/usr/local/bin/python3 /usr/local/lib/python3.13/site-packages/ray/dashboard/dashboard.py --host=127.0.0.1 --port=8265 --port-retries=0 --temp-dir=/tmp/ray --lo",
+              "Name": "python3",
+              "VmRSS": "121988 kB",
+              "Threads": "18",
+              "Cpus_allowed_list": "0-3"
+            }
+          ],
+          "ray_cluster_resources": {
+            "object_store_memory": 1983563366.0,
+            "node:169.254.181.82": 1.0,
+            "CPU": 2.0,
+            "node:__internal_head__": 1.0,
+            "memory": 4628314522.0
+          },
+          "ray_available_resources": {
+            "object_store_memory": 1983341050.0,
+            "node:169.254.181.82": 1.0,
+            "CPU": 1.0,
+            "node:__internal_head__": 0.999,
+            "memory": 4628314522.0
+          },
+          "replica": {
+            "num_cpus": 1.0,
+            "threads_knob": 0,
+            "batch": 0,
+            "offload": false,
+            "max_ongoing_requests": 5
+          },
+          "torch_threads_event_loop": 1,
+          "torch_threads_worker_thread": 1
+        }
+      },
+      "ps3-burn": {
+        "status": 200,
+        "facts": {
+          "pid": 430,
+          "time": 1791828946.1870303,
+          "nproc": "1",
+          "nproc_without_omp_env": "4",
+          "nproc_all": "4",
+          "os_cpu_count": 4,
+          "sched_getaffinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "cgroup": {
+            "cpu/cpu.cfs_quota_us": "200000",
+            "cpu/cpu.cfs_period_us": "100000",
+            "cpu/cpu.shares": "512",
+            "cpuset/cpuset.cpus": "0-3",
+            "memory/memory.limit_in_bytes": "6967787520"
+          },
+          "proc_self_cgroup": "11:cpuset:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n10:perf_event:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n9:memory:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n8:pids:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n7:freezer:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n6:devices:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n5:net_cls,net_prio:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n4:blkio:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n3:cpu,cpuacct:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n2:hugetlb:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n1:name=systemd:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e",
+          "topology": {
+            "model name": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+            "siblings": "4",
+            "cpu cores": "2",
+            "thread_siblings_cpu0": "0,2",
+            "online": "0-3",
+            "mem_total": "8004964 kB"
+          },
+          "env": {
+            "OMP_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": null,
+            "OPENBLAS_NUM_THREADS": null,
+            "TORCH_NUM_THREADS": null,
+            "CUDA_VISIBLE_DEVICES": null,
+            "NVIDIA_VISIBLE_DEVICES": null,
+            "RAY_SERVE_RUN_USER_CODE_IN_SEPARATE_THREAD": null,
+            "SM_VLLM_MODEL": null,
+            "GPUBOX_THREADS": null,
+            "GPUBOX_NUM_CPUS": null,
+            "GPUBOX_BATCH": null,
+            "GPUBOX_OFFLOAD": null
+          },
+          "torch_num_threads": 1,
+          "torch_num_interop_threads": 2,
+          "processes": [
+            {
+              "pid": 116,
+              "cmd": "/usr/local/bin/python3 -u /usr/local/lib/python3.13/site-packages/ray/_private/log_monitor.py --session-dir=/tmp/ray/session_2026-10-12_18-14-58_835417_16 --log",
+              "Name": "python3",
+              "VmRSS": "83456 kB",
+              "Threads": "17",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 117,
+              "cmd": "/usr/local/lib/python3.13/site-packages/ray/core/src/ray/raylet/raylet --raylet_socket_name=/tmp/ray/session_2026-10-12_18-14-58_835417_16/sockets/raylet --stor",
+              "Name": "raylet",
+              "VmRSS": "31480 kB",
+              "Threads": "30",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 142,
+              "cmd": "ray::DashboardAgent",
+              "Name": "ray::DashboardA",
+              "VmRSS": "140724 kB",
+              "Threads": "29",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 144,
+              "cmd": "ray::RuntimeEnvAgent",
+              "Name": "ray::RuntimeEnv",
+              "VmRSS": "89700 kB",
+              "Threads": "18",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 22,
+              "cmd": "/usr/local/lib/python3.13/site-packages/ray/core/src/ray/gcs/gcs_server --log_dir=/tmp/ray/session_2026-10-12_18-14-58_835417_16/logs --config_list=eyJhdXRvbWF0",
+              "Name": "gcs_server",
+              "VmRSS": "50448 kB",
+              "Threads": "28",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 258,
+              "cmd": "ray::ServeController.listen_for_change",
+              "Name": "ray::ServeContr",
+              "VmRSS": "169716 kB",
+              "Threads": "30",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 292,
+              "cmd": "ray::ProxyActor.receive_asgi_messages",
+              "Name": "ray::ProxyActor",
+              "VmRSS": "172784 kB",
+              "Threads": "37",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 332,
+              "cmd": "/usr/local/bin/python3 /usr/local/bin/serve run /opt/ml/model/config.yaml",
+              "Name": "serve",
+              "VmRSS": "173204 kB",
+              "Threads": "31",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 430,
+              "cmd": "ray::ServeReplica:gliner2:Gliner2.handle_request_with_rejection",
+              "Name": "ray::ServeRepli",
+              "VmRSS": "1903064 kB",
+              "Threads": "41",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 474,
+              "cmd": "python /app/sagemaker_serve.py",
+              "Name": "python",
+              "VmRSS": "67324 kB",
+              "Threads": "5",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 58,
+              "cmd": "/usr/local/bin/python3 -u /usr/local/lib/python3.13/site-packages/ray/autoscaler/_private/monitor.py --logs-dir=/tmp/ray/session_2026-10-12_18-14-58_835417_16/l",
+              "Name": "python3",
+              "VmRSS": "87060 kB",
+              "Threads": "20",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 59,
+              "cmd": "/usr/local/bin/python3 -m ray.util.client.server --address=169.254.181.82:6379 --host=169.254.181.82 --port=10001 --mode=proxy --runtime-env-agent-address=http:",
+              "Name": "python3",
+              "VmRSS": "94616 kB",
+              "Threads": "21",
+              "Cpus_allowed_list": "0-3"
+            },
+            {
+              "pid": 60,
+              "cmd": "/usr/local/bin/python3 /usr/local/lib/python3.13/site-packages/ray/dashboard/dashboard.py --host=127.0.0.1 --port=8265 --port-retries=0 --temp-dir=/tmp/ray --lo",
+              "Name": "python3",
+              "VmRSS": "121988 kB",
+              "Threads": "18",
+              "Cpus_allowed_list": "0-3"
+            }
+          ],
+          "burn": {
+            "procs": 4,
+            "seconds": 4.0,
+            "wall_s": 4.03,
+            "cpu_s": [
+              1.96,
+              1.99,
+              1.96,
+              1.95
+            ],
+            "effective_cores": 1.96
+          },
+          "ray_cluster_resources": {
+            "object_store_memory": 1983563366.0,
+            "node:169.254.181.82": 1.0,
+            "CPU": 2.0,
+            "node:__internal_head__": 1.0,
+            "memory": 4628314522.0
+          },
+          "ray_available_resources": {
+            "object_store_memory": 1983341050.0,
+            "node:__internal_head__": 0.999,
+            "CPU": 1.0,
+            "node:169.254.181.82": 1.0,
+            "memory": 4628314522.0
+          },
+          "replica": {
+            "num_cpus": 1.0,
+            "threads_knob": 0,
+            "batch": 0,
+            "offload": false,
+            "max_ongoing_requests": 5
+          },
+          "torch_threads_event_loop": 1,
+          "torch_threads_worker_thread": 1
+        }
+      },
+      "import_log": [
+        "#033[36m(ServeReplica:gliner2:Gliner2 pid=430)#033[0m GPUBOX-PS3-PROBE {\"pid\": 430, \"time\": 1791828946.0501602, \"nproc\": \"1\", \"nproc_without_omp_env\": \"4\", \"nproc_all\": \"4\", \"os_cpu_count\": 4, \"sched_getaffinity\": [0, 1, 2, 3], \"cgroup\": {\"cpu/cpu.cfs_quota_us\": \"200000\", \"cpu/cpu.cfs_period_us\": \"100000\", \"cpu/cpu.shares\": \"512\", \"cpuset/cpuset.cpus\": \"0-3\", \"memory/memory.limit_in_bytes\": \"6967787520\"}, \"proc_self_cgroup\": \"11:cpuset:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\\n10:perf_event:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\\n9:memory:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\\n8:pids:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\\n7:freezer:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\\n6:devices:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\\n5:net_cls,net_prio:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\\n4:blkio:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\\n3:cpu,cpuacct:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\\n2:hugetlb:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\\n1:name=systemd:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\", \"topology\": {\"model name\": \"Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz\", \"siblings\": \"4\", \"cpu cores\": \"2\", \"thread_siblings_cpu0\": \"0,2\", \"online\": \"0-3\", \"mem_total\": \"8004964 kB\"}, \"env\": {\"OMP_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": null, \"OPENBLAS_NUM_THREADS\": null, \"TORCH_NUM_THREADS\": null, \"CUDA_VISIBLE_DEVICES\": null, \"NVIDIA_VISIBLE_DEVICES\": null, \"RAY_SERVE_RUN_USER_CODE_IN_SEPARATE_THREAD\": null, \"SM_VLLM_MODEL\": null, \"GPUBOX_THREADS\": null, \"GPUBOX_NUM_CPUS\": null, \"GPUBOX_BATCH\": null, \"GPUBOX_OFFLOAD\": null}, \"torch_num_threads\": 1, \"torch_num_interop_threads\": 2, \"processes\": [{\"pid\": 116, \"cmd\": \"/usr/local/bin/python3 -u /usr/local/lib/python3.13/site-packages/ray/_private/log_monitor.py --session-dir=/tmp/ray/session_2026-10-12_18-14-58_835417_16 --log\", \"Name\": \"python3\", \"VmRSS\": \"83456 kB\", \"Threads\": \"17\", \"Cpus_allowed_list\": \"0-3\"}, {\"pid\": 117, \"cmd\": \"/usr/local/lib/python3.13/site-packages/ray/core/src/ray/raylet/raylet --raylet_socket_name=/tmp/ray/session_2026-10-12_18-14-58_835417_16/sockets/raylet --stor\", \"Name\": \"raylet\", \"VmRSS\": \"31480 kB\", \"Threads\": \"30\", \"Cpus_allowed_list\": \"0-3\"}, {\"pid\": 142, \"cmd\": \"ray::DashboardAgent\", \"Name\": \"ray::DashboardA\", \"VmRSS\": \"140724 kB\", \"Threads\": \"29\", \"Cpus_allowed_list\": \"0-3\"}, {\"pid\": 144, \"cmd\": \"ray::RuntimeEnvAgent\", \"Name\": \"ray::RuntimeEnv\", \"VmRSS\": \"89700 kB\", \"Threads\": \"18\", \"Cpus_allowed_list\": \"0-3\"}, {\"pid\": 22, \"cmd\": \"/usr/local/lib/python3.13/site-packages/ray/core/src/ray/gcs/gcs_server --log_dir=/tmp/ray/session_2026-10-12_18-14-58_835417_16/logs --config_list=eyJhdXRvbWF0\", \"Name\": \"gcs_server\", \"VmRSS\": \"50448 kB\", \"Threads\": \"28\", \"Cpus_allowed_list\": \"0-3\"}, {\"pid\": 258, \"cmd\": \"ray::ServeController.listen_for_change\", \"Name\": \"ray::ServeContr\", \"VmRSS\": \"169716 kB\", \"Threads\": \"30\", \"Cpus_allowed_list\": \"0-3\"}, {\"pid\": 292, \"cmd\": \"ray::ProxyActor.receive_asgi_messages\", \"Name\": \"ray::ProxyActor\", \"VmRSS\": \"172780 kB\", \"Threads\": \"37\", \"Cpus_allowed_list\": \"0-3\"}, {\"pid\": 332, \"cmd\": \"/usr/local/bin/python3 /usr/local/bin/serve run /opt/ml/model/config.yaml\", \"Name\": \"serve\", \"VmRSS\": \"173204 kB\", \"Threads\": \"31\", \"Cpus_allowed_list\": \"0-3\"}, {\"pid\": 430, \"cmd\": \"ray::ServeReplica:gliner2:Gliner2.handle_request_with_rejection\", \"Name\": \"ray::ServeRepli\", \"VmRSS\": \"1903064 kB\", \"Threads\": \"38\", \"Cpus_allowed_list\": \"0-3\"}, {\"pid\": 474, \"cmd\": \"python /app/sagemaker_serve.py\", \"Name\": "
+      ]
+    },
+    "serial_check": {
+      "single_s": [
+        0.333,
+        0.332,
+        0.33,
+        0.372,
+        0.328
+      ],
+      "concurrent_n": 8,
+      "concurrent_codes": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "concurrent_latencies_sorted_s": [
+        0.336,
+        0.592,
+        0.833,
+        1.075,
+        1.331,
+        1.572,
+        1.806,
+        2.052
+      ],
+      "max_over_single_median": 6.18
+    },
+    "scaling": {
+      "shape": "render.py: TT 5.0 high-res concurrency + step wake on a 60 s alarm",
+      "policy_tt": "arn:aws:autoscaling:us-east-1:<account-id>:scalingPolicy:738e5f61-215a-4b05-9918-4d5116d8083c:resource/sagemaker/inference-component/gpubox-perf-ps1c-38cc2a:policyName/gpubox-perf-ps1c-38cc2a-tt",
+      "policy_step": "arn:aws:autoscaling:us-east-1:<account-id>:scalingPolicy:738e5f61-215a-4b05-9918-4d5116d8083c:resource/sagemaker/inference-component/gpubox-perf-ps1c-38cc2a:policyName/gpubox-perf-ps1c-38cc2a-wake",
+      "alarm": "gpubox-perf-ps1c-38cc2a-wake-alarm"
+    },
+    "wakes": [
+      {
+        "state": "warm",
+        "path": "explicit",
+        "drain_s": 168.1,
+        "stale_wait_s": 0.0,
+        "alarm_reset_attempts": 1,
+        "alarm_state_before_wake": "INSUFFICIENT_DATA",
+        "instances_before": 1,
+        "first_status": 400,
+        "first_message": "Inference Component has no capacity to process this request. ApplicationAutoScaling may be in-progress (if configured) or try to increase the capacity by invoking UpdateInferenceComponentRuntimeConfig",
+        "t0": 1791829202.4387238,
+        "update_call_s": 0.7,
+        "first_200_s": 233.5,
+        "events": [
+          {
+            "t": 1.5,
+            "ic_status": "Updating",
+            "current": 0,
+            "desired": 1,
+            "instances": 1
+          },
+          {
+            "t": 200.3,
+            "ic_status": "Updating",
+            "current": 1,
+            "desired": 1,
+            "instances": 1
+          },
+          {
+            "t": 214.2,
+            "ic_status": "InService",
+            "current": 1,
+            "desired": 1,
+            "instances": 1
+          }
+        ],
+        "codes": {
+          "400": 98,
+          "200": 1
+        },
+        "alarm": [
+          {
+            "t": 229.0,
+            "from": "INSUFFICIENT_DATA",
+            "to": "ALARM",
+            "reason": "Threshold Crossed: 1 datapoint [25.0 (12/10/26 18:20:00)] was greater than or equal to the threshold (1.0)."
+          }
+        ],
+        "scaling": [],
+        "phases": {
+          "alarm_in_alarm_s": 229.0,
+          "scaling_activity_s": null,
+          "desired_1_s": 1.5,
+          "instance_1_s": 1.5,
+          "copy_1_s": 200.3,
+          "first_200_s": 233.5
+        },
+        "no_capacity_metric_10s": [
+          [
+            57.6,
+            25.0
+          ],
+          [
+            117.6,
+            26.0
+          ],
+          [
+            177.6,
+            25.0
+          ],
+          [
+            237.6,
+            22.0
+          ]
+        ]
+      },
+      {
+        "state": "warm",
+        "path": "alarm",
+        "drain_s": 157.7,
+        "stale_wait_s": 196.0,
+        "alarm_reset_attempts": 2,
+        "alarm_state_before_wake": "OK",
+        "instances_before": 1,
+        "first_status": 400,
+        "first_message": "Inference Component has no capacity to process this request. ApplicationAutoScaling may be in-progress (if configured) or try to increase the capacity by invoking UpdateInferenceComponentRuntimeConfig",
+        "t0": 1791829948.0694988,
+        "first_200_s": 437.1,
+        "events": [
+          {
+            "t": 1.1,
+            "ic_status": "InService",
+            "current": 0,
+            "desired": 0,
+            "instances": 1
+          },
+          {
+            "t": 171.7,
+            "ic_status": "Updating",
+            "current": 0,
+            "desired": 1,
+            "instances": 1
+          },
+          {
+            "t": 395.2,
+            "ic_status": "Updating",
+            "current": 1,
+            "desired": 1,
+            "instances": 1
+          },
+          {
+            "t": 424.5,
+            "ic_status": "InService",
+            "current": 1,
+            "desired": 1,
+            "instances": 1
+          }
+        ],
+        "codes": {
+          "400": 74,
+          "200": 1
+        },
+        "alarm": [
+          {
+            "t": 7.0,
+            "from": "OK",
+            "to": "INSUFFICIENT_DATA",
+            "reason": "Insufficient Data: 1 datapoint was unknown."
+          },
+          {
+            "t": 167.9,
+            "from": "INSUFFICIENT_DATA",
+            "to": "ALARM",
+            "reason": "Threshold Crossed: 1 datapoint [7.0 (12/10/26 18:32:00)] was greater than or equal to the threshold (1.0)."
+          }
+        ],
+        "scaling": [
+          {
+            "start": 168.2,
+            "end": 397.9,
+            "status": "Successful",
+            "cause": "monitor alarm gpubox-perf-ps1c-38cc2a-wake-alarm in state ALARM triggered policy gpubox-perf-ps1c-38cc2a-wake",
+            "description": "Setting desired copy count to 1.",
+            "message": "Successfully set desired copy count to 1. Change successfully fulfilled by sagemaker."
+          }
+        ],
+        "phases": {
+          "alarm_in_alarm_s": 167.9,
+          "scaling_activity_s": 168.2,
+          "desired_1_s": 171.7,
+          "instance_1_s": 1.1,
+          "copy_1_s": 395.2,
+          "first_200_s": 437.1
+        },
+        "no_capacity_metric_10s": [
+          [
+            31.9,
+            7.0
+          ],
+          [
+            91.9,
+            10.0
+          ],
+          [
+            151.9,
+            10.0
+          ],
+          [
+            211.9,
+            10.0
+          ],
+          [
+            271.9,
+            11.0
+          ],
+          [
+            331.9,
+            10.0
+          ],
+          [
+            391.9,
+            10.0
+          ],
+          [
+            451.9,
+            7.0
+          ]
+        ]
+      },
+      {
+        "state": "cold",
+        "path": "explicit",
+        "drain_s": 157.7,
+        "release_s": 611.7,
+        "stale_wait_s": 0.0,
+        "alarm_reset_attempts": 1,
+        "alarm_state_before_wake": "INSUFFICIENT_DATA",
+        "instances_before": 0,
+        "first_status": 400,
+        "first_message": "Inference Component has no capacity to process this request. ApplicationAutoScaling may be in-progress (if configured) or try to increase the capacity by invoking UpdateInferenceComponentRuntimeConfig",
+        "t0": 1791831237.4070883,
+        "update_call_s": 0.7,
+        "first_200_s": 373.9,
+        "events": [
+          {
+            "t": 1.4,
+            "ic_status": "Updating",
+            "current": 0,
+            "desired": 1,
+            "instances": 0
+          },
+          {
+            "t": 113.7,
+            "ic_status": "Updating",
+            "current": 0,
+            "desired": 1,
+            "instances": 1
+          },
+          {
+            "t": 343.7,
+            "ic_status": "Updating",
+            "current": 1,
+            "desired": 1,
+            "instances": 1
+          },
+          {
+            "t": 367.2,
+            "ic_status": "InService",
+            "current": 1,
+            "desired": 1,
+            "instances": 1
+          }
+        ],
+        "codes": {
+          "400": 63,
+          "200": 1
+        },
+        "alarm": [
+          {
+            "t": 124.5,
+            "from": "INSUFFICIENT_DATA",
+            "to": "ALARM",
+            "reason": "Threshold Crossed: 1 datapoint [2.0 (12/10/26 18:53:00)] was greater than or equal to the threshold (1.0)."
+          }
+        ],
+        "scaling": [],
+        "phases": {
+          "alarm_in_alarm_s": 124.5,
+          "scaling_activity_s": null,
+          "desired_1_s": 1.4,
+          "instance_1_s": 113.7,
+          "copy_1_s": 343.7,
+          "first_200_s": 373.9
+        },
+        "no_capacity_metric_10s": [
+          [
+            2.6,
+            2.0
+          ],
+          [
+            62.6,
+            10.0
+          ],
+          [
+            122.6,
+            10.0
+          ],
+          [
+            182.6,
+            10.0
+          ],
+          [
+            242.6,
+            10.0
+          ],
+          [
+            302.6,
+            10.0
+          ],
+          [
+            362.6,
+            11.0
+          ],
+          [
+            422.6,
+            1.0
+          ]
+        ]
+      },
+      {
+        "state": "cold",
+        "path": "alarm",
+        "drain_s": 157.5,
+        "release_s": 652.3,
+        "stale_wait_s": 0.0,
+        "alarm_reset_attempts": 1,
+        "alarm_state_before_wake": "INSUFFICIENT_DATA",
+        "instances_before": 0,
+        "first_status": 400,
+        "first_message": "Inference Component has no capacity to process this request. ApplicationAutoScaling may be in-progress (if configured) or try to increase the capacity by invoking UpdateInferenceComponentRuntimeConfig",
+        "t0": 1791832503.9300542,
+        "first_200_s": 717.2,
+        "events": [
+          {
+            "t": 1.1,
+            "ic_status": "InService",
+            "current": 0,
+            "desired": 0,
+            "instances": 0
+          },
+          {
+            "t": 202.1,
+            "ic_status": "Updating",
+            "current": 0,
+            "desired": 1,
+            "instances": 0
+          },
+          {
+            "t": 390.7,
+            "ic_status": "Updating",
+            "current": 0,
+            "desired": 1,
+            "instances": 1
+          },
+          {
+            "t": 675.1,
+            "ic_status": "Updating",
+            "current": 1,
+            "desired": 1,
+            "instances": 1
+          },
+          {
+            "t": 686.9,
+            "ic_status": "InService",
+            "current": 1,
+            "desired": 1,
+            "instances": 1
+          }
+        ],
+        "codes": {
+          "400": 121,
+          "200": 1
+        },
+        "alarm": [
+          {
+            "t": 199.6,
+            "from": "INSUFFICIENT_DATA",
+            "to": "ALARM",
+            "reason": "Threshold Crossed: 1 datapoint [11.0 (12/10/26 19:15:00)] was greater than or equal to the threshold (1.0)."
+          }
+        ],
+        "scaling": [
+          {
+            "start": 199.9,
+            "end": 695.3,
+            "status": "Successful",
+            "cause": "monitor alarm gpubox-perf-ps1c-38cc2a-wake-alarm in state ALARM triggered policy gpubox-perf-ps1c-38cc2a-wake",
+            "description": "Setting desired copy count to 1.",
+            "message": "Successfully set desired copy count to 1. Change successfully fulfilled by sagemaker."
+          }
+        ],
+        "phases": {
+          "alarm_in_alarm_s": 199.6,
+          "scaling_activity_s": 199.9,
+          "desired_1_s": 202.1,
+          "instance_1_s": 390.7,
+          "copy_1_s": 675.1,
+          "first_200_s": 717.2
+        },
+        "no_capacity_metric_10s": [
+          [
+            56.1,
+            11.0
+          ],
+          [
+            116.1,
+            10.0
+          ],
+          [
+            176.1,
+            10.0
+          ],
+          [
+            236.1,
+            10.0
+          ],
+          [
+            296.1,
+            10.0
+          ],
+          [
+            356.1,
+            11.0
+          ],
+          [
+            416.1,
+            10.0
+          ],
+          [
+            476.1,
+            10.0
+          ],
+          [
+            536.1,
+            10.0
+          ],
+          [
+            596.1,
+            10.0
+          ],
+          [
+            656.1,
+            10.0
+          ],
+          [
+            716.1,
+            8.0
+          ]
+        ]
+      }
+    ],
+    "log_streams": [
+      {
+        "stream": "eU8uhoJudveILYWYjPoRzHTc3eG0ON0HuzXn",
+        "created": 1791828915.438,
+        "first_event": 1791828914.329,
+        "last_event": 1791829035.363
+      },
+      {
+        "stream": "aG2vWhfSlfOQoykUOEbizSkLAA9c5rLoKiCk",
+        "created": 1791829395.408,
+        "first_event": 1791829394.319,
+        "last_event": 1791829510.364
+      },
+      {
+        "stream": "Lm7PUQK6j5sTJqy1zLorV4zyvHraJc3qJ1Pw",
+        "created": 1791830355.451,
+        "first_event": 1791830354.324,
+        "last_event": 1791830506.518
+      },
+      {
+        "stream": "AaKdwclqPRF3cZ5JNDON7tgt6DvhiUo5Hva3",
+        "created": 1791831573.461,
+        "first_event": 1791831572.363,
+        "last_event": 1791831572.368
+      },
+      {
+        "stream": "VQFUu2MitxcOC73E4O5tPRjvejWFfimb8OQa",
+        "created": 1791833173.48,
+        "first_event": 1791833172.376,
+        "last_event": 1791833172.412
+      }
+    ],
+    "teardown_left": [],
+    "leftovers": [],
+    "cost": {
+      "upper_usd": 0.2723,
+      "estimate_usd": 0.2352,
+      "endpoints": {
+        "gpubox-perf-ps1c-38cc2a": {
+          "type": "ml.c6i.xlarge",
+          "minutes": 80.1,
+          "upper_usd": 0.2723,
+          "estimate_usd": 0.2352
+        }
+      }
+    }
+  },
+  "cpu-enhanced": {
+    "status": "complete",
+    "run": "perf-ps1e-18abac",
+    "account": "<account-id>",
+    "instance": "ml.c6i.xlarge",
+    "metrics_config_requested": {
+      "EnableEnhancedMetrics": true,
+      "MetricPublishFrequencyInSeconds": 10
+    },
+    "alarm_price": "high-resolution alarm: $0.30 per alarm-month against $0.10 standard ([cw-price], fetched 2026-10-12)",
+    "metrics_config": {
+      "EnableEnhancedMetrics": true,
+      "EnableDetailedObservability": true,
+      "MetricPublishFrequencyInSeconds": 10
+    },
+    "endpoint_s": 136.5,
+    "ic_s": 213.7,
+    "first_ok_after_inservice": {
+      "first_ok_s": 0.8,
+      "codes": {
+        "200": 1
+      },
+      "body": {
+        "entities": [
+          {
+            "label": "person",
+            "text": "Ada Lovelace",
+            "start": 0,
+            "end": 12,
+            "score": 1.0
+          },
+          {
+            "label": "company",
+            "text": "Acme Corp",
+            "start": 20,
+            "end": 29,
+            "score": 1.0
+          },
+          {
+            "label": "location",
+            "text": "London",
+            "start": 33,
+            "end": 39,
+            "score": 1.0
+          },
+          {
+            "label": "date",
+            "text": "March 2024",
+            "start": 43,
+            "end": 53,
+            "score": 1.0
+          }
+        ],
+        "host": "1TbqSwLNYMDeh9J8aO4SC1zOGYZyrdYbxYUT"
+      }
+    },
+    "alarm": {
+      "alarm": "gpubox-perf-ps1e-18abac-wake-alarm",
+      "period": 10,
+      "evaluation_periods": 1
+    },
+    "wakes": [
+      {
+        "state": "warm",
+        "path": "alarm",
+        "alarm_settle_wait_s": 0.0,
+        "alarm_state_before_drain": "OK",
+        "drain_s": 157.8,
+        "instances_before": 1,
+        "first_status": 400,
+        "first_message": "Inference Component has no capacity to process this request. ApplicationAutoScaling may be in-progress (if configured) or try to increase the capacity by invoking UpdateInferenceComponentRuntimeConfig",
+        "t0": 1791826982.1106124,
+        "first_200_s": 298.3,
+        "events": [
+          {
+            "t": 1.1,
+            "ic_status": "InService",
+            "current": 0,
+            "desired": 0,
+            "instances": 1
+          },
+          {
+            "t": 57.2,
+            "ic_status": "Updating",
+            "current": 0,
+            "desired": 1,
+            "instances": 1
+          },
+          {
+            "t": 246.6,
+            "ic_status": "Updating",
+            "current": 1,
+            "desired": 1,
+            "instances": 1
+          },
+          {
+            "t": 267.6,
+            "ic_status": "InService",
+            "current": 1,
+            "desired": 1,
+            "instances": 1
+          }
+        ],
+        "codes": {
+          "400": 127,
+          "200": 1
+        },
+        "alarm": [
+          {
+            "t": 53.8,
+            "from": "INSUFFICIENT_DATA",
+            "to": "ALARM",
+            "reason": "Threshold Crossed: 1 datapoint [20.0 (12/10/26 17:43:00)] was greater than or equal to the threshold (1.0)."
+          },
+          {
+            "t": 93.8,
+            "from": "ALARM",
+            "to": "INSUFFICIENT_DATA",
+            "reason": "Insufficient Data: 1 datapoint was unknown."
+          },
+          {
+            "t": 113.8,
+            "from": "INSUFFICIENT_DATA",
+            "to": "ALARM",
+            "reason": "Threshold Crossed: 1 datapoint [20.0 (12/10/26 17:44:00)] was greater than or equal to the threshold (1.0)."
+          },
+          {
+            "t": 153.8,
+            "from": "ALARM",
+            "to": "INSUFFICIENT_DATA",
+            "reason": "Insufficient Data: 1 datapoint was unknown."
+          },
+          {
+            "t": 173.8,
+            "from": "INSUFFICIENT_DATA",
+            "to": "ALARM",
+            "reason": "Threshold Crossed: 1 datapoint [20.0 (12/10/26 17:45:00)] was greater than or equal to the threshold (1.0)."
+          },
+          {
+            "t": 213.8,
+            "from": "ALARM",
+            "to": "INSUFFICIENT_DATA",
+            "reason": "Insufficient Data: 1 datapoint was unknown."
+          },
+          {
+            "t": 233.8,
+            "from": "INSUFFICIENT_DATA",
+            "to": "ALARM",
+            "reason": "Threshold Crossed: 1 datapoint [20.0 (12/10/26 17:46:00)] was greater than or equal to the threshold (1.0)."
+          }
+        ],
+        "scaling": [
+          {
+            "start": 54.0,
+            "end": 252.4,
+            "status": "Successful",
+            "cause": "monitor alarm gpubox-perf-ps1e-18abac-wake-alarm in state ALARM triggered policy gpubox-perf-ps1e-18abac-wake",
+            "description": "Setting desired copy count to 1.",
+            "message": "Successfully set desired copy count to 1. Change successfully fulfilled by sagemaker."
+          }
+        ],
+        "phases": {
+          "alarm_in_alarm_s": 53.8,
+          "scaling_activity_s": 54.0,
+          "desired_1_s": 57.2,
+          "instance_1_s": 1.1,
+          "copy_1_s": 246.6,
+          "first_200_s": 298.3
+        },
+        "no_capacity_metric_10s": [
+          [
+            57.9,
+            26.0
+          ],
+          [
+            117.9,
+            26.0
+          ],
+          [
+            177.9,
+            25.0
+          ],
+          [
+            237.9,
+            26.0
+          ],
+          [
+            297.9,
+            4.0
+          ]
+        ]
+      },
+      {
+        "state": "cold",
+        "path": "alarm",
+        "alarm_settle_wait_s": 144.0,
+        "alarm_state_before_drain": "OK",
+        "drain_s": 157.4,
+        "release_s": 612.1,
+        "instances_before": 0,
+        "first_status": 400,
+        "first_message": "Inference Component has no capacity to process this request. ApplicationAutoScaling may be in-progress (if configured) or try to increase the capacity by invoking UpdateInferenceComponentRuntimeConfig",
+        "t0": 1791828201.0022326,
+        "first_200_s": 438.0,
+        "events": [
+          {
+            "t": 1.1,
+            "ic_status": "InService",
+            "current": 0,
+            "desired": 0,
+            "instances": 0
+          },
+          {
+            "t": 42.2,
+            "ic_status": "Updating",
+            "current": 0,
+            "desired": 1,
+            "instances": 0
+          },
+          {
+            "t": 183.7,
+            "ic_status": "Updating",
+            "current": 0,
+            "desired": 1,
+            "instances": 1
+          },
+          {
+            "t": 413.7,
+            "ic_status": "Updating",
+            "current": 1,
+            "desired": 1,
+            "instances": 1
+          },
+          {
+            "t": 431.4,
+            "ic_status": "InService",
+            "current": 1,
+            "desired": 1,
+            "instances": 1
+          }
+        ],
+        "codes": {
+          "400": 74,
+          "200": 1
+        },
+        "alarm": [
+          {
+            "t": 36.6,
+            "from": "INSUFFICIENT_DATA",
+            "to": "ALARM",
+            "reason": "Threshold Crossed: 1 datapoint [6.0 (12/10/26 18:03:00)] was greater than or equal to the threshold (1.0)."
+          },
+          {
+            "t": 76.6,
+            "from": "ALARM",
+            "to": "INSUFFICIENT_DATA",
+            "reason": "Insufficient Data: 1 datapoint was unknown."
+          },
+          {
+            "t": 96.6,
+            "from": "INSUFFICIENT_DATA",
+            "to": "ALARM",
+            "reason": "Threshold Crossed: 1 datapoint [8.0 (12/10/26 18:04:00)] was greater than or equal to the threshold (1.0)."
+          },
+          {
+            "t": 136.6,
+            "from": "ALARM",
+            "to": "INSUFFICIENT_DATA",
+            "reason": "Insufficient Data: 1 datapoint was unknown."
+          },
+          {
+            "t": 156.6,
+            "from": "INSUFFICIENT_DATA",
+            "to": "ALARM",
+            "reason": "Threshold Crossed: 1 datapoint [9.0 (12/10/26 18:05:00)] was greater than or equal to the threshold (1.0)."
+          },
+          {
+            "t": 196.6,
+            "from": "ALARM",
+            "to": "INSUFFICIENT_DATA",
+            "reason": "Insufficient Data: 1 datapoint was unknown."
+          },
+          {
+            "t": 216.6,
+            "from": "INSUFFICIENT_DATA",
+            "to": "ALARM",
+            "reason": "Threshold Crossed: 1 datapoint [9.0 (12/10/26 18:06:00)] was greater than or equal to the threshold (1.0)."
+          }
+        ],
+        "scaling": [
+          {
+            "start": 36.9,
+            "end": 418.3,
+            "status": "Successful",
+            "cause": "monitor alarm gpubox-perf-ps1e-18abac-wake-alarm in state ALARM triggered policy gpubox-perf-ps1e-18abac-wake",
+            "description": "Setting desired copy count to 1.",
+            "message": "Successfully set desired copy count to 1. Change successfully fulfilled by sagemaker."
+          }
+        ],
+        "phases": {
+          "alarm_in_alarm_s": 36.6,
+          "scaling_activity_s": 36.9,
+          "desired_1_s": 42.2,
+          "instance_1_s": 183.7,
+          "copy_1_s": 413.7,
+          "first_200_s": 438.0
+        },
+        "no_capacity_metric_10s": [
+          [
+            39.0,
+            8.0
+          ],
+          [
+            99.0,
+            10.0
+          ],
+          [
+            159.0,
+            10.0
+          ],
+          [
+            219.0,
+            11.0
+          ],
+          [
+            279.0,
+            10.0
+          ],
+          [
+            339.0,
+            10.0
+          ],
+          [
+            399.0,
+            10.0
+          ],
+          [
+            459.0,
+            3.0
+          ]
+        ]
+      }
+    ],
+    "dimension_sets": [
+      [
+        "InferenceComponentName"
+      ]
+    ],
+    "teardown_left": [],
+    "leftovers": [],
+    "cost": {
+      "upper_usd": 0.1366,
+      "estimate_usd": 0.1265,
+      "endpoints": {
+        "gpubox-perf-ps1e-18abac": {
+          "type": "ml.c6i.xlarge",
+          "minutes": 40.2,
+          "upper_usd": 0.1366,
+          "estimate_usd": 0.1265
+        }
+      }
+    }
+  },
+  "gpu": {
+    "status": "error",
+    "attempt": "ps1-attempt6.json",
+    "error": "RuntimeError: endpoint failed: Unable to provision requested ML compute capacity due to InsufficientInstanceCapacity error. Please retry using a different ML instance type or after some time. Consider configuring InstancePools in your EndpointConfig with multiple instance types for priority-based fallback to improve capacity availability."
+  },
+  "cpu-single-prefix-cache": {
+    "status": "complete",
+    "run": "perf-ps1d-e20d36",
+    "account": "<test-account>",
+    "instance": "ml.c6i.xlarge",
+    "layout": "one S3Prefix: app files at the root, weights/ below; DataCacheConfig on the IC",
+    "endpoint_s": 121.4,
+    "data_cache": "accepted",
+    "ic_s": 198.5,
+    "ic_spec": {
+      "ModelName": "gpubox-perf-ps1d-e20d36-model",
+      "StartupParameters": {
+        "ModelDataDownloadTimeoutInSeconds": 1800,
+        "ContainerStartupHealthCheckTimeoutInSeconds": 1800
+      },
+      "ComputeResourceRequirements": {
+        "NumberOfCpuCoresRequired": 2.0,
+        "MinMemoryRequiredInMb": 4096
+      },
+      "DataCacheConfig": {
+        "EnableCaching": true
+      }
+    },
+    "first_ok_after_inservice": {
+      "first_ok_s": 0.9,
+      "codes": {
+        "200": 1
+      },
+      "body": {
+        "entities": [
+          {
+            "label": "person",
+            "text": "Ada Lovelace",
+            "start": 0,
+            "end": 12,
+            "score": 1.0
+          },
+          {
+            "label": "company",
+            "text": "Acme Corp",
+            "start": 20,
+            "end": 29,
+            "score": 1.0
+          },
+          {
+            "label": "location",
+            "text": "London",
+            "start": 33,
+            "end": 39,
+            "score": 1.0
+          },
+          {
+            "label": "date",
+            "text": "March 2024",
+            "start": 43,
+            "end": 53,
+            "score": 1.0
+          }
+        ],
+        "host": "BZ2kJX1jXcLxcxGCMS0FsZFNPD8UvEoEKJes"
+      }
+    },
+    "wakes": [
+      {
+        "state": "warm",
+        "path": "explicit",
+        "alarm_settle_wait_s": 0.0,
+        "alarm_state_before_drain": "OK",
+        "drain_s": 157.7,
+        "instances_before": 1,
+        "first_status": 400,
+        "first_message": "Inference Component has no capacity to process this request. ApplicationAutoScaling may be in-progress (if configured) or try to increase the capacity by invoking UpdateInferenceComponentRuntimeConfig",
+        "t0": 1791828143.516544,
+        "update_call_s": 0.73,
+        "first_200_s": 62.7,
+        "events": [
+          {
+            "t": 1.6,
+            "ic_status": "Updating",
+            "current": 0,
+            "desired": 1,
+            "instances": 1
+          },
+          {
+            "t": 58.2,
+            "ic_status": "Updating",
+            "current": 1,
+            "desired": 1,
+            "instances": 1
+          }
+        ],
+        "codes": {
+          "400": 26,
+          "200": 1
+        },
+        "alarm": [],
+        "scaling": [],
+        "phases": {
+          "alarm_in_alarm_s": null,
+          "scaling_activity_s": null,
+          "desired_1_s": 1.6,
+          "instance_1_s": 1.6,
+          "copy_1_s": 58.2,
+          "first_200_s": 62.7
+        },
+        "no_capacity_metric_10s": [
+          [
+            36.5,
+            11.0
+          ]
+        ]
+      },
+      {
+        "state": "warm",
+        "path": "explicit",
+        "alarm_settle_wait_s": 144.1,
+        "alarm_state_before_drain": "OK",
+        "drain_s": 157.5,
+        "instances_before": 1,
+        "first_status": 400,
+        "first_message": "Inference Component has no capacity to process this request. ApplicationAutoScaling may be in-progress (if configured) or try to increase the capacity by invoking UpdateInferenceComponentRuntimeConfig",
+        "t0": 1791828514.8160706,
+        "update_call_s": 0.68,
+        "first_200_s": 64.7,
+        "events": [
+          {
+            "t": 1.5,
+            "ic_status": "Updating",
+            "current": 0,
+            "desired": 1,
+            "instances": 1
+          },
+          {
+            "t": 57.4,
+            "ic_status": "Updating",
+            "current": 1,
+            "desired": 1,
+            "instances": 1
+          },
+          {
+            "t": 64.4,
+            "ic_status": "InService",
+            "current": 1,
+            "desired": 1,
+            "instances": 1
+          }
+        ],
+        "codes": {
+          "400": 27,
+          "200": 1
+        },
+        "alarm": [],
+        "scaling": [],
+        "phases": {
+          "alarm_in_alarm_s": null,
+          "scaling_activity_s": null,
+          "desired_1_s": 1.5,
+          "instance_1_s": 1.5,
+          "copy_1_s": 57.4,
+          "first_200_s": 64.7
+        },
+        "no_capacity_metric_10s": [
+          [
+            25.2,
+            8.0
+          ]
+        ]
+      },
+      {
+        "state": "cold",
+        "path": "explicit",
+        "alarm_settle_wait_s": 144.1,
+        "alarm_state_before_drain": "OK",
+        "drain_s": 168.1,
+        "release_s": 632.1,
+        "instances_before": 0,
+        "first_status": 400,
+        "first_message": "Inference Component has no capacity to process this request. ApplicationAutoScaling may be in-progress (if configured) or try to increase the capacity by invoking UpdateInferenceComponentRuntimeConfig",
+        "t0": 1791829530.7076101,
+        "update_call_s": 0.7,
+        "first_200_s": 438.7,
+        "events": [
+          {
+            "t": 1.5,
+            "ic_status": "Updating",
+            "current": 0,
+            "desired": 1,
+            "instances": 0
+          },
+          {
+            "t": 160.6,
+            "ic_status": "Updating",
+            "current": 0,
+            "desired": 1,
+            "instances": 1
+          },
+          {
+            "t": 378.9,
+            "ic_status": "Updating",
+            "current": 1,
+            "desired": 1,
+            "instances": 1
+          },
+          {
+            "t": 396.7,
+            "ic_status": "InService",
+            "current": 1,
+            "desired": 1,
+            "instances": 1
+          }
+        ],
+        "codes": {
+          "400": 74,
+          "200": 1
+        },
+        "alarm": [
+          {
+            "t": 155.2,
+            "from": "INSUFFICIENT_DATA",
+            "to": "ALARM",
+            "reason": "Threshold Crossed: 1 datapoint [6.0 (12/10/26 18:25:00)] was greater than or equal to the threshold (1.0)."
+          }
+        ],
+        "scaling": [],
+        "phases": {
+          "alarm_in_alarm_s": 155.2,
+          "scaling_activity_s": null,
+          "desired_1_s": 1.5,
+          "instance_1_s": 160.6,
+          "copy_1_s": 378.9,
+          "first_200_s": 438.7
+        },
+        "no_capacity_metric_10s": [
+          [
+            29.3,
+            6.0
+          ],
+          [
+            89.3,
+            10.0
+          ],
+          [
+            149.3,
+            11.0
+          ],
+          [
+            209.3,
+            10.0
+          ],
+          [
+            269.3,
+            10.0
+          ],
+          [
+            329.3,
+            10.0
+          ],
+          [
+            389.3,
+            10.0
+          ],
+          [
+            449.3,
+            3.0
+          ]
+        ]
+      }
+    ],
+    "teardown_left": [],
+    "leftovers": [],
+    "cost": {
+      "upper_usd": 0.1412,
+      "estimate_usd": 0.132,
+      "endpoints": {
+        "gpubox-perf-ps1d-e20d36": {
+          "type": "ml.c6i.xlarge",
+          "minutes": 41.5,
+          "upper_usd": 0.1412,
+          "estimate_usd": 0.132
+        }
+      }
+    },
+    "lifecycle": [
+      {
+        "host": "BZ2kJX1jXcLxcxGCMS0FsZFNPD8UvEoEKJes",
+        "status": "Succeeded",
+        "model_download_time_ms": 45.0,
+        "first_seen": 1791828000.0,
+        "gpu_load_time_ms": 30068.0,
+        "container_start_time_ms": 258.0
+      },
+      {
+        "host": "EFyJ1h64Bz2JljejyYFXQrxVWvuYFQiv6jOY",
+        "status": "Succeeded",
+        "model_download_time_ms": 35.0,
+        "first_seen": 1791828240.0,
+        "gpu_load_time_ms": 33048.0,
+        "container_start_time_ms": 169.0
+      },
+      {
+        "host": "fbaI4IisHyfJWr8YBPlviRGBXIkb0Lbjd4Pz",
+        "status": "Succeeded",
+        "model_download_time_ms": 31.0,
+        "first_seen": 1791828600.0,
+        "gpu_load_time_ms": 33045.0,
+        "container_start_time_ms": 188.0
+      },
+      {
+        "host": "UGOAoHaYCz8gL3Yvcvhwf38VLxKgKH3VlaBx",
+        "status": "Succeeded",
+        "model_download_time_ms": 200.0,
+        "first_seen": 1791829920.0,
+        "gpu_load_time_ms": 30083.0,
+        "container_start_time_ms": 1452.0
+      }
+    ],
+    "operator_note": "The wake alarm's actions were disabled by hand at about 18:03 UTC, after the stale-alarm finding (this run started before prepare_wake existed). All three wakes are explicit and each began at 0 copies (first answer 400), so the alarm played no part in any measured wake; the first wake (18:02:23) began before the change."
+  },
+  "cpu-idle-after-alarm-wake": {
+    "status": "complete",
+    "run": "perf-ps1i-d898f3",
+    "account": "<test-account>",
+    "instance": "ml.c6i.xlarge",
+    "endpoint_s": 136.8,
+    "ic_s": 214.1,
+    "prepare": {
+      "drain_s": 168.2,
+      "stale_wait_s": 0.0,
+      "alarm_reset_attempts": 1,
+      "alarm_state_before_wake": "INSUFFICIENT_DATA"
+    },
+    "wake": {
+      "first_200_s": 307.9,
+      "events": [
+        {
+          "t": 1.2,
+          "ic_status": "InService",
+          "current": 0,
+          "desired": 0,
+          "instances": 1
+        },
+        {
+          "t": 207.3,
+          "ic_status": "Updating",
+          "current": 0,
+          "desired": 1,
+          "instances": 1
+        },
+        {
+          "t": 248.8,
+          "ic_status": "Updating",
+          "current": 1,
+          "desired": 1,
+          "instances": 1
+        },
+        {
+          "t": 260.5,
+          "ic_status": "InService",
+          "current": 1,
+          "desired": 1,
+          "instances": 1
+        }
+      ],
+      "alarm": [
+        {
+          "t": 200.6,
+          "from": "INSUFFICIENT_DATA",
+          "to": "ALARM",
+          "reason": "Threshold Crossed: 1 datapoint [10.0 (12/10/26 20:09:00)] was greater than or equal to the threshold (1.0)."
+        }
+      ],
+      "scaling": [
+        {
+          "start": 200.9,
+          "end": 269.2,
+          "status": "Successful",
+          "cause": "monitor alarm gpubox-perf-ps1i-d898f3-wake-alarm in state ALARM triggered policy gpubox-perf-ps1i-d898f3-wake",
+          "description": "Setting desired copy count to 1.",
+          "message": "Successfully set desired copy count to 1. Change successfully fulfilled by sagemaker."
+        }
+      ],
+      "codes": {
+        "400": 52,
+        "200": 1
+      },
+      "phases": {
+        "alarm_in_alarm_s": 200.6,
+        "scaling_activity_s": 200.9,
+        "desired_1_s": 207.3,
+        "instance_1_s": 1.2,
+        "copy_1_s": 248.8,
+        "first_200_s": 307.9
+      }
+    },
+    "idle": {
+      "timeline_s_after_first_200": [
+        {
+          "t": 0.7,
+          "desired": 1,
+          "current": 1,
+          "status": "InService",
+          "wake_alarm": "ALARM"
+        },
+        {
+          "t": 441.6,
+          "desired": 0,
+          "current": 1,
+          "status": "Updating",
+          "wake_alarm": "ALARM"
+        },
+        {
+          "t": 457.4,
+          "desired": 0,
+          "current": 0,
+          "status": "Updating",
+          "wake_alarm": "ALARM"
+        },
+        {
+          "t": 552.1,
+          "desired": 0,
+          "current": 0,
+          "status": "Updating",
+          "wake_alarm": "INSUFFICIENT_DATA"
+        },
+        {
+          "t": 599.4,
+          "desired": 0,
+          "current": 0,
+          "status": "InService",
+          "wake_alarm": "INSUFFICIENT_DATA"
+        }
+      ],
+      "reached_zero_s": 441.6,
+      "back_to_one_after_zero_s": null,
+      "stayed_at_zero_6_min": true,
+      "activities": [
+        {
+          "start": 431.0,
+          "end": 465.9,
+          "status": "Successful",
+          "cause": "monitor alarm TargetTracking-inference-component/gpubox-perf-ps1i-d898f3-AlarmLow-1b25e2d4-89d2-4b66-9f2b-4a2d93cc3a49 in state ALARM triggered policy gpubox-perf-ps1i-d898f3-tt",
+          "description": "Setting desired copy count to 0.",
+          "message": "Successfully set desired copy count to 0. Change successfully fulfilled by sagemaker."
+        }
+      ],
+      "alarm_history": [
+        {
+          "t": 547.1,
+          "from": "ALARM",
+          "to": "INSUFFICIENT_DATA",
+          "reason": "Insufficient Data: 1 datapoint was unknown."
+        }
+      ]
+    },
+    "teardown_left": [],
+    "leftovers": [],
+    "cost": {
+      "upper_usd": 0.1011,
+      "estimate_usd": 0.1011,
+      "endpoints": {
+        "gpubox-perf-ps1i-d898f3": {
+          "type": "ml.c6i.xlarge",
+          "minutes": 29.7,
+          "upper_usd": 0.1011,
+          "estimate_usd": 0.1011
+        }
+      }
+    }
+  }
+}

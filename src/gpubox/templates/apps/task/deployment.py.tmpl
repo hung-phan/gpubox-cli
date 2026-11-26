@@ -1,0 +1,69 @@
+"""A Ray Serve app for gpubox's Ray image, written by `gpubox init` for task {task}. gpubox's contract runtime
+(app/gpubox_serve/, copied by init) serves the task's routes: {routes}. load and predict below are the task's
+defaults (gpubox_serve/{stub}.py), generic for every model of the task: a working starting point to rewrite for this
+model (and predict_batch with predict, when the task batches); keep app/gpubox_serve/. predict_batch(model, calls)
+returns one item per call, in order, with a call's own error as its item (never raised: Serve would give it to every
+call in the batch). The routes, limits and errors are the contract plan shows; plan puts contract.json in the bundle.
+
+gpubox sets on the container: GPUBOX_WEIGHTS (the staged files), GPUBOX_GPUS (GPUs of this copy), GPUBOX_CPUS (the
+copy's reserved cores: Ray's num_cpus and torch's threads, PS4) and GPUBOX_BATCH (8 when plan turns on dynamic
+batching: a batchable task on a GPU unless the goal is "latency", or with goal = "throughput"; else 1)."""
+
+import os
+from pathlib import Path
+
+from gpubox_serve.ingress import Reply, Runtime  # noqa: F401  Reply: return one for a non-JSON answer
+from gpubox_serve import {stub} as stub
+from ray import serve
+
+APP = Path(__file__).parent  # unresolved: Serve pickles App by value, and a ConfigMap mount resolves per pod
+WEIGHTS = os.environ.get("GPUBOX_WEIGHTS", "")
+GPUS = int(os.environ.get("GPUBOX_GPUS") or 0)
+CPUS = float(os.environ.get("GPUBOX_CPUS") or 1)
+SETTINGS = {settings}
+BATCH = int(os.environ.get("GPUBOX_BATCH") or 1) if SETTINGS["task"] in getattr(stub, "BATCHABLE", ()) else 1
+# PS4 and perf study 2.4: 3 taken per copy (1.5 x the scaling target 2), or two batches so a batch can fill, and as
+# many again wait in Serve's queue; past that Serve answers 503 at once. A generation task (whose calls may
+# each run 55 s) takes 4, so its calls wait here, behind the one model thread, where their arrival is stamped, and
+# Serve's queue before the replica is its smallest, 1 (final re-review RT3-A): a call's 55 s deadline counts from when
+# it reached this replica (gpubox_serve stubs.started_at), so one that waited for the model thread runs only what is
+# left of it, and one with under 2 s left answers 504 at once. Only the one call in Serve's queue waits unstamped.
+MAX_ONGOING = 2 * BATCH if BATCH > 1 else {max_ongoing}
+MAX_QUEUED = {max_queued}
+
+
+def load(weights: str):
+    return stub.load(weights, SETTINGS, gpus=GPUS)
+
+
+def predict(model, call):
+    return stub.predict(model, call, SETTINGS)
+
+
+def predict_batch(model, calls):
+    {batch}
+
+
+@serve.deployment(
+    max_ongoing_requests=MAX_ONGOING,
+    max_queued_requests=MAX_QUEUED,
+    ray_actor_options={{"num_cpus": CPUS, **({{"num_gpus": GPUS}} if GPUS else {{}})}},
+)
+class App:
+    def __init__(self):
+        self.runtime = Runtime.from_app(  # loads here, in the replica's constructor (study 6.2)
+            APP, load=load, predict=predict, weights=WEIGHTS, batch=self.batched if BATCH > 1 else None
+        )
+
+    async def __call__(self, request):
+        return await self.runtime.handle(request)
+
+    @serve.batch(max_batch_size=BATCH, batch_wait_timeout_s=0.01)
+    async def batched(self, calls):
+        return await self.runtime.run_batch(predict_batch, calls)  # predict_batch on the model thread
+
+    def check_health(self):
+        self.runtime.check_health()
+
+
+app = App.bind()

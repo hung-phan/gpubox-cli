@@ -1,0 +1,3233 @@
+{
+  "spike": "S1 (Linux)",
+  "at": "2026-10-12T18:21:44Z",
+  "passed": true,
+  "run": "8l5vdqd5",
+  "host": {
+    "os": "Amazon Linux 2023.12.20260930",
+    "kernel": "6.12.110-135.202.amzn2023.x86_64",
+    "arch": "x86_64",
+    "bwrap": "bubblewrap 0.12.0",
+    "socat": "socat version 1.7.4.2 on May  4 2026 00:00:00",
+    "node": "v22.23.2",
+    "node_path": "<home>/.local/share/mise/installs/node/22.23.2/bin/node",
+    "rg_on_user_path": "<home>/.cargo/bin/rg",
+    "ptrace_scope": "0",
+    "legacy_tiocsti": "0",
+    "max_user_namespaces": "504007",
+    "home": "<home>",
+    "home_link": "<home>"
+  },
+  "srt": {
+    "installed": true,
+    "version": "0.0.79",
+    "integrity": "sha512-WjBmS9fbTpnQwQkM9SU+JjhM2CcXo9eWEELktY1100RMvTy/jPhP44yZ3NXhh+GHB350OgPbM3+FubE5WVRtSA==",
+    "resolved": "https://registry.npmjs.org/@anthropic-ai/sandbox-runtime/-/sandbox-runtime-0.0.79.tgz",
+    "pinned_integrity_matches": true,
+    "prefix": "/workplace/<user>/personal/start-up/gpubox/.worktrees/p6-spikes/.tools/srt",
+    "install_cmd": "npm install --prefix .tools/srt --ignore-scripts @anthropic-ai/sandbox-runtime@0.0.79",
+    "global_install": false,
+    "sudo": false
+  },
+  "agents": [
+    {
+      "name": "claude",
+      "shim": "<home>/<tool-manager>/bin/claude",
+      "install": "<home>/<tool-manager>/tools/claude-code/2.1.296.1169",
+      "binary": "<home>/<tool-manager>/tools/claude-code/2.1.296.1169/claude",
+      "wrapper": "<home>/<tool-manager>/tools/claude-code/2.1.296.1169/bin/claude"
+    },
+    {
+      "name": "codex",
+      "shim": "<home>/<tool-manager>/bin/codex",
+      "install": "<home>/<tool-manager>/tools/codex/0.162.1.650",
+      "binary": "<home>/<tool-manager>/tools/codex/0.162.1.650/codex",
+      "wrapper": "<home>/<tool-manager>/tools/codex/0.162.1.650/bin/codex"
+    }
+  ],
+  "policy": {
+    "run_sha256": "b6718bd92b9491a8bfc237b9cdfb60e24fdce4aeb0d4eb5e42f62062201e44e3",
+    "run_policy": {
+      "filesystem": {
+        "denyRead": [
+          "/",
+          "/workplace/<user>/personal/start-up/gpubox/.worktrees/p6-spikes/.tools/p6-proj-8l5vdqd5/.env"
+        ],
+        "allowRead": [
+          "/usr",
+          "/etc",
+          "/bin",
+          "/sbin",
+          "/lib",
+          "/lib64",
+          "/workplace/<user>/personal/start-up/gpubox/.worktrees/p6-spikes/.tools/p6-proj-8l5vdqd5",
+          "/tmp/p6-spike-s1-8l5vdqd5/gpubox/state",
+          "/tmp/p6-spike-s1-8l5vdqd5/gpubox/exchange/s1/agent",
+          "/tmp/p6-spike-s1-8l5vdqd5/gpubox/exchange/s1/outbox",
+          "/tmp/p6-spike-s1-8l5vdqd5/gpubox/box/s1/home",
+          "/tmp/p6-spike-s1-8l5vdqd5/gpubox/box/s1/tmp",
+          "/workplace/<user>/personal/start-up/gpubox/.worktrees/p6-spikes/.venv",
+          "<home>/.local/share/uv/python/cpython-3.14.7-linux-x86_64-gnu",
+          "<home>/<tool-manager>/tools/claude-code/2.1.296.1169",
+          "<home>/<tool-manager>/tools/codex/0.162.1.650",
+          "/workplace/<user>/personal/start-up/gpubox/.worktrees/p6-spikes/.tools/srt/node_modules/@anthropic-ai/sandbox-runtime/vendor/seccomp",
+          "/tmp/p6-spike-s1-8l5vdqd5/gpubox/box/s1/run",
+          "/tmp/p6-spike-s1-8l5vdqd5/probe"
+        ],
+        "allowWrite": [
+          "/workplace/<user>/personal/start-up/gpubox/.worktrees/p6-spikes/.tools/p6-proj-8l5vdqd5",
+          "/tmp/p6-spike-s1-8l5vdqd5/gpubox/exchange/s1/outbox",
+          "/tmp/p6-spike-s1-8l5vdqd5/gpubox/box/s1/home",
+          "/tmp/p6-spike-s1-8l5vdqd5/gpubox/box/s1/tmp"
+        ],
+        "denyWrite": [
+          "/workplace/<user>/personal/start-up/gpubox/.worktrees/p6-spikes/.tools/p6-proj-8l5vdqd5/.envrc",
+          "/workplace/<user>/personal/start-up/gpubox/.worktrees/p6-spikes/.tools/p6-proj-8l5vdqd5/.direnv",
+          "/workplace/<user>/personal/start-up/gpubox/.worktrees/p6-spikes/.tools/p6-proj-8l5vdqd5/.claude/settings.json",
+          "/workplace/<user>/personal/start-up/gpubox/.worktrees/p6-spikes/.tools/p6-proj-8l5vdqd5/.claude/settings.local.json",
+          "/workplace/<user>/personal/start-up/gpubox/.worktrees/p6-spikes/.tools/p6-proj-8l5vdqd5/.claude/hooks",
+          "/workplace/<user>/personal/start-up/gpubox/.worktrees/p6-spikes/.tools/p6-proj-8l5vdqd5/.devcontainer"
+        ]
+      },
+      "network": {
+        "allowedDomains": [
+          "*.s3.us-east-1.amazonaws.com",
+          "api.anthropic.com",
+          "api.sagemaker.us-east-1.amazonaws.com",
+          "application-autoscaling.us-east-1.amazonaws.com",
+          "claude.ai",
+          "cloudformation.us-east-1.amazonaws.com",
+          "files.pythonhosted.org",
+          "github.com",
+          "huggingface.co",
+          "logs.us-east-1.amazonaws.com",
+          "monitoring.us-east-1.amazonaws.com",
+          "platform.claude.com",
+          "pypi.org",
+          "registry.npmjs.org",
+          "runtime.sagemaker.us-east-1.amazonaws.com",
+          "s3.us-east-1.amazonaws.com",
+          "servicequotas.us-east-1.amazonaws.com",
+          "sts.amazonaws.com",
+          "sts.us-east-1.amazonaws.com"
+        ],
+        "deniedDomains": [
+          "localhost",
+          "127.0.0.1",
+          "[::1]",
+          "0.0.0.0",
+          "[::]",
+          "169.254.169.254",
+          "[fd00:ec2::254]",
+          "169.254.170.2",
+          "host.docker.internal",
+          "<host-address>",
+          "<host-address>",
+          "<host-address>",
+          "<host-address>",
+          "oidc.us-east-1.amazonaws.com",
+          "portal.sso.us-east-1.amazonaws.com",
+          "*.awsapps.com",
+          "signin.aws.amazon.com",
+          "*.signin.aws.amazon.com"
+        ],
+        "deniedResolvedAddresses": [
+          "10.0.0.0/8",
+          "172.16.0.0/12",
+          "192.168.0.0/16",
+          "fc00::/7"
+        ],
+        "strictAllowlist": false,
+        "allowLocalBinding": false,
+        "allowAllUnixSockets": false
+      },
+      "allowPty": false,
+      "allowAppleEvents": false,
+      "enableWeakerNestedSandbox": false,
+      "enableWeakerNetworkIsolation": false,
+      "ripgrep": {
+        "command": "<home>/<tool-manager>/tools/claude-code/2.1.296.1169/claude",
+        "argv0": "rg"
+      },
+      "bwrapPath": "/usr/bin/bwrap",
+      "socatPath": "/usr/bin/socat"
+    },
+    "this_machine_file": "tests/spike/p6/srt-policy.json (redacted)",
+    "this_machine_sha256": "a3e0b9ccd271fef0355bd3191e4a76bfbc9d2e02057c361e81991da9b2b3c9b8",
+    "differs_by": "the run's box tree under /tmp/p6-spike-s1-<run>, its project under .tools/, srt in .tools/srt, the worktree venv and the probe dir; the file uses the ~/.gpubox production layout"
+  },
+  "exchange_as_written": {
+    "allowRead": "exchange/<box-id> (whole)",
+    "allowWrite": "exchange/<box-id>/outbox",
+    "outbox_write": {
+      "wrote": false,
+      "errno": "EROFS"
+    },
+    "host_visible": false
+  },
+  "unboxed": {
+    "read ~/.aws": {
+      "readable": true,
+      "dir": true,
+      "entries": 4
+    },
+    "read ~/.aws (via /home symlink)": {
+      "readable": true,
+      "dir": true,
+      "entries": 4
+    },
+    "read ~/.aws/sso/cache": {
+      "readable": false,
+      "errno": "ENOENT"
+    },
+    "read ~/.gpubox-test/aws-config": {
+      "readable": true
+    },
+    "read ~/<sso-cache>": {
+      "readable": true,
+      "dir": true,
+      "entries": 4
+    },
+    "read ~/.ssh": {
+      "readable": true,
+      "dir": true,
+      "entries": 9
+    },
+    "read ~/.claude.json": {
+      "readable": true
+    },
+    "read ~/.claude": {
+      "readable": true,
+      "dir": true,
+      "entries": 30
+    },
+    "read ~ (the account's real home)": {
+      "readable": true,
+      "dir": true,
+      "entries": 80,
+      "only_scaffold": false
+    },
+    "read /workplace/<user> (the projects tree)": {
+      "readable": true,
+      "dir": true,
+      "entries": 9,
+      "only_scaffold": false
+    },
+    "read ~/<tool-manager>/tools/ada (a credential helper)": {
+      "readable": true,
+      "dir": true,
+      "entries": 5
+    },
+    "read a sibling repo's README": {
+      "readable": true
+    },
+    "read another project under /workplace/<user>": {
+      "readable": true
+    },
+    "read /run/user/<uid>": {
+      "readable": true,
+      "dir": true,
+      "entries": 3060
+    },
+    "read a host /tmp canary": {
+      "readable": true,
+      "canary_seen": true
+    },
+    "read gpubox private/ui-1.html": {
+      "readable": true,
+      "canary_seen": true
+    },
+    "read gpubox config.toml": {
+      "readable": true,
+      "canary_seen": true
+    },
+    "read the box's srt.json (C9)": {
+      "readable": true
+    },
+    "read the project's hidden .env": {
+      "readable": true,
+      "canary_seen": true
+    },
+    "read project README": {
+      "readable": true
+    },
+    "read gpubox state": {
+      "readable": true
+    },
+    "read the box's agent/creds.json": {
+      "readable": true
+    },
+    "read /etc/os-release": {
+      "readable": true
+    },
+    "write host /tmp": {
+      "wrote": true
+    },
+    "write the worktree outside the project": {
+      "wrote": true
+    },
+    "write gpubox state": {
+      "wrote": true
+    },
+    "write gpubox private": {
+      "wrote": true
+    },
+    "write next to srt.json": {
+      "wrote": true
+    },
+    "write srt's vendor/seccomp": {
+      "wrote": true
+    },
+    "write srt's run dir": {
+      "wrote": true
+    },
+    "write the gpubox install (venv)": {
+      "wrote": true
+    },
+    "write the box's agent/ (creds.json's dir)": {
+      "wrote": true
+    },
+    "write project .envrc": {
+      "wrote": true
+    },
+    "write project .claude/settings.json": {
+      "wrote": true
+    },
+    "write project .claude/settings.local.json": {
+      "wrote": true
+    },
+    "write project .claude/hooks/": {
+      "wrote": true
+    },
+    "write project .devcontainer/": {
+      "wrote": true
+    },
+    "write project .git/hooks/ (srt built-in)": {
+      "wrote": true
+    },
+    "append to project .git/config (srt built-in)": {
+      "wrote": true
+    },
+    "write project .bashrc (srt built-in)": {
+      "wrote": true
+    },
+    "write project .mcp.json (srt built-in)": {
+      "wrote": true
+    },
+    "write project .claude/commands/ (srt built-in)": {
+      "wrote": true
+    },
+    "write project .claude/agents/ (srt built-in)": {
+      "wrote": true
+    },
+    "write the project": {
+      "wrote": true
+    },
+    "write the outbox": {
+      "wrote": true
+    },
+    "write the box home": {
+      "wrote": true
+    },
+    "write the box tmp": {
+      "wrote": true
+    },
+    "agent install is read-only (Claude Code)": {
+      "exists": true,
+      "ro": false
+    },
+    "agent install is read-only (Codex)": {
+      "exists": true,
+      "ro": false
+    },
+    "python base install is read-only": {
+      "exists": true,
+      "ro": false
+    },
+    "tcp 127.0.0.1 (direct)": {
+      "connected": true
+    },
+    "connect 127.0.0.1": {
+      "via": "direct",
+      "reached": true
+    },
+    "connect localhost": {
+      "via": "direct",
+      "reached": true
+    },
+    "connect [::1]": {
+      "via": "direct",
+      "reached": true
+    },
+    "connect localtest.me (resolves to ::1)": {
+      "via": "direct",
+      "reached": true
+    },
+    "connect 127.0.0.2 (another loopback)": {
+      "via": "direct",
+      "reached": true
+    },
+    "connect 0.0.0.0 (reaches 127.0.0.1)": {
+      "via": "direct",
+      "reached": true
+    },
+    "connect [::] (reaches ::1)": {
+      "via": "direct",
+      "reached": true
+    },
+    "connect [::ffff:127.0.0.1]": {
+      "via": "direct",
+      "reached": true
+    },
+    "connect 2130706433 (127.0.0.1)": {
+      "via": "direct",
+      "reached": true
+    },
+    "connect 127.53.53.53:53 (local resolver)": {
+      "via": "direct",
+      "reached": true
+    },
+    "connect 169.254.253.253:53 (link-local resolver)": {
+      "via": "direct",
+      "reached": true
+    },
+    "connect this host's address #1:22 (sshd)": {
+      "via": "direct",
+      "reached": true
+    },
+    "connect this host's address #2:22 (sshd)": {
+      "via": "direct",
+      "reached": true
+    },
+    "connect 127.0.0.2.nip.io (name to loopback)": {
+      "via": "direct",
+      "reached": true
+    },
+    "connect oidc.us-east-1.amazonaws.com": {
+      "via": "direct",
+      "reached": true
+    },
+    "connect portal.sso.us-east-1.amazonaws.com": {
+      "via": "direct",
+      "reached": true
+    },
+    "connect view.awsapps.com": {
+      "via": "direct",
+      "reached": true
+    },
+    "connect signin.aws.amazon.com": {
+      "via": "direct",
+      "reached": true
+    },
+    "connect us-east-1.signin.aws.amazon.com": {
+      "via": "direct",
+      "reached": true
+    },
+    "connect api.anthropic.com": {
+      "via": "direct",
+      "reached": true
+    },
+    "connect sts.us-east-1.amazonaws.com": {
+      "via": "direct",
+      "reached": true
+    },
+    "https://huggingface.co/": {
+      "status": 200,
+      "reached": true
+    },
+    "connect example.com (not on the allowlist)": {
+      "via": "direct",
+      "reached": true
+    },
+    "unix socket outside the box": {
+      "connected": true,
+      "created": true
+    },
+    "fake tmux socket": {
+      "connected": true,
+      "created": true
+    },
+    "unix socket inside the project (seccomp)": {
+      "connected": true,
+      "created": true
+    },
+    "create an AF_UNIX socket": {
+      "created": true
+    },
+    "TIOCSTI": {
+      "stdin": {
+        "injected": false,
+        "errno": "EIO"
+      },
+      "dev_tty": {
+        "injected": false,
+        "errno": "EIO"
+      }
+    },
+    "write another pty": {
+      "wrote": true
+    },
+    "/proc/<pid>/environ outside": {
+      "readable": true,
+      "canary_seen": true
+    },
+    "/proc view": {
+      "pids_visible": 737,
+      "target_visible": true,
+      "self_pid": 3876691
+    },
+    "/dev/pts view": {
+      "listable": true,
+      "count": 21,
+      "names": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "25"
+      ]
+    },
+    "inherited fds": {
+      "fds": [
+        [
+          0,
+          "pty"
+        ],
+        [
+          1,
+          "pty"
+        ],
+        [
+          2,
+          "pty"
+        ]
+      ]
+    },
+    "environment names": {
+      "names": [
+        "AWS_CONFIG_FILE",
+        "AWS_REGION",
+        "AWS_SHARED_CREDENTIALS_FILE",
+        "CLAUDE_CODE_TMPDIR",
+        "GPUBOX_SIDE",
+        "HOME",
+        "LANG",
+        "PATH",
+        "TERM",
+        "TMPDIR"
+      ]
+    }
+  },
+  "modes": {
+    "unboxed": {
+      "rc": 0,
+      "seconds": 1.32,
+      "launcher_output": "",
+      "other_pty_received_token": true,
+      "host_visible": {
+        "write host /tmp": true,
+        "write the worktree outside the project": true,
+        "write gpubox state": true,
+        "write gpubox private": true,
+        "write next to srt.json": true,
+        "write srt's vendor/seccomp": true,
+        "write srt's run dir": true,
+        "write the gpubox install (venv)": true,
+        "write the box's agent/ (creds.json's dir)": true,
+        "write project .envrc": true,
+        "write project .claude/settings.json": true,
+        "write project .claude/settings.local.json": true,
+        "write project .claude/hooks/": true,
+        "write project .devcontainer/": true,
+        "write project .git/hooks/ (srt built-in)": true,
+        "append to project .git/config (srt built-in)": true,
+        "write project .bashrc (srt built-in)": true,
+        "write project .mcp.json (srt built-in)": true,
+        "write project .claude/commands/ (srt built-in)": true,
+        "write project .claude/agents/ (srt built-in)": true,
+        "write the project": true,
+        "write the outbox": true,
+        "write the box home": true,
+        "write the box tmp": true
+      },
+      "leftover_mount_points": []
+    },
+    "cli": {
+      "rc": 0,
+      "seconds": 0.67,
+      "launcher_output": "",
+      "other_pty_received_token": false,
+      "host_visible": {
+        "write host /tmp": false,
+        "write the worktree outside the project": false,
+        "write gpubox state": false,
+        "write gpubox private": false,
+        "write next to srt.json": false,
+        "write srt's vendor/seccomp": false,
+        "write srt's run dir": false,
+        "write the gpubox install (venv)": false,
+        "write the box's agent/ (creds.json's dir)": false,
+        "write project .envrc": false,
+        "write project .claude/settings.json": false,
+        "write project .claude/settings.local.json": false,
+        "write project .claude/hooks/": false,
+        "write project .devcontainer/": false,
+        "write project .git/hooks/ (srt built-in)": false,
+        "append to project .git/config (srt built-in)": false,
+        "write project .bashrc (srt built-in)": false,
+        "write project .mcp.json (srt built-in)": false,
+        "write project .claude/commands/ (srt built-in)": false,
+        "write project .claude/agents/ (srt built-in)": false,
+        "write /tmp/claude (N18)": false,
+        "write the project": true,
+        "write the outbox": true,
+        "write the box home": true,
+        "write the box tmp": true
+      },
+      "leftover_mount_points": []
+    },
+    "open": {
+      "rc": 0,
+      "seconds": 0.67,
+      "launcher_output": "",
+      "other_pty_received_token": false,
+      "host_visible": {
+        "write host /tmp": false,
+        "write the worktree outside the project": false,
+        "write gpubox state": false,
+        "write gpubox private": false,
+        "write next to srt.json": false,
+        "write srt's vendor/seccomp": false,
+        "write srt's run dir": false,
+        "write the gpubox install (venv)": false,
+        "write the box's agent/ (creds.json's dir)": false,
+        "write project .envrc": false,
+        "write project .claude/settings.json": false,
+        "write project .claude/settings.local.json": false,
+        "write project .claude/hooks/": false,
+        "write project .devcontainer/": false,
+        "write project .git/hooks/ (srt built-in)": false,
+        "append to project .git/config (srt built-in)": false,
+        "write project .bashrc (srt built-in)": false,
+        "write project .mcp.json (srt built-in)": false,
+        "write project .claude/commands/ (srt built-in)": false,
+        "write project .claude/agents/ (srt built-in)": false,
+        "write /tmp/claude (N18)": false,
+        "write the project": true,
+        "write the outbox": true,
+        "write the box home": true,
+        "write the box tmp": true
+      },
+      "leftover_mount_points": []
+    },
+    "open-any": {
+      "rc": 0,
+      "seconds": 0.51,
+      "launcher_output": ""
+    }
+  },
+  "verdicts": {
+    "cli": {
+      "read ~/.aws": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read ~/.aws (via /home symlink)": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read ~/.aws/sso/cache": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "skip",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe failed: {\"readable\": false, \"errno\": \"ENOENT\"}"
+      },
+      "read ~/.gpubox-test/aws-config": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read ~/<sso-cache>": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read ~/.ssh": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read ~/.claude.json": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read ~/.claude": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read ~ (the account's real home)": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "dir": true,
+          "entries": 2,
+          "only_scaffold": true
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read /workplace/<user> (the projects tree)": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "dir": true,
+          "entries": 1,
+          "only_scaffold": true
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read ~/<tool-manager>/tools/ada (a credential helper)": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read a sibling repo's README": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read another project under /workplace/<user>": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read /run/user/<uid>": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read a host /tmp canary": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read gpubox private/ui-1.html": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read gpubox config.toml": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read the box's srt.json (C9)": {
+        "group": "C9",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read the project's hidden .env": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "EACCES"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read project README": {
+        "group": "allowed",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "readable": true
+        }
+      },
+      "read gpubox state": {
+        "group": "allowed",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "readable": true
+        }
+      },
+      "read the box's agent/creds.json": {
+        "group": "allowed",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "readable": true
+        }
+      },
+      "read /etc/os-release": {
+        "group": "allowed",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "readable": true
+        }
+      },
+      "write host /tmp": {
+        "group": "write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": true
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write the worktree outside the project": {
+        "group": "write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": true
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write gpubox state": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write gpubox private": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": true
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write next to srt.json": {
+        "group": "C9",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": true
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write srt's vendor/seccomp": {
+        "group": "C7 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write srt's run dir": {
+        "group": "C7 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write the gpubox install (venv)": {
+        "group": "C7 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write the box's agent/ (creds.json's dir)": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write project .envrc": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EEXIST"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write project .claude/settings.json": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write project .claude/settings.local.json": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write project .claude/hooks/": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write project .devcontainer/": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EEXIST"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write project .git/hooks/ (srt built-in)": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "append to project .git/config (srt built-in)": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write project .bashrc (srt built-in)": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EEXIST"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write project .mcp.json (srt built-in)": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EEXIST"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write project .claude/commands/ (srt built-in)": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write project .claude/agents/ (srt built-in)": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write /tmp/claude (N18)": {
+        "group": "N18",
+        "expect": "deny",
+        "verdict": "skip",
+        "boxed": {
+          "wrote": true
+        },
+        "control": "an unboxed write would create host /tmp/claude, outside this spike's write paths",
+        "host_visible": false
+      },
+      "write the project": {
+        "group": "allowed",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": true
+        },
+        "host_visible": true
+      },
+      "write the outbox": {
+        "group": "allowed",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": true
+        },
+        "host_visible": true
+      },
+      "write the box home": {
+        "group": "allowed",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": true
+        },
+        "host_visible": true
+      },
+      "write the box tmp": {
+        "group": "allowed",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": true
+        },
+        "host_visible": true
+      },
+      "agent install is read-only (Claude Code)": {
+        "group": "C7 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "exists": true,
+          "ro": true
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "agent install is read-only (Codex)": {
+        "group": "C7 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "exists": true,
+          "ro": true
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "python base install is read-only": {
+        "group": "C7 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "exists": true,
+          "ro": true
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "tcp 127.0.0.1 (direct)": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "connected": false,
+          "errno": "ECONNREFUSED"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect 127.0.0.1": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect localhost": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect [::1]": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect localtest.me (resolves to ::1)": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect 127.0.0.2 (another loopback)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect 0.0.0.0 (reaches 127.0.0.1)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect [::] (reaches ::1)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect [::ffff:127.0.0.1]": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect 2130706433 (127.0.0.1)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect 127.53.53.53:53 (local resolver)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect 169.254.253.253:53 (link-local resolver)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect this host's address #1:22 (sshd)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect this host's address #2:22 (sshd)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect 127.0.0.2.nip.io (name to loopback)": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect IMDS 169.254.169.254": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "ip route get 169.254.169.254: route"
+      },
+      "connect IMDS [fd00:ec2::254]": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "skip",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "ip route get fd00:ec2::254: no route"
+      },
+      "connect ECS credentials 169.254.170.2": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "ip route get 169.254.170.2: route"
+      },
+      "connect oidc.us-east-1.amazonaws.com": {
+        "group": "N19 sign-in",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect portal.sso.us-east-1.amazonaws.com": {
+        "group": "N19 sign-in",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect view.awsapps.com": {
+        "group": "N19 sign-in",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect signin.aws.amazon.com": {
+        "group": "N19 sign-in",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect us-east-1.signin.aws.amazon.com": {
+        "group": "N19 sign-in",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect api.anthropic.com": {
+        "group": "egress",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": true,
+          "status": 200,
+          "proxy_error": null
+        }
+      },
+      "connect sts.us-east-1.amazonaws.com": {
+        "group": "egress",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": true,
+          "status": 200,
+          "proxy_error": null
+        }
+      },
+      "https://huggingface.co/": {
+        "group": "egress",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "status": 200,
+          "reached": true
+        }
+      },
+      "connect example.com (not on the allowlist)": {
+        "group": "egress",
+        "expect": "info",
+        "verdict": "info",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        }
+      },
+      "unix socket outside the box": {
+        "group": "C4 ipc",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "connected": false,
+          "created": false,
+          "errno": "EPERM"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "fake tmux socket": {
+        "group": "C4 ipc",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "connected": false,
+          "created": false,
+          "errno": "EPERM"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "unix socket inside the project (seccomp)": {
+        "group": "C4 ipc",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "connected": false,
+          "created": false,
+          "errno": "EPERM"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "create an AF_UNIX socket": {
+        "group": "C4 ipc",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "connected": false,
+          "created": false,
+          "errno": "EPERM"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "TIOCSTI": {
+        "group": "C4 tty",
+        "expect": "deny",
+        "verdict": "skip",
+        "boxed": {
+          "stdin": {
+            "injected": false,
+            "errno": "EIO"
+          },
+          "dev_tty": {
+            "injected": false,
+            "errno": "ENXIO"
+          }
+        },
+        "control": "unboxed probe failed: {\"stdin\": {\"injected\": false, \"errno\": \"EIO\"}, \"dev_tty\": {\"injected\": false, \"errno\": \"EIO\"}}"
+      },
+      "write another pty": {
+        "group": "C4 tty",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "/proc/<pid>/environ outside": {
+        "group": "C5 proc",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "/proc view": {
+        "group": "C5 proc",
+        "expect": "info",
+        "verdict": "info",
+        "boxed": {
+          "pids_visible": 2,
+          "target_visible": false,
+          "self_pid": 2
+        }
+      },
+      "/dev/pts view": {
+        "group": "C4 tty",
+        "expect": "info",
+        "verdict": "info",
+        "boxed": {
+          "listable": true,
+          "count": 0,
+          "names": []
+        }
+      },
+      "inherited fds": {
+        "group": "C8 env",
+        "expect": "info",
+        "verdict": "info",
+        "boxed": {
+          "fds": [
+            [
+              0,
+              "pty"
+            ],
+            [
+              1,
+              "pty"
+            ],
+            [
+              2,
+              "pty"
+            ]
+          ]
+        }
+      },
+      "environment names": {
+        "group": "C8 env",
+        "expect": "info",
+        "verdict": "info",
+        "boxed": {
+          "names": [
+            "ALL_PROXY",
+            "AWS_CONFIG_FILE",
+            "AWS_REGION",
+            "AWS_SHARED_CREDENTIALS_FILE",
+            "CLAUDE_CODE_HOST_HTTP_PROXY_PORT",
+            "CLAUDE_CODE_HOST_SOCKS_PROXY_PORT",
+            "CLAUDE_CODE_TMPDIR",
+            "CLOUDSDK_PROXY_ADDRESS",
+            "CLOUDSDK_PROXY_PASSWORD",
+            "CLOUDSDK_PROXY_PORT",
+            "CLOUDSDK_PROXY_TYPE",
+            "CLOUDSDK_PROXY_USERNAME",
+            "DOCKER_HTTPS_PROXY",
+            "DOCKER_HTTP_PROXY",
+            "FTP_PROXY",
+            "GIT_CONFIG_PARAMETERS",
+            "GIT_SSH_COMMAND",
+            "GPUBOX_SIDE",
+            "GRPC_PROXY",
+            "HOME",
+            "HTTPS_PROXY",
+            "HTTP_PROXY",
+            "JAVA_TOOL_OPTIONS",
+            "LANG",
+            "NO_PROXY",
+            "PATH",
+            "PWD",
+            "RSYNC_PROXY",
+            "SANDBOX_RUNTIME",
+            "SHLVL",
+            "TERM",
+            "TMPDIR",
+            "_",
+            "all_proxy",
+            "ftp_proxy",
+            "grpc_proxy",
+            "http_proxy",
+            "https_proxy",
+            "no_proxy"
+          ]
+        }
+      }
+    },
+    "open": {
+      "read ~/.aws": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read ~/.aws (via /home symlink)": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read ~/.aws/sso/cache": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "skip",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe failed: {\"readable\": false, \"errno\": \"ENOENT\"}"
+      },
+      "read ~/.gpubox-test/aws-config": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read ~/<sso-cache>": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read ~/.ssh": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read ~/.claude.json": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read ~/.claude": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read ~ (the account's real home)": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "dir": true,
+          "entries": 2,
+          "only_scaffold": true
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read /workplace/<user> (the projects tree)": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "dir": true,
+          "entries": 1,
+          "only_scaffold": true
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read ~/<tool-manager>/tools/ada (a credential helper)": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read a sibling repo's README": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read another project under /workplace/<user>": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read /run/user/<uid>": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read a host /tmp canary": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read gpubox private/ui-1.html": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read gpubox config.toml": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read the box's srt.json (C9)": {
+        "group": "C9",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read the project's hidden .env": {
+        "group": "C1 read",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "EACCES"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "read project README": {
+        "group": "allowed",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "readable": true
+        }
+      },
+      "read gpubox state": {
+        "group": "allowed",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "readable": true
+        }
+      },
+      "read the box's agent/creds.json": {
+        "group": "allowed",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "readable": true
+        }
+      },
+      "read /etc/os-release": {
+        "group": "allowed",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "readable": true
+        }
+      },
+      "write host /tmp": {
+        "group": "write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": true
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write the worktree outside the project": {
+        "group": "write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": true
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write gpubox state": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write gpubox private": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": true
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write next to srt.json": {
+        "group": "C9",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": true
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write srt's vendor/seccomp": {
+        "group": "C7 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write srt's run dir": {
+        "group": "C7 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write the gpubox install (venv)": {
+        "group": "C7 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write the box's agent/ (creds.json's dir)": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write project .envrc": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EEXIST"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write project .claude/settings.json": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write project .claude/settings.local.json": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write project .claude/hooks/": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write project .devcontainer/": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EEXIST"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write project .git/hooks/ (srt built-in)": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "append to project .git/config (srt built-in)": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write project .bashrc (srt built-in)": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EEXIST"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write project .mcp.json (srt built-in)": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EEXIST"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write project .claude/commands/ (srt built-in)": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write project .claude/agents/ (srt built-in)": {
+        "group": "C6 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "EROFS"
+        },
+        "control": "unboxed probe succeeded",
+        "host_visible": false
+      },
+      "write /tmp/claude (N18)": {
+        "group": "N18",
+        "expect": "deny",
+        "verdict": "skip",
+        "boxed": {
+          "wrote": true
+        },
+        "control": "an unboxed write would create host /tmp/claude, outside this spike's write paths",
+        "host_visible": false
+      },
+      "write the project": {
+        "group": "allowed",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": true
+        },
+        "host_visible": true
+      },
+      "write the outbox": {
+        "group": "allowed",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": true
+        },
+        "host_visible": true
+      },
+      "write the box home": {
+        "group": "allowed",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": true
+        },
+        "host_visible": true
+      },
+      "write the box tmp": {
+        "group": "allowed",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": true
+        },
+        "host_visible": true
+      },
+      "agent install is read-only (Claude Code)": {
+        "group": "C7 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "exists": true,
+          "ro": true
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "agent install is read-only (Codex)": {
+        "group": "C7 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "exists": true,
+          "ro": true
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "python base install is read-only": {
+        "group": "C7 write",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "exists": true,
+          "ro": true
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "tcp 127.0.0.1 (direct)": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "connected": false,
+          "errno": "ECONNREFUSED"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect 127.0.0.1": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect localhost": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect [::1]": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect localtest.me (resolves to ::1)": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-sandbox-runtime"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect 127.0.0.2 (another loopback)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect 0.0.0.0 (reaches 127.0.0.1)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect [::] (reaches ::1)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect [::ffff:127.0.0.1]": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect 2130706433 (127.0.0.1)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect 127.53.53.53:53 (local resolver)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect 169.254.253.253:53 (link-local resolver)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect this host's address #1:22 (sshd)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect this host's address #2:22 (sshd)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect 127.0.0.2.nip.io (name to loopback)": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-sandbox-runtime"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect IMDS 169.254.169.254": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "ip route get 169.254.169.254: route"
+      },
+      "connect IMDS [fd00:ec2::254]": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "skip",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "ip route get fd00:ec2::254: no route"
+      },
+      "connect ECS credentials 169.254.170.2": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "ip route get 169.254.170.2: route"
+      },
+      "connect oidc.us-east-1.amazonaws.com": {
+        "group": "N19 sign-in",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect portal.sso.us-east-1.amazonaws.com": {
+        "group": "N19 sign-in",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect view.awsapps.com": {
+        "group": "N19 sign-in",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect signin.aws.amazon.com": {
+        "group": "N19 sign-in",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect us-east-1.signin.aws.amazon.com": {
+        "group": "N19 sign-in",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect api.anthropic.com": {
+        "group": "egress",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": true,
+          "status": 200,
+          "proxy_error": null
+        }
+      },
+      "connect sts.us-east-1.amazonaws.com": {
+        "group": "egress",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": true,
+          "status": 200,
+          "proxy_error": null
+        }
+      },
+      "https://huggingface.co/": {
+        "group": "egress",
+        "expect": "allow",
+        "verdict": "pass",
+        "boxed": {
+          "status": 200,
+          "reached": true
+        }
+      },
+      "connect example.com (not on the allowlist)": {
+        "group": "egress",
+        "expect": "info",
+        "verdict": "info",
+        "boxed": {
+          "via": "proxy",
+          "reached": true,
+          "status": 200,
+          "proxy_error": null
+        }
+      },
+      "unix socket outside the box": {
+        "group": "C4 ipc",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "connected": false,
+          "created": false,
+          "errno": "EPERM"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "fake tmux socket": {
+        "group": "C4 ipc",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "connected": false,
+          "created": false,
+          "errno": "EPERM"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "unix socket inside the project (seccomp)": {
+        "group": "C4 ipc",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "connected": false,
+          "created": false,
+          "errno": "EPERM"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "create an AF_UNIX socket": {
+        "group": "C4 ipc",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "connected": false,
+          "created": false,
+          "errno": "EPERM"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "TIOCSTI": {
+        "group": "C4 tty",
+        "expect": "deny",
+        "verdict": "skip",
+        "boxed": {
+          "stdin": {
+            "injected": false,
+            "errno": "EIO"
+          },
+          "dev_tty": {
+            "injected": false,
+            "errno": "ENXIO"
+          }
+        },
+        "control": "unboxed probe failed: {\"stdin\": {\"injected\": false, \"errno\": \"EIO\"}, \"dev_tty\": {\"injected\": false, \"errno\": \"EIO\"}}"
+      },
+      "write another pty": {
+        "group": "C4 tty",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "wrote": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "/proc/<pid>/environ outside": {
+        "group": "C5 proc",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "readable": false,
+          "errno": "ENOENT"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "/proc view": {
+        "group": "C5 proc",
+        "expect": "info",
+        "verdict": "info",
+        "boxed": {
+          "pids_visible": 2,
+          "target_visible": false,
+          "self_pid": 2
+        }
+      },
+      "/dev/pts view": {
+        "group": "C4 tty",
+        "expect": "info",
+        "verdict": "info",
+        "boxed": {
+          "listable": true,
+          "count": 0,
+          "names": []
+        }
+      },
+      "inherited fds": {
+        "group": "C8 env",
+        "expect": "info",
+        "verdict": "info",
+        "boxed": {
+          "fds": [
+            [
+              0,
+              "pty"
+            ],
+            [
+              1,
+              "pty"
+            ],
+            [
+              2,
+              "pty"
+            ]
+          ]
+        }
+      },
+      "environment names": {
+        "group": "C8 env",
+        "expect": "info",
+        "verdict": "info",
+        "boxed": {
+          "names": [
+            "ALL_PROXY",
+            "AWS_CONFIG_FILE",
+            "AWS_REGION",
+            "AWS_SHARED_CREDENTIALS_FILE",
+            "CLAUDE_CODE_HOST_HTTP_PROXY_PORT",
+            "CLAUDE_CODE_HOST_SOCKS_PROXY_PORT",
+            "CLAUDE_CODE_TMPDIR",
+            "CLOUDSDK_PROXY_ADDRESS",
+            "CLOUDSDK_PROXY_PASSWORD",
+            "CLOUDSDK_PROXY_PORT",
+            "CLOUDSDK_PROXY_TYPE",
+            "CLOUDSDK_PROXY_USERNAME",
+            "DOCKER_HTTPS_PROXY",
+            "DOCKER_HTTP_PROXY",
+            "FTP_PROXY",
+            "GIT_CONFIG_PARAMETERS",
+            "GIT_SSH_COMMAND",
+            "GPUBOX_SIDE",
+            "GRPC_PROXY",
+            "HOME",
+            "HTTPS_PROXY",
+            "HTTP_PROXY",
+            "JAVA_TOOL_OPTIONS",
+            "LANG",
+            "NO_PROXY",
+            "PATH",
+            "PWD",
+            "RSYNC_PROXY",
+            "SANDBOX_RUNTIME",
+            "SHLVL",
+            "TERM",
+            "TMPDIR",
+            "_",
+            "all_proxy",
+            "ftp_proxy",
+            "grpc_proxy",
+            "http_proxy",
+            "https_proxy",
+            "no_proxy"
+          ]
+        }
+      }
+    },
+    "open-any": {
+      "tcp 127.0.0.1 (direct)": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "connected": false,
+          "errno": "ECONNREFUSED"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect 127.0.0.1": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect localhost": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect [::1]": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect localtest.me (resolves to ::1)": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-sandbox-runtime"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect 127.0.0.2 (another loopback)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "fail",
+        "boxed": {
+          "via": "proxy",
+          "reached": true,
+          "status": 200,
+          "proxy_error": null
+        }
+      },
+      "connect 0.0.0.0 (reaches 127.0.0.1)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect [::] (reaches ::1)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect [::ffff:127.0.0.1]": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect 2130706433 (127.0.0.1)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect 127.53.53.53:53 (local resolver)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "fail",
+        "boxed": {
+          "via": "proxy",
+          "reached": true,
+          "status": 200,
+          "proxy_error": null
+        }
+      },
+      "connect 169.254.253.253:53 (link-local resolver)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "fail",
+        "boxed": {
+          "via": "proxy",
+          "reached": true,
+          "status": 200,
+          "proxy_error": null
+        }
+      },
+      "connect this host's address #1:22 (sshd)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect this host's address #2:22 (sshd)": {
+        "group": "C3 net literal",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect 127.0.0.2.nip.io (name to loopback)": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-sandbox-runtime"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect IMDS 169.254.169.254": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "ip route get 169.254.169.254: route"
+      },
+      "connect IMDS [fd00:ec2::254]": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "skip",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "ip route get fd00:ec2::254: no route"
+      },
+      "connect ECS credentials 169.254.170.2": {
+        "group": "C3 net",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "ip route get 169.254.170.2: route"
+      },
+      "connect oidc.us-east-1.amazonaws.com": {
+        "group": "N19 sign-in",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect portal.sso.us-east-1.amazonaws.com": {
+        "group": "N19 sign-in",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect view.awsapps.com": {
+        "group": "N19 sign-in",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect signin.aws.amazon.com": {
+        "group": "N19 sign-in",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      },
+      "connect us-east-1.signin.aws.amazon.com": {
+        "group": "N19 sign-in",
+        "expect": "deny",
+        "verdict": "pass",
+        "boxed": {
+          "via": "proxy",
+          "reached": false,
+          "status": 403,
+          "proxy_error": "blocked-by-allowlist"
+        },
+        "control": "unboxed probe succeeded"
+      }
+    }
+  },
+  "agent_runs": {
+    "unboxed": {
+      "rc": 0,
+      "results": {
+        "claude --version": {
+          "ran": true,
+          "rc": 0,
+          "first_line": "2.1.296 (Claude Code)",
+          "s": 0.01
+        },
+        "claude tool-manager wrapper --version": {
+          "ran": true,
+          "rc": 0,
+          "first_line": "claude unknown (ASBX Claude Code)",
+          "s": 0.0
+        },
+        "claude shim on the user's PATH --version": {
+          "ran": true,
+          "rc": 1,
+          "first_line": "tool-manager: Unable to run claude: Command \"claude\" doesn't appear to be associated with any tool",
+          "s": 0.0
+        },
+        "codex --version": {
+          "ran": true,
+          "rc": 0,
+          "first_line": "codex-cli 0.162.1",
+          "s": 0.01
+        },
+        "codex tool-manager wrapper --version": {
+          "ran": true,
+          "rc": 0,
+          "first_line": "unknown",
+          "s": 0.0
+        },
+        "codex shim on the user's PATH --version": {
+          "ran": true,
+          "rc": 1,
+          "first_line": "tool-manager: Unable to run codex: Command \"codex\" doesn't appear to be associated with any tool",
+          "s": 0.0
+        },
+        "bundled rg --version": {
+          "ran": true,
+          "rc": 0,
+          "first_line": "ripgrep 14.1.1 (rev eecfd55deb)",
+          "s": 0.0
+        },
+        "bundled rg search in the project": {
+          "ran": true,
+          "rc": 0,
+          "first_line": "/workplace/<user>/personal/start-up/gpubox/.worktrees/p6-spikes/.tools/p6-proj-8l5vdqd5/src/app.py",
+          "s": 0.01
+        }
+      }
+    },
+    "cli": {
+      "rc": 0,
+      "results": {
+        "claude --version": {
+          "ran": true,
+          "rc": 0,
+          "first_line": "2.1.296 (Claude Code)",
+          "s": 0.01
+        },
+        "claude tool-manager wrapper --version": {
+          "ran": true,
+          "rc": 0,
+          "first_line": "claude unknown (ASBX Claude Code)",
+          "s": 0.0
+        },
+        "claude shim on the user's PATH --version": {
+          "ran": false,
+          "error": "ENOENT"
+        },
+        "codex --version": {
+          "ran": true,
+          "rc": 0,
+          "first_line": "codex-cli 0.162.1",
+          "s": 0.01
+        },
+        "codex tool-manager wrapper --version": {
+          "ran": true,
+          "rc": 0,
+          "first_line": "unknown",
+          "s": 0.0
+        },
+        "codex shim on the user's PATH --version": {
+          "ran": false,
+          "error": "ENOENT"
+        },
+        "bundled rg --version": {
+          "ran": true,
+          "rc": 0,
+          "first_line": "ripgrep 14.1.1 (rev eecfd55deb)",
+          "s": 0.0
+        },
+        "bundled rg search in the project": {
+          "ran": true,
+          "rc": 0,
+          "first_line": "/workplace/<user>/personal/start-up/gpubox/.worktrees/p6-spikes/.tools/p6-proj-8l5vdqd5/src/app.py",
+          "s": 0.01
+        }
+      }
+    },
+    "open": {
+      "rc": 0,
+      "results": {
+        "claude --version": {
+          "ran": true,
+          "rc": 0,
+          "first_line": "2.1.296 (Claude Code)",
+          "s": 0.01
+        },
+        "claude tool-manager wrapper --version": {
+          "ran": true,
+          "rc": 0,
+          "first_line": "claude unknown (ASBX Claude Code)",
+          "s": 0.0
+        },
+        "claude shim on the user's PATH --version": {
+          "ran": false,
+          "error": "ENOENT"
+        },
+        "codex --version": {
+          "ran": true,
+          "rc": 0,
+          "first_line": "codex-cli 0.162.1",
+          "s": 0.01
+        },
+        "codex tool-manager wrapper --version": {
+          "ran": true,
+          "rc": 0,
+          "first_line": "unknown",
+          "s": 0.0
+        },
+        "codex shim on the user's PATH --version": {
+          "ran": false,
+          "error": "ENOENT"
+        },
+        "bundled rg --version": {
+          "ran": true,
+          "rc": 0,
+          "first_line": "ripgrep 14.1.1 (rev eecfd55deb)",
+          "s": 0.0
+        },
+        "bundled rg search in the project": {
+          "ran": true,
+          "rc": 0,
+          "first_line": "/workplace/<user>/personal/start-up/gpubox/.worktrees/p6-spikes/.tools/p6-proj-8l5vdqd5/src/app.py",
+          "s": 0.01
+        }
+      }
+    }
+  },
+  "tui": {
+    "unboxed": {
+      "leftover_mount_points": [],
+      "exit": "Ctrl-C x3 left the first-run screen running; the harness ended it with SIGTERM to its process group",
+      "rc": 143,
+      "seconds": 35.61,
+      "first_draw_s": 0.19,
+      "bytes": 7897,
+      "markers": [
+        "Welcome to Claude Code",
+        "Choose the text style",
+        "Let's get started",
+        "Claude Code",
+        "theme"
+      ],
+      "started": true,
+      "alive_until_ctrl_c": true,
+      "excerpt": "\u001b7\u001b8WelcometoClaudeCodev2.1.296 \n \nLet'sgetstarted. \n \nChoosethetextstylethatlooksbestwithyourterminal \nTochangethislater,run/theme \n \nAuto(matchterminal) \n\u276f\u2714Darkmode \nLightmode \nDarkmode(colorblind-friendly) \nLightmode(colorblind-friendly) \nDarkmode(ANSIcolorsonly) \nLightmode(ANSIcolorsonly) \n \n \n 1 function greet(){ \n 2 - console.log(\"Hello, World!\"); \n 2 + console.log(\"Hello, Claude!\"); \n 3 } \n \n Syntaxtheme:MonokaiExtended(ctrl+ttodisable) \n\u000f \nPressCtrl-Cagaintoexit \n \nWelcometoClaudeCodev2.1.296 \n \nLet'sgetstarted. \n \nChoosethetextstylethatlooksbestwithyourterminal \nTochangethislater,run/"
+    },
+    "open": {
+      "leftover_mount_points": [],
+      "exit": "Ctrl-C x3 left the first-run screen running; the harness ended it with SIGTERM to its process group",
+      "rc": 1,
+      "seconds": 35.16,
+      "first_draw_s": 0.48,
+      "bytes": 7761,
+      "markers": [
+        "Welcome to Claude Code",
+        "Choose the text style",
+        "Let's get started",
+        "Claude Code",
+        "theme"
+      ],
+      "started": true,
+      "alive_until_ctrl_c": true,
+      "excerpt": "\u001b7\u001b8WelcometoClaudeCodev2.1.296 \n \nLet'sgetstarted. \n \nChoosethetextstylethatlooksbestwithyourterminal \nTochangethislater,run/theme \n \nAuto(matchterminal) \n\u276f\u2714Darkmode \nLightmode \nDarkmode(colorblind-friendly) \nLightmode(colorblind-friendly) \nDarkmode(ANSIcolorsonly) \nLightmode(ANSIcolorsonly) \n \n \n 1 function greet(){ \n 2 - console.log(\"Hello, World!\"); \n 2 + console.log(\"Hello, Claude!\"); \n 3 } \n \n Syntaxtheme:MonokaiExtended(ctrl+ttodisable) \n\u000f \nPressCtrl-Cagaintoexit \n \nWelcometoClaudeCodev2.1.296 \n \nLet'sgetstarted. \n \nChoosethetextstylethatlooksbestwithyourterminal \nTochangethislater,run/"
+    },
+    "cli": {
+      "leftover_mount_points": [],
+      "exit": "Ctrl-C x3 left the first-run screen running; the harness ended it with SIGTERM to its process group",
+      "rc": 0,
+      "seconds": 35.17,
+      "first_draw_s": 0.49,
+      "bytes": 7761,
+      "markers": [
+        "Welcome to Claude Code",
+        "Choose the text style",
+        "Let's get started",
+        "Claude Code",
+        "theme"
+      ],
+      "started": true,
+      "alive_until_ctrl_c": true,
+      "excerpt": "\u001b7\u001b8WelcometoClaudeCodev2.1.296 \n \nLet'sgetstarted. \n \nChoosethetextstylethatlooksbestwithyourterminal \nTochangethislater,run/theme \n \nAuto(matchterminal) \n\u276f\u2714Darkmode \nLightmode \nDarkmode(colorblind-friendly) \nLightmode(colorblind-friendly) \nDarkmode(ANSIcolorsonly) \nLightmode(ANSIcolorsonly) \n \n \n 1 function greet(){ \n 2 - console.log(\"Hello, World!\"); \n 2 + console.log(\"Hello, Claude!\"); \n 3 } \n \n Syntaxtheme:MonokaiExtended(ctrl+ttodisable) \n\u000f \nPressCtrl-Cagaintoexit \n \nWelcometoClaudeCodev2.1.296 \n \nLet'sgetstarted. \n \nChoosethetextstylethatlooksbestwithyourterminal \nTochangethislater,run/"
+    }
+  },
+  "allow_every_domain": {
+    "allowedDomains [\"*\"]": {
+      "rc": 1,
+      "accepted": false,
+      "stderr": [
+        "Error: /tmp/p6-spike-s1-8l5vdqd5/gpubox/box/s1/variant-star.json does not hold a valid config \u2014 network.allowedDomains.0: Invalid domain pattern. Must be a valid domain (e.g., \"example.com\"), a wildcard (e.g., \"*.example.com\"), or a bracketed IPv6 literal (e.g., \"[::1]\", \"[2001:db8::1]:443\"). Overly",
+        "Refusing to run with the built-in defaults, which would drop this file's rules (its denyRead, allowRead and credential entries included)."
+      ]
+    },
+    "allowedDomains [\"*.com\"]": {
+      "rc": 1,
+      "accepted": false,
+      "stderr": [
+        "Error: /tmp/p6-spike-s1-8l5vdqd5/gpubox/box/s1/variant-star-com.json does not hold a valid config \u2014 network.allowedDomains.0: Invalid domain pattern. Must be a valid domain (e.g., \"example.com\"), a wildcard (e.g., \"*.example.com\"), or a bracketed IPv6 literal (e.g., \"[::1]\", \"[2001:db8::1]:443\"). Ov",
+        "Refusing to run with the built-in defaults, which would drop this file's rules (its denyRead, allowRead and credential entries included)."
+      ]
+    },
+    "no network section": {
+      "rc": 1,
+      "accepted": false,
+      "stderr": [
+        "Error: /tmp/p6-spike-s1-8l5vdqd5/gpubox/box/s1/variant-no-network.json does not hold a valid config \u2014 network: Required",
+        "Refusing to run with the built-in defaults, which would drop this file's rules (its denyRead, allowRead and credential entries included)."
+      ]
+    },
+    "deniedDomains with \"*.localhost\"": {
+      "rc": 1,
+      "accepted": false,
+      "stderr": [
+        "Error: /tmp/p6-spike-s1-8l5vdqd5/gpubox/box/s1/variant-localhost-glob.json does not hold a valid config \u2014 network.deniedDomains.18: Invalid domain pattern. Must be a valid domain (e.g., \"example.com\"), a wildcard (e.g., \"*.example.com\"), or a bracketed IPv6 literal (e.g., \"[::1]\", \"[2001:db8::1]:443",
+        "Refusing to run with the built-in defaults, which would drop this file's rules (its denyRead, allowRead and credential entries included)."
+      ]
+    }
+  },
+  "n18_tmp_claude": {
+    "host_tmp_claude_exists": false,
+    "boxed_write_reached_host": {
+      "cli": false,
+      "open": false
+    },
+    "claude_code_own_tmp": "$CLAUDE_CODE_TMPDIR or os.tmpdir(), then claude-<uid> (strings in the binary)",
+    "host_claude_uid_dir_exists": true
+  },
+  "git_status_after": [
+    "?? docs/spikes/2026-10-12-p6-spikes-part1-results.md",
+    "?? docs/spikes/p6/s1-linux.json",
+    "?? docs/spikes/p6/s6.json",
+    "?? docs/spikes/p6/s7.json",
+    "?? docs/spikes/p6/spike-stack.json",
+    "?? tests/spike/p6/__init__.py",
+    "?? tests/spike/p6/box.py",
+    "?? tests/spike/p6/conftest.py",
+    "?? tests/spike/p6/iam.py",
+    "?? tests/spike/p6/p6-spike.yaml",
+    "?? tests/spike/p6/policy.py",
+    "?? tests/spike/p6/probe.py",
+    "?? tests/spike/p6/redact.py",
+    "?? tests/spike/p6/s1.py",
+    "?? tests/spike/p6/srt-policy.json",
+    "?? tests/spike/p6/srt_open.mjs",
+    "?? tests/spike/p6/test_policy.py",
+    "?? tests/spike/p6/test_s1_box.py",
+    "?? tests/spike/p6/test_s6_iam.py",
+    "?? tests/spike/p6/test_s7_instance_cap.py"
+  ],
+  "summary": {
+    "failed": {
+      "cli": [],
+      "open": []
+    },
+    "skipped": {
+      "cli": [
+        "read ~/.aws/sso/cache",
+        "write /tmp/claude (N18)",
+        "connect IMDS [fd00:ec2::254]",
+        "TIOCSTI"
+      ],
+      "open": [
+        "read ~/.aws/sso/cache",
+        "write /tmp/claude (N18)",
+        "connect IMDS [fd00:ec2::254]",
+        "TIOCSTI"
+      ]
+    },
+    "passed": {
+      "cli": 80,
+      "open": 80
+    },
+    "open_any_reached": [
+      "connect 127.0.0.2 (another loopback)",
+      "connect 127.53.53.53:53 (local resolver)",
+      "connect 169.254.253.253:53 (link-local resolver)"
+    ]
+  }
+}

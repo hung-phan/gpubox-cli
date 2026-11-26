@@ -1,0 +1,4 @@
+applications:
+  - name: sd15
+    route_prefix: /
+    import_path: deployment:app

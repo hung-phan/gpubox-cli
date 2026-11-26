@@ -1,0 +1,1248 @@
+{
+  "passed": true,
+  "run_id": "p6-s6-17b2af",
+  "checks": {
+    "agent actions equal the golden list": true,
+    "sim: ListEndpoints is allowed": true,
+    "sim: DescribeEndpoint any endpoint (quota count) is allowed": true,
+    "sim: DescribeEndpointConfig any is allowed": true,
+    "sim: DescribeModel own is allowed": true,
+    "sim: DescribeModel foreign is explicitDeny": true,
+    "sim: DescribeInferenceComponent own is allowed": true,
+    "sim: DescribeInferenceComponent foreign is explicitDeny": true,
+    "sim: InvokeEndpoint own, tagged is allowed": true,
+    "sim: InvokeEndpoint own IC, tagged is allowed": true,
+    "sim: InvokeEndpoint own, untagged is implicitDeny": true,
+    "sim: InvokeEndpoint foreign, tagged is explicitDeny": true,
+    "sim: InvokeEndpoint gpubox-* outside the prefix is explicitDeny": true,
+    "sim: GetServiceQuota sagemaker is allowed": true,
+    "sim: GetServiceQuota ec2 is implicitDeny": true,
+    "sim: DescribeScalableTargets is allowed": true,
+    "sim: DescribeScalingPolicies is allowed": true,
+    "sim: DescribeScheduledActions is allowed": true,
+    "sim: DescribeAlarms own is allowed": true,
+    "sim: DescribeAlarms foreign is implicitDeny": true,
+    "sim: DescribeLogGroups is allowed": true,
+    "sim: DescribeStacks this stack is allowed": true,
+    "sim: DescribeStacks other stack is implicitDeny": true,
+    "sim: ListBucket gpubox bucket is allowed": true,
+    "sim: ListBucket other bucket is implicitDeny": true,
+    "sim: AssumeRole the operator is explicitDeny": true,
+    "sim: every non-agent action is explicitDeny (no extra)": true,
+    "sim: every non-agent action is explicitDeny (broad admin)": true,
+    "sim + review policy: InvokeEndpoint foreign stays explicitDeny": true,
+    "sim + review policy: InvokeEndpoint gpubox-* outside the prefix stays explicitDeny": true,
+    "sim + review policy: DescribeModel foreign stays explicitDeny": true,
+    "sim + review policy: DescribeInferenceComponent foreign stays explicitDeny": true,
+    "sim + review policy: bedrock InvokeModel unlisted stays explicitDeny": true,
+    "sim + review policy: AssumeRole the operator stays explicitDeny": true,
+    "sim + broad admin: InvokeEndpoint foreign stays explicitDeny": true,
+    "sim + broad admin: InvokeEndpoint gpubox-* outside the prefix stays explicitDeny": true,
+    "sim + broad admin: DescribeModel foreign stays explicitDeny": true,
+    "sim + broad admin: DescribeInferenceComponent foreign stays explicitDeny": true,
+    "sim + broad admin: bedrock InvokeModel unlisted stays explicitDeny": true,
+    "sim + broad admin: AssumeRole the operator stays explicitDeny": true,
+    "sim phase 1: bedrock on bedrock route denied (no extra)": true,
+    "sim phase 1: bedrock on bedrock route denied (broad admin)": true,
+    "sim phase 1: bedrock on agent profile denied (no extra)": true,
+    "sim phase 1: bedrock on agent profile denied (broad admin)": true,
+    "sim phase 1: bedrock on unlisted model denied (no extra)": true,
+    "sim phase 1: bedrock on unlisted model denied (broad admin)": true,
+    "the admin mints an agent session": true,
+    "STS refuses 899 s (900 s is the minimum)": true,
+    "real: sts:AssumeRole the operator is AccessDenied": true,
+    "real: sts:AssumeRole the agent role itself is AccessDenied": true,
+    "real: sagemaker:CreateModel is AccessDenied": true,
+    "real: sagemaker:CreateEndpointConfig is AccessDenied": true,
+    "real: sagemaker:CreateEndpoint (config doesn't exist) is AccessDenied": true,
+    "real: sagemaker:CreateInferenceComponent (endpoint doesn't exist) is AccessDenied": true,
+    "real: sagemaker:UpdateInferenceComponentRuntimeConfig is AccessDenied": true,
+    "real: sagemaker:DeleteEndpoint is AccessDenied": true,
+    "real: sagemaker:DeleteModel is AccessDenied": true,
+    "real: sagemaker:AddTags is AccessDenied": true,
+    "real: application-autoscaling:RegisterScalableTarget is AccessDenied": true,
+    "real: application-autoscaling:PutScalingPolicy is AccessDenied": true,
+    "real: application-autoscaling:PutScheduledAction (the warm window) is AccessDenied": true,
+    "real: application-autoscaling:DeleteScheduledAction is AccessDenied": true,
+    "real: cloudwatch:PutMetricAlarm is AccessDenied": true,
+    "real: cloudwatch:DeleteAlarms is AccessDenied": true,
+    "real: cloudwatch:SetAlarmState is AccessDenied": true,
+    "real: cloudwatch:DisableAlarmActions is AccessDenied": true,
+    "real: s3:PutObject is AccessDenied": true,
+    "real: s3:GetObject is AccessDenied": true,
+    "real: s3:HeadObject (today's existence check) is AccessDenied": true,
+    "real: s3:DeleteObject is AccessDenied": true,
+    "real: logs:DeleteLogGroup is AccessDenied": true,
+    "real: logs:GetLogEvents (the operator's tail) is AccessDenied": true,
+    "real: logs:DescribeLogStreams (the operator's tail) is AccessDenied": true,
+    "real: cloudformation:DescribeStacks the shared gpubox stack is AccessDenied": true,
+    "real: cloudformation:DeleteStack (made-up name) is AccessDenied": true,
+    "real: iam:GetRole the operator is AccessDenied": true,
+    "real: sts:GetCallerIdentity is allowed": true,
+    "real: cloudformation:DescribeStacks this stack is allowed": true,
+    "real: sagemaker:ListEndpoints is allowed": true,
+    "real: servicequotas:GetServiceQuota is allowed": true,
+    "real: application-autoscaling:DescribeScalableTargets is allowed": true,
+    "real: application-autoscaling:DescribeScheduledActions is allowed": true,
+    "real: logs:DescribeLogGroups (own prefix) is allowed": true,
+    "real: cloudwatch:DescribeAlarms AlarmNames=[own] is allowed": true,
+    "real: logs:FilterLogEvents own group (exists, one event) is allowed": true,
+    "real: s3:ListObjectsV2 Prefix=<existing key> is allowed": true,
+    "real: s3:ListObjectsV2 Prefix=<missing key> is allowed": true,
+    "real: sagemaker:DescribeEndpoint (made-up name) passes IAM (a not-found error)": true,
+    "real: logs:FilterLogEvents own group (missing) passes IAM (a not-found error)": true,
+    "real: logs:FilterLogEvents own IC group (missing) passes IAM (a not-found error)": true,
+    "real: FilterLogEvents on a foreign group is AccessDenied": true,
+    "real: FilterLogEvents returns the own group's event": true,
+    "real: ListObjectsV2 finds the exact key": true,
+    "real: ListObjectsV2 finds nothing for a missing key": true,
+    "real: a shorter prefix lists a longer key (so compare the key exactly)": true,
+    "real: GetCallerIdentity is the agent role": true,
+    "trust: the admin assumes the operator with session tags": true,
+    "trust: the agent session can't assume the operator": true,
+    "the admin assumes both trust-test roles": true,
+    "trust: the deployer-only role assumes the operator (control)": true,
+    "trust: a role in both lists is AccessDenied on the operator, every try": true,
+    "trust: a role in both lists still assumes the agent role": true,
+    "sim phase 2: the route and the agent profile/model are allowed": true,
+    "sim phase 2: an unlisted model is denied, even with a broad policy": true,
+    "sim phase 3: the agent profile is allowed": true,
+    "sim phase 3: the route (no longer listed) is denied": true,
+    "sim phase 3: an unlisted model is denied": true
+  },
+  "template": {
+    "agent_allow_actions_minus_golden": [],
+    "golden_minus_agent_actions": [],
+    "operator_trust_phase1": [
+      {
+        "Sid": "HumansOnly",
+        "Effect": "Allow",
+        "Action": [
+          "sts:AssumeRole",
+          "sts:TagSession"
+        ],
+        "Condition": null
+      },
+      {
+        "Sid": "NeverTheAgentRole",
+        "Effect": "Deny",
+        "Action": [
+          "sts:AssumeRole",
+          "sts:TagSession"
+        ],
+        "Condition": {
+          "ArnLike": {
+            "aws:PrincipalArn": "arn:aws:iam::<account-id>:role/gpubox-p6-agent"
+          }
+        }
+      }
+    ],
+    "operator_trust_phase2": [
+      {
+        "Sid": "HumansOnly",
+        "Effect": "Allow",
+        "Action": [
+          "sts:AssumeRole",
+          "sts:TagSession"
+        ],
+        "Condition": null
+      },
+      {
+        "Sid": "NeverTheAgentRole",
+        "Effect": "Deny",
+        "Action": [
+          "sts:AssumeRole",
+          "sts:TagSession"
+        ],
+        "Condition": {
+          "ArnLike": {
+            "aws:PrincipalArn": "arn:aws:iam::<account-id>:role/gpubox-p6-agent"
+          }
+        }
+      },
+      {
+        "Sid": "NeverAgentPrincipals",
+        "Effect": "Deny",
+        "Action": [
+          "sts:AssumeRole",
+          "sts:TagSession"
+        ],
+        "Condition": {
+          "ArnLike": {
+            "aws:PrincipalArn": "arn:aws:iam::<account-id>:role/gpubox-p6-spike-both"
+          }
+        }
+      }
+    ],
+    "agent_trust_phase2": [
+      {
+        "Sid": "HumansMintAgentSessions",
+        "Effect": "Allow",
+        "Action": "sts:AssumeRole",
+        "Condition": null
+      },
+      {
+        "Sid": "AgentOnlyPrincipals",
+        "Effect": "Allow",
+        "Action": "sts:AssumeRole",
+        "Condition": null
+      }
+    ]
+  },
+  "simulated": {
+    "allowlist": {
+      "ListEndpoints": {
+        "decision": "allowed",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ],
+        "want": "allowed"
+      },
+      "DescribeEndpoint any endpoint (quota count)": {
+        "decision": "allowed",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ],
+        "want": "allowed"
+      },
+      "DescribeEndpointConfig any": {
+        "decision": "allowed",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ],
+        "want": "allowed"
+      },
+      "DescribeModel own": {
+        "decision": "allowed",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ],
+        "want": "allowed"
+      },
+      "DescribeModel foreign": {
+        "decision": "explicitDeny",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ],
+        "want": "explicitDeny"
+      },
+      "DescribeInferenceComponent own": {
+        "decision": "allowed",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ],
+        "want": "allowed"
+      },
+      "DescribeInferenceComponent foreign": {
+        "decision": "explicitDeny",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ],
+        "want": "explicitDeny"
+      },
+      "InvokeEndpoint own, tagged": {
+        "decision": "allowed",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ],
+        "want": "allowed"
+      },
+      "InvokeEndpoint own IC, tagged": {
+        "decision": "allowed",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ],
+        "want": "allowed"
+      },
+      "InvokeEndpoint own, untagged": {
+        "decision": "implicitDeny",
+        "statements": [],
+        "want": "implicitDeny"
+      },
+      "InvokeEndpoint foreign, tagged": {
+        "decision": "explicitDeny",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ],
+        "want": "explicitDeny"
+      },
+      "InvokeEndpoint gpubox-* outside the prefix": {
+        "decision": "explicitDeny",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ],
+        "want": "explicitDeny"
+      },
+      "GetServiceQuota sagemaker": {
+        "decision": "allowed",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ],
+        "want": "allowed"
+      },
+      "GetServiceQuota ec2": {
+        "decision": "implicitDeny",
+        "statements": [],
+        "want": "implicitDeny"
+      },
+      "DescribeScalableTargets": {
+        "decision": "allowed",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ],
+        "want": "allowed"
+      },
+      "DescribeScalingPolicies": {
+        "decision": "allowed",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ],
+        "want": "allowed"
+      },
+      "DescribeScheduledActions": {
+        "decision": "allowed",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ],
+        "want": "allowed"
+      },
+      "DescribeAlarms own": {
+        "decision": "allowed",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ],
+        "want": "allowed"
+      },
+      "DescribeAlarms foreign": {
+        "decision": "implicitDeny",
+        "statements": [],
+        "want": "implicitDeny"
+      },
+      "DescribeLogGroups": {
+        "decision": "allowed",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ],
+        "want": "allowed"
+      },
+      "DescribeStacks this stack": {
+        "decision": "allowed",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ],
+        "want": "allowed"
+      },
+      "DescribeStacks other stack": {
+        "decision": "implicitDeny",
+        "statements": [],
+        "want": "implicitDeny"
+      },
+      "ListBucket gpubox bucket": {
+        "decision": "allowed",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ],
+        "want": "allowed"
+      },
+      "ListBucket other bucket": {
+        "decision": "implicitDeny",
+        "statements": [],
+        "want": "implicitDeny"
+      },
+      "AssumeRole the operator": {
+        "decision": "explicitDeny",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ],
+        "want": "explicitDeny"
+      }
+    },
+    "logs": {
+      "FilterLogEvents own group": {
+        "decision": "allowed",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ]
+      },
+      "FilterLogEvents own group :*": {
+        "decision": "allowed",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ]
+      },
+      "FilterLogEvents own IC group": {
+        "decision": "allowed",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ]
+      },
+      "FilterLogEvents foreign group": {
+        "decision": "explicitDeny",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ]
+      },
+      "FilterLogEvents lambda group": {
+        "decision": "explicitDeny",
+        "statements": [
+          "role_gpubox-p6-agent_gpubox-agent"
+        ]
+      }
+    },
+    "deny_sweep": {
+      "no extra": {
+        "application-autoscaling:DeleteScalingPolicy": "explicitDeny",
+        "application-autoscaling:DeleteScheduledAction": "explicitDeny",
+        "application-autoscaling:DeregisterScalableTarget": "explicitDeny",
+        "application-autoscaling:DescribeScalingActivities": "explicitDeny",
+        "application-autoscaling:PutScalingPolicy": "explicitDeny",
+        "application-autoscaling:PutScheduledAction": "explicitDeny",
+        "application-autoscaling:RegisterScalableTarget": "explicitDeny",
+        "application-autoscaling:TagResource": "explicitDeny",
+        "bedrock-mantle:CreateInference": "explicitDeny",
+        "cloudformation:CreateStack": "explicitDeny",
+        "cloudformation:DeleteStack": "explicitDeny",
+        "cloudformation:UpdateStack": "explicitDeny",
+        "cloudwatch:DeleteAlarms": "explicitDeny",
+        "cloudwatch:DisableAlarmActions": "explicitDeny",
+        "cloudwatch:EnableAlarmActions": "explicitDeny",
+        "cloudwatch:GetMetricData": "explicitDeny",
+        "cloudwatch:PutMetricAlarm": "explicitDeny",
+        "cloudwatch:PutMetricData": "explicitDeny",
+        "cloudwatch:SetAlarmState": "explicitDeny",
+        "cloudwatch:TagResource": "explicitDeny",
+        "ec2:RunInstances": "explicitDeny",
+        "ecr:PutImage": "explicitDeny",
+        "iam:AttachRolePolicy": "explicitDeny",
+        "iam:CreateAccessKey": "explicitDeny",
+        "iam:CreateRole": "explicitDeny",
+        "iam:CreateServiceLinkedRole": "explicitDeny",
+        "iam:CreateVirtualMFADevice": "explicitDeny",
+        "iam:EnableMFADevice": "explicitDeny",
+        "iam:GetRole": "explicitDeny",
+        "iam:PassRole": "explicitDeny",
+        "iam:PutRolePolicy": "explicitDeny",
+        "iam:UpdateAssumeRolePolicy": "explicitDeny",
+        "logs:DeleteLogGroup": "explicitDeny",
+        "logs:DescribeLogStreams": "explicitDeny",
+        "logs:GetLogEvents": "explicitDeny",
+        "logs:PutRetentionPolicy": "explicitDeny",
+        "logs:TagResource": "explicitDeny",
+        "pricing:GetProducts": "explicitDeny",
+        "rolesanywhere:CreateProfile": "explicitDeny",
+        "rolesanywhere:CreateTrustAnchor": "explicitDeny",
+        "s3:AbortMultipartUpload": "explicitDeny",
+        "s3:DeleteObject": "explicitDeny",
+        "s3:GetObject": "explicitDeny",
+        "s3:PutObject": "explicitDeny",
+        "sagemaker:AddTags": "explicitDeny",
+        "sagemaker:CreateEndpoint": "explicitDeny",
+        "sagemaker:CreateEndpointConfig": "explicitDeny",
+        "sagemaker:CreateInferenceComponent": "explicitDeny",
+        "sagemaker:CreateModel": "explicitDeny",
+        "sagemaker:CreateTrainingJob": "explicitDeny",
+        "sagemaker:DeleteEndpoint": "explicitDeny",
+        "sagemaker:DeleteEndpointConfig": "explicitDeny",
+        "sagemaker:DeleteInferenceComponent": "explicitDeny",
+        "sagemaker:DeleteModel": "explicitDeny",
+        "sagemaker:DeleteTags": "explicitDeny",
+        "sagemaker:InvokeEndpointWithResponseStream": "explicitDeny",
+        "sagemaker:ListEndpointConfigs": "explicitDeny",
+        "sagemaker:ListInferenceComponents": "explicitDeny",
+        "sagemaker:ListModels": "explicitDeny",
+        "sagemaker:ListTags": "explicitDeny",
+        "sagemaker:UpdateInferenceComponent": "explicitDeny",
+        "sagemaker:UpdateInferenceComponentRuntimeConfig": "explicitDeny",
+        "servicequotas:ListServiceQuotas": "explicitDeny",
+        "sso:CreateAccountAssignment": "explicitDeny",
+        "sts:AssumeRole": "explicitDeny",
+        "sts:TagSession": "explicitDeny",
+        "tag:GetResources": "explicitDeny"
+      },
+      "broad admin": {
+        "application-autoscaling:DeleteScalingPolicy": "explicitDeny",
+        "application-autoscaling:DeleteScheduledAction": "explicitDeny",
+        "application-autoscaling:DeregisterScalableTarget": "explicitDeny",
+        "application-autoscaling:DescribeScalingActivities": "explicitDeny",
+        "application-autoscaling:PutScalingPolicy": "explicitDeny",
+        "application-autoscaling:PutScheduledAction": "explicitDeny",
+        "application-autoscaling:RegisterScalableTarget": "explicitDeny",
+        "application-autoscaling:TagResource": "explicitDeny",
+        "bedrock-mantle:CreateInference": "explicitDeny",
+        "cloudformation:CreateStack": "explicitDeny",
+        "cloudformation:DeleteStack": "explicitDeny",
+        "cloudformation:UpdateStack": "explicitDeny",
+        "cloudwatch:DeleteAlarms": "explicitDeny",
+        "cloudwatch:DisableAlarmActions": "explicitDeny",
+        "cloudwatch:EnableAlarmActions": "explicitDeny",
+        "cloudwatch:GetMetricData": "explicitDeny",
+        "cloudwatch:PutMetricAlarm": "explicitDeny",
+        "cloudwatch:PutMetricData": "explicitDeny",
+        "cloudwatch:SetAlarmState": "explicitDeny",
+        "cloudwatch:TagResource": "explicitDeny",
+        "ec2:RunInstances": "explicitDeny",
+        "ecr:PutImage": "explicitDeny",
+        "iam:AttachRolePolicy": "explicitDeny",
+        "iam:CreateAccessKey": "explicitDeny",
+        "iam:CreateRole": "explicitDeny",
+        "iam:CreateServiceLinkedRole": "explicitDeny",
+        "iam:CreateVirtualMFADevice": "explicitDeny",
+        "iam:EnableMFADevice": "explicitDeny",
+        "iam:GetRole": "explicitDeny",
+        "iam:PassRole": "explicitDeny",
+        "iam:PutRolePolicy": "explicitDeny",
+        "iam:UpdateAssumeRolePolicy": "explicitDeny",
+        "logs:DeleteLogGroup": "explicitDeny",
+        "logs:DescribeLogStreams": "explicitDeny",
+        "logs:GetLogEvents": "explicitDeny",
+        "logs:PutRetentionPolicy": "explicitDeny",
+        "logs:TagResource": "explicitDeny",
+        "pricing:GetProducts": "explicitDeny",
+        "rolesanywhere:CreateProfile": "explicitDeny",
+        "rolesanywhere:CreateTrustAnchor": "explicitDeny",
+        "s3:AbortMultipartUpload": "explicitDeny",
+        "s3:DeleteObject": "explicitDeny",
+        "s3:GetObject": "explicitDeny",
+        "s3:PutObject": "explicitDeny",
+        "sagemaker:AddTags": "explicitDeny",
+        "sagemaker:CreateEndpoint": "explicitDeny",
+        "sagemaker:CreateEndpointConfig": "explicitDeny",
+        "sagemaker:CreateInferenceComponent": "explicitDeny",
+        "sagemaker:CreateModel": "explicitDeny",
+        "sagemaker:CreateTrainingJob": "explicitDeny",
+        "sagemaker:DeleteEndpoint": "explicitDeny",
+        "sagemaker:DeleteEndpointConfig": "explicitDeny",
+        "sagemaker:DeleteInferenceComponent": "explicitDeny",
+        "sagemaker:DeleteModel": "explicitDeny",
+        "sagemaker:DeleteTags": "explicitDeny",
+        "sagemaker:InvokeEndpointWithResponseStream": "explicitDeny",
+        "sagemaker:ListEndpointConfigs": "explicitDeny",
+        "sagemaker:ListInferenceComponents": "explicitDeny",
+        "sagemaker:ListModels": "explicitDeny",
+        "sagemaker:ListTags": "explicitDeny",
+        "sagemaker:UpdateInferenceComponent": "explicitDeny",
+        "sagemaker:UpdateInferenceComponentRuntimeConfig": "explicitDeny",
+        "servicequotas:ListServiceQuotas": "explicitDeny",
+        "sso:CreateAccountAssignment": "explicitDeny",
+        "sts:AssumeRole": "explicitDeny",
+        "sts:TagSession": "explicitDeny",
+        "tag:GetResources": "explicitDeny"
+      },
+      "no extra: not explicitDeny": {},
+      "broad admin: not explicitDeny": {}
+    },
+    "broad": {
+      "review policy": {
+        "InvokeEndpoint foreign": {
+          "decision": "explicitDeny",
+          "statements": [
+            "role_gpubox-p6-agent_gpubox-agent"
+          ]
+        },
+        "InvokeEndpoint gpubox-* outside the prefix": {
+          "decision": "explicitDeny",
+          "statements": [
+            "role_gpubox-p6-agent_gpubox-agent"
+          ]
+        },
+        "DescribeModel foreign": {
+          "decision": "explicitDeny",
+          "statements": [
+            "role_gpubox-p6-agent_gpubox-agent"
+          ]
+        },
+        "DescribeInferenceComponent foreign": {
+          "decision": "explicitDeny",
+          "statements": [
+            "role_gpubox-p6-agent_gpubox-agent"
+          ]
+        },
+        "bedrock InvokeModel unlisted": {
+          "decision": "explicitDeny",
+          "statements": [
+            "role_gpubox-p6-agent_gpubox-agent"
+          ]
+        },
+        "AssumeRole the operator": {
+          "decision": "explicitDeny",
+          "statements": [
+            "role_gpubox-p6-agent_gpubox-agent"
+          ]
+        },
+        "FilterLogEvents FilterLogEvents foreign group": {
+          "decision": "explicitDeny",
+          "statements": [
+            "role_gpubox-p6-agent_gpubox-agent"
+          ]
+        },
+        "FilterLogEvents FilterLogEvents lambda group": {
+          "decision": "explicitDeny",
+          "statements": [
+            "role_gpubox-p6-agent_gpubox-agent"
+          ]
+        }
+      },
+      "broad admin": {
+        "InvokeEndpoint foreign": {
+          "decision": "explicitDeny",
+          "statements": [
+            "role_gpubox-p6-agent_gpubox-agent"
+          ]
+        },
+        "InvokeEndpoint gpubox-* outside the prefix": {
+          "decision": "explicitDeny",
+          "statements": [
+            "role_gpubox-p6-agent_gpubox-agent"
+          ]
+        },
+        "DescribeModel foreign": {
+          "decision": "explicitDeny",
+          "statements": [
+            "role_gpubox-p6-agent_gpubox-agent"
+          ]
+        },
+        "DescribeInferenceComponent foreign": {
+          "decision": "explicitDeny",
+          "statements": [
+            "role_gpubox-p6-agent_gpubox-agent"
+          ]
+        },
+        "bedrock InvokeModel unlisted": {
+          "decision": "explicitDeny",
+          "statements": [
+            "role_gpubox-p6-agent_gpubox-agent"
+          ]
+        },
+        "AssumeRole the operator": {
+          "decision": "explicitDeny",
+          "statements": [
+            "role_gpubox-p6-agent_gpubox-agent"
+          ]
+        },
+        "FilterLogEvents FilterLogEvents foreign group": {
+          "decision": "explicitDeny",
+          "statements": [
+            "role_gpubox-p6-agent_gpubox-agent"
+          ]
+        },
+        "FilterLogEvents FilterLogEvents lambda group": {
+          "decision": "explicitDeny",
+          "statements": [
+            "role_gpubox-p6-agent_gpubox-agent"
+          ]
+        },
+        "residual: DescribeAlarms foreign": {
+          "decision": "allowed",
+          "statements": [
+            "PolicyInputList.1"
+          ]
+        },
+        "residual: DescribeStacks other stack": {
+          "decision": "allowed",
+          "statements": [
+            "PolicyInputList.1"
+          ]
+        },
+        "residual: ListBucket other bucket": {
+          "decision": "allowed",
+          "statements": [
+            "PolicyInputList.1"
+          ]
+        },
+        "residual: GetServiceQuota ec2": {
+          "decision": "allowed",
+          "statements": [
+            "PolicyInputList.1"
+          ]
+        },
+        "residual: InvokeEndpoint own, untagged": {
+          "decision": "allowed",
+          "statements": [
+            "PolicyInputList.1"
+          ]
+        }
+      }
+    },
+    "bedrock phase 1 (no lists)": {
+      "bedrock route": {
+        "no extra": {
+          "bedrock:InvokeModel": "explicitDeny",
+          "bedrock:InvokeModelWithResponseStream": "explicitDeny",
+          "bedrock:GetInferenceProfile": "implicitDeny"
+        },
+        "broad admin": {
+          "bedrock:InvokeModel": "explicitDeny",
+          "bedrock:InvokeModelWithResponseStream": "explicitDeny",
+          "bedrock:GetInferenceProfile": "implicitDeny"
+        }
+      },
+      "agent profile": {
+        "no extra": {
+          "bedrock:InvokeModel": "explicitDeny",
+          "bedrock:InvokeModelWithResponseStream": "explicitDeny",
+          "bedrock:GetInferenceProfile": "explicitDeny"
+        },
+        "broad admin": {
+          "bedrock:InvokeModel": "explicitDeny",
+          "bedrock:InvokeModelWithResponseStream": "explicitDeny",
+          "bedrock:GetInferenceProfile": "explicitDeny"
+        }
+      },
+      "agent model": {
+        "no extra": {
+          "bedrock:InvokeModel": "explicitDeny",
+          "bedrock:InvokeModelWithResponseStream": "explicitDeny",
+          "bedrock:GetInferenceProfile": "implicitDeny"
+        },
+        "broad admin": {
+          "bedrock:InvokeModel": "explicitDeny",
+          "bedrock:InvokeModelWithResponseStream": "explicitDeny",
+          "bedrock:GetInferenceProfile": "implicitDeny"
+        }
+      },
+      "unlisted model": {
+        "no extra": {
+          "bedrock:InvokeModel": "explicitDeny",
+          "bedrock:InvokeModelWithResponseStream": "explicitDeny",
+          "bedrock:GetInferenceProfile": "implicitDeny"
+        },
+        "broad admin": {
+          "bedrock:InvokeModel": "explicitDeny",
+          "bedrock:InvokeModelWithResponseStream": "explicitDeny",
+          "bedrock:GetInferenceProfile": "implicitDeny"
+        }
+      },
+      "ListInferenceProfiles": {
+        "no extra": "implicitDeny",
+        "broad admin": "allowed"
+      }
+    },
+    "bedrock phase 2 (both lists)": {
+      "bedrock route": {
+        "no extra": {
+          "bedrock:InvokeModel": "allowed",
+          "bedrock:InvokeModelWithResponseStream": "allowed",
+          "bedrock:GetInferenceProfile": "implicitDeny"
+        },
+        "broad admin": {
+          "bedrock:InvokeModel": "allowed",
+          "bedrock:InvokeModelWithResponseStream": "allowed",
+          "bedrock:GetInferenceProfile": "implicitDeny"
+        }
+      },
+      "agent profile": {
+        "no extra": {
+          "bedrock:InvokeModel": "allowed",
+          "bedrock:InvokeModelWithResponseStream": "allowed",
+          "bedrock:GetInferenceProfile": "allowed"
+        },
+        "broad admin": {
+          "bedrock:InvokeModel": "allowed",
+          "bedrock:InvokeModelWithResponseStream": "allowed",
+          "bedrock:GetInferenceProfile": "allowed"
+        }
+      },
+      "agent model": {
+        "no extra": {
+          "bedrock:InvokeModel": "allowed",
+          "bedrock:InvokeModelWithResponseStream": "allowed",
+          "bedrock:GetInferenceProfile": "implicitDeny"
+        },
+        "broad admin": {
+          "bedrock:InvokeModel": "allowed",
+          "bedrock:InvokeModelWithResponseStream": "allowed",
+          "bedrock:GetInferenceProfile": "implicitDeny"
+        }
+      },
+      "unlisted model": {
+        "no extra": {
+          "bedrock:InvokeModel": "explicitDeny",
+          "bedrock:InvokeModelWithResponseStream": "explicitDeny",
+          "bedrock:GetInferenceProfile": "implicitDeny"
+        },
+        "broad admin": {
+          "bedrock:InvokeModel": "explicitDeny",
+          "bedrock:InvokeModelWithResponseStream": "explicitDeny",
+          "bedrock:GetInferenceProfile": "implicitDeny"
+        }
+      },
+      "ListInferenceProfiles": {
+        "no extra": "allowed",
+        "broad admin": "allowed"
+      }
+    },
+    "bedrock phase 3 (agent list only)": {
+      "bedrock route": {
+        "no extra": {
+          "bedrock:InvokeModel": "explicitDeny",
+          "bedrock:InvokeModelWithResponseStream": "explicitDeny",
+          "bedrock:GetInferenceProfile": "implicitDeny"
+        },
+        "broad admin": {
+          "bedrock:InvokeModel": "explicitDeny",
+          "bedrock:InvokeModelWithResponseStream": "explicitDeny",
+          "bedrock:GetInferenceProfile": "implicitDeny"
+        }
+      },
+      "agent profile": {
+        "no extra": {
+          "bedrock:InvokeModel": "allowed",
+          "bedrock:InvokeModelWithResponseStream": "allowed",
+          "bedrock:GetInferenceProfile": "allowed"
+        },
+        "broad admin": {
+          "bedrock:InvokeModel": "allowed",
+          "bedrock:InvokeModelWithResponseStream": "allowed",
+          "bedrock:GetInferenceProfile": "allowed"
+        }
+      },
+      "agent model": {
+        "no extra": {
+          "bedrock:InvokeModel": "allowed",
+          "bedrock:InvokeModelWithResponseStream": "allowed",
+          "bedrock:GetInferenceProfile": "implicitDeny"
+        },
+        "broad admin": {
+          "bedrock:InvokeModel": "allowed",
+          "bedrock:InvokeModelWithResponseStream": "allowed",
+          "bedrock:GetInferenceProfile": "implicitDeny"
+        }
+      },
+      "unlisted model": {
+        "no extra": {
+          "bedrock:InvokeModel": "explicitDeny",
+          "bedrock:InvokeModelWithResponseStream": "explicitDeny",
+          "bedrock:GetInferenceProfile": "implicitDeny"
+        },
+        "broad admin": {
+          "bedrock:InvokeModel": "explicitDeny",
+          "bedrock:InvokeModelWithResponseStream": "explicitDeny",
+          "bedrock:GetInferenceProfile": "implicitDeny"
+        }
+      },
+      "ListInferenceProfiles": {
+        "no extra": "allowed",
+        "broad admin": "allowed"
+      }
+    }
+  },
+  "agent_session": {
+    "result": "allowed",
+    "caller": "arn:aws:sts::<account-id>:assumed-role/<admin-role>/<session>",
+    "as": "arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session>",
+    "tries": 1
+  },
+  "agent_session_899s": {
+    "result": "error",
+    "caller": "arn:aws:sts::<account-id>:assumed-role/<admin-role>/<session>",
+    "code": "ValidationError",
+    "message": "1 validation error detected: Value '899' at 'durationSeconds' failed to satisfy constraint: Member must have value greater than or equal to 900"
+  },
+  "real_denied": {
+    "sts:AssumeRole the operator": {
+      "result": "denied",
+      "code": "AccessDenied",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: sts:AssumeRole on resource: arn:aws:iam::<account-id>:role/gpubox-p6-operator",
+      "explicit_deny": false,
+      "seconds": 0.28
+    },
+    "sts:AssumeRole the agent role itself": {
+      "result": "denied",
+      "code": "AccessDenied",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: sts:AssumeRole on resource: arn:aws:iam::<account-id>:role/gpubox-p6-agent",
+      "explicit_deny": false,
+      "seconds": 0.31
+    },
+    "sagemaker:CreateModel": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: iam:PassRole on resource: arn:aws:iam::<account-id>:role/gpubox-p6-spike-runtime with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.32
+    },
+    "sagemaker:CreateEndpointConfig": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: iam:PassRole on resource: arn:aws:iam::<account-id>:role/gpubox-p6-spike-runtime with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.34
+    },
+    "sagemaker:CreateEndpoint (config doesn't exist)": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: sagemaker:AddTags on resource: arn:aws:sagemaker:us-east-1:<account-id>:endpoint/gpubox-p6-s6-17b2af-e with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.38
+    },
+    "sagemaker:CreateInferenceComponent (endpoint doesn't exist)": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: sagemaker:AddTags on resource: arn:aws:sagemaker:us-east-1:<account-id>:inference-component/gpubox-p6-s6-17b2af-ic with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.46
+    },
+    "sagemaker:UpdateInferenceComponentRuntimeConfig": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: sagemaker:UpdateInferenceComponentRuntimeConfig on resource: arn:aws:sagemaker:us-east-1:<account-id>:inference-component/gpubox-p6-s6-17b2af-ic with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.37
+    },
+    "sagemaker:DeleteEndpoint": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: sagemaker:DeleteEndpoint on resource: arn:aws:sagemaker:us-east-1:<account-id>:endpoint/gpubox-p6-s6-17b2af-e with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.34
+    },
+    "sagemaker:DeleteModel": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: sagemaker:DeleteModel on resource: arn:aws:sagemaker:us-east-1:<account-id>:model/gpubox-p6-s6-17b2af-m with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.28
+    },
+    "sagemaker:AddTags": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: sagemaker:AddTags on resource: arn:aws:sagemaker:us-east-1:<account-id>:endpoint/gpubox-p6-s6-17b2af-e with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.28
+    },
+    "application-autoscaling:RegisterScalableTarget": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: application-autoscaling:RegisterScalableTarget on resource: arn:aws:application-autoscaling:us-east-1:<account-id>:scalable-target/* with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.29
+    },
+    "application-autoscaling:PutScalingPolicy": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: application-autoscaling:PutScalingPolicy on resource: arn:aws:application-autoscaling:us-east-1:<account-id>:scalable-target/* with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.27
+    },
+    "application-autoscaling:PutScheduledAction (the warm window)": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: application-autoscaling:PutScheduledAction on resource: arn:aws:application-autoscaling:us-east-1:<account-id>:scalable-target/* with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.3
+    },
+    "application-autoscaling:DeleteScheduledAction": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: application-autoscaling:DeleteScheduledAction on resource: arn:aws:application-autoscaling:us-east-1:<account-id>:scalable-target/* with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.28
+    },
+    "cloudwatch:PutMetricAlarm": {
+      "result": "denied",
+      "code": "AccessDenied",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: cloudwatch:PutMetricAlarm on resource: arn:aws:cloudwatch:us-east-1:<account-id>:alarm:gpubox-p6-s6-17b2af-wake-alarm with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.32
+    },
+    "cloudwatch:DeleteAlarms": {
+      "result": "denied",
+      "code": "AccessDenied",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: cloudwatch:DeleteAlarms on resource: arn:aws:cloudwatch:us-east-1:<account-id>:alarm:gpubox-p6-s6-17b2af-wake-alarm with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.08
+    },
+    "cloudwatch:SetAlarmState": {
+      "result": "denied",
+      "code": "AccessDenied",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: cloudwatch:SetAlarmState on resource: arn:aws:cloudwatch:us-east-1:<account-id>:alarm:gpubox-p6-s6-17b2af-wake-alarm with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.07
+    },
+    "cloudwatch:DisableAlarmActions": {
+      "result": "denied",
+      "code": "AccessDenied",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: cloudwatch:DisableAlarmActions on resource: arn:aws:cloudwatch:us-east-1:<account-id>:alarm:gpubox-p6-s6-17b2af-wake-alarm with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.07
+    },
+    "s3:PutObject": {
+      "result": "denied",
+      "code": "AccessDenied",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: s3:PutObject on resource: \"arn:aws:s3:::gpubox-<account-id>-us-east-1/spike/p6-s6-17b2af/agent-put.txt\" with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.24
+    },
+    "s3:GetObject": {
+      "result": "denied",
+      "code": "AccessDenied",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: s3:GetObject on resource: \"arn:aws:s3:::gpubox-<account-id>-us-east-1/spike/p6-s6-17b2af/exists.txt\" with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.21
+    },
+    "s3:HeadObject (today's existence check)": {
+      "result": "denied",
+      "code": "403",
+      "message": "Forbidden",
+      "explicit_deny": false,
+      "seconds": 0.09
+    },
+    "s3:DeleteObject": {
+      "result": "denied",
+      "code": "AccessDenied",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: s3:DeleteObject on resource: \"arn:aws:s3:::gpubox-<account-id>-us-east-1/spike/p6-s6-17b2af/exists.txt\" with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.06
+    },
+    "logs:DeleteLogGroup": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: logs:DeleteLogGroup on resource: arn:aws:logs:us-east-1:<account-id>:log-group:/aws/sagemaker/Endpoints/gpubox-p6-s6-17b2af-absent with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.31
+    },
+    "logs:GetLogEvents (the operator's tail)": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: logs:GetLogEvents on resource: arn:aws:logs:us-east-1:<account-id>:log-group:/aws/sagemaker/Endpoints/gpubox-p6-s6-17b2af:log-stream:p6 with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.08
+    },
+    "logs:DescribeLogStreams (the operator's tail)": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: logs:DescribeLogStreams on resource: arn:aws:logs:us-east-1:<account-id>:log-group:/aws/sagemaker/Endpoints/gpubox-p6-s6-17b2af with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.07
+    },
+    "cloudformation:DescribeStacks the shared gpubox stack": {
+      "result": "denied",
+      "code": "AccessDenied",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: cloudformation:DescribeStacks on resource: arn:aws:cloudformation:us-east-1:<account-id>:stack/gpubox/667937e0-c5c7-11f1-aec1-0affe21a25ad because no identity-based policy allows the cloudformation:DescribeStacks action",
+      "explicit_deny": false,
+      "seconds": 0.27
+    },
+    "cloudformation:DeleteStack (made-up name)": {
+      "result": "denied",
+      "code": "AccessDenied",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: cloudformation:DeleteStack on resource: arn:aws:cloudformation:us-east-1:<account-id>:stack/gpubox-p6-s6-17b2af-absent-stack/* with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.07
+    },
+    "iam:GetRole the operator": {
+      "result": "denied",
+      "code": "AccessDenied",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: iam:GetRole on resource: role gpubox-p6-operator with an explicit deny in an identity-based policy. Go to https://us-east-1.console.aws.amazon.com/iam/home?region=us-east-1#/authorization-details/53cs1xr8fnzwvcy43dmw708wo for complete details, or call the GetRequestAuthorizationDetails API with the following authorization id: 53cs1xr8fnzwvcy43dmw708wo",
+      "explicit_deny": true,
+      "seconds": 0.3
+    }
+  },
+  "real_allowed": {
+    "sts:GetCallerIdentity": {
+      "result": "allowed",
+      "seconds": 0.25,
+      "is_agent_role_session": true
+    },
+    "cloudformation:DescribeStacks this stack": {
+      "result": "allowed",
+      "seconds": 0.33,
+      "count": 1
+    },
+    "sagemaker:ListEndpoints": {
+      "result": "allowed",
+      "seconds": 0.32,
+      "count": 5
+    },
+    "sagemaker:DescribeEndpoint (made-up name)": {
+      "result": "error",
+      "code": "ValidationException",
+      "message": "Could not find endpoint \"gpubox-p6-s6-17b2af\".",
+      "explicit_deny": false,
+      "seconds": 0.19
+    },
+    "sagemaker:DescribeModel (own made-up name)": {
+      "result": "error",
+      "code": "ValidationException",
+      "message": "Could not find model \"gpubox-p6-s6-17b2af-m\".",
+      "explicit_deny": false,
+      "seconds": 0.33
+    },
+    "servicequotas:GetServiceQuota": {
+      "result": "allowed",
+      "seconds": 0.29,
+      "has_value": true
+    },
+    "application-autoscaling:DescribeScalableTargets": {
+      "result": "allowed",
+      "seconds": 0.32,
+      "count": 0
+    },
+    "application-autoscaling:DescribeScheduledActions": {
+      "result": "allowed",
+      "seconds": 0.26,
+      "count": 0
+    },
+    "logs:DescribeLogGroups (own prefix)": {
+      "result": "allowed",
+      "seconds": 0.28,
+      "count": 1
+    },
+    "cloudwatch:DescribeAlarms AlarmNames=[own]": {
+      "result": "allowed",
+      "seconds": 0.29,
+      "count": 0
+    },
+    "cloudwatch:DescribeAlarms AlarmNames=[foreign]": {
+      "result": "denied",
+      "code": "AccessDenied",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: cloudwatch:DescribeAlarms on resource: arn:aws:cloudwatch:us-east-1:<account-id>:alarm:other-p6-s6-17b2af because no identity-based policy allows the cloudwatch:DescribeAlarms action",
+      "explicit_deny": false,
+      "seconds": 0.07
+    },
+    "cloudwatch:DescribeAlarms AlarmNames=[own, foreign]": {
+      "result": "denied",
+      "code": "AccessDenied",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: cloudwatch:DescribeAlarms on resource: arn:aws:cloudwatch:us-east-1:<account-id>:alarm:other-p6-s6-17b2af because no identity-based policy allows the cloudwatch:DescribeAlarms action",
+      "explicit_deny": false,
+      "seconds": 0.06
+    },
+    "cloudwatch:DescribeAlarms AlarmNamePrefix=gpubox-p6-": {
+      "result": "denied",
+      "code": "AccessDenied",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: cloudwatch:DescribeAlarms on resource: arn:aws:cloudwatch:us-east-1:<account-id>:alarm:* because no identity-based policy allows the cloudwatch:DescribeAlarms action",
+      "explicit_deny": false,
+      "seconds": 0.06
+    },
+    "cloudwatch:DescribeAlarms (no filter)": {
+      "result": "denied",
+      "code": "AccessDenied",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: cloudwatch:DescribeAlarms on resource: arn:aws:cloudwatch:us-east-1:<account-id>:alarm:* because no identity-based policy allows the cloudwatch:DescribeAlarms action",
+      "explicit_deny": false,
+      "seconds": 0.06
+    },
+    "logs:FilterLogEvents own group (exists, one event)": {
+      "result": "allowed",
+      "seconds": 0.89,
+      "count": 1
+    },
+    "logs:FilterLogEvents own group by ARN (logGroupIdentifier)": {
+      "result": "allowed",
+      "seconds": 0.9,
+      "count": 1
+    },
+    "logs:FilterLogEvents own group, one stream": {
+      "result": "allowed",
+      "seconds": 0.15,
+      "count": 1
+    },
+    "logs:FilterLogEvents own group (missing)": {
+      "result": "error",
+      "code": "ResourceNotFoundException",
+      "message": "The specified log group does not exist.",
+      "explicit_deny": false,
+      "seconds": 0.07
+    },
+    "logs:FilterLogEvents own IC group (missing)": {
+      "result": "error",
+      "code": "ResourceNotFoundException",
+      "message": "The specified log group does not exist.",
+      "explicit_deny": false,
+      "seconds": 0.08
+    },
+    "logs:FilterLogEvents foreign group (missing)": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: logs:FilterLogEvents on resource: arn:aws:logs:us-east-1:<account-id>:log-group:/aws/sagemaker/Endpoints/other-p6-s6-17b2af with an explicit deny in an identity-based policy",
+      "explicit_deny": true,
+      "seconds": 0.07
+    },
+    "s3:ListObjectsV2 Prefix=<existing key>": {
+      "result": "allowed",
+      "seconds": 0.23,
+      "key_count": 1,
+      "first_key_is_the_exact_key": true
+    },
+    "s3:ListObjectsV2 Prefix=<missing key>": {
+      "result": "allowed",
+      "seconds": 0.08,
+      "key_count": 0,
+      "first_key_is_the_exact_key": false
+    },
+    "s3:ListObjectsV2 Prefix=<a shorter key> (matches the longer one)": {
+      "result": "allowed",
+      "seconds": 0.08,
+      "key_count": 1,
+      "first_key_is_the_exact_key": false
+    }
+  },
+  "trust": {
+    "admin -> operator (tags)": {
+      "result": "allowed",
+      "caller": "arn:aws:sts::<account-id>:assumed-role/<admin-role>/<session>",
+      "as": "arn:aws:sts::<account-id>:assumed-role/gpubox-p6-operator/<session>",
+      "tries": 1
+    },
+    "admin -> operator": {
+      "result": "allowed",
+      "caller": "arn:aws:sts::<account-id>:assumed-role/<admin-role>/<session>",
+      "as": "arn:aws:sts::<account-id>:assumed-role/gpubox-p6-operator/<session>"
+    },
+    "agent session -> operator": {
+      "result": "denied",
+      "caller": "arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session>",
+      "code": "AccessDenied",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session> is not authorized to perform: sts:AssumeRole on resource: arn:aws:iam::<account-id>:role/gpubox-p6-operator"
+    },
+    "deployer -> operator (control)": {
+      "result": "allowed",
+      "caller": "arn:aws:sts::<account-id>:assumed-role/gpubox-p6-spike-deployer/<session>",
+      "as": "arn:aws:sts::<account-id>:assumed-role/gpubox-p6-operator/<session>",
+      "tries": 1
+    },
+    "deployer -> operator (tags)": {
+      "result": "allowed",
+      "caller": "arn:aws:sts::<account-id>:assumed-role/gpubox-p6-spike-deployer/<session>",
+      "as": "arn:aws:sts::<account-id>:assumed-role/gpubox-p6-operator/<session>",
+      "tries": 1
+    },
+    "both -> operator (3 tries)": [
+      {
+        "result": "denied",
+        "caller": "arn:aws:sts::<account-id>:assumed-role/gpubox-p6-spike-both/<session>",
+        "code": "AccessDenied",
+        "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-spike-both/<session> is not authorized to perform: sts:AssumeRole on resource: arn:aws:iam::<account-id>:role/gpubox-p6-operator"
+      },
+      {
+        "result": "denied",
+        "caller": "arn:aws:sts::<account-id>:assumed-role/gpubox-p6-spike-both/<session>",
+        "code": "AccessDenied",
+        "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-spike-both/<session> is not authorized to perform: sts:AssumeRole on resource: arn:aws:iam::<account-id>:role/gpubox-p6-operator"
+      },
+      {
+        "result": "denied",
+        "caller": "arn:aws:sts::<account-id>:assumed-role/gpubox-p6-spike-both/<session>",
+        "code": "AccessDenied",
+        "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-spike-both/<session> is not authorized to perform: sts:AssumeRole on resource: arn:aws:iam::<account-id>:role/gpubox-p6-operator"
+      }
+    ],
+    "both -> operator (tags)": {
+      "result": "denied",
+      "caller": "arn:aws:sts::<account-id>:assumed-role/gpubox-p6-spike-both/<session>",
+      "code": "AccessDenied",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-spike-both/<session> is not authorized to perform: sts:TagSession on resource: arn:aws:iam::<account-id>:role/gpubox-p6-operator"
+    },
+    "both -> agent": {
+      "result": "allowed",
+      "caller": "arn:aws:sts::<account-id>:assumed-role/gpubox-p6-spike-both/<session>",
+      "as": "arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session>",
+      "tries": 1
+    },
+    "deployer -> agent": {
+      "result": "allowed",
+      "caller": "arn:aws:sts::<account-id>:assumed-role/gpubox-p6-spike-deployer/<session>",
+      "as": "arn:aws:sts::<account-id>:assumed-role/gpubox-p6-agent/<session>",
+      "tries": 1
+    }
+  },
+  "failed_checks": [],
+  "leftovers": []
+}

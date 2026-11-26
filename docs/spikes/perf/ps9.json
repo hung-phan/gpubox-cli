@@ -1,0 +1,99 @@
+{
+  "scheduled": {
+    "status": "complete",
+    "run": "perf-ps8-0addc6",
+    "drain_s": 304.7,
+    "instances_at_zero_copies": 2,
+    "scheduled": [
+      {
+        "ScheduledActionName": "gpubox-perf-ps8-0addc6-cool",
+        "Schedule": "at(2026-10-12T19:43:23)",
+        "ScalableTargetAction": "{'MinCapacity': 0, 'MaxCapacity': 1}",
+        "CreationTime": "2026-10-12 19:36:24.247000+00:00"
+      },
+      {
+        "ScheduledActionName": "gpubox-perf-ps8-0addc6-warm",
+        "Schedule": "at(2026-10-12T19:39:23)",
+        "ScalableTargetAction": "{'MinCapacity': 1, 'MaxCapacity': 1}",
+        "CreationTime": "2026-10-12 19:36:24.089000+00:00"
+      }
+    ],
+    "warm_at": "2026-10-12T19:39:23+00:00",
+    "cool_at": "2026-10-12T19:43:23+00:00",
+    "target_min_max_log_s_after_warm": [
+      [
+        -177.4,
+        0,
+        1
+      ],
+      [
+        4.8,
+        1,
+        1
+      ],
+      [
+        269.0,
+        0,
+        1
+      ]
+    ],
+    "first_200_after_warm_s": 223.5,
+    "copies_events": [
+      {
+        "t": 5581.7,
+        "wall": 1791833967.5,
+        "ic": "Updating",
+        "current": 0,
+        "desired": 1,
+        "instances": 2,
+        "alarms": {}
+      },
+      {
+        "t": 5788.1,
+        "wall": 1791834174.0,
+        "ic": "Updating",
+        "current": 1,
+        "desired": 1,
+        "instances": 2,
+        "alarms": {}
+      },
+      {
+        "t": 5799.7,
+        "wall": 1791834185.5,
+        "ic": "InService",
+        "current": 1,
+        "desired": 1,
+        "instances": 2,
+        "alarms": {}
+      }
+    ],
+    "activities": [
+      {
+        "start": 61.0,
+        "end": 61.0,
+        "status": "Successful",
+        "cause": "scheduled action name gpubox-perf-ps8-0addc6-warm was triggered",
+        "description": "Setting min capacity to 1 and max capacity to 1",
+        "message": "Successfully set min capacity to 1 and max capacity to 1"
+      },
+      {
+        "start": 61.4,
+        "end": 288.0,
+        "status": "Successful",
+        "cause": "minimum capacity was set to 1",
+        "description": "Setting desired copy count to 1.",
+        "message": "Successfully set desired copy count to 1. Change successfully fulfilled by sagemaker."
+      },
+      {
+        "start": 319.9,
+        "end": 319.9,
+        "status": "Successful",
+        "cause": "scheduled action name gpubox-perf-ps8-0addc6-cool was triggered",
+        "description": "Setting min capacity to 0 and max capacity to 1",
+        "message": "Successfully set min capacity to 0 and max capacity to 1"
+      }
+    ],
+    "warm_applied": true,
+    "cool_applied": true
+  }
+}

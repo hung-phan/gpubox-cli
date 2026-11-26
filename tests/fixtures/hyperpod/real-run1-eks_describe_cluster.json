@@ -1,0 +1,15 @@
+{
+  "cluster": {
+    "arn": "arn:aws:eks:us-east-1:123456789012:cluster/gpubox-test-real-0a1b2c",
+    "computeConfig": {
+      "enabled": true,
+      "nodePools": [
+        "system",
+        "general-purpose"
+      ],
+      "nodeRoleArn": "arn:aws:iam::123456789012:role/gpubox-test-real-8233-ClusterEksEksnodePoolRole-cMov1pIp4JI1"
+    },
+    "name": "gpubox-test-real-0a1b2c",
+    "version": "1.37"
+  }
+}

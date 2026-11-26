@@ -1,0 +1,1810 @@
+{
+ "status": "passed",
+ "run": "m1bk2-b57f91",
+ "cache": "off",
+ "started": "2026-10-18T05:39:12+00:00",
+ "decides": "whether the old Ray copy's outage in an update at one copy comes from DataCacheConfig",
+ "instance": "ml.c6i.xlarge",
+ "rate_usd_h": 0.204,
+ "max_instances": 2,
+ "requests": {
+  "v1": {
+   "model": {
+    "ModelName": "gpubox-m1bk2-b57f91-2dd494f6",
+    "PrimaryContainer": {
+     "Image": "763104351884.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:1034b43dc77db55e45752be37ba487e1feb0d4ed7c5ab700ed28dded9aa4cb2d",
+     "Environment": {
+      "GPUBOX_CPUS": "2",
+      "RAY_prestart_worker_first_driver": "0",
+      "RAYSERVE_BACKEND_TIMEOUT": "58",
+      "HF_HUB_OFFLINE": "1",
+      "GPUBOX_BATCH": "1",
+      "VERSION": "1"
+     },
+     "ModelDataSource": {
+      "S3DataSource": {
+       "S3Uri": "s3://gpubox-<account-id>-us-east-1/bundles/models/f59791d5665065474cbbb00e6024c298b4753e0b4df77f30ddeb89c0b22072a4/",
+       "S3DataType": "S3Prefix",
+       "CompressionType": "None"
+      }
+     }
+    },
+    "EnableNetworkIsolation": true,
+    "Tags": [
+     {
+      "Key": "gpubox:app",
+      "Value": "test-m1bk2-b57f91"
+     },
+     {
+      "Key": "gpubox:deployment",
+      "Value": "m1bk2-b57f91"
+     },
+     {
+      "Key": "gpubox:version",
+      "Value": "0.1.0.dev0"
+     }
+    ]
+   },
+   "endpoint-config": {
+    "EndpointConfigName": "gpubox-m1bk2-b57f91-38e56bb0",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "InstanceType": "ml.c6i.xlarge",
+      "InitialInstanceCount": 1,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EnableNetworkIsolation": true,
+    "MetricsConfig": {
+     "EnableDetailedObservability": false
+    },
+    "Tags": [
+     {
+      "Key": "gpubox:app",
+      "Value": "test-m1bk2-b57f91"
+     },
+     {
+      "Key": "gpubox:deployment",
+      "Value": "m1bk2-b57f91"
+     },
+     {
+      "Key": "gpubox:version",
+      "Value": "0.1.0.dev0"
+     }
+    ]
+   },
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk2-b57f91",
+    "EndpointConfigName": "gpubox-m1bk2-b57f91-38e56bb0",
+    "Tags": [
+     {
+      "Key": "gpubox:app",
+      "Value": "test-m1bk2-b57f91"
+     },
+     {
+      "Key": "gpubox:deployment",
+      "Value": "m1bk2-b57f91"
+     },
+     {
+      "Key": "gpubox:version",
+      "Value": "0.1.0.dev0"
+     }
+    ]
+   },
+   "inference-component": {
+    "InferenceComponentName": "gpubox-m1bk2-b57f91",
+    "EndpointName": "gpubox-m1bk2-b57f91",
+    "VariantName": "AllTraffic",
+    "Specification": {
+     "ModelName": "gpubox-m1bk2-b57f91-2dd494f6",
+     "ComputeResourceRequirements": {
+      "NumberOfCpuCoresRequired": 2,
+      "MinMemoryRequiredInMb": 4096
+     },
+     "StartupParameters": {
+      "ModelDataDownloadTimeoutInSeconds": 1800,
+      "ContainerStartupHealthCheckTimeoutInSeconds": 1800
+     }
+    },
+    "RuntimeConfig": {
+     "CopyCount": 1
+    },
+    "Tags": [
+     {
+      "Key": "gpubox:app",
+      "Value": "test-m1bk2-b57f91"
+     },
+     {
+      "Key": "gpubox:deployment",
+      "Value": "m1bk2-b57f91"
+     },
+     {
+      "Key": "gpubox:version",
+      "Value": "0.1.0.dev0"
+     }
+    ]
+   }
+  },
+  "v2_model": {
+   "ModelName": "gpubox-m1bk2-b57f91-5e524467",
+   "PrimaryContainer": {
+    "Image": "763104351884.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:1034b43dc77db55e45752be37ba487e1feb0d4ed7c5ab700ed28dded9aa4cb2d",
+    "Environment": {
+     "GPUBOX_CPUS": "2",
+     "RAY_prestart_worker_first_driver": "0",
+     "RAYSERVE_BACKEND_TIMEOUT": "58",
+     "HF_HUB_OFFLINE": "1",
+     "GPUBOX_BATCH": "1",
+     "VERSION": "2"
+    },
+    "ModelDataSource": {
+     "S3DataSource": {
+      "S3Uri": "s3://gpubox-<account-id>-us-east-1/bundles/models/f59791d5665065474cbbb00e6024c298b4753e0b4df77f30ddeb89c0b22072a4/",
+      "S3DataType": "S3Prefix",
+      "CompressionType": "None"
+     }
+    }
+   },
+   "EnableNetworkIsolation": true,
+   "Tags": [
+    {
+     "Key": "gpubox:app",
+     "Value": "test-m1bk2-b57f91"
+    },
+    {
+     "Key": "gpubox:deployment",
+     "Value": "m1bk2-b57f91"
+    },
+    {
+     "Key": "gpubox:version",
+     "Value": "0.1.0.dev0"
+    }
+   ]
+  }
+ },
+ "prefix": {
+  "reused": false,
+  "files": 43
+ },
+ "endpoint_s": 136.4,
+ "ic_s": 198.3,
+ "t_calls_start": 335.9,
+ "first_200_after_in_service_s": 1.0,
+ "update": {
+  "t_call": 396.9,
+  "request": {
+   "InferenceComponentName": "gpubox-m1bk2-b57f91",
+   "Specification": {
+    "ModelName": "gpubox-m1bk2-b57f91-5e524467",
+    "ComputeResourceRequirements": {
+     "NumberOfCpuCoresRequired": 2,
+     "MinMemoryRequiredInMb": 4096
+    },
+    "StartupParameters": {
+     "ModelDataDownloadTimeoutInSeconds": 1800,
+     "ContainerStartupHealthCheckTimeoutInSeconds": 1800
+    }
+   }
+  },
+  "t_end": 1035.0,
+  "busy_seen": true,
+  "how": "settled",
+  "state_at_end": {
+   "ep_status": "InService",
+   "inst": 2,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "InService",
+   "model": "gpubox-m1bk2-b57f91-5e524467",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  "events": {
+   "ic_busy_s": 0.6,
+   "endpoint_busy_s": 11.4,
+   "two_instances_desired_s": 11.4,
+   "two_instances_s": 108.8,
+   "two_copies_desired_s": null,
+   "two_copies_s": null,
+   "failure_reason_s": null,
+   "ic_in_service_again_s": 638.1,
+   "back_to_one_instance_s": null,
+   "models_seen": [
+    "gpubox-m1bk2-b57f91-2dd494f6",
+    "gpubox-m1bk2-b57f91-5e524467"
+   ],
+   "ic_statuses_seen": [
+    "Updating",
+    "InService"
+   ],
+   "endpoint_statuses_seen": [
+    "InService",
+    "Updating"
+   ],
+   "variant_statuses_seen": []
+  },
+  "traffic": {
+   "window_s": 698.1,
+   "calls": 698,
+   "ok": 698,
+   "non_2xx": 0,
+   "client_errors": 0,
+   "versions": {
+    "v1": {
+     "n": 402,
+     "first_s": 1.0,
+     "last_s": 402.0
+    },
+    "v2": {
+     "n": 296,
+     "first_s": 403.0,
+     "last_s": 698.0
+    }
+   },
+   "errors": [],
+   "longest_without_200_s": 1.0,
+   "fewest_200_in_30s": 30,
+   "latency_s": {
+    "p50": 0.078,
+    "p99": 0.091,
+    "max": 0.354
+   }
+  }
+ },
+ "log_streams": [
+  {
+   "stream": "vA5JMJxuzvyBincPLgquoCT1kTz7IiKREOSL",
+   "first_s": 329.3,
+   "last_s": 329.3
+  },
+  {
+   "stream": "TyxEkgBSHbjk1Hq6MrGpaFDXfW5VShWxmSNY",
+   "first_s": 724.2,
+   "last_s": 724.2
+  }
+ ],
+ "last_lines": {
+  "TyxEkgBSHbjk1Hq6MrGpaFDXfW5VShWxmSNY": [
+   "1088.9: INFO:     169.254.178.34:42752 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "1089.0: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:57:32,135 app_App t2907lap 2f74a96f-2c0b-4f18-b90c-45039dd61372 -- POST / 200 2.8ms",
+   "1089.9: INFO:__main__:Received /invocations request: Content-Type=application/json, Accept=*/*",
+   "1089.9: INFO:httpx:HTTP Request: POST http://127.0.0.1:8000/ \"HTTP/1.1 200 OK\"",
+   "1089.9: INFO:__main__:Ray Serve response: status=200",
+   "1089.9: INFO:     169.254.178.34:42752 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "1090.0: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:57:33,135 app_App t2907lap 6ec19696-ffa9-41a7-973e-394856802e74 -- POST / 200 2.8ms",
+   "1090.9: INFO:__main__:Received /invocations request: Content-Type=application/json, Accept=*/*",
+   "1090.9: INFO:httpx:HTTP Request: POST http://127.0.0.1:8000/ \"HTTP/1.1 200 OK\"",
+   "1090.9: INFO:__main__:Ray Serve response: status=200",
+   "1090.9: INFO:     169.254.178.34:42752 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "1090.9: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:57:34,135 app_App t2907lap 2183a757-cea5-40d7-8be5-7f83aa72a8ef -- POST / 200 2.8ms",
+   "1091.9: INFO:__main__:Received /invocations request: Content-Type=application/json, Accept=*/*",
+   "1091.9: INFO:httpx:HTTP Request: POST http://127.0.0.1:8000/ \"HTTP/1.1 200 OK\"",
+   "1091.9: INFO:__main__:Ray Serve response: status=200",
+   "1091.9: INFO:     169.254.178.34:42752 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "1091.9: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:57:35,135 app_App t2907lap 014444b2-f4ed-484e-9c25-3f6c98a7bc96 -- POST / 200 2.9ms",
+   "1092.4: INFO:httpx:HTTP Request: GET http://127.0.0.1:8000/-/healthz \"HTTP/1.1 200 OK\"",
+   "1092.4: INFO:__main__:Health check passed",
+   "1092.4: INFO:     169.254.178.34:42752 - \"GET /ping HTTP/1.1\" 200 OK",
+   "1092.9: INFO:__main__:Received /invocations request: Content-Type=application/json, Accept=*/*",
+   "1092.9: INFO:httpx:HTTP Request: POST http://127.0.0.1:8000/ \"HTTP/1.1 200 OK\"",
+   "1092.9: INFO:__main__:Ray Serve response: status=200",
+   "1092.9: INFO:     169.254.178.34:42752 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "1092.9: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:57:36,135 app_App t2907lap fb3ef7a1-cb8c-4d21-8862-400c3926ea86 -- POST / 200 2.9ms",
+   "1093.9: INFO:__main__:Received /invocations request: Content-Type=application/json, Accept=*/*",
+   "1093.9: INFO:httpx:HTTP Request: POST http://127.0.0.1:8000/ \"HTTP/1.1 200 OK\"",
+   "1093.9: INFO:__main__:Ray Serve response: status=200",
+   "1093.9: INFO:     169.254.178.34:42752 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "1093.9: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:57:37,135 app_App t2907lap 8eacac97-7f49-493d-b1a4-b166cdb49c5d -- POST / 200 2.8ms",
+   "1094.9: INFO:__main__:Received /invocations request: Content-Type=application/json, Accept=*/*",
+   "1094.9: INFO:httpx:HTTP Request: POST http://127.0.0.1:8000/ \"HTTP/1.1 200 OK\"",
+   "1094.9: INFO:__main__:Ray Serve response: status=200",
+   "1094.9: INFO:     169.254.178.34:42752 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "1094.9: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:57:38,134 app_App t2907lap d66f5547-176c-4bbb-b13b-c581c2334bc8 -- POST / 200 2.8ms",
+   "1095.9: INFO:__main__:Received /invocations request: Content-Type=application/json, Accept=*/*",
+   "1095.9: INFO:httpx:HTTP Request: POST http://127.0.0.1:8000/ \"HTTP/1.1 200 OK\"",
+   "1095.9: INFO:__main__:Ray Serve response: status=200",
+   "1095.9: INFO:     169.254.178.34:42752 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "1096.0: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:57:39,134 app_App t2907lap 49a8f9be-093b-41ab-82ca-f28830f25aad -- POST / 200 2.8ms"
+  ],
+  "vA5JMJxuzvyBincPLgquoCT1kTz7IiKREOSL": [
+   "884.1: INFO:     169.254.178.81:53956 - \"GET /ping HTTP/1.1\" 200 OK",
+   "889.1: INFO:httpx:HTTP Request: GET http://127.0.0.1:8000/-/healthz \"HTTP/1.1 200 OK\"",
+   "889.1: INFO:__main__:Health check passed",
+   "889.1: INFO:     169.254.178.81:53956 - \"GET /ping HTTP/1.1\" 200 OK",
+   "894.1: INFO:httpx:HTTP Request: GET http://127.0.0.1:8000/-/healthz \"HTTP/1.1 200 OK\"",
+   "894.1: INFO:__main__:Health check passed",
+   "894.1: INFO:     169.254.178.81:53956 - \"GET /ping HTTP/1.1\" 200 OK",
+   "899.1: INFO:httpx:HTTP Request: GET http://127.0.0.1:8000/-/healthz \"HTTP/1.1 200 OK\"",
+   "899.1: INFO:__main__:Health check passed",
+   "899.1: INFO:     169.254.178.81:53956 - \"GET /ping HTTP/1.1\" 200 OK",
+   "904.1: INFO:httpx:HTTP Request: GET http://127.0.0.1:8000/-/healthz \"HTTP/1.1 200 OK\"",
+   "904.1: INFO:__main__:Health check passed",
+   "904.1: INFO:     169.254.178.81:53956 - \"GET /ping HTTP/1.1\" 200 OK",
+   "909.1: INFO:httpx:HTTP Request: GET http://127.0.0.1:8000/-/healthz \"HTTP/1.1 200 OK\"",
+   "909.1: INFO:     169.254.178.81:53956 - \"GET /ping HTTP/1.1\" 200 OK",
+   "909.1: INFO:__main__:Health check passed",
+   "914.1: INFO:     169.254.178.81:53956 - \"GET /ping HTTP/1.1\" 200 OK",
+   "914.1: INFO:httpx:HTTP Request: GET http://127.0.0.1:8000/-/healthz \"HTTP/1.1 200 OK\"",
+   "914.1: INFO:__main__:Health check passed",
+   "919.1: INFO:httpx:HTTP Request: GET http://127.0.0.1:8000/-/healthz \"HTTP/1.1 200 OK\"",
+   "919.1: INFO:__main__:Health check passed",
+   "919.1: INFO:     169.254.178.81:53956 - \"GET /ping HTTP/1.1\" 200 OK",
+   "924.1: INFO:httpx:HTTP Request: GET http://127.0.0.1:8000/-/healthz \"HTTP/1.1 200 OK\"",
+   "924.1: INFO:__main__:Health check passed",
+   "924.1: INFO:     169.254.178.81:53956 - \"GET /ping HTTP/1.1\" 200 OK",
+   "929.1: INFO:httpx:HTTP Request: GET http://127.0.0.1:8000/-/healthz \"HTTP/1.1 200 OK\"",
+   "929.1: INFO:     169.254.178.81:53956 - \"GET /ping HTTP/1.1\" 200 OK",
+   "929.1: INFO:__main__:Health check passed",
+   "934.1: INFO:httpx:HTTP Request: GET http://127.0.0.1:8000/-/healthz \"HTTP/1.1 200 OK\"",
+   "934.1: INFO:__main__:Health check passed",
+   "934.1: INFO:     169.254.178.81:53956 - \"GET /ping HTTP/1.1\" 200 OK",
+   "939.1: INFO:     169.254.178.81:53956 - \"GET /ping HTTP/1.1\" 200 OK",
+   "939.1: INFO:httpx:HTTP Request: GET http://127.0.0.1:8000/-/healthz \"HTTP/1.1 200 OK\"",
+   "939.1: INFO:__main__:Health check passed",
+   "944.1: INFO:httpx:HTTP Request: GET http://127.0.0.1:8000/-/healthz \"HTTP/1.1 200 OK\"",
+   "944.1: INFO:     169.254.178.81:53956 - \"GET /ping HTTP/1.1\" 200 OK",
+   "944.1: INFO:__main__:Health check passed",
+   "949.1: INFO:httpx:HTTP Request: GET http://127.0.0.1:8000/-/healthz \"HTTP/1.1 200 OK\"",
+   "949.1: INFO:     169.254.178.81:53956 - \"GET /ping HTTP/1.1\" 200 OK",
+   "949.1: INFO:__main__:Health check passed"
+  ]
+ },
+ "leftovers": [],
+ "teardown_s": 214.7,
+ "failed_calls": [],
+ "timeline": [
+  {
+   "from": 335.87,
+   "to": 798.87,
+   "n": 464,
+   "status": 200,
+   "what": "1"
+  },
+  {
+   "from": 799.87,
+   "to": 1096.87,
+   "n": 298,
+   "status": 200,
+   "what": "2"
+  }
+ ],
+ "states": [
+  {
+   "t": 0.4,
+   "ep_status": "Creating",
+   "inst": null,
+   "inst_desired": null,
+   "variant_status": []
+  },
+  {
+   "t": 133.7,
+   "ep_status": "InService",
+   "inst": 1,
+   "inst_desired": 1,
+   "variant_status": []
+  },
+  {
+   "t": 138.8,
+   "ep_status": "InService",
+   "inst": 1,
+   "inst_desired": 1,
+   "variant_status": [],
+   "ic_status": "Creating",
+   "model": null,
+   "copies": 0,
+   "copies_desired": 1,
+   "placement": [],
+   "failure": null
+  },
+  {
+   "t": 322.0,
+   "ep_status": "InService",
+   "inst": 1,
+   "inst_desired": 1,
+   "variant_status": [],
+   "ic_status": "Creating",
+   "model": null,
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 332.8,
+   "ep_status": "InService",
+   "inst": 1,
+   "inst_desired": 1,
+   "variant_status": [],
+   "ic_status": "InService",
+   "model": "gpubox-m1bk2-b57f91-2dd494f6",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 397.5,
+   "ep_status": "InService",
+   "inst": 1,
+   "inst_desired": 1,
+   "variant_status": [],
+   "ic_status": "Updating",
+   "model": "gpubox-m1bk2-b57f91-2dd494f6",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 408.3,
+   "ep_status": "Updating",
+   "inst": 1,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "Updating",
+   "model": "gpubox-m1bk2-b57f91-2dd494f6",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 505.7,
+   "ep_status": "Updating",
+   "inst": 2,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "Updating",
+   "model": "gpubox-m1bk2-b57f91-2dd494f6",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 527.3,
+   "ep_status": "InService",
+   "inst": 2,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "Updating",
+   "model": "gpubox-m1bk2-b57f91-2dd494f6",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 1035.0,
+   "ep_status": "InService",
+   "inst": 2,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "InService",
+   "model": "gpubox-m1bk2-b57f91-5e524467",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 1116.0,
+   "ep_status": "InService",
+   "inst": 2,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "Deleting",
+   "model": null,
+   "copies": 0,
+   "copies_desired": 1,
+   "placement": [],
+   "failure": null
+  }
+ ],
+ "instance_counts": [
+  [
+   0.4,
+   null
+  ],
+  [
+   5.7,
+   null
+  ],
+  [
+   10.8,
+   null
+  ],
+  [
+   16.0,
+   null
+  ],
+  [
+   21.1,
+   null
+  ],
+  [
+   26.2,
+   null
+  ],
+  [
+   31.3,
+   null
+  ],
+  [
+   36.5,
+   null
+  ],
+  [
+   41.6,
+   null
+  ],
+  [
+   46.7,
+   null
+  ],
+  [
+   51.8,
+   null
+  ],
+  [
+   56.9,
+   null
+  ],
+  [
+   62.1,
+   null
+  ],
+  [
+   67.2,
+   null
+  ],
+  [
+   72.3,
+   null
+  ],
+  [
+   77.4,
+   null
+  ],
+  [
+   82.5,
+   null
+  ],
+  [
+   87.6,
+   null
+  ],
+  [
+   92.7,
+   null
+  ],
+  [
+   97.9,
+   null
+  ],
+  [
+   103.0,
+   null
+  ],
+  [
+   108.1,
+   null
+  ],
+  [
+   113.2,
+   null
+  ],
+  [
+   118.3,
+   null
+  ],
+  [
+   123.5,
+   null
+  ],
+  [
+   128.6,
+   null
+  ],
+  [
+   133.7,
+   1
+  ],
+  [
+   138.8,
+   1
+  ],
+  [
+   144.3,
+   1
+  ],
+  [
+   149.6,
+   1
+  ],
+  [
+   155.0,
+   1
+  ],
+  [
+   160.4,
+   1
+  ],
+  [
+   165.8,
+   1
+  ],
+  [
+   171.2,
+   1
+  ],
+  [
+   176.5,
+   1
+  ],
+  [
+   181.9,
+   1
+  ],
+  [
+   187.3,
+   1
+  ],
+  [
+   192.7,
+   1
+  ],
+  [
+   198.0,
+   1
+  ],
+  [
+   203.4,
+   1
+  ],
+  [
+   208.8,
+   1
+  ],
+  [
+   214.2,
+   1
+  ],
+  [
+   219.5,
+   1
+  ],
+  [
+   225.0,
+   1
+  ],
+  [
+   230.3,
+   1
+  ],
+  [
+   235.9,
+   1
+  ],
+  [
+   241.3,
+   1
+  ],
+  [
+   246.7,
+   1
+  ],
+  [
+   252.1,
+   1
+  ],
+  [
+   257.5,
+   1
+  ],
+  [
+   262.8,
+   1
+  ],
+  [
+   268.2,
+   1
+  ],
+  [
+   273.6,
+   1
+  ],
+  [
+   279.0,
+   1
+  ],
+  [
+   284.4,
+   1
+  ],
+  [
+   289.7,
+   1
+  ],
+  [
+   295.1,
+   1
+  ],
+  [
+   300.5,
+   1
+  ],
+  [
+   305.9,
+   1
+  ],
+  [
+   311.3,
+   1
+  ],
+  [
+   316.6,
+   1
+  ],
+  [
+   322.0,
+   1
+  ],
+  [
+   327.4,
+   1
+  ],
+  [
+   332.8,
+   1
+  ],
+  [
+   338.2,
+   1
+  ],
+  [
+   343.7,
+   1
+  ],
+  [
+   349.1,
+   1
+  ],
+  [
+   354.4,
+   1
+  ],
+  [
+   359.8,
+   1
+  ],
+  [
+   365.2,
+   1
+  ],
+  [
+   370.6,
+   1
+  ],
+  [
+   376.0,
+   1
+  ],
+  [
+   381.4,
+   1
+  ],
+  [
+   386.7,
+   1
+  ],
+  [
+   392.1,
+   1
+  ],
+  [
+   397.5,
+   1
+  ],
+  [
+   402.9,
+   1
+  ],
+  [
+   408.3,
+   1
+  ],
+  [
+   413.7,
+   1
+  ],
+  [
+   419.1,
+   1
+  ],
+  [
+   424.5,
+   1
+  ],
+  [
+   429.8,
+   1
+  ],
+  [
+   435.3,
+   1
+  ],
+  [
+   440.7,
+   1
+  ],
+  [
+   446.1,
+   1
+  ],
+  [
+   451.5,
+   1
+  ],
+  [
+   456.9,
+   1
+  ],
+  [
+   462.3,
+   1
+  ],
+  [
+   467.9,
+   1
+  ],
+  [
+   473.3,
+   1
+  ],
+  [
+   478.7,
+   1
+  ],
+  [
+   484.1,
+   1
+  ],
+  [
+   489.5,
+   1
+  ],
+  [
+   494.9,
+   1
+  ],
+  [
+   500.3,
+   1
+  ],
+  [
+   505.7,
+   2
+  ],
+  [
+   511.1,
+   2
+  ],
+  [
+   516.5,
+   2
+  ],
+  [
+   521.9,
+   2
+  ],
+  [
+   527.3,
+   2
+  ],
+  [
+   532.7,
+   2
+  ],
+  [
+   538.1,
+   2
+  ],
+  [
+   543.6,
+   2
+  ],
+  [
+   549.0,
+   2
+  ],
+  [
+   554.4,
+   2
+  ],
+  [
+   559.8,
+   2
+  ],
+  [
+   565.2,
+   2
+  ],
+  [
+   570.6,
+   2
+  ],
+  [
+   576.1,
+   2
+  ],
+  [
+   581.5,
+   2
+  ],
+  [
+   586.9,
+   2
+  ],
+  [
+   592.3,
+   2
+  ],
+  [
+   597.7,
+   2
+  ],
+  [
+   603.1,
+   2
+  ],
+  [
+   608.5,
+   2
+  ],
+  [
+   613.9,
+   2
+  ],
+  [
+   619.3,
+   2
+  ],
+  [
+   624.7,
+   2
+  ],
+  [
+   630.1,
+   2
+  ],
+  [
+   635.5,
+   2
+  ],
+  [
+   640.9,
+   2
+  ],
+  [
+   646.3,
+   2
+  ],
+  [
+   651.7,
+   2
+  ],
+  [
+   657.1,
+   2
+  ],
+  [
+   662.6,
+   2
+  ],
+  [
+   667.9,
+   2
+  ],
+  [
+   673.3,
+   2
+  ],
+  [
+   678.8,
+   2
+  ],
+  [
+   684.2,
+   2
+  ],
+  [
+   689.6,
+   2
+  ],
+  [
+   695.0,
+   2
+  ],
+  [
+   700.5,
+   2
+  ],
+  [
+   705.9,
+   2
+  ],
+  [
+   711.3,
+   2
+  ],
+  [
+   716.6,
+   2
+  ],
+  [
+   722.1,
+   2
+  ],
+  [
+   727.4,
+   2
+  ],
+  [
+   732.9,
+   2
+  ],
+  [
+   738.3,
+   2
+  ],
+  [
+   743.7,
+   2
+  ],
+  [
+   749.0,
+   2
+  ],
+  [
+   754.4,
+   2
+  ],
+  [
+   759.8,
+   2
+  ],
+  [
+   765.1,
+   2
+  ],
+  [
+   770.6,
+   2
+  ],
+  [
+   776.0,
+   2
+  ],
+  [
+   781.3,
+   2
+  ],
+  [
+   786.7,
+   2
+  ],
+  [
+   792.2,
+   2
+  ],
+  [
+   797.5,
+   2
+  ],
+  [
+   802.9,
+   2
+  ],
+  [
+   808.3,
+   2
+  ],
+  [
+   813.7,
+   2
+  ],
+  [
+   819.1,
+   2
+  ],
+  [
+   824.6,
+   2
+  ],
+  [
+   829.9,
+   2
+  ],
+  [
+   835.3,
+   2
+  ],
+  [
+   840.7,
+   2
+  ],
+  [
+   846.1,
+   2
+  ],
+  [
+   851.5,
+   2
+  ],
+  [
+   856.9,
+   2
+  ],
+  [
+   862.2,
+   2
+  ],
+  [
+   867.5,
+   2
+  ],
+  [
+   873.0,
+   2
+  ],
+  [
+   878.4,
+   2
+  ],
+  [
+   883.8,
+   2
+  ],
+  [
+   889.1,
+   2
+  ],
+  [
+   894.5,
+   2
+  ],
+  [
+   899.9,
+   2
+  ],
+  [
+   905.3,
+   2
+  ],
+  [
+   910.7,
+   2
+  ],
+  [
+   916.0,
+   2
+  ],
+  [
+   921.4,
+   2
+  ],
+  [
+   926.8,
+   2
+  ],
+  [
+   932.5,
+   2
+  ],
+  [
+   937.9,
+   2
+  ],
+  [
+   943.3,
+   2
+  ],
+  [
+   948.7,
+   2
+  ],
+  [
+   954.0,
+   2
+  ],
+  [
+   959.5,
+   2
+  ],
+  [
+   964.9,
+   2
+  ],
+  [
+   970.3,
+   2
+  ],
+  [
+   975.7,
+   2
+  ],
+  [
+   981.1,
+   2
+  ],
+  [
+   986.5,
+   2
+  ],
+  [
+   991.9,
+   2
+  ],
+  [
+   997.3,
+   2
+  ],
+  [
+   1002.7,
+   2
+  ],
+  [
+   1008.1,
+   2
+  ],
+  [
+   1013.4,
+   2
+  ],
+  [
+   1018.8,
+   2
+  ],
+  [
+   1024.2,
+   2
+  ],
+  [
+   1029.6,
+   2
+  ],
+  [
+   1035.0,
+   2
+  ],
+  [
+   1040.4,
+   2
+  ],
+  [
+   1045.8,
+   2
+  ],
+  [
+   1051.3,
+   2
+  ],
+  [
+   1056.7,
+   2
+  ],
+  [
+   1062.1,
+   2
+  ],
+  [
+   1067.5,
+   2
+  ],
+  [
+   1072.8,
+   2
+  ],
+  [
+   1078.2,
+   2
+  ],
+  [
+   1083.6,
+   2
+  ],
+  [
+   1089.0,
+   2
+  ],
+  [
+   1094.4,
+   2
+  ],
+  [
+   1099.7,
+   2
+  ],
+  [
+   1105.1,
+   2
+  ],
+  [
+   1110.5,
+   2
+  ],
+  [
+   1116.0,
+   2
+  ],
+  [
+   1121.4,
+   2
+  ],
+  [
+   1126.8,
+   2
+  ],
+  [
+   1132.2,
+   2
+  ],
+  [
+   1137.5,
+   2
+  ],
+  [
+   1142.9,
+   2
+  ],
+  [
+   1148.3,
+   2
+  ],
+  [
+   1153.7,
+   2
+  ],
+  [
+   1159.1,
+   2
+  ],
+  [
+   1164.7,
+   2
+  ],
+  [
+   1170.1,
+   2
+  ],
+  [
+   1175.5,
+   2
+  ],
+  [
+   1180.9,
+   2
+  ],
+  [
+   1186.3,
+   2
+  ],
+  [
+   1191.6,
+   2
+  ],
+  [
+   1197.0,
+   2
+  ],
+  [
+   1202.4,
+   2
+  ],
+  [
+   1207.8,
+   2
+  ],
+  [
+   1213.2,
+   2
+  ],
+  [
+   1218.5,
+   2
+  ],
+  [
+   1223.9,
+   2
+  ],
+  [
+   1229.3,
+   2
+  ],
+  [
+   1234.7,
+   2
+  ],
+  [
+   1240.1,
+   2
+  ],
+  [
+   1245.4,
+   2
+  ],
+  [
+   1250.8,
+   2
+  ],
+  [
+   1256.2,
+   2
+  ],
+  [
+   1261.6,
+   2
+  ],
+  [
+   1267.0,
+   2
+  ]
+ ],
+ "documents": [
+  {
+   "t": 0.4,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk2-b57f91",
+    "EndpointConfigName": "gpubox-m1bk2-b57f91-38e56bb0",
+    "EndpointStatus": "Creating",
+    "CreationTime": "2026-10-18 05:39:23.554000+00:00",
+    "LastModifiedTime": "2026-10-18 05:39:23.554000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": false
+    }
+   }
+  },
+  {
+   "t": 133.7,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk2-b57f91",
+    "EndpointConfigName": "gpubox-m1bk2-b57f91-38e56bb0",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "CurrentInstanceCount": 1,
+      "DesiredInstanceCount": 1,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EndpointStatus": "InService",
+    "CreationTime": "2026-10-18 05:39:23.554000+00:00",
+    "LastModifiedTime": "2026-10-18 05:41:36.921000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": false
+    }
+   }
+  },
+  {
+   "t": 138.8,
+   "ic": {
+    "InferenceComponentName": "gpubox-m1bk2-b57f91",
+    "EndpointName": "gpubox-m1bk2-b57f91",
+    "VariantName": "AllTraffic",
+    "RuntimeConfig": {
+     "DesiredCopyCount": 1,
+     "CurrentCopyCount": 0
+    },
+    "CreationTime": "2026-10-18 05:41:40.332000+00:00",
+    "LastModifiedTime": "2026-10-18 05:41:41.647000+00:00",
+    "InferenceComponentStatus": "Creating"
+   }
+  },
+  {
+   "t": 322.0,
+   "ic": {
+    "InferenceComponentName": "gpubox-m1bk2-b57f91",
+    "EndpointName": "gpubox-m1bk2-b57f91",
+    "VariantName": "AllTraffic",
+    "RuntimeConfig": {
+     "DesiredCopyCount": 1,
+     "CurrentCopyCount": 1,
+     "PlacementStatus": [
+      {
+       "InstanceType": "ml.c6i.xlarge",
+       "CurrentCopyCount": 1
+      }
+     ]
+    },
+    "CreationTime": "2026-10-18 05:41:40.332000+00:00",
+    "LastModifiedTime": "2026-10-18 05:41:41.647000+00:00",
+    "InferenceComponentStatus": "Creating"
+   }
+  },
+  {
+   "t": 332.8,
+   "ic": {
+    "InferenceComponentName": "gpubox-m1bk2-b57f91",
+    "EndpointName": "gpubox-m1bk2-b57f91",
+    "VariantName": "AllTraffic",
+    "Specification": {
+     "ModelName": "gpubox-m1bk2-b57f91-2dd494f6",
+     "StartupParameters": {
+      "ModelDataDownloadTimeoutInSeconds": 1800,
+      "ContainerStartupHealthCheckTimeoutInSeconds": 1800
+     },
+     "ComputeResourceRequirements": {
+      "NumberOfCpuCoresRequired": 2.0,
+      "MinMemoryRequiredInMb": 4096
+     }
+    },
+    "RuntimeConfig": {
+     "DesiredCopyCount": 1,
+     "CurrentCopyCount": 1,
+     "PlacementStatus": [
+      {
+       "InstanceType": "ml.c6i.xlarge",
+       "CurrentCopyCount": 1
+      }
+     ]
+    },
+    "CreationTime": "2026-10-18 05:41:40.332000+00:00",
+    "LastModifiedTime": "2026-10-18 05:44:52.363000+00:00",
+    "InferenceComponentStatus": "InService"
+   }
+  },
+  {
+   "t": 397.5,
+   "ic": {
+    "InferenceComponentName": "gpubox-m1bk2-b57f91",
+    "EndpointName": "gpubox-m1bk2-b57f91",
+    "VariantName": "AllTraffic",
+    "Specification": {
+     "ModelName": "gpubox-m1bk2-b57f91-2dd494f6",
+     "StartupParameters": {
+      "ModelDataDownloadTimeoutInSeconds": 1800,
+      "ContainerStartupHealthCheckTimeoutInSeconds": 1800
+     },
+     "ComputeResourceRequirements": {
+      "NumberOfCpuCoresRequired": 2.0,
+      "MinMemoryRequiredInMb": 4096
+     }
+    },
+    "RuntimeConfig": {
+     "DesiredCopyCount": 1,
+     "CurrentCopyCount": 1,
+     "PlacementStatus": [
+      {
+       "InstanceType": "ml.c6i.xlarge",
+       "CurrentCopyCount": 1
+      }
+     ]
+    },
+    "CreationTime": "2026-10-18 05:41:40.332000+00:00",
+    "LastModifiedTime": "2026-10-18 05:46:00.334000+00:00",
+    "InferenceComponentStatus": "Updating"
+   }
+  },
+  {
+   "t": 408.3,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk2-b57f91",
+    "EndpointConfigName": "gpubox-m1bk2-b57f91-38e56bb0",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "CurrentInstanceCount": 1,
+      "DesiredInstanceCount": 2,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EndpointStatus": "Updating",
+    "CreationTime": "2026-10-18 05:39:23.554000+00:00",
+    "LastModifiedTime": "2026-10-18 05:46:10.801000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": false
+    }
+   }
+  },
+  {
+   "t": 505.7,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk2-b57f91",
+    "EndpointConfigName": "gpubox-m1bk2-b57f91-38e56bb0",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "CurrentInstanceCount": 2,
+      "DesiredInstanceCount": 2,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EndpointStatus": "Updating",
+    "CreationTime": "2026-10-18 05:39:23.554000+00:00",
+    "LastModifiedTime": "2026-10-18 05:46:10.801000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": false
+    }
+   }
+  },
+  {
+   "t": 527.3,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk2-b57f91",
+    "EndpointConfigName": "gpubox-m1bk2-b57f91-38e56bb0",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "CurrentInstanceCount": 2,
+      "DesiredInstanceCount": 2,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EndpointStatus": "InService",
+    "CreationTime": "2026-10-18 05:39:23.554000+00:00",
+    "LastModifiedTime": "2026-10-18 05:48:07.917000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": false
+    }
+   }
+  },
+  {
+   "t": 1035.0,
+   "ic": {
+    "InferenceComponentName": "gpubox-m1bk2-b57f91",
+    "EndpointName": "gpubox-m1bk2-b57f91",
+    "VariantName": "AllTraffic",
+    "Specification": {
+     "ModelName": "gpubox-m1bk2-b57f91-5e524467",
+     "StartupParameters": {
+      "ModelDataDownloadTimeoutInSeconds": 1800,
+      "ContainerStartupHealthCheckTimeoutInSeconds": 1800
+     },
+     "ComputeResourceRequirements": {
+      "NumberOfCpuCoresRequired": 2.0,
+      "MinMemoryRequiredInMb": 4096
+     }
+    },
+    "RuntimeConfig": {
+     "DesiredCopyCount": 1,
+     "CurrentCopyCount": 1,
+     "PlacementStatus": [
+      {
+       "InstanceType": "ml.c6i.xlarge",
+       "CurrentCopyCount": 1
+      }
+     ]
+    },
+    "CreationTime": "2026-10-18 05:41:40.332000+00:00",
+    "LastModifiedTime": "2026-10-18 05:56:35.847000+00:00",
+    "InferenceComponentStatus": "InService"
+   }
+  },
+  {
+   "t": 1116.0,
+   "ic": {
+    "InferenceComponentName": "gpubox-m1bk2-b57f91",
+    "EndpointName": "gpubox-m1bk2-b57f91",
+    "VariantName": "AllTraffic",
+    "RuntimeConfig": {
+     "DesiredCopyCount": 1,
+     "CurrentCopyCount": 0
+    },
+    "CreationTime": "2026-10-18 05:41:40.332000+00:00",
+    "LastModifiedTime": "2026-10-18 05:57:58.038000+00:00",
+    "InferenceComponentStatus": "Deleting"
+   }
+  }
+ ],
+ "watch_errors": [
+  "1272.7: An error occurred (ValidationException) when calling the DescribeInferenceComponent operation: Could not find inference component \"<arn>\".",
+  "1278.2: An error occurred (ValidationException) when calling the DescribeInferenceComponent operation: Could not find inference component \"<arn>\".",
+  "1283.6: An error occurred (ValidationException) when calling the DescribeEndpoint operation: Could not find endpoint \"gpubox-m1bk2-b57f91\".",
+  "1288.9: An error occurred (ValidationException) when calling the DescribeEndpoint operation: Could not find endpoint \"gpubox-m1bk2-b57f91\".",
+  "1294.3: An error occurred (ValidationException) when calling the DescribeEndpoint operation: Could not find endpoint \"gpubox-m1bk2-b57f91\".",
+  "1299.7: An error occurred (ValidationException) when calling the DescribeEndpoint operation: Could not find endpoint \"gpubox-m1bk2-b57f91\".",
+  "1305.0: An error occurred (ValidationException) when calling the DescribeEndpoint operation: Could not find endpoint \"gpubox-m1bk2-b57f91\".",
+  "1310.4: An error occurred (ValidationException) when calling the DescribeEndpoint operation: Could not find endpoint \"gpubox-m1bk2-b57f91\"."
+ ],
+ "cost": {
+  "endpoint_minutes": 21.9,
+  "instance_minutes_observed": 33.09,
+  "instance_minutes_upper": 35.4,
+  "usd_observed": 0.113,
+  "usd_upper": 0.12
+ }
+}

@@ -1,0 +1,29 @@
+{
+  "auto": {
+    "status": "error",
+    "run": "perf-ps8-35e030",
+    "account": "<account-id>",
+    "instance": "ml.c6i.xlarge",
+    "target": 2.0,
+    "load_concurrency": 3,
+    "guard_per_min": 600.0,
+    "max_instance_count": 3,
+    "endpoint_s": 121.5,
+    "ic_s": 244.1,
+    "error": "TimeoutError: no 200 from gpubox-perf-ps8-35e030 after 900s: {424: 389}",
+    "teardown_left": [],
+    "leftovers": [],
+    "cost": {
+      "upper_usd": 0.0821,
+      "estimate_usd": 0.0821,
+      "endpoints": {
+        "gpubox-perf-ps8-35e030": {
+          "type": "ml.c6i.xlarge",
+          "minutes": 24.2,
+          "upper_usd": 0.0821,
+          "estimate_usd": 0.0821
+        }
+      }
+    }
+  }
+}

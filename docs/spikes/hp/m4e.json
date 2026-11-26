@@ -1,0 +1,488 @@
+{
+  "S1": {
+    "create_cluster_accepted": true,
+    "hyperpod_nodes_ready": 2,
+    "probe_s": 2,
+    "status": "InService"
+  },
+  "S2_S3_S5": {
+    "aws_node_on": [
+      "hyperpod"
+    ],
+    "chart_ds_on_auto": [
+      "aws-guardduty-agent"
+    ],
+    "coredns_on": [
+      "auto"
+    ],
+    "daemonsets_on_auto": [
+      {
+        "eks_addon": true,
+        "managed_by": null,
+        "name": "aws-guardduty-agent",
+        "namespace": "amazon-guardduty",
+        "node_selector": null,
+        "owners": [],
+        "tolerations": [
+          {
+            "effect": null,
+            "key": null,
+            "operator": "Exists"
+          }
+        ]
+      }
+    ],
+    "eks_addons": [
+      "amazon-sagemaker-hyperpod-taskgovernance",
+      "aws-guardduty-agent",
+      "coredns",
+      "eks-pod-identity-agent",
+      "kube-proxy",
+      "vpc-cni"
+    ],
+    "instance_tags": [
+      "aws:ec2:fleet-id",
+      "aws:ec2:managed-launch",
+      "aws:ec2launchtemplate:id",
+      "aws:ec2launchtemplate:version",
+      "aws:eks:cluster-name",
+      "eks:eks-cluster-name",
+      "eks:kubernetes-node-class-name",
+      "eks:kubernetes-node-pool-name",
+      "kubernetes.io/cluster/<cluster>"
+    ],
+    "kube_proxy_on": [
+      "hyperpod"
+    ],
+    "kuberay_operator": [
+      {
+        "on": "hyperpod",
+        "phase": "Running"
+      }
+    ],
+    "nodes": [
+      {
+        "kind": "hyperpod",
+        "public_ip": null,
+        "subnet_private": null,
+        "type": "ml.m5.xlarge"
+      },
+      {
+        "kind": "hyperpod",
+        "public_ip": null,
+        "subnet_private": null,
+        "type": "ml.m5.xlarge"
+      },
+      {
+        "kind": "auto",
+        "public_ip": false,
+        "subnet_private": true,
+        "type": "c6a.large"
+      },
+      {
+        "kind": "auto",
+        "public_ip": false,
+        "subnet_private": true,
+        "type": "c6a.large"
+      }
+    ],
+    "probe_s": 5,
+    "vpc_cni": "v1.22.4-eksbuild.8",
+    "vpc_cni_at_least_1_18_3": true
+  },
+  "S4_S5": {
+    "error": "RuntimeError: kubectl wait pod exited 1: timed out waiting for the condition on pods/m4e-probe-auto\ntimed out waiting for the condition on pods/m4e-probe-hp",
+    "new_nodeclaims": [],
+    "not_ready": [
+      {
+        "conditions": [
+          {
+            "message": "containers with unready status: [probe]",
+            "reason": "ContainersNotReady",
+            "type": "Ready"
+          },
+          {
+            "message": "containers with unready status: [probe]",
+            "reason": "ContainersNotReady",
+            "type": "ContainersReady"
+          }
+        ],
+        "events": [
+          {
+            "count": null,
+            "message": "Successfully assigned default/m4e-probe-auto to <id>",
+            "reason": "Scheduled",
+            "type": "Normal"
+          },
+          {
+            "count": 7,
+            "message": "Pulling image \"<account>.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:d64aac35b963854a0e5ab4be94938d7ec2eb9035a42d274b2d6f51c4d83b77c7\"",
+            "reason": "Pulling",
+            "type": "Normal"
+          },
+          {
+            "count": 3,
+            "message": "Failed to pull image \"<account>.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:d64aac35b963854a0e5ab4be94938d7ec2eb9035a42d274b2d6f51c4d83b77c7\": failed to pull and unpack image \"<account>.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:d64aac35b963854a0e5ab4be94938d7ec2eb9035a42d274b2d6f51c4d83b77c7\": failed to resolve image: failed to do request: Head \"https://<account>.dkr.ecr.us-east-1.amazonaws.com/v2/ray/manifests/sha256:d64aac35b963854a0e5ab4be94938d7ec2eb9035a42d274b2d6f51c4d83b77c7\": dial tcp <private-ip>:443: i/o timeout",
+            "reason": "Failed",
+            "type": "Warning"
+          },
+          {
+            "count": 7,
+            "message": "Error: ErrImagePull",
+            "reason": "Failed",
+            "type": "Warning"
+          },
+          {
+            "count": 4,
+            "message": "Failed to pull image \"<account>.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:d64aac35b963854a0e5ab4be94938d7ec2eb9035a42d274b2d6f51c4d83b77c7\": rpc error: code = DeadlineExceeded desc = failed to pull and unpack image \"<account>.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:d64aac35b963854a0e5ab4be94938d7ec2eb9035a42d274b2d6f51c4d83b77c7\": failed to resolve image: failed to do request: Head \"https://<account>.dkr.ecr.us-east-1.amazonaws.com/v2/ray/manifests/sha256:d64aac35b963854a0e5ab4be94938d7ec2eb9035a42d274b2d6f51c4d83b77c7\": dial tcp <private-ip>:443: i/o timeout",
+            "reason": "Failed",
+            "type": "Warning"
+          },
+          {
+            "count": 10,
+            "message": "Back-off pulling image \"<account>.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:d64aac35b963854a0e5ab4be94938d7ec2eb9035a42d274b2d6f51c4d83b77c7\"",
+            "reason": "BackOff",
+            "type": "Normal"
+          },
+          {
+            "count": 10,
+            "message": "Error: ImagePullBackOff",
+            "reason": "Failed",
+            "type": "Warning"
+          }
+        ],
+        "phase": "Pending",
+        "selector": {
+          "eks.amazonaws.com/compute-type": "auto"
+        },
+        "waiting": [
+          {
+            "message": "Back-off pulling image \"<account>.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:d64aac35b963854a0e5ab4be94938d7ec2eb9035a42d274b2d6f51c4d83b77c7\": ErrImagePull: rpc error: code = DeadlineExceeded desc = failed to pull and unpack image \"<account>.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:d64aac35b963854a0e5ab4be94938d7ec2eb9035a42d274b2d6f51c4d83b77c7\": failed to resolve image: failed to do request: Head \"https://<account>.dkr.ecr.us-east-1.amazonaws.com/v2/ray/manifests/sha256:d64aac35b963854a0e5ab4be94938d7ec2eb9035a42d274b2d6f51c4d83b77c7\": dial tcp <private-ip>:443: i/o timeout",
+            "reason": "ImagePullBackOff"
+          }
+        ]
+      },
+      {
+        "conditions": [],
+        "events": [
+          {
+            "count": null,
+            "message": "Successfully assigned default/m4e-probe-hp to hyperpod-<id>",
+            "reason": "Scheduled",
+            "type": "Normal"
+          },
+          {
+            "count": 1,
+            "message": "Pulling image \"<account>.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:d64aac35b963854a0e5ab4be94938d7ec2eb9035a42d274b2d6f51c4d83b77c7\"",
+            "reason": "Pulling",
+            "type": "Normal"
+          },
+          {
+            "count": 1,
+            "message": "Successfully pulled image \"<account>.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:d64aac35b963854a0e5ab4be94938d7ec2eb9035a42d274b2d6f51c4d83b77c7\" in 1m59.965s (1m59.965s including waiting). Image size: 4714622002 bytes.",
+            "reason": "Pulled",
+            "type": "Normal"
+          },
+          {
+            "count": 1,
+            "message": "Container created",
+            "reason": "Created",
+            "type": "Normal"
+          },
+          {
+            "count": 1,
+            "message": "Container started",
+            "reason": "Started",
+            "type": "Normal"
+          }
+        ],
+        "phase": "Running",
+        "selector": {
+          "node.kubernetes.io/instance-type": "ml.m5.xlarge"
+        },
+        "waiting": []
+      }
+    ],
+    "probe_s": 1544
+  },
+  "S6_after_delete": {
+    "instances_left": [],
+    "probe_s": 1,
+    "tagged_left": [
+      "ec2:fleet",
+      "ec2:fleet",
+      "ec2:instance",
+      "ec2:instance",
+      "ec2:network-interface",
+      "ec2:network-interface",
+      "ec2:volume",
+      "ec2:volume",
+      "ec2:volume",
+      "ec2:volume"
+    ]
+  },
+  "S7": {
+    "nodeclaims_not_ready": [],
+    "probe_s": 1
+  },
+  "ladder": {
+    "bare": {
+      "hp_nodes": [
+        {
+          "ready": true
+        },
+        {
+          "ready": true
+        }
+      ],
+      "hp_pod": {
+        "ip": false,
+        "phase": "Pending",
+        "why": [
+          {
+            "conditions": [
+              {
+                "message": "no pod sandbox exists",
+                "reason": "PodSandboxNotReady",
+                "type": "PodReadyToStartContainers"
+              },
+              {
+                "message": "containers with unready status: [probe]",
+                "reason": "ContainersNotReady",
+                "type": "Ready"
+              },
+              {
+                "message": "containers with unready status: [probe]",
+                "reason": "ContainersNotReady",
+                "type": "ContainersReady"
+              }
+            ],
+            "events": [
+              {
+                "count": 1,
+                "message": "0/1 nodes are available: 1 node(s) had untolerated taint(s). preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.",
+                "reason": "FailedScheduling",
+                "type": "Warning"
+              },
+              {
+                "count": 1,
+                "message": "Failed to schedule pod, did not tolerate taint (taint=CriticalAddonsOnly:NoSchedule); did not tolerate taint (taint=gpubox/pool=cpu:NoSchedule); did not tolerate taint (taint=gpubox/pool=cpu:NoSchedule); no instance type met all requirements, requirements=eks.amazonaws.com/instance-category In [c m r], eks.amazonaws.com/instance-generation Exists >=5, eks.amazonaws.com/nodeclass In [default], karpenter.sh/capacity-type In [on-demand], karpenter.sh/initialized In [true], karpenter.sh/nodepool In [general-purpose], karpenter.sh/registered In [true], kubernetes.io/arch In [amd64], kubernetes.io/os In [linux], node.kubernetes.io/instance-type In [ml.m5.2xlarge], resources={\"cpu\":\"300m\",\"memory\":\"384Mi\",\"pods\":\"2\"}",
+                "reason": "FailedScheduling",
+                "type": "Warning"
+              },
+              {
+                "count": 1,
+                "message": "0/2 nodes are available: 1 node(s) didn't match Pod's node affinity/selector, 1 node(s) had untolerated taint(s). preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling.",
+                "reason": "FailedScheduling",
+                "type": "Warning"
+              },
+              {
+                "count": 1,
+                "message": "0/3 nodes are available: 1 node(s) didn't match Pod's node affinity/selector, 2 node(s) had untolerated taint(s). preemption: 0/3 nodes are available: 3 Preemption is not helpful for scheduling.",
+                "reason": "FailedScheduling",
+                "type": "Warning"
+              },
+              {
+                "count": 1,
+                "message": "Successfully assigned default/m4e-probe-hp to hyperpod-<id>",
+                "reason": "Scheduled",
+                "type": "Normal"
+              },
+              {
+                "count": 1,
+                "message": "Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox \"85418d39848213bed747a040a9ce2778e0cb6b0f1bc234946b05a0e4b5f5c1dd\": plugin type=\"aws-cni\" name=\"aws-cni\" failed (add): failed to find plugin \"aws-cni\" in path [/opt/cni/bin]",
+                "reason": "FailedCreatePodSandBox",
+                "type": "Warning"
+              },
+              {
+                "count": 1,
+                "message": "Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox \"87313a3d9aa3e69dcf10158d23c5e61ec9ba75c454c4976d20812cb53b83b41d\": plugin type=\"aws-cni\" name=\"aws-cni\" failed (add): failed to find plugin \"aws-cni\" in path [/opt/cni/bin]",
+                "reason": "FailedCreatePodSandBox",
+                "type": "Warning"
+              },
+              {
+                "count": 1,
+                "message": "Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox \"e15f38ecbd455b897104d821569542e4525ae17783e398a8bb985a42b6e774e5\": plugin type=\"aws-cni\" name=\"aws-cni\" failed (add): failed to find plugin \"aws-cni\" in path [/opt/cni/bin]",
+                "reason": "FailedCreatePodSandBox",
+                "type": "Warning"
+              },
+              {
+                "count": 1,
+                "message": "Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox \"2bff2628f0418b866cee4b3d09303b910ed6fa151bbdf1be175a8753d285828e\": plugin type=\"aws-cni\" name=\"aws-cni\" failed (add): failed to find plugin \"aws-cni\" in path [/opt/cni/bin]",
+                "reason": "FailedCreatePodSandBox",
+                "type": "Warning"
+              },
+              {
+                "count": 1,
+                "message": "Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox \"4dc678e5dcb7cfe5cfbb4d01c2d9df449c8635eae28825dfdb0f86799b79b949\": plugin type=\"aws-cni\" name=\"aws-cni\" failed (add): failed to find plugin \"aws-cni\" in path [/opt/cni/bin]",
+                "reason": "FailedCreatePodSandBox",
+                "type": "Warning"
+              },
+              {
+                "count": 1,
+                "message": "Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox \"79363d40f1240dd87c24c7bdee59b524786bc99116cf599e3ecab4e87c9f694f\": plugin type=\"aws-cni\" name=\"aws-cni\" failed (add): failed to find plugin \"aws-cni\" in path [/opt/cni/bin]",
+                "reason": "FailedCreatePodSandBox",
+                "type": "Warning"
+              },
+              {
+                "count": 1,
+                "message": "Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox \"3f228e590ccc0c6a61224b16650ac7c8bb2e2dbd3a9857a73d0a16f892d0655c\": plugin type=\"aws-cni\" name=\"aws-cni\" failed (add): failed to find plugin \"aws-cni\" in path [/opt/cni/bin]",
+                "reason": "FailedCreatePodSandBox",
+                "type": "Warning"
+              },
+              {
+                "count": 1,
+                "message": "Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox \"af9c1e80b07cb0170e3d4d57b4857e23f47795cdd5db6c2d08f01d6bb33c6d1c\": plugin type=\"aws-cni\" name=\"aws-cni\" failed (add): failed to find plugin \"aws-cni\" in path [/opt/cni/bin]",
+                "reason": "FailedCreatePodSandBox",
+                "type": "Warning"
+              },
+              {
+                "count": 1,
+                "message": "Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox \"2ac7280b8485ea42b86acf01ad61fe198abc65a91cf38dff6c4974446dfff28d\": plugin type=\"aws-cni\" name=\"aws-cni\" failed (add): failed to find plugin \"aws-cni\" in path [/opt/cni/bin]",
+                "reason": "FailedCreatePodSandBox",
+                "type": "Warning"
+              },
+              {
+                "count": 17,
+                "message": "(combined from similar events): Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox \"6626ca8f063bb4e77333b548ff83cc4f7ea743d8764f20518e540414038ac16f\": plugin type=\"aws-cni\" name=\"aws-cni\" failed (add): failed to find plugin \"aws-cni\" in path [/opt/cni/bin]",
+                "reason": "FailedCreatePodSandBox",
+                "type": "Warning"
+              }
+            ],
+            "phase": "Pending",
+            "restarts": [],
+            "selector": {
+              "node.kubernetes.io/instance-type": "ml.m5.2xlarge"
+            },
+            "waiting": [
+              {
+                "message": null,
+                "reason": "ContainerCreating"
+              }
+            ]
+          }
+        ]
+      },
+      "m4e-probe-auto": {
+        "dns_kubernetes": true,
+        "dns_peer_service": true,
+        "pod_identity": true,
+        "tcp_peer_pod": "peer has no IP",
+        "tcp_peer_service": "ConnectionRefusedError"
+      },
+      "m4e-probe-hp": "not running",
+      "step_s": 637
+    },
+    "coredns": {
+      "addon": {
+        "issues": [],
+        "status": "ACTIVE",
+        "version": "v1.14.7-eksbuild.35"
+      },
+      "hp_nodes": [
+        {
+          "ready": true
+        },
+        {
+          "ready": true
+        }
+      ],
+      "hp_pod": {
+        "ip": true,
+        "phase": "Running"
+      },
+      "m4e-probe-auto": {
+        "dns_kubernetes": true,
+        "dns_peer_service": true,
+        "pod_identity": true,
+        "tcp_peer_pod": true,
+        "tcp_peer_service": true
+      },
+      "m4e-probe-hp": {
+        "dns_kubernetes": true,
+        "dns_peer_service": true,
+        "pod_identity": "URLError",
+        "tcp_peer_pod": true,
+        "tcp_peer_service": true
+      },
+      "step_s": 77
+    },
+    "eks-pod-identity-agent": {
+      "addon": {
+        "issues": [],
+        "status": "ACTIVE",
+        "version": "v1.4.1-eksbuild.3"
+      },
+      "hp_nodes": [
+        {
+          "ready": true
+        },
+        {
+          "ready": true
+        }
+      ],
+      "hp_pod": {
+        "ip": true,
+        "phase": "Running"
+      },
+      "m4e-probe-auto": {
+        "dns_kubernetes": true,
+        "dns_peer_service": true,
+        "pod_identity": true,
+        "tcp_peer_pod": true,
+        "tcp_peer_service": true
+      },
+      "m4e-probe-hp": {
+        "dns_kubernetes": true,
+        "dns_peer_service": true,
+        "pod_identity": true,
+        "tcp_peer_pod": true,
+        "tcp_peer_service": true
+      },
+      "step_s": 82
+    },
+    "kube-proxy": {
+      "addon": {
+        "issues": [],
+        "status": "ACTIVE",
+        "version": "v1.37.0-eksbuild.39"
+      },
+      "hp_nodes": [
+        {
+          "ready": true
+        },
+        {
+          "ready": true
+        }
+      ],
+      "hp_pod": {
+        "ip": true,
+        "phase": "Running"
+      },
+      "m4e-probe-auto": {
+        "dns_kubernetes": true,
+        "dns_peer_service": true,
+        "pod_identity": true,
+        "tcp_peer_pod": true,
+        "tcp_peer_service": true
+      },
+      "m4e-probe-hp": {
+        "dns_kubernetes": "OSError",
+        "dns_peer_service": "OSError",
+        "pod_identity": "URLError",
+        "tcp_peer_pod": true,
+        "tcp_peer_service": "OSError"
+      },
+      "step_s": 581
+    },
+    "vpc-cni": {
+      "addon": {
+        "issues": [],
+        "status": "ACTIVE",
+        "version": "v1.22.4-eksbuild.14"
+      },
+      "apply_refused": "vice\"\nError from server (InternalError): error when creating \"STDIN\": Internal error occurred: failed calling webhook \"mpod.kb.io\": failed to call webhook: Post \"https://kueue-webhook-service.kueue-system.svc:443/mutate--v1-pod?timeout=10s\": no endpoints available for service \"kueue-webhook-service\"",
+      "step_s": 606
+    }
+  }
+}

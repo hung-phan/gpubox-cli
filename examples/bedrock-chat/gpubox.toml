@@ -1,0 +1,12 @@
+v = 3
+deployment = "bedrock-chat-000000"
+app = "openai-gpt-oss-20b-1-0"
+model = "openai.gpt-oss-20b-1:0"
+revision = ""
+task = "chat"
+target = "bedrock"
+
+[invoke]
+content_type = "application/json"
+accept = "application/json"
+example = "examples/chat.json"

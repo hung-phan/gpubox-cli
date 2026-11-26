@@ -1,0 +1,6 @@
+# mise (https://mise.jdx.dev): entering the repo activates .venv, which `make setup` creates. Run `mise trust` once.
+[tools]
+python = "3.14"
+
+[env]
+_.python.venv = ".venv"

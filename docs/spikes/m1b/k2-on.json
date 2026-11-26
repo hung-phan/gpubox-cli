@@ -1,0 +1,5417 @@
+{
+ "status": "passed",
+ "run": "m1bk2-48e8d4",
+ "cache": "on",
+ "started": "2026-10-18T05:12:35+00:00",
+ "decides": "whether the old Ray copy's outage in an update at one copy comes from DataCacheConfig",
+ "instance": "ml.c6i.xlarge",
+ "rate_usd_h": 0.204,
+ "max_instances": 2,
+ "requests": {
+  "v1": {
+   "model": {
+    "ModelName": "gpubox-m1bk2-48e8d4-cba132e9",
+    "PrimaryContainer": {
+     "Image": "763104351884.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:1034b43dc77db55e45752be37ba487e1feb0d4ed7c5ab700ed28dded9aa4cb2d",
+     "Environment": {
+      "GPUBOX_CPUS": "2",
+      "RAY_prestart_worker_first_driver": "0",
+      "RAYSERVE_BACKEND_TIMEOUT": "58",
+      "HF_HUB_OFFLINE": "1",
+      "GPUBOX_BATCH": "1",
+      "VERSION": "1"
+     },
+     "ModelDataSource": {
+      "S3DataSource": {
+       "S3Uri": "s3://gpubox-<account-id>-us-east-1/bundles/models/ec989d0f29e361e1707a8bdeb41a7a1ab089b17ba6a6d6124883ce7c2f0e4213/",
+       "S3DataType": "S3Prefix",
+       "CompressionType": "None"
+      }
+     }
+    },
+    "EnableNetworkIsolation": true,
+    "Tags": [
+     {
+      "Key": "gpubox:app",
+      "Value": "test-m1bk2-48e8d4"
+     },
+     {
+      "Key": "gpubox:deployment",
+      "Value": "m1bk2-48e8d4"
+     },
+     {
+      "Key": "gpubox:version",
+      "Value": "0.1.0.dev0"
+     }
+    ]
+   },
+   "endpoint-config": {
+    "EndpointConfigName": "gpubox-m1bk2-48e8d4-38e56bb0",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "InstanceType": "ml.c6i.xlarge",
+      "InitialInstanceCount": 1,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EnableNetworkIsolation": true,
+    "MetricsConfig": {
+     "EnableDetailedObservability": false
+    },
+    "Tags": [
+     {
+      "Key": "gpubox:app",
+      "Value": "test-m1bk2-48e8d4"
+     },
+     {
+      "Key": "gpubox:deployment",
+      "Value": "m1bk2-48e8d4"
+     },
+     {
+      "Key": "gpubox:version",
+      "Value": "0.1.0.dev0"
+     }
+    ]
+   },
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk2-48e8d4",
+    "EndpointConfigName": "gpubox-m1bk2-48e8d4-38e56bb0",
+    "Tags": [
+     {
+      "Key": "gpubox:app",
+      "Value": "test-m1bk2-48e8d4"
+     },
+     {
+      "Key": "gpubox:deployment",
+      "Value": "m1bk2-48e8d4"
+     },
+     {
+      "Key": "gpubox:version",
+      "Value": "0.1.0.dev0"
+     }
+    ]
+   },
+   "inference-component": {
+    "InferenceComponentName": "gpubox-m1bk2-48e8d4",
+    "EndpointName": "gpubox-m1bk2-48e8d4",
+    "VariantName": "AllTraffic",
+    "Specification": {
+     "ModelName": "gpubox-m1bk2-48e8d4-cba132e9",
+     "ComputeResourceRequirements": {
+      "NumberOfCpuCoresRequired": 2,
+      "MinMemoryRequiredInMb": 4096
+     },
+     "StartupParameters": {
+      "ModelDataDownloadTimeoutInSeconds": 1800,
+      "ContainerStartupHealthCheckTimeoutInSeconds": 1800
+     },
+     "DataCacheConfig": {
+      "EnableCaching": true
+     }
+    },
+    "RuntimeConfig": {
+     "CopyCount": 1
+    },
+    "Tags": [
+     {
+      "Key": "gpubox:app",
+      "Value": "test-m1bk2-48e8d4"
+     },
+     {
+      "Key": "gpubox:deployment",
+      "Value": "m1bk2-48e8d4"
+     },
+     {
+      "Key": "gpubox:version",
+      "Value": "0.1.0.dev0"
+     }
+    ]
+   }
+  },
+  "v2_model": {
+   "ModelName": "gpubox-m1bk2-48e8d4-038472df",
+   "PrimaryContainer": {
+    "Image": "763104351884.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:1034b43dc77db55e45752be37ba487e1feb0d4ed7c5ab700ed28dded9aa4cb2d",
+    "Environment": {
+     "GPUBOX_CPUS": "2",
+     "RAY_prestart_worker_first_driver": "0",
+     "RAYSERVE_BACKEND_TIMEOUT": "58",
+     "HF_HUB_OFFLINE": "1",
+     "GPUBOX_BATCH": "1",
+     "VERSION": "2"
+    },
+    "ModelDataSource": {
+     "S3DataSource": {
+      "S3Uri": "s3://gpubox-<account-id>-us-east-1/bundles/models/ec989d0f29e361e1707a8bdeb41a7a1ab089b17ba6a6d6124883ce7c2f0e4213/",
+      "S3DataType": "S3Prefix",
+      "CompressionType": "None"
+     }
+    }
+   },
+   "EnableNetworkIsolation": true,
+   "Tags": [
+    {
+     "Key": "gpubox:app",
+     "Value": "test-m1bk2-48e8d4"
+    },
+    {
+     "Key": "gpubox:deployment",
+     "Value": "m1bk2-48e8d4"
+    },
+    {
+     "Key": "gpubox:version",
+     "Value": "0.1.0.dev0"
+    }
+   ]
+  }
+ },
+ "prefix": {
+  "reused": false,
+  "files": 43
+ },
+ "endpoint_s": 136.8,
+ "ic_s": 198.5,
+ "t_calls_start": 336.6,
+ "first_200_after_in_service_s": 1.0,
+ "update": {
+  "t_call": 397.6,
+  "request": {
+   "InferenceComponentName": "gpubox-m1bk2-48e8d4",
+   "Specification": {
+    "ModelName": "gpubox-m1bk2-48e8d4-038472df",
+    "ComputeResourceRequirements": {
+     "NumberOfCpuCoresRequired": 2,
+     "MinMemoryRequiredInMb": 4096
+    },
+    "StartupParameters": {
+     "ModelDataDownloadTimeoutInSeconds": 1800,
+     "ContainerStartupHealthCheckTimeoutInSeconds": 1800
+    },
+    "DataCacheConfig": {
+     "EnableCaching": true
+    }
+   }
+  },
+  "t_end": 1293.3,
+  "busy_seen": true,
+  "how": "settled",
+  "state_at_end": {
+   "ep_status": "InService",
+   "inst": 1,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "InService",
+   "model": "gpubox-m1bk2-48e8d4-038472df",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  "events": {
+   "ic_busy_s": 0.4,
+   "endpoint_busy_s": 5.8,
+   "two_instances_desired_s": 5.8,
+   "two_instances_s": 97.8,
+   "two_copies_desired_s": null,
+   "two_copies_s": null,
+   "failure_reason_s": null,
+   "ic_in_service_again_s": 895.7,
+   "back_to_one_instance_s": 868.7,
+   "models_seen": [
+    "gpubox-m1bk2-48e8d4-cba132e9",
+    "gpubox-m1bk2-48e8d4-038472df"
+   ],
+   "ic_statuses_seen": [
+    "Updating",
+    "InService"
+   ],
+   "endpoint_statuses_seen": [
+    "InService",
+    "Updating"
+   ],
+   "variant_statuses_seen": []
+  },
+  "traffic": {
+   "window_s": 955.7,
+   "calls": 680,
+   "ok": 515,
+   "non_2xx": 164,
+   "client_errors": 1,
+   "versions": {
+    "v1": {
+     "n": 8,
+     "first_s": 1.0,
+     "last_s": 17.6
+    },
+    "v2": {
+     "n": 507,
+     "first_s": 449.3,
+     "last_s": 955.3
+    }
+   },
+   "errors": [
+    {
+     "status": null,
+     "error": "ReadTimeoutError: Read timeout on endpoint URL: \"https://runtime.sagemaker.us-east-1.amazonaws.com/endpoints/gpubox-m1bk2-48e8d4/invocations\"",
+     "n": 1,
+     "first_s": 24.8,
+     "last_s": 24.8
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request f02dcfc5-1fce-40cc-a4de-7c9c9693ddcf.",
+     "n": 1,
+     "first_s": 94.8,
+     "last_s": 94.8
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 685269a5-2fc1-4c41-aaa9-5d015e5ad0b0.",
+     "n": 1,
+     "first_s": 115.1,
+     "last_s": 115.1
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6cc60023-ea67-42a3-9794-cd0d3724cfc8.",
+     "n": 1,
+     "first_s": 135.2,
+     "last_s": 135.2
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 59880267-0abe-4138-8f0b-75d989803c9f.",
+     "n": 1,
+     "first_s": 155.3,
+     "last_s": 155.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c1604095-56a4-4072-a29d-0f8e6ce64d1d.",
+     "n": 1,
+     "first_s": 175.3,
+     "last_s": 175.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 73806119-2ee1-4f9b-8f3d-88abf065ec75.",
+     "n": 1,
+     "first_s": 195.4,
+     "last_s": 195.4
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b0e8487e-e1cc-4cfb-b9ce-05b7ddbfe6ce.",
+     "n": 1,
+     "first_s": 215.5,
+     "last_s": 215.5
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 18481475-41e7-47d6-bb64-d7c7e1d334b9.",
+     "n": 1,
+     "first_s": 235.5,
+     "last_s": 235.5
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 1920f71e-6375-4fa4-aa1b-e30e7ea3e65e.",
+     "n": 1,
+     "first_s": 255.6,
+     "last_s": 255.6
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b48750f6-c4bb-4f38-b208-209c74fa35ee.",
+     "n": 1,
+     "first_s": 265.7,
+     "last_s": 265.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 7d337df2-7bb8-421b-9b5c-a3a989425ca2.",
+     "n": 1,
+     "first_s": 266.7,
+     "last_s": 266.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 7db6fb87-061b-473e-8805-2001915a56c2.",
+     "n": 1,
+     "first_s": 267.7,
+     "last_s": 267.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 03d79fa9-6a7c-4a91-8b21-6fbb09ff9916.",
+     "n": 1,
+     "first_s": 268.7,
+     "last_s": 268.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request ee5258ee-946e-4634-8a39-2d5e56b578cc.",
+     "n": 1,
+     "first_s": 269.7,
+     "last_s": 269.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 5dd08867-dbaf-4240-b1fa-b1f9eafaf42c.",
+     "n": 1,
+     "first_s": 270.7,
+     "last_s": 270.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 55c872b3-793c-4430-bfff-9ffc4fade725.",
+     "n": 1,
+     "first_s": 271.7,
+     "last_s": 271.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 60fb93b5-dd7d-4eb4-b4ef-6d3b9d074313.",
+     "n": 1,
+     "first_s": 272.7,
+     "last_s": 272.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 32c34e00-71a3-4ef1-8d11-10fa145cd882.",
+     "n": 1,
+     "first_s": 273.7,
+     "last_s": 273.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request ff8805eb-518c-4a9d-a8e3-7b8ccaa21fde.",
+     "n": 1,
+     "first_s": 274.7,
+     "last_s": 274.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6cb44983-ae99-4a6d-bdcc-e8764083ace8.",
+     "n": 1,
+     "first_s": 275.7,
+     "last_s": 275.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 9dd23aea-45ff-4b06-b641-bc6037747872.",
+     "n": 1,
+     "first_s": 276.7,
+     "last_s": 276.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d45793bb-dd09-467f-bd3c-54df273da493.",
+     "n": 1,
+     "first_s": 277.7,
+     "last_s": 277.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request f7d069be-8f78-4472-b7ef-8bb914fde3c7.",
+     "n": 1,
+     "first_s": 278.7,
+     "last_s": 278.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request f0dc3fd3-7e3e-4533-917d-b190631aa196.",
+     "n": 1,
+     "first_s": 279.7,
+     "last_s": 279.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 2e916278-eef2-4e1e-ae26-3c3be5f676fb.",
+     "n": 1,
+     "first_s": 280.7,
+     "last_s": 280.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 774421e8-024a-4652-96b1-09f019b60dd7.",
+     "n": 1,
+     "first_s": 281.7,
+     "last_s": 281.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 20133977-8d29-44bf-87da-9334c5ab2a33.",
+     "n": 1,
+     "first_s": 282.7,
+     "last_s": 282.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 3793948d-65f8-4d2b-82bc-4e183c430f4e.",
+     "n": 1,
+     "first_s": 283.7,
+     "last_s": 283.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b765a001-cf29-4d07-a9b1-941c6403010b.",
+     "n": 1,
+     "first_s": 284.7,
+     "last_s": 284.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 0c23281a-ced8-4051-8721-81fefc83a0c8.",
+     "n": 1,
+     "first_s": 285.7,
+     "last_s": 285.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6b415c09-7bb1-44c8-8741-9c934ce37302.",
+     "n": 1,
+     "first_s": 286.7,
+     "last_s": 286.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request abe7efb3-e8b2-4f7f-95db-d9667a1981f3.",
+     "n": 1,
+     "first_s": 287.7,
+     "last_s": 287.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 25f2dff7-2a3c-428a-8d53-ff748a2377f0.",
+     "n": 1,
+     "first_s": 288.7,
+     "last_s": 288.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 70c33555-5003-45dc-902a-2d55f008e585.",
+     "n": 1,
+     "first_s": 289.7,
+     "last_s": 289.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 54fcd560-251f-43ad-920a-8450173a0de9.",
+     "n": 1,
+     "first_s": 290.7,
+     "last_s": 290.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d9c0453e-c7d4-479d-a16f-362402a6f113.",
+     "n": 1,
+     "first_s": 291.7,
+     "last_s": 291.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 05566a42-31fc-4d60-b864-a2122f8a671a.",
+     "n": 1,
+     "first_s": 292.7,
+     "last_s": 292.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8ae668f3-e608-462f-aa82-f1a6b883ba86.",
+     "n": 1,
+     "first_s": 293.7,
+     "last_s": 293.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request e2a5cd74-0590-4da9-b4b5-427077a269eb.",
+     "n": 1,
+     "first_s": 294.7,
+     "last_s": 294.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request e4893c6a-9251-4e62-a0f8-b8b6d6dc81db.",
+     "n": 1,
+     "first_s": 295.7,
+     "last_s": 295.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 981f69a1-9e4a-48a6-8de5-50a28721faa7.",
+     "n": 1,
+     "first_s": 296.7,
+     "last_s": 296.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 3f9a308e-28b9-4f01-a2ae-9f268007d54f.",
+     "n": 1,
+     "first_s": 297.7,
+     "last_s": 297.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 2dcbec28-cd50-42f8-8204-b416ef3dbbfb.",
+     "n": 1,
+     "first_s": 298.7,
+     "last_s": 298.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request edb72a85-8729-4edf-b791-94285c707281.",
+     "n": 1,
+     "first_s": 299.7,
+     "last_s": 299.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c2edd584-5f85-4773-8799-1946f3118545.",
+     "n": 1,
+     "first_s": 300.7,
+     "last_s": 300.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8ed24ee4-2542-4dad-bfb7-5380681c487c.",
+     "n": 1,
+     "first_s": 301.7,
+     "last_s": 301.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request ea865fe6-c976-4423-9bc0-1b3995684c50.",
+     "n": 1,
+     "first_s": 302.7,
+     "last_s": 302.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 4c0c3d76-be68-4486-bd14-07ecd049c67f.",
+     "n": 1,
+     "first_s": 303.7,
+     "last_s": 303.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 02ec8e1b-d92d-45d4-92d2-d76b0fbfd823.",
+     "n": 1,
+     "first_s": 304.7,
+     "last_s": 304.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request ae0b3cf4-ba4f-4f3f-80b2-3c61c21cd18b.",
+     "n": 1,
+     "first_s": 305.7,
+     "last_s": 305.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 0427ed2c-a8a4-4e86-89b4-3564f9c7b6ca.",
+     "n": 1,
+     "first_s": 306.7,
+     "last_s": 306.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 4512c866-75cd-4513-a851-cdc88b62d263.",
+     "n": 1,
+     "first_s": 307.7,
+     "last_s": 307.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 28034e86-3015-4958-92aa-de128854043d.",
+     "n": 1,
+     "first_s": 308.7,
+     "last_s": 308.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 20a54712-a130-4de3-b72a-7ff16604d734.",
+     "n": 1,
+     "first_s": 309.7,
+     "last_s": 309.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b930a19a-ea54-4ef7-9d7c-6119a9d2b965.",
+     "n": 1,
+     "first_s": 310.7,
+     "last_s": 310.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request e5f0be34-4e53-4915-b38e-a7953ee565cb.",
+     "n": 1,
+     "first_s": 311.7,
+     "last_s": 311.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 61065752-5304-4e10-837a-f5e02e5c6481.",
+     "n": 1,
+     "first_s": 312.7,
+     "last_s": 312.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 764a2430-1756-4610-9d79-cbd13a43a4c7.",
+     "n": 1,
+     "first_s": 313.7,
+     "last_s": 313.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 1544b990-12e9-421a-9533-8f8dafd1c0ad.",
+     "n": 1,
+     "first_s": 314.7,
+     "last_s": 314.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6635a124-a1e9-4c01-b0ba-cf4ca364baf4.",
+     "n": 1,
+     "first_s": 315.7,
+     "last_s": 315.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6d2e4c98-9f03-40db-9aae-041b9f801be7.",
+     "n": 1,
+     "first_s": 316.7,
+     "last_s": 316.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request dc3f425b-5ff7-400b-a60e-97fec662d8c1.",
+     "n": 1,
+     "first_s": 317.7,
+     "last_s": 317.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 9969cd29-eeaa-4185-94b3-36a79b5fd4c7.",
+     "n": 1,
+     "first_s": 318.7,
+     "last_s": 318.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request bcf11d8f-b90f-4eda-a67d-10afbab5a90a.",
+     "n": 1,
+     "first_s": 319.7,
+     "last_s": 319.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 3da846fa-b6ba-40f1-86dc-f4fb7c15e0a8.",
+     "n": 1,
+     "first_s": 320.7,
+     "last_s": 320.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 947b7c77-a053-4d55-b5e0-dfd8774ab306.",
+     "n": 1,
+     "first_s": 321.7,
+     "last_s": 321.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 14110881-85dc-4219-b070-797e82a34966.",
+     "n": 1,
+     "first_s": 322.7,
+     "last_s": 322.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8db91f98-b294-45d7-b317-cae737005382.",
+     "n": 1,
+     "first_s": 323.7,
+     "last_s": 323.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 87c5f888-5f58-40df-9444-0fb22b8d205e.",
+     "n": 1,
+     "first_s": 324.7,
+     "last_s": 324.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request a84e3225-d233-4d91-9e7b-5d824c8edc8c.",
+     "n": 1,
+     "first_s": 325.7,
+     "last_s": 325.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d093f0c5-3ee7-4303-9772-0a1dafc4e09c.",
+     "n": 1,
+     "first_s": 326.7,
+     "last_s": 326.7
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 1eab3e32-4dc4-4d11-a180-1f027182f494.",
+     "n": 1,
+     "first_s": 347.0,
+     "last_s": 347.0
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 77255ee7-ea74-473e-86de-7ddaa60cdf2e.",
+     "n": 1,
+     "first_s": 357.3,
+     "last_s": 357.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b95fe6a9-74d1-44a1-bafd-3f41c6d3fdb7.",
+     "n": 1,
+     "first_s": 358.3,
+     "last_s": 358.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 860f60f2-d018-41a2-a2e2-8da3d0ff6a59.",
+     "n": 1,
+     "first_s": 359.3,
+     "last_s": 359.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 33e7d121-3863-4bd8-ba2f-3004d8a65e67.",
+     "n": 1,
+     "first_s": 360.3,
+     "last_s": 360.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request ba385c45-a174-42e7-8e86-87a69c2e3bee.",
+     "n": 1,
+     "first_s": 361.3,
+     "last_s": 361.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request a87b4721-90a9-4861-a085-619638ccbeea.",
+     "n": 1,
+     "first_s": 362.3,
+     "last_s": 362.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request aa3872c5-78df-42bd-ba14-457a7ae64531.",
+     "n": 1,
+     "first_s": 363.3,
+     "last_s": 363.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request af7a92e4-f62f-45be-a9c4-9f75ae3a8bcb.",
+     "n": 1,
+     "first_s": 364.3,
+     "last_s": 364.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6df4d1a3-f497-459e-b4b1-248fae44764b.",
+     "n": 1,
+     "first_s": 365.3,
+     "last_s": 365.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b7b1ee0f-04fe-4efa-bd26-1c5e7e715620.",
+     "n": 1,
+     "first_s": 366.3,
+     "last_s": 366.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 00d61835-a41a-411a-805d-cb32e8a1046b.",
+     "n": 1,
+     "first_s": 367.3,
+     "last_s": 367.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 02c0b114-7d75-41ee-8813-728c284c77e3.",
+     "n": 1,
+     "first_s": 368.3,
+     "last_s": 368.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d896ed54-e110-41ac-898f-c35029d5a936.",
+     "n": 1,
+     "first_s": 369.3,
+     "last_s": 369.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 3039af9d-8ea3-40a7-b966-58098054f061.",
+     "n": 1,
+     "first_s": 370.3,
+     "last_s": 370.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 16a07b6a-805f-492f-9790-6ec8ade74f7c.",
+     "n": 1,
+     "first_s": 371.3,
+     "last_s": 371.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request ed78a0ac-7e78-40a2-a8f7-f48a83e1f2c3.",
+     "n": 1,
+     "first_s": 372.3,
+     "last_s": 372.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 81dec235-07fa-4289-9e90-6e30f31f4bdc.",
+     "n": 1,
+     "first_s": 373.3,
+     "last_s": 373.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 2edd55ab-89d9-43bc-8b7d-01c76d9a0e1a.",
+     "n": 1,
+     "first_s": 374.3,
+     "last_s": 374.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8776278a-ed53-49f7-9af4-bfbeddeade6c.",
+     "n": 1,
+     "first_s": 375.3,
+     "last_s": 375.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 4183bf35-9629-401d-ba86-e85dfb2decc9.",
+     "n": 1,
+     "first_s": 376.3,
+     "last_s": 376.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8640169c-ee2e-4713-8eeb-2b2006ee1d3e.",
+     "n": 1,
+     "first_s": 377.3,
+     "last_s": 377.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 69e7b190-d913-4ac2-8d69-178607cf71bb.",
+     "n": 1,
+     "first_s": 378.3,
+     "last_s": 378.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request f56ff4bd-cbfa-413d-9fba-5ef355799917.",
+     "n": 1,
+     "first_s": 379.3,
+     "last_s": 379.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 4c6b7072-3a52-4e2b-923b-2750db8cb2ba.",
+     "n": 1,
+     "first_s": 380.3,
+     "last_s": 380.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 35ffb025-62b5-4073-babe-da8cb2a3953f.",
+     "n": 1,
+     "first_s": 381.3,
+     "last_s": 381.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 637e5b4d-fda5-454a-ac8b-07fef1742fac.",
+     "n": 1,
+     "first_s": 382.3,
+     "last_s": 382.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d065438b-0e28-4bb2-9a9b-10b0ea56c8ad.",
+     "n": 1,
+     "first_s": 383.3,
+     "last_s": 383.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 9d4c6b2b-89dc-4287-a1ed-e46d368985e2.",
+     "n": 1,
+     "first_s": 384.3,
+     "last_s": 384.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d88897a7-2e27-423d-8b59-3824df2333cf.",
+     "n": 1,
+     "first_s": 385.3,
+     "last_s": 385.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8151f542-f770-4716-9dea-0f066a1cbc29.",
+     "n": 1,
+     "first_s": 386.3,
+     "last_s": 386.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 68161f27-8817-4b15-b9b2-67de706d7bce.",
+     "n": 1,
+     "first_s": 387.3,
+     "last_s": 387.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 5bc6a96b-cc1f-4b1b-9ddf-13f5ce4f2a3e.",
+     "n": 1,
+     "first_s": 388.3,
+     "last_s": 388.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 7cf397fb-5f14-4636-ad38-8610aefa7907.",
+     "n": 1,
+     "first_s": 389.3,
+     "last_s": 389.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request dee30326-0b1e-436a-bc2d-c2e96bc9294b.",
+     "n": 1,
+     "first_s": 390.3,
+     "last_s": 390.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request bcd13f42-fa77-4743-a409-6643fbc5375a.",
+     "n": 1,
+     "first_s": 391.3,
+     "last_s": 391.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 29f6da86-4209-4a0f-8d93-102da8c4a00d.",
+     "n": 1,
+     "first_s": 392.3,
+     "last_s": 392.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 9883abd6-eccb-45cb-a21d-c50084685bc8.",
+     "n": 1,
+     "first_s": 393.3,
+     "last_s": 393.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c42020ac-5855-4898-a7bd-4c71ec20b3db.",
+     "n": 1,
+     "first_s": 394.3,
+     "last_s": 394.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request e43bade0-92bc-4028-8c5d-11fd08b99c11.",
+     "n": 1,
+     "first_s": 395.3,
+     "last_s": 395.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 74237059-ed21-44d8-9798-6b1762cbc965.",
+     "n": 1,
+     "first_s": 396.3,
+     "last_s": 396.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 66eb4e7c-d708-4de7-b76e-beba0fbc4a6a.",
+     "n": 1,
+     "first_s": 397.3,
+     "last_s": 397.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 7c59a6a3-d8cb-4237-a3f9-dff628aac9ed.",
+     "n": 1,
+     "first_s": 398.3,
+     "last_s": 398.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 0aaba237-1615-48a8-88bd-ede92ba43d69.",
+     "n": 1,
+     "first_s": 399.3,
+     "last_s": 399.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d91b46b2-c32a-45d0-863a-c9d730288e86.",
+     "n": 1,
+     "first_s": 400.3,
+     "last_s": 400.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request a77eba3e-376b-463b-bbe6-6449fd1aac7f.",
+     "n": 1,
+     "first_s": 401.3,
+     "last_s": 401.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c8c66e6c-7d9e-4231-a81c-abe075f4504e.",
+     "n": 1,
+     "first_s": 402.3,
+     "last_s": 402.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 9b0b72a2-d9b4-4844-a2e0-4f8d089e6eda.",
+     "n": 1,
+     "first_s": 403.3,
+     "last_s": 403.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request fbf4499d-e690-41e5-bdf1-94bee1b6667c.",
+     "n": 1,
+     "first_s": 404.3,
+     "last_s": 404.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c9dbf25a-1850-4bdb-a291-a8847d67e8a9.",
+     "n": 1,
+     "first_s": 405.3,
+     "last_s": 405.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 88afe9ad-34a1-41e1-8a69-d39aaca677e8.",
+     "n": 1,
+     "first_s": 406.3,
+     "last_s": 406.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 166986d8-cfef-4b8c-8ec4-966b7125e611.",
+     "n": 1,
+     "first_s": 407.3,
+     "last_s": 407.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 3cf37386-978d-447c-970c-f06cd570df22.",
+     "n": 1,
+     "first_s": 408.3,
+     "last_s": 408.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 0e08c02d-c837-4167-8d28-fec47786012d.",
+     "n": 1,
+     "first_s": 409.3,
+     "last_s": 409.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6a57f480-0ee2-46f4-841f-b57365da19f8.",
+     "n": 1,
+     "first_s": 410.3,
+     "last_s": 410.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6b11ea61-8f1c-41c3-bcda-159e0f1bbe91.",
+     "n": 1,
+     "first_s": 411.3,
+     "last_s": 411.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 55ab33a0-649f-4105-bd3f-cc2060bdf290.",
+     "n": 1,
+     "first_s": 412.3,
+     "last_s": 412.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 44588184-4305-44dd-8fcf-5477a2fef132.",
+     "n": 1,
+     "first_s": 413.3,
+     "last_s": 413.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8b59a460-9d33-4e2e-80ed-ad4200897e2d.",
+     "n": 1,
+     "first_s": 414.3,
+     "last_s": 414.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 52d5f36c-96e4-49ef-b4a6-e79b4c981b4d.",
+     "n": 1,
+     "first_s": 415.3,
+     "last_s": 415.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 3b01ddc1-803b-4504-8dca-cdca41eb3194.",
+     "n": 1,
+     "first_s": 416.3,
+     "last_s": 416.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 93d2968a-bba6-4e2d-b974-7e9057b758d0.",
+     "n": 1,
+     "first_s": 417.3,
+     "last_s": 417.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 32141268-6cb2-424e-a482-3969fd3a43fe.",
+     "n": 1,
+     "first_s": 418.3,
+     "last_s": 418.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 07cc60d1-a1c6-458c-ad87-09ccb2f83126.",
+     "n": 1,
+     "first_s": 419.3,
+     "last_s": 419.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 0c7f6ef6-14ce-4a73-a175-b52301b48fea.",
+     "n": 1,
+     "first_s": 420.3,
+     "last_s": 420.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 5212b643-0958-4be5-aeeb-2c5be4312f23.",
+     "n": 1,
+     "first_s": 421.3,
+     "last_s": 421.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request a184fbe8-8cfa-4608-bbe8-7cd641a8e2d3.",
+     "n": 1,
+     "first_s": 422.3,
+     "last_s": 422.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b21b59fb-e3bf-48dd-a6e5-5f406701600d.",
+     "n": 1,
+     "first_s": 423.3,
+     "last_s": 423.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request f189b161-5feb-45b0-90fb-7e156e79b2e1.",
+     "n": 1,
+     "first_s": 424.3,
+     "last_s": 424.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 0c38a4a5-5116-479d-b518-344e7b3adfb1.",
+     "n": 1,
+     "first_s": 425.3,
+     "last_s": 425.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6d31c928-3355-48b2-bcfc-4aade466c9b5.",
+     "n": 1,
+     "first_s": 426.3,
+     "last_s": 426.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 81aad4f0-2df3-494a-bac3-4387cacffa82.",
+     "n": 1,
+     "first_s": 427.3,
+     "last_s": 427.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 1f6ce004-1b3b-4127-afe3-dc020ace6438.",
+     "n": 1,
+     "first_s": 428.3,
+     "last_s": 428.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 5ca87b9c-eb08-48d7-a6ab-ff3e1292592f.",
+     "n": 1,
+     "first_s": 429.3,
+     "last_s": 429.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6fd006e5-8b8c-4a78-9552-a26aff69f9eb.",
+     "n": 1,
+     "first_s": 430.3,
+     "last_s": 430.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d373e9ae-1477-46e1-a078-9aca4d6dbe47.",
+     "n": 1,
+     "first_s": 431.3,
+     "last_s": 431.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8a7b17c4-a34d-440b-9cae-b73d2a3ad5ba.",
+     "n": 1,
+     "first_s": 432.3,
+     "last_s": 432.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request dc532972-488b-48ad-b55d-f36c1c34e27c.",
+     "n": 1,
+     "first_s": 433.3,
+     "last_s": 433.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b007d94c-d201-4a9a-ba03-9d3b1dae95f7.",
+     "n": 1,
+     "first_s": 434.3,
+     "last_s": 434.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request cbcc0a5d-edfd-40d3-954c-06323077c7be.",
+     "n": 1,
+     "first_s": 435.3,
+     "last_s": 435.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c0271e0f-fc74-402b-a215-54170271f521.",
+     "n": 1,
+     "first_s": 436.3,
+     "last_s": 436.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 729c6b6a-fa9a-407f-a74c-3e28cc7695c7.",
+     "n": 1,
+     "first_s": 437.3,
+     "last_s": 437.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c8ffbd9d-14d5-4cde-ab23-1760e536940c.",
+     "n": 1,
+     "first_s": 438.3,
+     "last_s": 438.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request bf250f12-fd2c-4532-8604-2b6df754b54d.",
+     "n": 1,
+     "first_s": 439.3,
+     "last_s": 439.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 02f2aecd-7b4f-4f62-99eb-4f434363c77e.",
+     "n": 1,
+     "first_s": 440.3,
+     "last_s": 440.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 0f4c4b50-fbbb-4c4d-9f46-baa3cbd28ed3.",
+     "n": 1,
+     "first_s": 441.3,
+     "last_s": 441.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 3d31f24a-0573-4f18-b9e2-24624a3a31ac.",
+     "n": 1,
+     "first_s": 442.3,
+     "last_s": 442.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request df1b742d-eb77-4710-a194-b76a5c8dd427.",
+     "n": 1,
+     "first_s": 443.3,
+     "last_s": 443.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 51197d77-e152-457e-8e15-8318f11497f5.",
+     "n": 1,
+     "first_s": 444.3,
+     "last_s": 444.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 1e3b0639-a663-4681-abe5-7305ef47e6d9.",
+     "n": 1,
+     "first_s": 445.3,
+     "last_s": 445.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c506f6cf-7733-451a-8d5c-c2c9c5ad07bf.",
+     "n": 1,
+     "first_s": 446.3,
+     "last_s": 446.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 938cd470-3dc8-424b-8733-ba2deba32201.",
+     "n": 1,
+     "first_s": 447.3,
+     "last_s": 447.3
+    },
+    {
+     "status": 500,
+     "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request fd81b5a1-9f80-41e5-bce2-a26519d0b884.",
+     "n": 1,
+     "first_s": 448.3,
+     "last_s": 448.3
+    }
+   ],
+   "longest_without_200_s": 431.6,
+   "fewest_200_in_30s": 0,
+   "latency_s": {
+    "p50": 0.083,
+    "p99": 0.32,
+    "max": 7.413
+   }
+  }
+ },
+ "log_streams": [
+  {
+   "stream": "AysroldOJJrSMff4XMmo26zV5Kdai6s5Pqpn",
+   "first_s": 327.0,
+   "last_s": 327.0
+  },
+  {
+   "stream": "YHMf8dW8PygfOW2GHMhaP0tNPQVEkGsyWYri",
+   "first_s": 783.0,
+   "last_s": 783.0
+  }
+ ],
+ "last_lines": {
+  "AysroldOJJrSMff4XMmo26zV5Kdai6s5Pqpn": [
+   "399.6: INFO:__main__:Ray Serve response: status=200",
+   "399.6: INFO:     169.254.178.148:47820 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "399.7: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:19:25,990 app_App 0fxme9d4 5eba483d-2b4c-4ecb-9164-5d382a64e74a -- POST / 200 2.9ms",
+   "399.9: INFO:httpx:HTTP Request: GET http://127.0.0.1:8000/-/healthz \"HTTP/1.1 200 OK\"",
+   "399.9: INFO:__main__:Health check passed",
+   "399.9: INFO:     169.254.178.148:47820 - \"GET /ping HTTP/1.1\" 200 OK",
+   "400.6: INFO:__main__:Received /invocations request: Content-Type=application/json, Accept=*/*",
+   "400.6: INFO:httpx:HTTP Request: POST http://127.0.0.1:8000/ \"HTTP/1.1 200 OK\"",
+   "400.6: INFO:__main__:Ray Serve response: status=200",
+   "400.6: INFO:     169.254.178.148:47820 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "400.7: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:19:26,990 app_App 0fxme9d4 808c2740-8ef8-4cac-8860-71e1009e263c -- POST / 200 3.0ms",
+   "405.3: INFO:httpx:HTTP Request: GET http://127.0.0.1:8000/-/healthz \"HTTP/1.1 200 OK\"",
+   "405.3: INFO:__main__:Health check passed",
+   "405.3: INFO:     169.254.178.148:47820 - \"GET /ping HTTP/1.1\" 200 OK",
+   "408.6: INFO:__main__:Received /invocations request: Content-Type=application/json, Accept=*/*",
+   "408.6: INFO:httpx:HTTP Request: POST http://127.0.0.1:8000/ \"HTTP/1.1 200 OK\"",
+   "408.6: INFO:__main__:Ray Serve response: status=200",
+   "408.6: INFO:     169.254.178.148:47820 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "408.6: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:19:34,927 app_App 0fxme9d4 16c3fff4-2782-43f6-bf3a-41c6135f1f10 -- POST / 200 3.2ms",
+   "409.4: INFO:__main__:Received /invocations request: Content-Type=application/json, Accept=*/*",
+   "409.4: INFO:httpx:HTTP Request: POST http://127.0.0.1:8000/ \"HTTP/1.1 200 OK\"",
+   "409.4: INFO:__main__:Ray Serve response: status=200",
+   "409.4: INFO:     169.254.178.148:47820 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "409.5: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:19:35,802 app_App 0fxme9d4 03307019-c494-483c-b1ba-742f6955a66e -- POST / 200 3.5ms",
+   "410.5: INFO:httpx:HTTP Request: GET http://127.0.0.1:8000/-/healthz \"HTTP/1.1 200 OK\"",
+   "410.5: INFO:__main__:Health check passed",
+   "410.5: INFO:     169.254.178.148:47820 - \"GET /ping HTTP/1.1\" 200 OK",
+   "410.9: INFO:__main__:Received /invocations request: Content-Type=application/json, Accept=*/*",
+   "410.9: INFO:httpx:HTTP Request: POST http://127.0.0.1:8000/ \"HTTP/1.1 200 OK\"",
+   "410.9: INFO:__main__:Ray Serve response: status=200",
+   "410.9: INFO:     169.254.178.148:47820 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "411.0: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:19:37,220 app_App 0fxme9d4 99d17bbb-29a6-4dab-9ac2-f7ac481c2493 -- POST / 200 3.0ms",
+   "414.8: INFO:__main__:Received /invocations request: Content-Type=application/json, Accept=*/*",
+   "415.0: INFO:httpx:HTTP Request: POST http://127.0.0.1:8000/ \"HTTP/1.1 200 OK\"",
+   "415.0: INFO:__main__:Ray Serve response: status=200",
+   "415.0: INFO:     169.254.178.148:47820 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "415.0: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:19:41,155 app_App 0fxme9d4 7cb80a9a-b062-40a4-b693-b1079b6d0f3d -- POST / 200 11.6ms",
+   "416.3: INFO:httpx:HTTP Request: GET http://127.0.0.1:8000/-/healthz \"HTTP/1.1 200 OK\"",
+   "416.3: INFO:__main__:Health check passed",
+   "416.3: INFO:     169.254.178.148:47820 - \"GET /ping HTTP/1.1\" 200 OK"
+  ],
+  "YHMf8dW8PygfOW2GHMhaP0tNPQVEkGsyWYri": [
+   "1347.9: INFO:     169.254.178.101:33454 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "1348.0: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:35:14,277 app_App bgx1fdlk ee8c3c3a-9df4-4809-b446-4ff6e118a92f -- POST / 200 2.9ms",
+   "1348.9: INFO:__main__:Received /invocations request: Content-Type=application/json, Accept=*/*",
+   "1348.9: INFO:httpx:HTTP Request: POST http://127.0.0.1:8000/ \"HTTP/1.1 200 OK\"",
+   "1348.9: INFO:__main__:Ray Serve response: status=200",
+   "1348.9: INFO:     169.254.178.101:33454 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "1349.0: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:35:15,276 app_App bgx1fdlk 236790ca-ff71-4f38-8aff-9ebcbcb9cf46 -- POST / 200 2.8ms",
+   "1349.9: INFO:__main__:Received /invocations request: Content-Type=application/json, Accept=*/*",
+   "1349.9: INFO:httpx:HTTP Request: POST http://127.0.0.1:8000/ \"HTTP/1.1 200 OK\"",
+   "1349.9: INFO:__main__:Ray Serve response: status=200",
+   "1349.9: INFO:     169.254.178.101:33454 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "1350.0: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:35:16,276 app_App bgx1fdlk 850ea940-c0bd-4282-9867-448e10d9c850 -- POST / 200 2.8ms",
+   "1350.9: INFO:__main__:Received /invocations request: Content-Type=application/json, Accept=*/*",
+   "1350.9: INFO:httpx:HTTP Request: POST http://127.0.0.1:8000/ \"HTTP/1.1 200 OK\"",
+   "1350.9: INFO:__main__:Ray Serve response: status=200",
+   "1350.9: INFO:     169.254.178.101:33454 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "1351.0: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:35:17,277 app_App bgx1fdlk 0c56a8a4-9b03-4d3d-85b8-d2b71327f2d3 -- POST / 200 2.9ms",
+   "1351.8: INFO:httpx:HTTP Request: GET http://127.0.0.1:8000/-/healthz \"HTTP/1.1 200 OK\"",
+   "1351.8: INFO:__main__:Health check passed",
+   "1351.8: INFO:     169.254.178.101:33454 - \"GET /ping HTTP/1.1\" 200 OK",
+   "1351.9: INFO:__main__:Received /invocations request: Content-Type=application/json, Accept=*/*",
+   "1351.9: INFO:httpx:HTTP Request: POST http://127.0.0.1:8000/ \"HTTP/1.1 200 OK\"",
+   "1351.9: INFO:__main__:Ray Serve response: status=200",
+   "1351.9: INFO:     169.254.178.101:33454 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "1352.0: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:35:18,277 app_App bgx1fdlk 5c24f9bf-e928-476c-8ac9-8027aac3f4b3 -- POST / 200 2.9ms",
+   "1352.9: INFO:__main__:Received /invocations request: Content-Type=application/json, Accept=*/*",
+   "1352.9: INFO:httpx:HTTP Request: POST http://127.0.0.1:8000/ \"HTTP/1.1 200 OK\"",
+   "1352.9: INFO:__main__:Ray Serve response: status=200",
+   "1352.9: INFO:     169.254.178.101:33454 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "1353.0: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:35:19,276 app_App bgx1fdlk 55788a22-8c4c-4aad-92d5-b2a4c94d0927 -- POST / 200 2.8ms",
+   "1353.9: INFO:__main__:Received /invocations request: Content-Type=application/json, Accept=*/*",
+   "1353.9: INFO:httpx:HTTP Request: POST http://127.0.0.1:8000/ \"HTTP/1.1 200 OK\"",
+   "1353.9: INFO:__main__:Ray Serve response: status=200",
+   "1353.9: INFO:     169.254.178.101:33454 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "1354.0: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:35:20,278 app_App bgx1fdlk d5763145-8b77-49e7-bcac-c074d62c2062 -- POST / 200 2.9ms",
+   "1354.9: INFO:__main__:Received /invocations request: Content-Type=application/json, Accept=*/*",
+   "1354.9: INFO:httpx:HTTP Request: POST http://127.0.0.1:8000/ \"HTTP/1.1 200 OK\"",
+   "1354.9: INFO:__main__:Ray Serve response: status=200",
+   "1354.9: INFO:     169.254.178.101:33454 - \"POST /invocations HTTP/1.1\" 200 OK",
+   "1355.0: #033[36m(ServeReplica:app:App pid=423)#033[0m INFO 2026-10-18 05:35:21,277 app_App bgx1fdlk 80446dfd-ef32-4a5a-903b-42cf5e3b7611 -- POST / 200 2.7ms"
+  ]
+ },
+ "leftovers": [],
+ "teardown_s": 213.5,
+ "failed_calls": [
+  {
+   "t": 422.38,
+   "status": null,
+   "latency_s": 70.071,
+   "error": "ReadTimeoutError: Read timeout on endpoint URL: \"https://runtime.sagemaker.us-east-1.amazonaws.com/endpoints/gpubox-m1bk2-48e8d4/invocations\""
+  },
+  {
+   "t": 492.45,
+   "status": 500,
+   "latency_s": 20.289,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request f02dcfc5-1fce-40cc-a4de-7c9c9693ddcf."
+  },
+  {
+   "t": 512.74,
+   "status": 500,
+   "latency_s": 20.068,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 685269a5-2fc1-4c41-aaa9-5d015e5ad0b0."
+  },
+  {
+   "t": 532.81,
+   "status": 500,
+   "latency_s": 20.067,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6cc60023-ea67-42a3-9794-cd0d3724cfc8."
+  },
+  {
+   "t": 552.88,
+   "status": 500,
+   "latency_s": 20.068,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 59880267-0abe-4138-8f0b-75d989803c9f."
+  },
+  {
+   "t": 572.94,
+   "status": 500,
+   "latency_s": 20.07,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c1604095-56a4-4072-a29d-0f8e6ce64d1d."
+  },
+  {
+   "t": 593.01,
+   "status": 500,
+   "latency_s": 20.067,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 73806119-2ee1-4f9b-8f3d-88abf065ec75."
+  },
+  {
+   "t": 613.08,
+   "status": 500,
+   "latency_s": 20.068,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b0e8487e-e1cc-4cfb-b9ce-05b7ddbfe6ce."
+  },
+  {
+   "t": 633.15,
+   "status": 500,
+   "latency_s": 20.068,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 18481475-41e7-47d6-bb64-d7c7e1d334b9."
+  },
+  {
+   "t": 653.22,
+   "status": 500,
+   "latency_s": 10.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 1920f71e-6375-4fa4-aa1b-e30e7ea3e65e."
+  },
+  {
+   "t": 663.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b48750f6-c4bb-4f38-b208-209c74fa35ee."
+  },
+  {
+   "t": 664.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 7d337df2-7bb8-421b-9b5c-a3a989425ca2."
+  },
+  {
+   "t": 665.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 7db6fb87-061b-473e-8805-2001915a56c2."
+  },
+  {
+   "t": 666.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 03d79fa9-6a7c-4a91-8b21-6fbb09ff9916."
+  },
+  {
+   "t": 667.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request ee5258ee-946e-4634-8a39-2d5e56b578cc."
+  },
+  {
+   "t": 668.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 5dd08867-dbaf-4240-b1fa-b1f9eafaf42c."
+  },
+  {
+   "t": 669.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 55c872b3-793c-4430-bfff-9ffc4fade725."
+  },
+  {
+   "t": 670.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 60fb93b5-dd7d-4eb4-b4ef-6d3b9d074313."
+  },
+  {
+   "t": 671.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 32c34e00-71a3-4ef1-8d11-10fa145cd882."
+  },
+  {
+   "t": 672.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request ff8805eb-518c-4a9d-a8e3-7b8ccaa21fde."
+  },
+  {
+   "t": 673.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6cb44983-ae99-4a6d-bdcc-e8764083ace8."
+  },
+  {
+   "t": 674.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 9dd23aea-45ff-4b06-b641-bc6037747872."
+  },
+  {
+   "t": 675.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d45793bb-dd09-467f-bd3c-54df273da493."
+  },
+  {
+   "t": 676.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request f7d069be-8f78-4472-b7ef-8bb914fde3c7."
+  },
+  {
+   "t": 677.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request f0dc3fd3-7e3e-4533-917d-b190631aa196."
+  },
+  {
+   "t": 678.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 2e916278-eef2-4e1e-ae26-3c3be5f676fb."
+  },
+  {
+   "t": 679.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 774421e8-024a-4652-96b1-09f019b60dd7."
+  },
+  {
+   "t": 680.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 20133977-8d29-44bf-87da-9334c5ab2a33."
+  },
+  {
+   "t": 681.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 3793948d-65f8-4d2b-82bc-4e183c430f4e."
+  },
+  {
+   "t": 682.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b765a001-cf29-4d07-a9b1-941c6403010b."
+  },
+  {
+   "t": 683.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 0c23281a-ced8-4051-8721-81fefc83a0c8."
+  },
+  {
+   "t": 684.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6b415c09-7bb1-44c8-8741-9c934ce37302."
+  },
+  {
+   "t": 685.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request abe7efb3-e8b2-4f7f-95db-d9667a1981f3."
+  },
+  {
+   "t": 686.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 25f2dff7-2a3c-428a-8d53-ff748a2377f0."
+  },
+  {
+   "t": 687.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 70c33555-5003-45dc-902a-2d55f008e585."
+  },
+  {
+   "t": 688.29,
+   "status": 500,
+   "latency_s": 0.067,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 54fcd560-251f-43ad-920a-8450173a0de9."
+  },
+  {
+   "t": 689.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d9c0453e-c7d4-479d-a16f-362402a6f113."
+  },
+  {
+   "t": 690.29,
+   "status": 500,
+   "latency_s": 0.067,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 05566a42-31fc-4d60-b864-a2122f8a671a."
+  },
+  {
+   "t": 691.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8ae668f3-e608-462f-aa82-f1a6b883ba86."
+  },
+  {
+   "t": 692.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request e2a5cd74-0590-4da9-b4b5-427077a269eb."
+  },
+  {
+   "t": 693.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request e4893c6a-9251-4e62-a0f8-b8b6d6dc81db."
+  },
+  {
+   "t": 694.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 981f69a1-9e4a-48a6-8de5-50a28721faa7."
+  },
+  {
+   "t": 695.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 3f9a308e-28b9-4f01-a2ae-9f268007d54f."
+  },
+  {
+   "t": 696.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 2dcbec28-cd50-42f8-8204-b416ef3dbbfb."
+  },
+  {
+   "t": 697.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request edb72a85-8729-4edf-b791-94285c707281."
+  },
+  {
+   "t": 698.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c2edd584-5f85-4773-8799-1946f3118545."
+  },
+  {
+   "t": 699.29,
+   "status": 500,
+   "latency_s": 0.067,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8ed24ee4-2542-4dad-bfb7-5380681c487c."
+  },
+  {
+   "t": 700.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request ea865fe6-c976-4423-9bc0-1b3995684c50."
+  },
+  {
+   "t": 701.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 4c0c3d76-be68-4486-bd14-07ecd049c67f."
+  },
+  {
+   "t": 702.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 02ec8e1b-d92d-45d4-92d2-d76b0fbfd823."
+  },
+  {
+   "t": 703.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request ae0b3cf4-ba4f-4f3f-80b2-3c61c21cd18b."
+  },
+  {
+   "t": 704.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 0427ed2c-a8a4-4e86-89b4-3564f9c7b6ca."
+  },
+  {
+   "t": 705.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 4512c866-75cd-4513-a851-cdc88b62d263."
+  },
+  {
+   "t": 706.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 28034e86-3015-4958-92aa-de128854043d."
+  },
+  {
+   "t": 707.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 20a54712-a130-4de3-b72a-7ff16604d734."
+  },
+  {
+   "t": 708.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b930a19a-ea54-4ef7-9d7c-6119a9d2b965."
+  },
+  {
+   "t": 709.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request e5f0be34-4e53-4915-b38e-a7953ee565cb."
+  },
+  {
+   "t": 710.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 61065752-5304-4e10-837a-f5e02e5c6481."
+  },
+  {
+   "t": 711.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 764a2430-1756-4610-9d79-cbd13a43a4c7."
+  },
+  {
+   "t": 712.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 1544b990-12e9-421a-9533-8f8dafd1c0ad."
+  },
+  {
+   "t": 713.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6635a124-a1e9-4c01-b0ba-cf4ca364baf4."
+  },
+  {
+   "t": 714.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6d2e4c98-9f03-40db-9aae-041b9f801be7."
+  },
+  {
+   "t": 715.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request dc3f425b-5ff7-400b-a60e-97fec662d8c1."
+  },
+  {
+   "t": 716.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 9969cd29-eeaa-4185-94b3-36a79b5fd4c7."
+  },
+  {
+   "t": 717.29,
+   "status": 500,
+   "latency_s": 0.067,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request bcf11d8f-b90f-4eda-a67d-10afbab5a90a."
+  },
+  {
+   "t": 718.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 3da846fa-b6ba-40f1-86dc-f4fb7c15e0a8."
+  },
+  {
+   "t": 719.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 947b7c77-a053-4d55-b5e0-dfd8774ab306."
+  },
+  {
+   "t": 720.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 14110881-85dc-4219-b070-797e82a34966."
+  },
+  {
+   "t": 721.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8db91f98-b294-45d7-b317-cae737005382."
+  },
+  {
+   "t": 722.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 87c5f888-5f58-40df-9444-0fb22b8d205e."
+  },
+  {
+   "t": 723.29,
+   "status": 500,
+   "latency_s": 0.066,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request a84e3225-d233-4d91-9e7b-5d824c8edc8c."
+  },
+  {
+   "t": 724.29,
+   "status": 500,
+   "latency_s": 20.272,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d093f0c5-3ee7-4303-9772-0a1dafc4e09c."
+  },
+  {
+   "t": 744.56,
+   "status": 500,
+   "latency_s": 10.313,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 1eab3e32-4dc4-4d11-a180-1f027182f494."
+  },
+  {
+   "t": 754.87,
+   "status": 500,
+   "latency_s": 0.561,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 77255ee7-ea74-473e-86de-7ddaa60cdf2e."
+  },
+  {
+   "t": 755.87,
+   "status": 500,
+   "latency_s": 0.561,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b95fe6a9-74d1-44a1-bafd-3f41c6d3fdb7."
+  },
+  {
+   "t": 756.87,
+   "status": 500,
+   "latency_s": 0.561,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 860f60f2-d018-41a2-a2e2-8da3d0ff6a59."
+  },
+  {
+   "t": 757.87,
+   "status": 500,
+   "latency_s": 0.561,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 33e7d121-3863-4bd8-ba2f-3004d8a65e67."
+  },
+  {
+   "t": 758.87,
+   "status": 500,
+   "latency_s": 0.561,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request ba385c45-a174-42e7-8e86-87a69c2e3bee."
+  },
+  {
+   "t": 759.87,
+   "status": 500,
+   "latency_s": 0.561,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request a87b4721-90a9-4861-a085-619638ccbeea."
+  },
+  {
+   "t": 760.87,
+   "status": 500,
+   "latency_s": 0.561,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request aa3872c5-78df-42bd-ba14-457a7ae64531."
+  },
+  {
+   "t": 761.87,
+   "status": 500,
+   "latency_s": 0.561,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request af7a92e4-f62f-45be-a9c4-9f75ae3a8bcb."
+  },
+  {
+   "t": 762.87,
+   "status": 500,
+   "latency_s": 0.561,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6df4d1a3-f497-459e-b4b1-248fae44764b."
+  },
+  {
+   "t": 763.87,
+   "status": 500,
+   "latency_s": 0.561,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b7b1ee0f-04fe-4efa-bd26-1c5e7e715620."
+  },
+  {
+   "t": 764.87,
+   "status": 500,
+   "latency_s": 0.561,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 00d61835-a41a-411a-805d-cb32e8a1046b."
+  },
+  {
+   "t": 765.87,
+   "status": 500,
+   "latency_s": 0.561,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 02c0b114-7d75-41ee-8813-728c284c77e3."
+  },
+  {
+   "t": 766.87,
+   "status": 500,
+   "latency_s": 0.561,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d896ed54-e110-41ac-898f-c35029d5a936."
+  },
+  {
+   "t": 767.87,
+   "status": 500,
+   "latency_s": 0.561,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 3039af9d-8ea3-40a7-b966-58098054f061."
+  },
+  {
+   "t": 768.87,
+   "status": 500,
+   "latency_s": 0.561,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 16a07b6a-805f-492f-9790-6ec8ade74f7c."
+  },
+  {
+   "t": 769.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request ed78a0ac-7e78-40a2-a8f7-f48a83e1f2c3."
+  },
+  {
+   "t": 770.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 81dec235-07fa-4289-9e90-6e30f31f4bdc."
+  },
+  {
+   "t": 771.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 2edd55ab-89d9-43bc-8b7d-01c76d9a0e1a."
+  },
+  {
+   "t": 772.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8776278a-ed53-49f7-9af4-bfbeddeade6c."
+  },
+  {
+   "t": 773.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 4183bf35-9629-401d-ba86-e85dfb2decc9."
+  },
+  {
+   "t": 774.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8640169c-ee2e-4713-8eeb-2b2006ee1d3e."
+  },
+  {
+   "t": 775.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 69e7b190-d913-4ac2-8d69-178607cf71bb."
+  },
+  {
+   "t": 776.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request f56ff4bd-cbfa-413d-9fba-5ef355799917."
+  },
+  {
+   "t": 777.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 4c6b7072-3a52-4e2b-923b-2750db8cb2ba."
+  },
+  {
+   "t": 778.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 35ffb025-62b5-4073-babe-da8cb2a3953f."
+  },
+  {
+   "t": 779.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 637e5b4d-fda5-454a-ac8b-07fef1742fac."
+  },
+  {
+   "t": 780.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d065438b-0e28-4bb2-9a9b-10b0ea56c8ad."
+  },
+  {
+   "t": 781.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 9d4c6b2b-89dc-4287-a1ed-e46d368985e2."
+  },
+  {
+   "t": 782.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d88897a7-2e27-423d-8b59-3824df2333cf."
+  },
+  {
+   "t": 783.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8151f542-f770-4716-9dea-0f066a1cbc29."
+  },
+  {
+   "t": 784.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 68161f27-8817-4b15-b9b2-67de706d7bce."
+  },
+  {
+   "t": 785.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 5bc6a96b-cc1f-4b1b-9ddf-13f5ce4f2a3e."
+  },
+  {
+   "t": 786.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 7cf397fb-5f14-4636-ad38-8610aefa7907."
+  },
+  {
+   "t": 787.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request dee30326-0b1e-436a-bc2d-c2e96bc9294b."
+  },
+  {
+   "t": 788.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request bcd13f42-fa77-4743-a409-6643fbc5375a."
+  },
+  {
+   "t": 789.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 29f6da86-4209-4a0f-8d93-102da8c4a00d."
+  },
+  {
+   "t": 790.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 9883abd6-eccb-45cb-a21d-c50084685bc8."
+  },
+  {
+   "t": 791.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c42020ac-5855-4898-a7bd-4c71ec20b3db."
+  },
+  {
+   "t": 792.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request e43bade0-92bc-4028-8c5d-11fd08b99c11."
+  },
+  {
+   "t": 793.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 74237059-ed21-44d8-9798-6b1762cbc965."
+  },
+  {
+   "t": 794.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 66eb4e7c-d708-4de7-b76e-beba0fbc4a6a."
+  },
+  {
+   "t": 795.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 7c59a6a3-d8cb-4237-a3f9-dff628aac9ed."
+  },
+  {
+   "t": 796.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 0aaba237-1615-48a8-88bd-ede92ba43d69."
+  },
+  {
+   "t": 797.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d91b46b2-c32a-45d0-863a-c9d730288e86."
+  },
+  {
+   "t": 798.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request a77eba3e-376b-463b-bbe6-6449fd1aac7f."
+  },
+  {
+   "t": 799.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c8c66e6c-7d9e-4231-a81c-abe075f4504e."
+  },
+  {
+   "t": 800.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 9b0b72a2-d9b4-4844-a2e0-4f8d089e6eda."
+  },
+  {
+   "t": 801.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request fbf4499d-e690-41e5-bdf1-94bee1b6667c."
+  },
+  {
+   "t": 802.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c9dbf25a-1850-4bdb-a291-a8847d67e8a9."
+  },
+  {
+   "t": 803.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 88afe9ad-34a1-41e1-8a69-d39aaca677e8."
+  },
+  {
+   "t": 804.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 166986d8-cfef-4b8c-8ec4-966b7125e611."
+  },
+  {
+   "t": 805.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 3cf37386-978d-447c-970c-f06cd570df22."
+  },
+  {
+   "t": 806.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 0e08c02d-c837-4167-8d28-fec47786012d."
+  },
+  {
+   "t": 807.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6a57f480-0ee2-46f4-841f-b57365da19f8."
+  },
+  {
+   "t": 808.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6b11ea61-8f1c-41c3-bcda-159e0f1bbe91."
+  },
+  {
+   "t": 809.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 55ab33a0-649f-4105-bd3f-cc2060bdf290."
+  },
+  {
+   "t": 810.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 44588184-4305-44dd-8fcf-5477a2fef132."
+  },
+  {
+   "t": 811.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8b59a460-9d33-4e2e-80ed-ad4200897e2d."
+  },
+  {
+   "t": 812.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 52d5f36c-96e4-49ef-b4a6-e79b4c981b4d."
+  },
+  {
+   "t": 813.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 3b01ddc1-803b-4504-8dca-cdca41eb3194."
+  },
+  {
+   "t": 814.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 93d2968a-bba6-4e2d-b974-7e9057b758d0."
+  },
+  {
+   "t": 815.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 32141268-6cb2-424e-a482-3969fd3a43fe."
+  },
+  {
+   "t": 816.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 07cc60d1-a1c6-458c-ad87-09ccb2f83126."
+  },
+  {
+   "t": 817.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 0c7f6ef6-14ce-4a73-a175-b52301b48fea."
+  },
+  {
+   "t": 818.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 5212b643-0958-4be5-aeeb-2c5be4312f23."
+  },
+  {
+   "t": 819.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request a184fbe8-8cfa-4608-bbe8-7cd641a8e2d3."
+  },
+  {
+   "t": 820.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b21b59fb-e3bf-48dd-a6e5-5f406701600d."
+  },
+  {
+   "t": 821.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request f189b161-5feb-45b0-90fb-7e156e79b2e1."
+  },
+  {
+   "t": 822.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 0c38a4a5-5116-479d-b518-344e7b3adfb1."
+  },
+  {
+   "t": 823.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6d31c928-3355-48b2-bcfc-4aade466c9b5."
+  },
+  {
+   "t": 824.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 81aad4f0-2df3-494a-bac3-4387cacffa82."
+  },
+  {
+   "t": 825.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 1f6ce004-1b3b-4127-afe3-dc020ace6438."
+  },
+  {
+   "t": 826.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 5ca87b9c-eb08-48d7-a6ab-ff3e1292592f."
+  },
+  {
+   "t": 827.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6fd006e5-8b8c-4a78-9552-a26aff69f9eb."
+  },
+  {
+   "t": 828.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d373e9ae-1477-46e1-a078-9aca4d6dbe47."
+  },
+  {
+   "t": 829.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8a7b17c4-a34d-440b-9cae-b73d2a3ad5ba."
+  },
+  {
+   "t": 830.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request dc532972-488b-48ad-b55d-f36c1c34e27c."
+  },
+  {
+   "t": 831.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b007d94c-d201-4a9a-ba03-9d3b1dae95f7."
+  },
+  {
+   "t": 832.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request cbcc0a5d-edfd-40d3-954c-06323077c7be."
+  },
+  {
+   "t": 833.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c0271e0f-fc74-402b-a215-54170271f521."
+  },
+  {
+   "t": 834.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 729c6b6a-fa9a-407f-a74c-3e28cc7695c7."
+  },
+  {
+   "t": 835.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c8ffbd9d-14d5-4cde-ab23-1760e536940c."
+  },
+  {
+   "t": 836.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request bf250f12-fd2c-4532-8604-2b6df754b54d."
+  },
+  {
+   "t": 837.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 02f2aecd-7b4f-4f62-99eb-4f434363c77e."
+  },
+  {
+   "t": 838.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 0f4c4b50-fbbb-4c4d-9f46-baa3cbd28ed3."
+  },
+  {
+   "t": 839.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 3d31f24a-0573-4f18-b9e2-24624a3a31ac."
+  },
+  {
+   "t": 840.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request df1b742d-eb77-4710-a194-b76a5c8dd427."
+  },
+  {
+   "t": 841.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 51197d77-e152-457e-8e15-8318f11497f5."
+  },
+  {
+   "t": 842.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 1e3b0639-a663-4681-abe5-7305ef47e6d9."
+  },
+  {
+   "t": 843.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c506f6cf-7733-451a-8d5c-c2c9c5ad07bf."
+  },
+  {
+   "t": 844.87,
+   "status": 500,
+   "latency_s": 0.06,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 938cd470-3dc8-424b-8733-ba2deba32201."
+  },
+  {
+   "t": 845.87,
+   "status": 500,
+   "latency_s": 0.061,
+   "error": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request fd81b5a1-9f80-41e5-bce2-a26519d0b884."
+  }
+ ],
+ "timeline": [
+  {
+   "from": 336.59,
+   "to": 415.24,
+   "n": 70,
+   "status": 200,
+   "what": "1"
+  },
+  {
+   "from": 422.38,
+   "to": 422.38,
+   "n": 1,
+   "status": null,
+   "what": "ReadTimeoutError: Read timeout on endpoint URL: \"https://runtime.sagemaker.us-east-1.amazonaws.com/endpoints/gpubox-m1bk2-48e8d4/invocations\""
+  },
+  {
+   "from": 492.45,
+   "to": 492.45,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request f02dcfc5-1fce-40cc-a4de-7c9c9693ddcf."
+  },
+  {
+   "from": 512.74,
+   "to": 512.74,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 685269a5-2fc1-4c41-aaa9-5d015e5ad0b0."
+  },
+  {
+   "from": 532.81,
+   "to": 532.81,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6cc60023-ea67-42a3-9794-cd0d3724cfc8."
+  },
+  {
+   "from": 552.88,
+   "to": 552.88,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 59880267-0abe-4138-8f0b-75d989803c9f."
+  },
+  {
+   "from": 572.94,
+   "to": 572.94,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c1604095-56a4-4072-a29d-0f8e6ce64d1d."
+  },
+  {
+   "from": 593.01,
+   "to": 593.01,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 73806119-2ee1-4f9b-8f3d-88abf065ec75."
+  },
+  {
+   "from": 613.08,
+   "to": 613.08,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b0e8487e-e1cc-4cfb-b9ce-05b7ddbfe6ce."
+  },
+  {
+   "from": 633.15,
+   "to": 633.15,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 18481475-41e7-47d6-bb64-d7c7e1d334b9."
+  },
+  {
+   "from": 653.22,
+   "to": 653.22,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 1920f71e-6375-4fa4-aa1b-e30e7ea3e65e."
+  },
+  {
+   "from": 663.29,
+   "to": 663.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b48750f6-c4bb-4f38-b208-209c74fa35ee."
+  },
+  {
+   "from": 664.29,
+   "to": 664.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 7d337df2-7bb8-421b-9b5c-a3a989425ca2."
+  },
+  {
+   "from": 665.29,
+   "to": 665.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 7db6fb87-061b-473e-8805-2001915a56c2."
+  },
+  {
+   "from": 666.29,
+   "to": 666.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 03d79fa9-6a7c-4a91-8b21-6fbb09ff9916."
+  },
+  {
+   "from": 667.29,
+   "to": 667.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request ee5258ee-946e-4634-8a39-2d5e56b578cc."
+  },
+  {
+   "from": 668.29,
+   "to": 668.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 5dd08867-dbaf-4240-b1fa-b1f9eafaf42c."
+  },
+  {
+   "from": 669.29,
+   "to": 669.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 55c872b3-793c-4430-bfff-9ffc4fade725."
+  },
+  {
+   "from": 670.29,
+   "to": 670.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 60fb93b5-dd7d-4eb4-b4ef-6d3b9d074313."
+  },
+  {
+   "from": 671.29,
+   "to": 671.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 32c34e00-71a3-4ef1-8d11-10fa145cd882."
+  },
+  {
+   "from": 672.29,
+   "to": 672.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request ff8805eb-518c-4a9d-a8e3-7b8ccaa21fde."
+  },
+  {
+   "from": 673.29,
+   "to": 673.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6cb44983-ae99-4a6d-bdcc-e8764083ace8."
+  },
+  {
+   "from": 674.29,
+   "to": 674.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 9dd23aea-45ff-4b06-b641-bc6037747872."
+  },
+  {
+   "from": 675.29,
+   "to": 675.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d45793bb-dd09-467f-bd3c-54df273da493."
+  },
+  {
+   "from": 676.29,
+   "to": 676.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request f7d069be-8f78-4472-b7ef-8bb914fde3c7."
+  },
+  {
+   "from": 677.29,
+   "to": 677.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request f0dc3fd3-7e3e-4533-917d-b190631aa196."
+  },
+  {
+   "from": 678.29,
+   "to": 678.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 2e916278-eef2-4e1e-ae26-3c3be5f676fb."
+  },
+  {
+   "from": 679.29,
+   "to": 679.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 774421e8-024a-4652-96b1-09f019b60dd7."
+  },
+  {
+   "from": 680.29,
+   "to": 680.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 20133977-8d29-44bf-87da-9334c5ab2a33."
+  },
+  {
+   "from": 681.29,
+   "to": 681.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 3793948d-65f8-4d2b-82bc-4e183c430f4e."
+  },
+  {
+   "from": 682.29,
+   "to": 682.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b765a001-cf29-4d07-a9b1-941c6403010b."
+  },
+  {
+   "from": 683.29,
+   "to": 683.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 0c23281a-ced8-4051-8721-81fefc83a0c8."
+  },
+  {
+   "from": 684.29,
+   "to": 684.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6b415c09-7bb1-44c8-8741-9c934ce37302."
+  },
+  {
+   "from": 685.29,
+   "to": 685.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request abe7efb3-e8b2-4f7f-95db-d9667a1981f3."
+  },
+  {
+   "from": 686.29,
+   "to": 686.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 25f2dff7-2a3c-428a-8d53-ff748a2377f0."
+  },
+  {
+   "from": 687.29,
+   "to": 687.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 70c33555-5003-45dc-902a-2d55f008e585."
+  },
+  {
+   "from": 688.29,
+   "to": 688.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 54fcd560-251f-43ad-920a-8450173a0de9."
+  },
+  {
+   "from": 689.29,
+   "to": 689.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d9c0453e-c7d4-479d-a16f-362402a6f113."
+  },
+  {
+   "from": 690.29,
+   "to": 690.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 05566a42-31fc-4d60-b864-a2122f8a671a."
+  },
+  {
+   "from": 691.29,
+   "to": 691.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8ae668f3-e608-462f-aa82-f1a6b883ba86."
+  },
+  {
+   "from": 692.29,
+   "to": 692.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request e2a5cd74-0590-4da9-b4b5-427077a269eb."
+  },
+  {
+   "from": 693.29,
+   "to": 693.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request e4893c6a-9251-4e62-a0f8-b8b6d6dc81db."
+  },
+  {
+   "from": 694.29,
+   "to": 694.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 981f69a1-9e4a-48a6-8de5-50a28721faa7."
+  },
+  {
+   "from": 695.29,
+   "to": 695.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 3f9a308e-28b9-4f01-a2ae-9f268007d54f."
+  },
+  {
+   "from": 696.29,
+   "to": 696.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 2dcbec28-cd50-42f8-8204-b416ef3dbbfb."
+  },
+  {
+   "from": 697.29,
+   "to": 697.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request edb72a85-8729-4edf-b791-94285c707281."
+  },
+  {
+   "from": 698.29,
+   "to": 698.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c2edd584-5f85-4773-8799-1946f3118545."
+  },
+  {
+   "from": 699.29,
+   "to": 699.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8ed24ee4-2542-4dad-bfb7-5380681c487c."
+  },
+  {
+   "from": 700.29,
+   "to": 700.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request ea865fe6-c976-4423-9bc0-1b3995684c50."
+  },
+  {
+   "from": 701.29,
+   "to": 701.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 4c0c3d76-be68-4486-bd14-07ecd049c67f."
+  },
+  {
+   "from": 702.29,
+   "to": 702.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 02ec8e1b-d92d-45d4-92d2-d76b0fbfd823."
+  },
+  {
+   "from": 703.29,
+   "to": 703.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request ae0b3cf4-ba4f-4f3f-80b2-3c61c21cd18b."
+  },
+  {
+   "from": 704.29,
+   "to": 704.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 0427ed2c-a8a4-4e86-89b4-3564f9c7b6ca."
+  },
+  {
+   "from": 705.29,
+   "to": 705.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 4512c866-75cd-4513-a851-cdc88b62d263."
+  },
+  {
+   "from": 706.29,
+   "to": 706.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 28034e86-3015-4958-92aa-de128854043d."
+  },
+  {
+   "from": 707.29,
+   "to": 707.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 20a54712-a130-4de3-b72a-7ff16604d734."
+  },
+  {
+   "from": 708.29,
+   "to": 708.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b930a19a-ea54-4ef7-9d7c-6119a9d2b965."
+  },
+  {
+   "from": 709.29,
+   "to": 709.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request e5f0be34-4e53-4915-b38e-a7953ee565cb."
+  },
+  {
+   "from": 710.29,
+   "to": 710.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 61065752-5304-4e10-837a-f5e02e5c6481."
+  },
+  {
+   "from": 711.29,
+   "to": 711.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 764a2430-1756-4610-9d79-cbd13a43a4c7."
+  },
+  {
+   "from": 712.29,
+   "to": 712.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 1544b990-12e9-421a-9533-8f8dafd1c0ad."
+  },
+  {
+   "from": 713.29,
+   "to": 713.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6635a124-a1e9-4c01-b0ba-cf4ca364baf4."
+  },
+  {
+   "from": 714.29,
+   "to": 714.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6d2e4c98-9f03-40db-9aae-041b9f801be7."
+  },
+  {
+   "from": 715.29,
+   "to": 715.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request dc3f425b-5ff7-400b-a60e-97fec662d8c1."
+  },
+  {
+   "from": 716.29,
+   "to": 716.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 9969cd29-eeaa-4185-94b3-36a79b5fd4c7."
+  },
+  {
+   "from": 717.29,
+   "to": 717.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request bcf11d8f-b90f-4eda-a67d-10afbab5a90a."
+  },
+  {
+   "from": 718.29,
+   "to": 718.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 3da846fa-b6ba-40f1-86dc-f4fb7c15e0a8."
+  },
+  {
+   "from": 719.29,
+   "to": 719.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 947b7c77-a053-4d55-b5e0-dfd8774ab306."
+  },
+  {
+   "from": 720.29,
+   "to": 720.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 14110881-85dc-4219-b070-797e82a34966."
+  },
+  {
+   "from": 721.29,
+   "to": 721.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8db91f98-b294-45d7-b317-cae737005382."
+  },
+  {
+   "from": 722.29,
+   "to": 722.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 87c5f888-5f58-40df-9444-0fb22b8d205e."
+  },
+  {
+   "from": 723.29,
+   "to": 723.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request a84e3225-d233-4d91-9e7b-5d824c8edc8c."
+  },
+  {
+   "from": 724.29,
+   "to": 724.29,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d093f0c5-3ee7-4303-9772-0a1dafc4e09c."
+  },
+  {
+   "from": 744.56,
+   "to": 744.56,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 1eab3e32-4dc4-4d11-a180-1f027182f494."
+  },
+  {
+   "from": 754.87,
+   "to": 754.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 77255ee7-ea74-473e-86de-7ddaa60cdf2e."
+  },
+  {
+   "from": 755.87,
+   "to": 755.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b95fe6a9-74d1-44a1-bafd-3f41c6d3fdb7."
+  },
+  {
+   "from": 756.87,
+   "to": 756.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 860f60f2-d018-41a2-a2e2-8da3d0ff6a59."
+  },
+  {
+   "from": 757.87,
+   "to": 757.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 33e7d121-3863-4bd8-ba2f-3004d8a65e67."
+  },
+  {
+   "from": 758.87,
+   "to": 758.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request ba385c45-a174-42e7-8e86-87a69c2e3bee."
+  },
+  {
+   "from": 759.87,
+   "to": 759.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request a87b4721-90a9-4861-a085-619638ccbeea."
+  },
+  {
+   "from": 760.87,
+   "to": 760.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request aa3872c5-78df-42bd-ba14-457a7ae64531."
+  },
+  {
+   "from": 761.87,
+   "to": 761.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request af7a92e4-f62f-45be-a9c4-9f75ae3a8bcb."
+  },
+  {
+   "from": 762.87,
+   "to": 762.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6df4d1a3-f497-459e-b4b1-248fae44764b."
+  },
+  {
+   "from": 763.87,
+   "to": 763.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b7b1ee0f-04fe-4efa-bd26-1c5e7e715620."
+  },
+  {
+   "from": 764.87,
+   "to": 764.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 00d61835-a41a-411a-805d-cb32e8a1046b."
+  },
+  {
+   "from": 765.87,
+   "to": 765.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 02c0b114-7d75-41ee-8813-728c284c77e3."
+  },
+  {
+   "from": 766.87,
+   "to": 766.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d896ed54-e110-41ac-898f-c35029d5a936."
+  },
+  {
+   "from": 767.87,
+   "to": 767.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 3039af9d-8ea3-40a7-b966-58098054f061."
+  },
+  {
+   "from": 768.87,
+   "to": 768.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 16a07b6a-805f-492f-9790-6ec8ade74f7c."
+  },
+  {
+   "from": 769.87,
+   "to": 769.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request ed78a0ac-7e78-40a2-a8f7-f48a83e1f2c3."
+  },
+  {
+   "from": 770.87,
+   "to": 770.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 81dec235-07fa-4289-9e90-6e30f31f4bdc."
+  },
+  {
+   "from": 771.87,
+   "to": 771.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 2edd55ab-89d9-43bc-8b7d-01c76d9a0e1a."
+  },
+  {
+   "from": 772.87,
+   "to": 772.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8776278a-ed53-49f7-9af4-bfbeddeade6c."
+  },
+  {
+   "from": 773.87,
+   "to": 773.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 4183bf35-9629-401d-ba86-e85dfb2decc9."
+  },
+  {
+   "from": 774.87,
+   "to": 774.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8640169c-ee2e-4713-8eeb-2b2006ee1d3e."
+  },
+  {
+   "from": 775.87,
+   "to": 775.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 69e7b190-d913-4ac2-8d69-178607cf71bb."
+  },
+  {
+   "from": 776.87,
+   "to": 776.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request f56ff4bd-cbfa-413d-9fba-5ef355799917."
+  },
+  {
+   "from": 777.87,
+   "to": 777.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 4c6b7072-3a52-4e2b-923b-2750db8cb2ba."
+  },
+  {
+   "from": 778.87,
+   "to": 778.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 35ffb025-62b5-4073-babe-da8cb2a3953f."
+  },
+  {
+   "from": 779.87,
+   "to": 779.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 637e5b4d-fda5-454a-ac8b-07fef1742fac."
+  },
+  {
+   "from": 780.87,
+   "to": 780.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d065438b-0e28-4bb2-9a9b-10b0ea56c8ad."
+  },
+  {
+   "from": 781.87,
+   "to": 781.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 9d4c6b2b-89dc-4287-a1ed-e46d368985e2."
+  },
+  {
+   "from": 782.87,
+   "to": 782.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d88897a7-2e27-423d-8b59-3824df2333cf."
+  },
+  {
+   "from": 783.87,
+   "to": 783.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8151f542-f770-4716-9dea-0f066a1cbc29."
+  },
+  {
+   "from": 784.87,
+   "to": 784.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 68161f27-8817-4b15-b9b2-67de706d7bce."
+  },
+  {
+   "from": 785.87,
+   "to": 785.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 5bc6a96b-cc1f-4b1b-9ddf-13f5ce4f2a3e."
+  },
+  {
+   "from": 786.87,
+   "to": 786.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 7cf397fb-5f14-4636-ad38-8610aefa7907."
+  },
+  {
+   "from": 787.87,
+   "to": 787.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request dee30326-0b1e-436a-bc2d-c2e96bc9294b."
+  },
+  {
+   "from": 788.87,
+   "to": 788.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request bcd13f42-fa77-4743-a409-6643fbc5375a."
+  },
+  {
+   "from": 789.87,
+   "to": 789.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 29f6da86-4209-4a0f-8d93-102da8c4a00d."
+  },
+  {
+   "from": 790.87,
+   "to": 790.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 9883abd6-eccb-45cb-a21d-c50084685bc8."
+  },
+  {
+   "from": 791.87,
+   "to": 791.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c42020ac-5855-4898-a7bd-4c71ec20b3db."
+  },
+  {
+   "from": 792.87,
+   "to": 792.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request e43bade0-92bc-4028-8c5d-11fd08b99c11."
+  },
+  {
+   "from": 793.87,
+   "to": 793.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 74237059-ed21-44d8-9798-6b1762cbc965."
+  },
+  {
+   "from": 794.87,
+   "to": 794.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 66eb4e7c-d708-4de7-b76e-beba0fbc4a6a."
+  },
+  {
+   "from": 795.87,
+   "to": 795.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 7c59a6a3-d8cb-4237-a3f9-dff628aac9ed."
+  },
+  {
+   "from": 796.87,
+   "to": 796.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 0aaba237-1615-48a8-88bd-ede92ba43d69."
+  },
+  {
+   "from": 797.87,
+   "to": 797.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d91b46b2-c32a-45d0-863a-c9d730288e86."
+  },
+  {
+   "from": 798.87,
+   "to": 798.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request a77eba3e-376b-463b-bbe6-6449fd1aac7f."
+  },
+  {
+   "from": 799.87,
+   "to": 799.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c8c66e6c-7d9e-4231-a81c-abe075f4504e."
+  },
+  {
+   "from": 800.87,
+   "to": 800.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 9b0b72a2-d9b4-4844-a2e0-4f8d089e6eda."
+  },
+  {
+   "from": 801.87,
+   "to": 801.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request fbf4499d-e690-41e5-bdf1-94bee1b6667c."
+  },
+  {
+   "from": 802.87,
+   "to": 802.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c9dbf25a-1850-4bdb-a291-a8847d67e8a9."
+  },
+  {
+   "from": 803.87,
+   "to": 803.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 88afe9ad-34a1-41e1-8a69-d39aaca677e8."
+  },
+  {
+   "from": 804.87,
+   "to": 804.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 166986d8-cfef-4b8c-8ec4-966b7125e611."
+  },
+  {
+   "from": 805.87,
+   "to": 805.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 3cf37386-978d-447c-970c-f06cd570df22."
+  },
+  {
+   "from": 806.87,
+   "to": 806.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 0e08c02d-c837-4167-8d28-fec47786012d."
+  },
+  {
+   "from": 807.87,
+   "to": 807.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6a57f480-0ee2-46f4-841f-b57365da19f8."
+  },
+  {
+   "from": 808.87,
+   "to": 808.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6b11ea61-8f1c-41c3-bcda-159e0f1bbe91."
+  },
+  {
+   "from": 809.87,
+   "to": 809.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 55ab33a0-649f-4105-bd3f-cc2060bdf290."
+  },
+  {
+   "from": 810.87,
+   "to": 810.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 44588184-4305-44dd-8fcf-5477a2fef132."
+  },
+  {
+   "from": 811.87,
+   "to": 811.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8b59a460-9d33-4e2e-80ed-ad4200897e2d."
+  },
+  {
+   "from": 812.87,
+   "to": 812.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 52d5f36c-96e4-49ef-b4a6-e79b4c981b4d."
+  },
+  {
+   "from": 813.87,
+   "to": 813.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 3b01ddc1-803b-4504-8dca-cdca41eb3194."
+  },
+  {
+   "from": 814.87,
+   "to": 814.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 93d2968a-bba6-4e2d-b974-7e9057b758d0."
+  },
+  {
+   "from": 815.87,
+   "to": 815.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 32141268-6cb2-424e-a482-3969fd3a43fe."
+  },
+  {
+   "from": 816.87,
+   "to": 816.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 07cc60d1-a1c6-458c-ad87-09ccb2f83126."
+  },
+  {
+   "from": 817.87,
+   "to": 817.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 0c7f6ef6-14ce-4a73-a175-b52301b48fea."
+  },
+  {
+   "from": 818.87,
+   "to": 818.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 5212b643-0958-4be5-aeeb-2c5be4312f23."
+  },
+  {
+   "from": 819.87,
+   "to": 819.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request a184fbe8-8cfa-4608-bbe8-7cd641a8e2d3."
+  },
+  {
+   "from": 820.87,
+   "to": 820.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b21b59fb-e3bf-48dd-a6e5-5f406701600d."
+  },
+  {
+   "from": 821.87,
+   "to": 821.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request f189b161-5feb-45b0-90fb-7e156e79b2e1."
+  },
+  {
+   "from": 822.87,
+   "to": 822.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 0c38a4a5-5116-479d-b518-344e7b3adfb1."
+  },
+  {
+   "from": 823.87,
+   "to": 823.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6d31c928-3355-48b2-bcfc-4aade466c9b5."
+  },
+  {
+   "from": 824.87,
+   "to": 824.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 81aad4f0-2df3-494a-bac3-4387cacffa82."
+  },
+  {
+   "from": 825.87,
+   "to": 825.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 1f6ce004-1b3b-4127-afe3-dc020ace6438."
+  },
+  {
+   "from": 826.87,
+   "to": 826.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 5ca87b9c-eb08-48d7-a6ab-ff3e1292592f."
+  },
+  {
+   "from": 827.87,
+   "to": 827.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 6fd006e5-8b8c-4a78-9552-a26aff69f9eb."
+  },
+  {
+   "from": 828.87,
+   "to": 828.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request d373e9ae-1477-46e1-a078-9aca4d6dbe47."
+  },
+  {
+   "from": 829.87,
+   "to": 829.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 8a7b17c4-a34d-440b-9cae-b73d2a3ad5ba."
+  },
+  {
+   "from": 830.87,
+   "to": 830.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request dc532972-488b-48ad-b55d-f36c1c34e27c."
+  },
+  {
+   "from": 831.87,
+   "to": 831.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request b007d94c-d201-4a9a-ba03-9d3b1dae95f7."
+  },
+  {
+   "from": 832.87,
+   "to": 832.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request cbcc0a5d-edfd-40d3-954c-06323077c7be."
+  },
+  {
+   "from": 833.87,
+   "to": 833.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c0271e0f-fc74-402b-a215-54170271f521."
+  },
+  {
+   "from": 834.87,
+   "to": 834.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 729c6b6a-fa9a-407f-a74c-3e28cc7695c7."
+  },
+  {
+   "from": 835.87,
+   "to": 835.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c8ffbd9d-14d5-4cde-ab23-1760e536940c."
+  },
+  {
+   "from": 836.87,
+   "to": 836.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request bf250f12-fd2c-4532-8604-2b6df754b54d."
+  },
+  {
+   "from": 837.87,
+   "to": 837.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 02f2aecd-7b4f-4f62-99eb-4f434363c77e."
+  },
+  {
+   "from": 838.87,
+   "to": 838.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 0f4c4b50-fbbb-4c4d-9f46-baa3cbd28ed3."
+  },
+  {
+   "from": 839.87,
+   "to": 839.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 3d31f24a-0573-4f18-b9e2-24624a3a31ac."
+  },
+  {
+   "from": 840.87,
+   "to": 840.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request df1b742d-eb77-4710-a194-b76a5c8dd427."
+  },
+  {
+   "from": 841.87,
+   "to": 841.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 51197d77-e152-457e-8e15-8318f11497f5."
+  },
+  {
+   "from": 842.87,
+   "to": 842.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 1e3b0639-a663-4681-abe5-7305ef47e6d9."
+  },
+  {
+   "from": 843.87,
+   "to": 843.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request c506f6cf-7733-451a-8d5c-c2c9c5ad07bf."
+  },
+  {
+   "from": 844.87,
+   "to": 844.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request 938cd470-3dc8-424b-8733-ba2deba32201."
+  },
+  {
+   "from": 845.87,
+   "to": 845.87,
+   "n": 1,
+   "status": 500,
+   "what": "InternalFailure: An exception occurred while sending request to model. Please contact customer support regarding request fd81b5a1-9f80-41e5-bce2-a26519d0b884."
+  },
+  {
+   "from": 846.87,
+   "to": 1354.87,
+   "n": 509,
+   "status": 200,
+   "what": "2"
+  }
+ ],
+ "states": [
+  {
+   "t": 0.6,
+   "ep_status": "Creating",
+   "inst": null,
+   "inst_desired": null,
+   "variant_status": []
+  },
+  {
+   "t": 128.9,
+   "ep_status": "InService",
+   "inst": 1,
+   "inst_desired": 1,
+   "variant_status": []
+  },
+  {
+   "t": 139.3,
+   "ep_status": "InService",
+   "inst": 1,
+   "inst_desired": 1,
+   "variant_status": [],
+   "ic_status": "Creating",
+   "model": null,
+   "copies": 0,
+   "copies_desired": 1,
+   "placement": [],
+   "failure": null
+  },
+  {
+   "t": 311.9,
+   "ep_status": "InService",
+   "inst": 1,
+   "inst_desired": 1,
+   "variant_status": [],
+   "ic_status": "Creating",
+   "model": null,
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 338.8,
+   "ep_status": "InService",
+   "inst": 1,
+   "inst_desired": 1,
+   "variant_status": [],
+   "ic_status": "InService",
+   "model": "gpubox-m1bk2-48e8d4-cba132e9",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 398.0,
+   "ep_status": "InService",
+   "inst": 1,
+   "inst_desired": 1,
+   "variant_status": [],
+   "ic_status": "Updating",
+   "model": "gpubox-m1bk2-48e8d4-cba132e9",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 403.4,
+   "ep_status": "Updating",
+   "inst": 1,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "Updating",
+   "model": "gpubox-m1bk2-48e8d4-cba132e9",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 495.4,
+   "ep_status": "Updating",
+   "inst": 2,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "Updating",
+   "model": "gpubox-m1bk2-48e8d4-cba132e9",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 511.5,
+   "ep_status": "InService",
+   "inst": 2,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "Updating",
+   "model": "gpubox-m1bk2-48e8d4-cba132e9",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 1266.3,
+   "ep_status": "InService",
+   "inst": 1,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "Updating",
+   "model": "gpubox-m1bk2-48e8d4-cba132e9",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 1293.3,
+   "ep_status": "InService",
+   "inst": 1,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "InService",
+   "model": "gpubox-m1bk2-48e8d4-038472df",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 1347.0,
+   "ep_status": "InService",
+   "inst": 2,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "InService",
+   "model": "gpubox-m1bk2-48e8d4-038472df",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 1373.9,
+   "ep_status": "InService",
+   "inst": 2,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "Deleting",
+   "model": null,
+   "copies": 0,
+   "copies_desired": 1,
+   "placement": [],
+   "failure": null
+  }
+ ],
+ "instance_counts": [
+  [
+   0.6,
+   null
+  ],
+  [
+   5.7,
+   null
+  ],
+  [
+   10.8,
+   null
+  ],
+  [
+   16.0,
+   null
+  ],
+  [
+   21.1,
+   null
+  ],
+  [
+   26.2,
+   null
+  ],
+  [
+   31.4,
+   null
+  ],
+  [
+   36.6,
+   null
+  ],
+  [
+   41.7,
+   null
+  ],
+  [
+   46.9,
+   null
+  ],
+  [
+   52.0,
+   null
+  ],
+  [
+   57.1,
+   null
+  ],
+  [
+   62.2,
+   null
+  ],
+  [
+   67.4,
+   null
+  ],
+  [
+   72.5,
+   null
+  ],
+  [
+   77.6,
+   null
+  ],
+  [
+   82.8,
+   null
+  ],
+  [
+   87.9,
+   null
+  ],
+  [
+   93.0,
+   null
+  ],
+  [
+   98.2,
+   null
+  ],
+  [
+   103.3,
+   null
+  ],
+  [
+   108.4,
+   null
+  ],
+  [
+   113.5,
+   null
+  ],
+  [
+   118.7,
+   null
+  ],
+  [
+   123.8,
+   null
+  ],
+  [
+   128.9,
+   1
+  ],
+  [
+   134.2,
+   1
+  ],
+  [
+   139.3,
+   1
+  ],
+  [
+   144.7,
+   1
+  ],
+  [
+   150.1,
+   1
+  ],
+  [
+   155.5,
+   1
+  ],
+  [
+   160.9,
+   1
+  ],
+  [
+   166.2,
+   1
+  ],
+  [
+   171.6,
+   1
+  ],
+  [
+   177.0,
+   1
+  ],
+  [
+   182.4,
+   1
+  ],
+  [
+   187.8,
+   1
+  ],
+  [
+   193.2,
+   1
+  ],
+  [
+   198.6,
+   1
+  ],
+  [
+   204.0,
+   1
+  ],
+  [
+   209.4,
+   1
+  ],
+  [
+   214.8,
+   1
+  ],
+  [
+   220.1,
+   1
+  ],
+  [
+   225.5,
+   1
+  ],
+  [
+   230.9,
+   1
+  ],
+  [
+   236.5,
+   1
+  ],
+  [
+   241.9,
+   1
+  ],
+  [
+   247.3,
+   1
+  ],
+  [
+   252.7,
+   1
+  ],
+  [
+   258.0,
+   1
+  ],
+  [
+   263.4,
+   1
+  ],
+  [
+   268.8,
+   1
+  ],
+  [
+   274.2,
+   1
+  ],
+  [
+   279.5,
+   1
+  ],
+  [
+   284.9,
+   1
+  ],
+  [
+   290.3,
+   1
+  ],
+  [
+   295.7,
+   1
+  ],
+  [
+   301.1,
+   1
+  ],
+  [
+   306.5,
+   1
+  ],
+  [
+   311.9,
+   1
+  ],
+  [
+   317.3,
+   1
+  ],
+  [
+   322.6,
+   1
+  ],
+  [
+   328.0,
+   1
+  ],
+  [
+   333.4,
+   1
+  ],
+  [
+   338.8,
+   1
+  ],
+  [
+   344.2,
+   1
+  ],
+  [
+   349.5,
+   1
+  ],
+  [
+   354.9,
+   1
+  ],
+  [
+   360.3,
+   1
+  ],
+  [
+   365.7,
+   1
+  ],
+  [
+   371.1,
+   1
+  ],
+  [
+   376.5,
+   1
+  ],
+  [
+   381.9,
+   1
+  ],
+  [
+   387.2,
+   1
+  ],
+  [
+   392.6,
+   1
+  ],
+  [
+   398.0,
+   1
+  ],
+  [
+   403.4,
+   1
+  ],
+  [
+   408.8,
+   1
+  ],
+  [
+   414.2,
+   1
+  ],
+  [
+   419.6,
+   1
+  ],
+  [
+   424.9,
+   1
+  ],
+  [
+   430.3,
+   1
+  ],
+  [
+   435.7,
+   1
+  ],
+  [
+   441.1,
+   1
+  ],
+  [
+   446.5,
+   1
+  ],
+  [
+   451.9,
+   1
+  ],
+  [
+   457.3,
+   1
+  ],
+  [
+   462.7,
+   1
+  ],
+  [
+   468.3,
+   1
+  ],
+  [
+   473.8,
+   1
+  ],
+  [
+   479.2,
+   1
+  ],
+  [
+   484.6,
+   1
+  ],
+  [
+   490.0,
+   1
+  ],
+  [
+   495.4,
+   2
+  ],
+  [
+   500.8,
+   2
+  ],
+  [
+   506.2,
+   2
+  ],
+  [
+   511.5,
+   2
+  ],
+  [
+   516.9,
+   2
+  ],
+  [
+   522.3,
+   2
+  ],
+  [
+   527.7,
+   2
+  ],
+  [
+   533.1,
+   2
+  ],
+  [
+   538.5,
+   2
+  ],
+  [
+   543.9,
+   2
+  ],
+  [
+   549.3,
+   2
+  ],
+  [
+   554.7,
+   2
+  ],
+  [
+   560.1,
+   2
+  ],
+  [
+   565.6,
+   2
+  ],
+  [
+   571.1,
+   2
+  ],
+  [
+   576.4,
+   2
+  ],
+  [
+   581.8,
+   2
+  ],
+  [
+   587.2,
+   2
+  ],
+  [
+   592.7,
+   2
+  ],
+  [
+   598.2,
+   2
+  ],
+  [
+   603.6,
+   2
+  ],
+  [
+   609.0,
+   2
+  ],
+  [
+   614.4,
+   2
+  ],
+  [
+   619.8,
+   2
+  ],
+  [
+   625.2,
+   2
+  ],
+  [
+   630.5,
+   2
+  ],
+  [
+   635.9,
+   2
+  ],
+  [
+   641.3,
+   2
+  ],
+  [
+   646.7,
+   2
+  ],
+  [
+   652.1,
+   2
+  ],
+  [
+   657.5,
+   2
+  ],
+  [
+   662.9,
+   2
+  ],
+  [
+   668.3,
+   2
+  ],
+  [
+   673.7,
+   2
+  ],
+  [
+   679.1,
+   2
+  ],
+  [
+   684.5,
+   2
+  ],
+  [
+   690.0,
+   2
+  ],
+  [
+   695.4,
+   2
+  ],
+  [
+   700.9,
+   2
+  ],
+  [
+   706.3,
+   2
+  ],
+  [
+   711.7,
+   2
+  ],
+  [
+   717.1,
+   2
+  ],
+  [
+   722.5,
+   2
+  ],
+  [
+   727.9,
+   2
+  ],
+  [
+   733.3,
+   2
+  ],
+  [
+   738.7,
+   2
+  ],
+  [
+   744.1,
+   2
+  ],
+  [
+   749.4,
+   2
+  ],
+  [
+   754.8,
+   2
+  ],
+  [
+   760.2,
+   2
+  ],
+  [
+   765.6,
+   2
+  ],
+  [
+   770.9,
+   2
+  ],
+  [
+   776.3,
+   2
+  ],
+  [
+   781.7,
+   2
+  ],
+  [
+   787.0,
+   2
+  ],
+  [
+   792.4,
+   2
+  ],
+  [
+   797.8,
+   2
+  ],
+  [
+   803.2,
+   2
+  ],
+  [
+   808.5,
+   2
+  ],
+  [
+   813.9,
+   2
+  ],
+  [
+   819.3,
+   2
+  ],
+  [
+   824.7,
+   2
+  ],
+  [
+   830.1,
+   2
+  ],
+  [
+   835.5,
+   2
+  ],
+  [
+   840.8,
+   2
+  ],
+  [
+   846.2,
+   2
+  ],
+  [
+   851.7,
+   2
+  ],
+  [
+   857.1,
+   2
+  ],
+  [
+   862.5,
+   2
+  ],
+  [
+   867.9,
+   2
+  ],
+  [
+   873.2,
+   2
+  ],
+  [
+   878.6,
+   2
+  ],
+  [
+   884.0,
+   2
+  ],
+  [
+   889.3,
+   2
+  ],
+  [
+   894.7,
+   2
+  ],
+  [
+   900.1,
+   2
+  ],
+  [
+   905.5,
+   2
+  ],
+  [
+   910.9,
+   2
+  ],
+  [
+   916.3,
+   2
+  ],
+  [
+   921.6,
+   2
+  ],
+  [
+   927.0,
+   2
+  ],
+  [
+   932.6,
+   2
+  ],
+  [
+   938.0,
+   2
+  ],
+  [
+   943.4,
+   2
+  ],
+  [
+   948.7,
+   2
+  ],
+  [
+   954.1,
+   2
+  ],
+  [
+   959.5,
+   2
+  ],
+  [
+   964.8,
+   2
+  ],
+  [
+   970.2,
+   2
+  ],
+  [
+   975.5,
+   2
+  ],
+  [
+   980.9,
+   2
+  ],
+  [
+   986.3,
+   2
+  ],
+  [
+   991.6,
+   2
+  ],
+  [
+   997.0,
+   2
+  ],
+  [
+   1002.4,
+   2
+  ],
+  [
+   1007.8,
+   2
+  ],
+  [
+   1013.2,
+   2
+  ],
+  [
+   1018.5,
+   2
+  ],
+  [
+   1023.9,
+   2
+  ],
+  [
+   1029.3,
+   2
+  ],
+  [
+   1034.7,
+   2
+  ],
+  [
+   1040.0,
+   2
+  ],
+  [
+   1045.4,
+   2
+  ],
+  [
+   1050.8,
+   2
+  ],
+  [
+   1056.2,
+   2
+  ],
+  [
+   1061.5,
+   2
+  ],
+  [
+   1066.9,
+   2
+  ],
+  [
+   1072.4,
+   2
+  ],
+  [
+   1077.7,
+   2
+  ],
+  [
+   1083.1,
+   2
+  ],
+  [
+   1088.4,
+   2
+  ],
+  [
+   1093.8,
+   2
+  ],
+  [
+   1099.2,
+   2
+  ],
+  [
+   1104.6,
+   2
+  ],
+  [
+   1110.0,
+   2
+  ],
+  [
+   1115.4,
+   2
+  ],
+  [
+   1120.8,
+   2
+  ],
+  [
+   1126.2,
+   2
+  ],
+  [
+   1131.5,
+   2
+  ],
+  [
+   1136.9,
+   2
+  ],
+  [
+   1142.3,
+   2
+  ],
+  [
+   1147.7,
+   2
+  ],
+  [
+   1153.1,
+   2
+  ],
+  [
+   1158.5,
+   2
+  ],
+  [
+   1164.1,
+   2
+  ],
+  [
+   1169.4,
+   2
+  ],
+  [
+   1174.8,
+   2
+  ],
+  [
+   1180.2,
+   2
+  ],
+  [
+   1185.6,
+   2
+  ],
+  [
+   1190.9,
+   2
+  ],
+  [
+   1196.3,
+   2
+  ],
+  [
+   1201.7,
+   2
+  ],
+  [
+   1207.1,
+   2
+  ],
+  [
+   1212.5,
+   2
+  ],
+  [
+   1217.9,
+   2
+  ],
+  [
+   1223.2,
+   2
+  ],
+  [
+   1228.6,
+   2
+  ],
+  [
+   1234.0,
+   2
+  ],
+  [
+   1239.4,
+   2
+  ],
+  [
+   1244.8,
+   2
+  ],
+  [
+   1250.1,
+   2
+  ],
+  [
+   1255.5,
+   2
+  ],
+  [
+   1260.9,
+   2
+  ],
+  [
+   1266.3,
+   1
+  ],
+  [
+   1271.7,
+   1
+  ],
+  [
+   1277.1,
+   1
+  ],
+  [
+   1282.5,
+   1
+  ],
+  [
+   1287.9,
+   1
+  ],
+  [
+   1293.3,
+   1
+  ],
+  [
+   1298.7,
+   1
+  ],
+  [
+   1304.1,
+   1
+  ],
+  [
+   1309.4,
+   1
+  ],
+  [
+   1314.8,
+   1
+  ],
+  [
+   1320.2,
+   1
+  ],
+  [
+   1325.5,
+   1
+  ],
+  [
+   1330.9,
+   1
+  ],
+  [
+   1336.3,
+   1
+  ],
+  [
+   1341.7,
+   1
+  ],
+  [
+   1347.0,
+   2
+  ],
+  [
+   1352.4,
+   2
+  ],
+  [
+   1357.8,
+   2
+  ],
+  [
+   1363.1,
+   2
+  ],
+  [
+   1368.5,
+   2
+  ],
+  [
+   1373.9,
+   2
+  ],
+  [
+   1379.3,
+   2
+  ],
+  [
+   1384.7,
+   2
+  ],
+  [
+   1390.0,
+   2
+  ],
+  [
+   1395.6,
+   2
+  ],
+  [
+   1401.0,
+   2
+  ],
+  [
+   1406.8,
+   2
+  ],
+  [
+   1412.2,
+   2
+  ],
+  [
+   1417.6,
+   2
+  ],
+  [
+   1423.0,
+   2
+  ],
+  [
+   1428.4,
+   2
+  ],
+  [
+   1433.7,
+   2
+  ],
+  [
+   1439.1,
+   2
+  ],
+  [
+   1444.5,
+   2
+  ],
+  [
+   1450.0,
+   2
+  ],
+  [
+   1455.4,
+   2
+  ],
+  [
+   1460.8,
+   2
+  ],
+  [
+   1466.1,
+   2
+  ],
+  [
+   1471.5,
+   2
+  ],
+  [
+   1476.9,
+   2
+  ],
+  [
+   1482.3,
+   2
+  ],
+  [
+   1487.7,
+   2
+  ],
+  [
+   1493.1,
+   2
+  ],
+  [
+   1498.5,
+   2
+  ],
+  [
+   1503.9,
+   2
+  ],
+  [
+   1509.3,
+   2
+  ],
+  [
+   1514.7,
+   2
+  ],
+  [
+   1520.1,
+   2
+  ],
+  [
+   1525.5,
+   2
+  ]
+ ],
+ "documents": [
+  {
+   "t": 0.6,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk2-48e8d4",
+    "EndpointConfigName": "gpubox-m1bk2-48e8d4-38e56bb0",
+    "EndpointStatus": "Creating",
+    "CreationTime": "2026-10-18 05:12:46.731000+00:00",
+    "LastModifiedTime": "2026-10-18 05:12:46.731000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": false
+    }
+   }
+  },
+  {
+   "t": 128.9,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk2-48e8d4",
+    "EndpointConfigName": "gpubox-m1bk2-48e8d4-38e56bb0",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "CurrentInstanceCount": 1,
+      "DesiredInstanceCount": 1,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EndpointStatus": "InService",
+    "CreationTime": "2026-10-18 05:12:46.731000+00:00",
+    "LastModifiedTime": "2026-10-18 05:14:55.140000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": false
+    }
+   }
+  },
+  {
+   "t": 139.3,
+   "ic": {
+    "InferenceComponentName": "gpubox-m1bk2-48e8d4",
+    "EndpointName": "gpubox-m1bk2-48e8d4",
+    "VariantName": "AllTraffic",
+    "RuntimeConfig": {
+     "DesiredCopyCount": 1,
+     "CurrentCopyCount": 0
+    },
+    "CreationTime": "2026-10-18 05:15:04.037000+00:00",
+    "LastModifiedTime": "2026-10-18 05:15:05.247000+00:00",
+    "InferenceComponentStatus": "Creating"
+   }
+  },
+  {
+   "t": 311.9,
+   "ic": {
+    "InferenceComponentName": "gpubox-m1bk2-48e8d4",
+    "EndpointName": "gpubox-m1bk2-48e8d4",
+    "VariantName": "AllTraffic",
+    "RuntimeConfig": {
+     "DesiredCopyCount": 1,
+     "CurrentCopyCount": 1,
+     "PlacementStatus": [
+      {
+       "InstanceType": "ml.c6i.xlarge",
+       "CurrentCopyCount": 1
+      }
+     ]
+    },
+    "CreationTime": "2026-10-18 05:15:04.037000+00:00",
+    "LastModifiedTime": "2026-10-18 05:15:05.247000+00:00",
+    "InferenceComponentStatus": "Creating"
+   }
+  },
+  {
+   "t": 338.8,
+   "ic": {
+    "InferenceComponentName": "gpubox-m1bk2-48e8d4",
+    "EndpointName": "gpubox-m1bk2-48e8d4",
+    "VariantName": "AllTraffic",
+    "Specification": {
+     "ModelName": "gpubox-m1bk2-48e8d4-cba132e9",
+     "StartupParameters": {
+      "ModelDataDownloadTimeoutInSeconds": 1800,
+      "ContainerStartupHealthCheckTimeoutInSeconds": 1800
+     },
+     "ComputeResourceRequirements": {
+      "NumberOfCpuCoresRequired": 2.0,
+      "MinMemoryRequiredInMb": 4096
+     },
+     "DataCacheConfig": {
+      "EnableCaching": true
+     }
+    },
+    "RuntimeConfig": {
+     "DesiredCopyCount": 1,
+     "CurrentCopyCount": 1,
+     "PlacementStatus": [
+      {
+       "InstanceType": "ml.c6i.xlarge",
+       "CurrentCopyCount": 1
+      }
+     ]
+    },
+    "CreationTime": "2026-10-18 05:15:04.037000+00:00",
+    "LastModifiedTime": "2026-10-18 05:18:21.268000+00:00",
+    "InferenceComponentStatus": "InService"
+   }
+  },
+  {
+   "t": 398.0,
+   "ic": {
+    "InferenceComponentName": "gpubox-m1bk2-48e8d4",
+    "EndpointName": "gpubox-m1bk2-48e8d4",
+    "VariantName": "AllTraffic",
+    "Specification": {
+     "ModelName": "gpubox-m1bk2-48e8d4-cba132e9",
+     "StartupParameters": {
+      "ModelDataDownloadTimeoutInSeconds": 1800,
+      "ContainerStartupHealthCheckTimeoutInSeconds": 1800
+     },
+     "ComputeResourceRequirements": {
+      "NumberOfCpuCoresRequired": 2.0,
+      "MinMemoryRequiredInMb": 4096
+     },
+     "DataCacheConfig": {
+      "EnableCaching": true
+     }
+    },
+    "RuntimeConfig": {
+     "DesiredCopyCount": 1,
+     "CurrentCopyCount": 1,
+     "PlacementStatus": [
+      {
+       "InstanceType": "ml.c6i.xlarge",
+       "CurrentCopyCount": 1
+      }
+     ]
+    },
+    "CreationTime": "2026-10-18 05:15:04.037000+00:00",
+    "LastModifiedTime": "2026-10-18 05:19:24.159000+00:00",
+    "InferenceComponentStatus": "Updating"
+   }
+  },
+  {
+   "t": 403.4,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk2-48e8d4",
+    "EndpointConfigName": "gpubox-m1bk2-48e8d4-38e56bb0",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "CurrentInstanceCount": 1,
+      "DesiredInstanceCount": 2,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EndpointStatus": "Updating",
+    "CreationTime": "2026-10-18 05:12:46.731000+00:00",
+    "LastModifiedTime": "2026-10-18 05:19:29.438000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": false
+    }
+   }
+  },
+  {
+   "t": 495.4,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk2-48e8d4",
+    "EndpointConfigName": "gpubox-m1bk2-48e8d4-38e56bb0",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "CurrentInstanceCount": 2,
+      "DesiredInstanceCount": 2,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EndpointStatus": "Updating",
+    "CreationTime": "2026-10-18 05:12:46.731000+00:00",
+    "LastModifiedTime": "2026-10-18 05:19:30.684000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": false
+    }
+   }
+  },
+  {
+   "t": 511.5,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk2-48e8d4",
+    "EndpointConfigName": "gpubox-m1bk2-48e8d4-38e56bb0",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "CurrentInstanceCount": 2,
+      "DesiredInstanceCount": 2,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EndpointStatus": "InService",
+    "CreationTime": "2026-10-18 05:12:46.731000+00:00",
+    "LastModifiedTime": "2026-10-18 05:21:17.708000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": false
+    }
+   }
+  },
+  {
+   "t": 1266.3,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk2-48e8d4",
+    "EndpointConfigName": "gpubox-m1bk2-48e8d4-38e56bb0",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "CurrentInstanceCount": 1,
+      "DesiredInstanceCount": 2,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EndpointStatus": "InService",
+    "CreationTime": "2026-10-18 05:12:46.731000+00:00",
+    "LastModifiedTime": "2026-10-18 05:21:17.708000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": false
+    }
+   }
+  },
+  {
+   "t": 1293.3,
+   "ic": {
+    "InferenceComponentName": "gpubox-m1bk2-48e8d4",
+    "EndpointName": "gpubox-m1bk2-48e8d4",
+    "VariantName": "AllTraffic",
+    "Specification": {
+     "ModelName": "gpubox-m1bk2-48e8d4-038472df",
+     "StartupParameters": {
+      "ModelDataDownloadTimeoutInSeconds": 1800,
+      "ContainerStartupHealthCheckTimeoutInSeconds": 1800
+     },
+     "ComputeResourceRequirements": {
+      "NumberOfCpuCoresRequired": 2.0,
+      "MinMemoryRequiredInMb": 4096
+     },
+     "DataCacheConfig": {
+      "EnableCaching": true
+     }
+    },
+    "RuntimeConfig": {
+     "DesiredCopyCount": 1,
+     "CurrentCopyCount": 1,
+     "PlacementStatus": [
+      {
+       "InstanceType": "ml.c6i.xlarge",
+       "CurrentCopyCount": 1
+      }
+     ]
+    },
+    "CreationTime": "2026-10-18 05:15:04.037000+00:00",
+    "LastModifiedTime": "2026-10-18 05:34:17.136000+00:00",
+    "InferenceComponentStatus": "InService"
+   }
+  },
+  {
+   "t": 1347.0,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk2-48e8d4",
+    "EndpointConfigName": "gpubox-m1bk2-48e8d4-38e56bb0",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "CurrentInstanceCount": 2,
+      "DesiredInstanceCount": 2,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EndpointStatus": "InService",
+    "CreationTime": "2026-10-18 05:12:46.731000+00:00",
+    "LastModifiedTime": "2026-10-18 05:21:17.708000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": false
+    }
+   }
+  },
+  {
+   "t": 1373.9,
+   "ic": {
+    "InferenceComponentName": "gpubox-m1bk2-48e8d4",
+    "EndpointName": "gpubox-m1bk2-48e8d4",
+    "VariantName": "AllTraffic",
+    "RuntimeConfig": {
+     "DesiredCopyCount": 1,
+     "CurrentCopyCount": 0
+    },
+    "CreationTime": "2026-10-18 05:15:04.037000+00:00",
+    "LastModifiedTime": "2026-10-18 05:35:37.706000+00:00",
+    "InferenceComponentStatus": "Deleting"
+   }
+  }
+ ],
+ "watch_errors": [
+  "1531.3: An error occurred (ValidationException) when calling the DescribeInferenceComponent operation: Could not find inference component \"<arn>\".",
+  "1536.6: An error occurred (ValidationException) when calling the DescribeEndpoint operation: Could not find endpoint \"gpubox-m1bk2-48e8d4\".",
+  "1542.0: An error occurred (ValidationException) when calling the DescribeEndpoint operation: Could not find endpoint \"gpubox-m1bk2-48e8d4\".",
+  "1547.3: An error occurred (ValidationException) when calling the DescribeEndpoint operation: Could not find endpoint \"gpubox-m1bk2-48e8d4\".",
+  "1552.8: An error occurred (ValidationException) when calling the DescribeEndpoint operation: Could not find endpoint \"gpubox-m1bk2-48e8d4\".",
+  "1558.2: An error occurred (ValidationException) when calling the DescribeEndpoint operation: Could not find endpoint \"gpubox-m1bk2-48e8d4\".",
+  "1563.5: An error occurred (ValidationException) when calling the DescribeEndpoint operation: Could not find endpoint \"gpubox-m1bk2-48e8d4\".",
+  "1568.9: An error occurred (ValidationException) when calling the DescribeEndpoint operation: Could not find endpoint \"gpubox-m1bk2-48e8d4\"."
+ ],
+ "cost": {
+  "endpoint_minutes": 26.1,
+  "instance_minutes_observed": 40.54,
+  "instance_minutes_upper": 42.87,
+  "usd_observed": 0.138,
+  "usd_upper": 0.146
+ }
+}

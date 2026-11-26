@@ -1,0 +1,5 @@
+{"timestamp":"2026-10-15T00:36:27.561503Z","level":"INFO","message":"Args { model_id: \"/opt/**/**del\", revision: None, tokenization_workers: None, dtype: None, served_model_name: None, pooling: None, max_concurrent_requests: 44, max_batch_tokens: 16384, max_batch_requests: None, max_client_batch_size: 32, auto_truncate: true, default_prompt_name: None, default_prompt: None, dense_path: None, hf_api_token: None, hf_token: None, hostname: \"80d32b1cfafe\", port: 8080, uds_path: \"/tmp/text-embeddings-inference-server\", huggingface_hub_cache: Some(\"/opt/ml/model\"), payload_limit: 2000000, api_key: None, json_output: true, disable_spans: false, otlp_endpoint: None, otlp_service_name: \"text-embeddings-inference.server\", prometheus_port: 9000, cors_allow_origin: None }","target":"text_embeddings_router","filename":"router/src/main.rs","line_number":216}
+
+thread 'main' (1) panicked at /usr/src/router/src/lib.rs:150:62:
+tokenizer.json not found. text-embeddings-inference only supports fast tokenizers: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

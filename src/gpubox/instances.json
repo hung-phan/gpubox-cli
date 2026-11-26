@@ -1,0 +1,9843 @@
+{
+ "v": 3,
+ "rates_source": "SageMaker's OnDemand hosting and training rates per region, each with the date it was read from the AWS Pricing API, and each type's hardware from EC2 and quota codes from Service Quotas (scripts/sagemaker_rates.py check and write)",
+ "rates": {
+  "us-east-1": {
+   "hosting": {
+    "ml.c7g.xlarge": {
+     "usd": 0.174,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.xlarge": {
+     "usd": 0.1908,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.xlarge": {
+     "usd": 0.204,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.xlarge": {
+     "usd": 0.204,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5d.xlarge": {
+     "usd": 0.23,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.xlarge": {
+     "usd": 0.23,
+     "as_of": "2026-10-31"
+    },
+    "ml.m4.xlarge": {
+     "usd": 0.24,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.xlarge": {
+     "usd": 0.242,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5d.xlarge": {
+     "usd": 0.271,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.xlarge": {
+     "usd": 0.302,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.xlarge": {
+     "usd": 0.318,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.xlarge": {
+     "usd": 0.346,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.2xlarge": {
+     "usd": 0.348,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.2xlarge": {
+     "usd": 0.3815,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.2xlarge": {
+     "usd": 0.408,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.2xlarge": {
+     "usd": 0.408,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5d.2xlarge": {
+     "usd": 0.461,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.2xlarge": {
+     "usd": 0.461,
+     "as_of": "2026-10-31"
+    },
+    "ml.c4.2xlarge": {
+     "usd": 0.478,
+     "as_of": "2026-10-31"
+    },
+    "ml.m4.2xlarge": {
+     "usd": 0.48,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.2xlarge": {
+     "usd": 0.484,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5d.2xlarge": {
+     "usd": 0.542,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8g.xlarge": {
+     "usd": 0.57,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.2xlarge": {
+     "usd": 0.605,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.2xlarge": {
+     "usd": 0.635,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.2xlarge": {
+     "usd": 0.691,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.4xlarge": {
+     "usd": 0.696,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.xlarge": {
+     "usd": 0.736,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.4xlarge": {
+     "usd": 0.763,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.4xlarge": {
+     "usd": 0.816,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.4xlarge": {
+     "usd": 0.816,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5d.4xlarge": {
+     "usd": 0.922,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.4xlarge": {
+     "usd": 0.922,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.2xlarge": {
+     "usd": 0.94,
+     "as_of": "2026-10-31"
+    },
+    "ml.c4.4xlarge": {
+     "usd": 0.955,
+     "as_of": "2026-10-31"
+    },
+    "ml.m4.4xlarge": {
+     "usd": 0.96,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.4xlarge": {
+     "usd": 0.968,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5d.4xlarge": {
+     "usd": 1.085,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.xlarge": {
+     "usd": 1.1267,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8g.2xlarge": {
+     "usd": 1.13,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.4xlarge": {
+     "usd": 1.21,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.2xlarge": {
+     "usd": 1.222,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.4xlarge": {
+     "usd": 1.27,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.4xlarge": {
+     "usd": 1.382,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.8xlarge": {
+     "usd": 1.392,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.xlarge": {
+     "usd": 1.408,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.4xlarge": {
+     "usd": 1.505,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.2xlarge": {
+     "usd": 1.515,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.8xlarge": {
+     "usd": 1.526,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.8xlarge": {
+     "usd": 1.632,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.4xlarge": {
+     "usd": 1.654,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.9xlarge": {
+     "usd": 1.836,
+     "as_of": "2026-10-31"
+    },
+    "ml.c4.8xlarge": {
+     "usd": 1.909,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.8xlarge": {
+     "usd": 1.935,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.4xlarge": {
+     "usd": 2.03,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5d.9xlarge": {
+     "usd": 2.074,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.12xlarge": {
+     "usd": 2.088,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8g.4xlarge": {
+     "usd": 2.26,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.12xlarge": {
+     "usd": 2.289,
+     "as_of": "2026-10-31"
+    },
+    "ml.m4.10xlarge": {
+     "usd": 2.4,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.12xlarge": {
+     "usd": 2.448,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.8xlarge": {
+     "usd": 2.518,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.8xlarge": {
+     "usd": 2.54,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.xlarge": {
+     "usd": 2.6054,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.8xlarge": {
+     "usd": 2.72,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.12xlarge": {
+     "usd": 2.765,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.16xlarge": {
+     "usd": 2.784,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.2xlarge": {
+     "usd": 2.8026,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.12xlarge": {
+     "usd": 2.903,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.16xlarge": {
+     "usd": 3.052,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.8xlarge": {
+     "usd": 3.06,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.2xlarge": {
+     "usd": 3.15,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5d.12xlarge": {
+     "usd": 3.254,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.16xlarge": {
+     "usd": 3.264,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.12xlarge": {
+     "usd": 3.629,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.18xlarge": {
+     "usd": 3.672,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.4xlarge": {
+     "usd": 3.7553,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.4xlarge": {
+     "usd": 3.8026,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.12xlarge": {
+     "usd": 3.81,
+     "as_of": "2026-10-31"
+    },
+    "ml.m4.16xlarge": {
+     "usd": 3.84,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.16xlarge": {
+     "usd": 3.871,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5d.18xlarge": {
+     "usd": 4.147,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.12xlarge": {
+     "usd": 4.147,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.2xlarge": {
+     "usd": 4.2039,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.16xlarge": {
+     "usd": 4.246,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8g.8xlarge": {
+     "usd": 4.52,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.24xlarge": {
+     "usd": 4.578,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.12xlarge": {
+     "usd": 4.89,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.24xlarge": {
+     "usd": 4.896,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.4xlarge": {
+     "usd": 4.9977,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.16xlarge": {
+     "usd": 5.08,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.8xlarge": {
+     "usd": 5.1078,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.16xlarge": {
+     "usd": 5.12,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.16xlarge": {
+     "usd": 5.44,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.24xlarge": {
+     "usd": 5.53,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.8xlarge": {
+     "usd": 5.6607,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.12xlarge": {
+     "usd": 5.752,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.24xlarge": {
+     "usd": 5.806,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5d.24xlarge": {
+     "usd": 6.509,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.32xlarge": {
+     "usd": 6.528,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.8xlarge": {
+     "usd": 6.5853,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8g.12xlarge": {
+     "usd": 6.79,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.12xlarge": {
+     "usd": 7.09,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.24xlarge": {
+     "usd": 7.258,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.24xlarge": {
+     "usd": 7.62,
+     "as_of": "2026-10-31"
+    },
+    "ml.p5.4xlarge": {
+     "usd": 7.912,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.24xlarge": {
+     "usd": 8.294,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.24xlarge": {
+     "usd": 8.344,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.12xlarge": {
+     "usd": 8.9104,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8g.16xlarge": {
+     "usd": 9.05,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.48xlarge": {
+     "usd": 9.1561,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.16xlarge": {
+     "usd": 9.4715,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.24xlarge": {
+     "usd": 10.18,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.12xlarge": {
+     "usd": 10.3576,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.48xlarge": {
+     "usd": 11.612,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.12xlarge": {
+     "usd": 13.1158,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8g.24xlarge": {
+     "usd": 13.57,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.48xlarge": {
+     "usd": 15.241,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.48xlarge": {
+     "usd": 16.688,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.24xlarge": {
+     "usd": 17.8208,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.24xlarge": {
+     "usd": 18.832,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.48xlarge": {
+     "usd": 20.36,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.24xlarge": {
+     "usd": 20.7152,
+     "as_of": "2026-10-31"
+    },
+    "ml.p4d.24xlarge": {
+     "usd": 25.2513,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8g.48xlarge": {
+     "usd": 27.15,
+     "as_of": "2026-10-31"
+    },
+    "ml.p4de.24xlarge": {
+     "usd": 31.5641,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.48xlarge": {
+     "usd": 35.6416,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.48xlarge": {
+     "usd": 37.664,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.48xlarge": {
+     "usd": 41.4304,
+     "as_of": "2026-10-31"
+    },
+    "ml.p5.48xlarge": {
+     "usd": 63.296,
+     "as_of": "2026-10-31"
+    },
+    "ml.p5en.48xlarge": {
+     "usd": 72.795,
+     "as_of": "2026-10-31"
+    },
+    "ml.p6-b200.48xlarge": {
+     "usd": 131.0227,
+     "as_of": "2026-10-31"
+    },
+    "ml.p6-b300.48xlarge": {
+     "usd": 163.7784,
+     "as_of": "2026-10-31"
+    }
+   },
+   "training": {
+    "ml.t3.large": {
+     "usd": 0.1,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i.large": {
+     "usd": 0.1071,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i-flex.large": {
+     "usd": 0.1149,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.large": {
+     "usd": 0.115,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.large": {
+     "usd": 0.115,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i-flex.large": {
+     "usd": 0.1207,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.large": {
+     "usd": 0.121,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.large": {
+     "usd": 0.127,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.large": {
+     "usd": 0.151,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.large": {
+     "usd": 0.1512,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i-flex.large": {
+     "usd": 0.1584,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.large": {
+     "usd": 0.1588,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.large": {
+     "usd": 0.1667,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.large": {
+     "usd": 0.173,
+     "as_of": "2026-10-31"
+    },
+    "ml.t3.xlarge": {
+     "usd": 0.2,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i-flex.xlarge": {
+     "usd": 0.2035,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.xlarge": {
+     "usd": 0.204,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.xlarge": {
+     "usd": 0.204,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i-flex.xlarge": {
+     "usd": 0.2136,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i.xlarge": {
+     "usd": 0.2142,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i.xlarge": {
+     "usd": 0.2249,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i-flex.xlarge": {
+     "usd": 0.2298,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.xlarge": {
+     "usd": 0.23,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.xlarge": {
+     "usd": 0.23,
+     "as_of": "2026-10-31"
+    },
+    "ml.c4.xlarge": {
+     "usd": 0.239,
+     "as_of": "2026-10-31"
+    },
+    "ml.m4.xlarge": {
+     "usd": 0.24,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i-flex.xlarge": {
+     "usd": 0.2413,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.xlarge": {
+     "usd": 0.2419,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.xlarge": {
+     "usd": 0.254,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5n.xlarge": {
+     "usd": 0.259,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.xlarge": {
+     "usd": 0.302,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.xlarge": {
+     "usd": 0.3024,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i-flex.xlarge": {
+     "usd": 0.3167,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.xlarge": {
+     "usd": 0.3175,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.xlarge": {
+     "usd": 0.3334,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.xlarge": {
+     "usd": 0.346,
+     "as_of": "2026-10-31"
+    },
+    "ml.t3.2xlarge": {
+     "usd": 0.399,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i-flex.2xlarge": {
+     "usd": 0.407,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.2xlarge": {
+     "usd": 0.408,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.2xlarge": {
+     "usd": 0.408,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i-flex.2xlarge": {
+     "usd": 0.4273,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i.2xlarge": {
+     "usd": 0.4284,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i.2xlarge": {
+     "usd": 0.4498,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i-flex.2xlarge": {
+     "usd": 0.4596,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.2xlarge": {
+     "usd": 0.461,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.2xlarge": {
+     "usd": 0.461,
+     "as_of": "2026-10-31"
+    },
+    "ml.c4.2xlarge": {
+     "usd": 0.478,
+     "as_of": "2026-10-31"
+    },
+    "ml.m4.2xlarge": {
+     "usd": 0.48,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i-flex.2xlarge": {
+     "usd": 0.4826,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.2xlarge": {
+     "usd": 0.4838,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.2xlarge": {
+     "usd": 0.508,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5n.2xlarge": {
+     "usd": 0.518,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.2xlarge": {
+     "usd": 0.6048,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.2xlarge": {
+     "usd": 0.605,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i-flex.2xlarge": {
+     "usd": 0.6335,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.2xlarge": {
+     "usd": 0.635,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.2xlarge": {
+     "usd": 0.6668,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.2xlarge": {
+     "usd": 0.691,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.xlarge": {
+     "usd": 0.736,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i-flex.4xlarge": {
+     "usd": 0.814,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.4xlarge": {
+     "usd": 0.816,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.4xlarge": {
+     "usd": 0.816,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i-flex.4xlarge": {
+     "usd": 0.8546,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i.4xlarge": {
+     "usd": 0.8568,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i.4xlarge": {
+     "usd": 0.8996,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i-flex.4xlarge": {
+     "usd": 0.9193,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.4xlarge": {
+     "usd": 0.922,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.4xlarge": {
+     "usd": 0.922,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.2xlarge": {
+     "usd": 0.94,
+     "as_of": "2026-10-31"
+    },
+    "ml.c4.4xlarge": {
+     "usd": 0.955,
+     "as_of": "2026-10-31"
+    },
+    "ml.m4.4xlarge": {
+     "usd": 0.96,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i-flex.4xlarge": {
+     "usd": 0.9653,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.4xlarge": {
+     "usd": 0.9677,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.4xlarge": {
+     "usd": 1.0161,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5n.4xlarge": {
+     "usd": 1.037,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.xlarge": {
+     "usd": 1.127,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.4xlarge": {
+     "usd": 1.2096,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.4xlarge": {
+     "usd": 1.21,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.2xlarge": {
+     "usd": 1.222,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i-flex.4xlarge": {
+     "usd": 1.2669,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.4xlarge": {
+     "usd": 1.2701,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.4xlarge": {
+     "usd": 1.3336,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.4xlarge": {
+     "usd": 1.382,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.xlarge": {
+     "usd": 1.408,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.4xlarge": {
+     "usd": 1.505,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.2xlarge": {
+     "usd": 1.515,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i-flex.8xlarge": {
+     "usd": 1.6279,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.8xlarge": {
+     "usd": 1.632,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.4xlarge": {
+     "usd": 1.654,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i-flex.8xlarge": {
+     "usd": 1.7092,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i.8xlarge": {
+     "usd": 1.7136,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i.8xlarge": {
+     "usd": 1.7992,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.9xlarge": {
+     "usd": 1.836,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i-flex.8xlarge": {
+     "usd": 1.8386,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.8xlarge": {
+     "usd": 1.843,
+     "as_of": "2026-10-31"
+    },
+    "ml.c4.8xlarge": {
+     "usd": 1.909,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i-flex.8xlarge": {
+     "usd": 1.9306,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.8xlarge": {
+     "usd": 1.9354,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.4xlarge": {
+     "usd": 2.03,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.8xlarge": {
+     "usd": 2.0321,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5n.9xlarge": {
+     "usd": 2.333,
+     "as_of": "2026-10-31"
+    },
+    "ml.m4.10xlarge": {
+     "usd": 2.4,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.8xlarge": {
+     "usd": 2.419,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.8xlarge": {
+     "usd": 2.4192,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i-flex.12xlarge": {
+     "usd": 2.4419,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.12xlarge": {
+     "usd": 2.448,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.8xlarge": {
+     "usd": 2.518,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i-flex.8xlarge": {
+     "usd": 2.5338,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.8xlarge": {
+     "usd": 2.5402,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i-flex.12xlarge": {
+     "usd": 2.5638,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i.12xlarge": {
+     "usd": 2.5704,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.xlarge": {
+     "usd": 2.61,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.8xlarge": {
+     "usd": 2.6673,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i.12xlarge": {
+     "usd": 2.6988,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.8xlarge": {
+     "usd": 2.72,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i-flex.12xlarge": {
+     "usd": 2.7579,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.8xlarge": {
+     "usd": 2.764,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.12xlarge": {
+     "usd": 2.765,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.12xlarge": {
+     "usd": 2.765,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.2xlarge": {
+     "usd": 2.8,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i-flex.12xlarge": {
+     "usd": 2.8958,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.12xlarge": {
+     "usd": 2.903,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.12xlarge": {
+     "usd": 3.0482,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.8xlarge": {
+     "usd": 3.06,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.2xlarge": {
+     "usd": 3.15,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i-flex.16xlarge": {
+     "usd": 3.2558,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.16xlarge": {
+     "usd": 3.264,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i-flex.16xlarge": {
+     "usd": 3.4184,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i.16xlarge": {
+     "usd": 3.4272,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i.16xlarge": {
+     "usd": 3.5985,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.12xlarge": {
+     "usd": 3.6288,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.12xlarge": {
+     "usd": 3.629,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.18xlarge": {
+     "usd": 3.672,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i-flex.16xlarge": {
+     "usd": 3.6772,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.16xlarge": {
+     "usd": 3.686,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.4xlarge": {
+     "usd": 3.76,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i-flex.12xlarge": {
+     "usd": 3.8007,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.4xlarge": {
+     "usd": 3.8026,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.12xlarge": {
+     "usd": 3.8102,
+     "as_of": "2026-10-31"
+    },
+    "ml.m4.16xlarge": {
+     "usd": 3.84,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i-flex.16xlarge": {
+     "usd": 3.8611,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.16xlarge": {
+     "usd": 3.8707,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.12xlarge": {
+     "usd": 4.0009,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.16xlarge": {
+     "usd": 4.0643,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.12xlarge": {
+     "usd": 4.147,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.2xlarge": {
+     "usd": 4.2039,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.16xlarge": {
+     "usd": 4.246,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5n.18xlarge": {
+     "usd": 4.666,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.16xlarge": {
+     "usd": 4.838,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.16xlarge": {
+     "usd": 4.8384,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.12xlarge": {
+     "usd": 4.89,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.24xlarge": {
+     "usd": 4.896,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.4xlarge": {
+     "usd": 4.9977,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i-flex.16xlarge": {
+     "usd": 5.0676,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.16xlarge": {
+     "usd": 5.0803,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.8xlarge": {
+     "usd": 5.1078,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.16xlarge": {
+     "usd": 5.12,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i.24xlarge": {
+     "usd": 5.1408,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.16xlarge": {
+     "usd": 5.3345,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i.24xlarge": {
+     "usd": 5.3977,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.16xlarge": {
+     "usd": 5.44,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.16xlarge": {
+     "usd": 5.528,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.24xlarge": {
+     "usd": 5.53,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.24xlarge": {
+     "usd": 5.53,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.8xlarge": {
+     "usd": 5.66,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.12xlarge": {
+     "usd": 5.752,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.24xlarge": {
+     "usd": 5.8061,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.24xlarge": {
+     "usd": 6.0964,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.32xlarge": {
+     "usd": 6.528,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.8xlarge": {
+     "usd": 6.5853,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.12xlarge": {
+     "usd": 7.09,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i.32xlarge": {
+     "usd": 7.1969,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.24xlarge": {
+     "usd": 7.2576,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.24xlarge": {
+     "usd": 7.258,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.32xlarge": {
+     "usd": 7.373,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.24xlarge": {
+     "usd": 7.6205,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.24xlarge": {
+     "usd": 8.0018,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.32xlarge": {
+     "usd": 8.1285,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.24xlarge": {
+     "usd": 8.294,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.24xlarge": {
+     "usd": 8.344,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.12xlarge": {
+     "usd": 8.9104,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.16xlarge": {
+     "usd": 9.47,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.32xlarge": {
+     "usd": 9.6768,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.24xlarge": {
+     "usd": 10.18,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i.48xlarge": {
+     "usd": 10.2816,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.12xlarge": {
+     "usd": 10.3576,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.32xlarge": {
+     "usd": 10.6691,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i.48xlarge": {
+     "usd": 10.7954,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.48xlarge": {
+     "usd": 11.6122,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.48xlarge": {
+     "usd": 12.1928,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.12xlarge": {
+     "usd": 13.12,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.48xlarge": {
+     "usd": 15.241,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.48xlarge": {
+     "usd": 16.0036,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.48xlarge": {
+     "usd": 16.688,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.24xlarge": {
+     "usd": 17.8208,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.24xlarge": {
+     "usd": 18.83,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.48xlarge": {
+     "usd": 20.36,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.24xlarge": {
+     "usd": 20.7152,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i.96xlarge": {
+     "usd": 21.5908,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.96xlarge": {
+     "usd": 24.3855,
+     "as_of": "2026-10-31"
+    },
+    "ml.p4d.24xlarge": {
+     "usd": 25.2513,
+     "as_of": "2026-10-31"
+    },
+    "ml.p4de.24xlarge": {
+     "usd": 31.5641,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.96xlarge": {
+     "usd": 32.0072,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.48xlarge": {
+     "usd": 35.6416,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.48xlarge": {
+     "usd": 37.66,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.48xlarge": {
+     "usd": 41.4304,
+     "as_of": "2026-10-31"
+    },
+    "ml.p5.48xlarge": {
+     "usd": 63.296,
+     "as_of": "2026-10-31"
+    },
+    "ml.p5en.48xlarge": {
+     "usd": 72.795,
+     "as_of": "2026-10-31"
+    },
+    "ml.p6-b200.48xlarge": {
+     "usd": 131.0227,
+     "as_of": "2026-10-31"
+    },
+    "ml.p6-b300.48xlarge": {
+     "usd": 163.7784,
+     "as_of": "2026-10-31"
+    }
+   },
+   "cluster": {
+    "ml.c5.12xlarge": {
+     "usd": 2.448,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.18xlarge": {
+     "usd": 3.672,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.24xlarge": {
+     "usd": 4.896,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.2xlarge": {
+     "usd": 0.408,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.4xlarge": {
+     "usd": 0.816,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.9xlarge": {
+     "usd": 1.836,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.large": {
+     "usd": 0.102,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.xlarge": {
+     "usd": 0.204,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5n.18xlarge": {
+     "usd": 4.666,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5n.2xlarge": {
+     "usd": 0.518,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5n.4xlarge": {
+     "usd": 1.037,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5n.9xlarge": {
+     "usd": 2.333,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5n.large": {
+     "usd": 0.13,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6a.12xlarge": {
+     "usd": 2.2032,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6a.16xlarge": {
+     "usd": 2.9376,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6a.24xlarge": {
+     "usd": 4.4064,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6a.2xlarge": {
+     "usd": 0.3672,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6a.32xlarge": {
+     "usd": 5.8752,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6a.48xlarge": {
+     "usd": 8.8128,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6a.4xlarge": {
+     "usd": 0.7344,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6a.8xlarge": {
+     "usd": 1.4688,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6a.large": {
+     "usd": 0.0918,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6a.xlarge": {
+     "usd": 0.1836,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6g.12xlarge": {
+     "usd": 1.9584,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6g.16xlarge": {
+     "usd": 2.6112,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6g.2xlarge": {
+     "usd": 0.3264,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6g.4xlarge": {
+     "usd": 0.6528,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6g.8xlarge": {
+     "usd": 1.3056,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6g.large": {
+     "usd": 0.0816,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6g.medium": {
+     "usd": 0.0408,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6g.xlarge": {
+     "usd": 0.1632,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.12xlarge": {
+     "usd": 2.448,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.16xlarge": {
+     "usd": 3.264,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.24xlarge": {
+     "usd": 4.896,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.2xlarge": {
+     "usd": 0.408,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.32xlarge": {
+     "usd": 6.528,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.4xlarge": {
+     "usd": 0.816,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.8xlarge": {
+     "usd": 1.632,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.large": {
+     "usd": 0.102,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.xlarge": {
+     "usd": 0.204,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.12xlarge": {
+     "usd": 2.088,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.16xlarge": {
+     "usd": 2.784,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.2xlarge": {
+     "usd": 0.348,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.4xlarge": {
+     "usd": 0.696,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.8xlarge": {
+     "usd": 1.392,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.large": {
+     "usd": 0.087,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.medium": {
+     "usd": 0.0436,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.xlarge": {
+     "usd": 0.174,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.12xlarge": {
+     "usd": 2.2971,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.16xlarge": {
+     "usd": 3.0628,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.24xlarge": {
+     "usd": 4.5942,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.2xlarge": {
+     "usd": 0.3828,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.48xlarge": {
+     "usd": 9.1884,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.4xlarge": {
+     "usd": 0.7657,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.8xlarge": {
+     "usd": 1.5314,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.large": {
+     "usd": 0.0957,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.medium": {
+     "usd": 0.0479,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.xlarge": {
+     "usd": 0.1914,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.12xlarge": {
+     "usd": 4.89,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.16xlarge": {
+     "usd": 5.44,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.2xlarge": {
+     "usd": 0.94,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.4xlarge": {
+     "usd": 1.505,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.8xlarge": {
+     "usd": 2.72,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.xlarge": {
+     "usd": 0.7364,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.12xlarge": {
+     "usd": 7.09,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.16xlarge": {
+     "usd": 5.12,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.24xlarge": {
+     "usd": 10.18,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.2xlarge": {
+     "usd": 1.515,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.48xlarge": {
+     "usd": 20.36,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.4xlarge": {
+     "usd": 2.03,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.8xlarge": {
+     "usd": 3.06,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.xlarge": {
+     "usd": 1.408,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.12xlarge": {
+     "usd": 5.752,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.16xlarge": {
+     "usd": 4.246,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.24xlarge": {
+     "usd": 8.344,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.2xlarge": {
+     "usd": 1.222,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.48xlarge": {
+     "usd": 16.688,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.4xlarge": {
+     "usd": 1.654,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.8xlarge": {
+     "usd": 2.518,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.xlarge": {
+     "usd": 1.127,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.12xlarge": {
+     "usd": 13.12,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.16xlarge": {
+     "usd": 9.47,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.24xlarge": {
+     "usd": 18.83,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.2xlarge": {
+     "usd": 2.8,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.48xlarge": {
+     "usd": 37.66,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.4xlarge": {
+     "usd": 3.76,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.8xlarge": {
+     "usd": 5.66,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.xlarge": {
+     "usd": 2.61,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.12xlarge": {
+     "usd": 8.9104,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.24xlarge": {
+     "usd": 17.8208,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.2xlarge": {
+     "usd": 3.15,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.48xlarge": {
+     "usd": 35.6416,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.4xlarge": {
+     "usd": 3.8026,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.8xlarge": {
+     "usd": 5.1078,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.12xlarge": {
+     "usd": 10.3576,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.24xlarge": {
+     "usd": 20.7152,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.2xlarge": {
+     "usd": 4.2039,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.48xlarge": {
+     "usd": 41.4304,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.4xlarge": {
+     "usd": 4.9977,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.8xlarge": {
+     "usd": 6.5853,
+     "as_of": "2026-10-31"
+    },
+    "ml.gr6.4xlarge": {
+     "usd": 1.93,
+     "as_of": "2026-10-31"
+    },
+    "ml.gr6.8xlarge": {
+     "usd": 3.06,
+     "as_of": "2026-10-31"
+    },
+    "ml.i3en.12xlarge": {
+     "usd": 6.509,
+     "as_of": "2026-10-31"
+    },
+    "ml.i3en.24xlarge": {
+     "usd": 13.018,
+     "as_of": "2026-10-31"
+    },
+    "ml.i3en.2xlarge": {
+     "usd": 1.085,
+     "as_of": "2026-10-31"
+    },
+    "ml.i3en.3xlarge": {
+     "usd": 1.627,
+     "as_of": "2026-10-31"
+    },
+    "ml.i3en.6xlarge": {
+     "usd": 3.254,
+     "as_of": "2026-10-31"
+    },
+    "ml.i3en.large": {
+     "usd": 0.271,
+     "as_of": "2026-10-31"
+    },
+    "ml.i3en.xlarge": {
+     "usd": 0.542,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.12xlarge": {
+     "usd": 2.765,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.16xlarge": {
+     "usd": 3.686,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.24xlarge": {
+     "usd": 5.53,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.2xlarge": {
+     "usd": 0.461,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.4xlarge": {
+     "usd": 0.922,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.8xlarge": {
+     "usd": 1.8432,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.large": {
+     "usd": 0.115,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.xlarge": {
+     "usd": 0.23,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6a.12xlarge": {
+     "usd": 2.4883,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6a.16xlarge": {
+     "usd": 3.3178,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6a.24xlarge": {
+     "usd": 4.9766,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6a.2xlarge": {
+     "usd": 0.4147,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6a.32xlarge": {
+     "usd": 6.6355,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6a.48xlarge": {
+     "usd": 9.9533,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6a.4xlarge": {
+     "usd": 0.8294,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6a.8xlarge": {
+     "usd": 1.6589,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6a.large": {
+     "usd": 0.1037,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6a.xlarge": {
+     "usd": 0.2074,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6g.12xlarge": {
+     "usd": 2.2176,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6g.16xlarge": {
+     "usd": 2.9568,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6g.2xlarge": {
+     "usd": 0.3696,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6g.4xlarge": {
+     "usd": 0.7392,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6g.8xlarge": {
+     "usd": 1.4784,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6g.large": {
+     "usd": 0.0924,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6g.medium": {
+     "usd": 0.0462,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6g.xlarge": {
+     "usd": 0.1848,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.12xlarge": {
+     "usd": 2.7648,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.16xlarge": {
+     "usd": 3.6864,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.24xlarge": {
+     "usd": 5.5296,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.2xlarge": {
+     "usd": 0.4608,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.32xlarge": {
+     "usd": 7.3728,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.4xlarge": {
+     "usd": 0.9216,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.8xlarge": {
+     "usd": 1.8432,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.large": {
+     "usd": 0.1152,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.xlarge": {
+     "usd": 0.2304,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7g.12xlarge": {
+     "usd": 2.3501,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7g.16xlarge": {
+     "usd": 3.1334,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7g.2xlarge": {
+     "usd": 0.3917,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7g.4xlarge": {
+     "usd": 0.7834,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7g.8xlarge": {
+     "usd": 1.5667,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7g.large": {
+     "usd": 0.0979,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7g.medium": {
+     "usd": 0.049,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7g.xlarge": {
+     "usd": 0.1958,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.12xlarge": {
+     "usd": 2.903,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.16xlarge": {
+     "usd": 3.8707,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.24xlarge": {
+     "usd": 5.8061,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.2xlarge": {
+     "usd": 0.4838,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.48xlarge": {
+     "usd": 11.6122,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.4xlarge": {
+     "usd": 0.9677,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.8xlarge": {
+     "usd": 1.9354,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.large": {
+     "usd": 0.121,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.xlarge": {
+     "usd": 0.2419,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8g.12xlarge": {
+     "usd": 2.5851,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8g.16xlarge": {
+     "usd": 3.4468,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8g.24xlarge": {
+     "usd": 5.1702,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8g.2xlarge": {
+     "usd": 0.4308,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8g.48xlarge": {
+     "usd": 10.3404,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8g.4xlarge": {
+     "usd": 0.8617,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8g.8xlarge": {
+     "usd": 1.7234,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8g.large": {
+     "usd": 0.1077,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8g.medium": {
+     "usd": 0.0539,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8g.xlarge": {
+     "usd": 0.2154,
+     "as_of": "2026-10-31"
+    },
+    "ml.p4d.24xlarge": {
+     "usd": 25.91,
+     "as_of": "2026-10-31"
+    },
+    "ml.p4de.24xlarge": {
+     "usd": 32.3875,
+     "as_of": "2026-10-31"
+    },
+    "ml.p5.48xlarge": {
+     "usd": 66.048,
+     "as_of": "2026-10-31"
+    },
+    "ml.p5.4xlarge": {
+     "usd": 8.256,
+     "as_of": "2026-10-31"
+    },
+    "ml.p5en.48xlarge": {
+     "usd": 75.9552,
+     "as_of": "2026-10-31"
+    },
+    "ml.p6-b200.48xlarge": {
+     "usd": 136.719,
+     "as_of": "2026-10-31"
+    },
+    "ml.p6-b300.48xlarge": {
+     "usd": 170.8992,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.16xlarge": {
+     "usd": 5.5296,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.12xlarge": {
+     "usd": 3.6288,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.16xlarge": {
+     "usd": 4.8384,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.24xlarge": {
+     "usd": 7.2576,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.2xlarge": {
+     "usd": 0.6048,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.32xlarge": {
+     "usd": 9.6768,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.4xlarge": {
+     "usd": 1.2096,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.8xlarge": {
+     "usd": 2.4192,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.large": {
+     "usd": 0.1512,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.xlarge": {
+     "usd": 0.3024,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.12xlarge": {
+     "usd": 3.8102,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.16xlarge": {
+     "usd": 5.0803,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.24xlarge": {
+     "usd": 7.6205,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.2xlarge": {
+     "usd": 0.635,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.48xlarge": {
+     "usd": 15.241,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.4xlarge": {
+     "usd": 1.2701,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.8xlarge": {
+     "usd": 2.5402,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.large": {
+     "usd": 0.1588,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.xlarge": {
+     "usd": 0.3175,
+     "as_of": "2026-10-31"
+    },
+    "ml.t3.2xlarge": {
+     "usd": 0.399,
+     "as_of": "2026-10-31"
+    },
+    "ml.t3.large": {
+     "usd": 0.1,
+     "as_of": "2026-10-31"
+    },
+    "ml.t3.medium": {
+     "usd": 0.05,
+     "as_of": "2026-10-31"
+    },
+    "ml.t3.xlarge": {
+     "usd": 0.2,
+     "as_of": "2026-10-31"
+    },
+    "ml.trn1.32xlarge": {
+     "usd": 24.73,
+     "as_of": "2026-10-31"
+    },
+    "ml.trn1n.32xlarge": {
+     "usd": 28.5,
+     "as_of": "2026-10-31"
+    }
+   },
+   "ec2": {
+    "c7g.xlarge": {
+     "usd": 0.145,
+     "as_of": "2026-10-31"
+    },
+    "c8g.xlarge": {
+     "usd": 0.1595,
+     "as_of": "2026-10-31"
+    },
+    "c6i.xlarge": {
+     "usd": 0.17,
+     "as_of": "2026-10-31"
+    },
+    "c5.xlarge": {
+     "usd": 0.17,
+     "as_of": "2026-10-31"
+    },
+    "c5d.xlarge": {
+     "usd": 0.192,
+     "as_of": "2026-10-31"
+    },
+    "m5.xlarge": {
+     "usd": 0.192,
+     "as_of": "2026-10-31"
+    },
+    "m4.xlarge": {
+     "usd": 0.2,
+     "as_of": "2026-10-31"
+    },
+    "m7i.xlarge": {
+     "usd": 0.2016,
+     "as_of": "2026-10-31"
+    },
+    "m5d.xlarge": {
+     "usd": 0.226,
+     "as_of": "2026-10-31"
+    },
+    "r5.xlarge": {
+     "usd": 0.252,
+     "as_of": "2026-10-31"
+    },
+    "r7i.xlarge": {
+     "usd": 0.2646,
+     "as_of": "2026-10-31"
+    },
+    "r5d.xlarge": {
+     "usd": 0.288,
+     "as_of": "2026-10-31"
+    },
+    "c7g.2xlarge": {
+     "usd": 0.29,
+     "as_of": "2026-10-31"
+    },
+    "c8g.2xlarge": {
+     "usd": 0.319,
+     "as_of": "2026-10-31"
+    },
+    "c6i.2xlarge": {
+     "usd": 0.34,
+     "as_of": "2026-10-31"
+    },
+    "c5.2xlarge": {
+     "usd": 0.34,
+     "as_of": "2026-10-31"
+    },
+    "c5d.2xlarge": {
+     "usd": 0.384,
+     "as_of": "2026-10-31"
+    },
+    "m5.2xlarge": {
+     "usd": 0.384,
+     "as_of": "2026-10-31"
+    },
+    "c4.2xlarge": {
+     "usd": 0.398,
+     "as_of": "2026-10-31"
+    },
+    "m4.2xlarge": {
+     "usd": 0.4,
+     "as_of": "2026-10-31"
+    },
+    "m7i.2xlarge": {
+     "usd": 0.4032,
+     "as_of": "2026-10-31"
+    },
+    "m5d.2xlarge": {
+     "usd": 0.452,
+     "as_of": "2026-10-31"
+    },
+    "r8g.xlarge": {
+     "usd": 0.2356,
+     "as_of": "2026-10-31"
+    },
+    "r5.2xlarge": {
+     "usd": 0.504,
+     "as_of": "2026-10-31"
+    },
+    "r7i.2xlarge": {
+     "usd": 0.5292,
+     "as_of": "2026-10-31"
+    },
+    "r5d.2xlarge": {
+     "usd": 0.576,
+     "as_of": "2026-10-31"
+    },
+    "c7g.4xlarge": {
+     "usd": 0.58,
+     "as_of": "2026-10-31"
+    },
+    "g4dn.xlarge": {
+     "usd": 0.526,
+     "as_of": "2026-10-31"
+    },
+    "c8g.4xlarge": {
+     "usd": 0.6381,
+     "as_of": "2026-10-31"
+    },
+    "c6i.4xlarge": {
+     "usd": 0.68,
+     "as_of": "2026-10-31"
+    },
+    "c5.4xlarge": {
+     "usd": 0.68,
+     "as_of": "2026-10-31"
+    },
+    "c5d.4xlarge": {
+     "usd": 0.768,
+     "as_of": "2026-10-31"
+    },
+    "m5.4xlarge": {
+     "usd": 0.768,
+     "as_of": "2026-10-31"
+    },
+    "g4dn.2xlarge": {
+     "usd": 0.752,
+     "as_of": "2026-10-31"
+    },
+    "c4.4xlarge": {
+     "usd": 0.796,
+     "as_of": "2026-10-31"
+    },
+    "m4.4xlarge": {
+     "usd": 0.8,
+     "as_of": "2026-10-31"
+    },
+    "m7i.4xlarge": {
+     "usd": 0.8064,
+     "as_of": "2026-10-31"
+    },
+    "m5d.4xlarge": {
+     "usd": 0.904,
+     "as_of": "2026-10-31"
+    },
+    "g6.xlarge": {
+     "usd": 0.8048,
+     "as_of": "2026-10-31"
+    },
+    "r8g.2xlarge": {
+     "usd": 0.4713,
+     "as_of": "2026-10-31"
+    },
+    "r5.4xlarge": {
+     "usd": 1.008,
+     "as_of": "2026-10-31"
+    },
+    "g6.2xlarge": {
+     "usd": 0.9776,
+     "as_of": "2026-10-31"
+    },
+    "r7i.4xlarge": {
+     "usd": 1.0584,
+     "as_of": "2026-10-31"
+    },
+    "r5d.4xlarge": {
+     "usd": 1.152,
+     "as_of": "2026-10-31"
+    },
+    "c7g.8xlarge": {
+     "usd": 1.16,
+     "as_of": "2026-10-31"
+    },
+    "g5.xlarge": {
+     "usd": 1.006,
+     "as_of": "2026-10-31"
+    },
+    "g4dn.4xlarge": {
+     "usd": 1.204,
+     "as_of": "2026-10-31"
+    },
+    "g5.2xlarge": {
+     "usd": 1.212,
+     "as_of": "2026-10-31"
+    },
+    "c8g.8xlarge": {
+     "usd": 1.2762,
+     "as_of": "2026-10-31"
+    },
+    "c6i.8xlarge": {
+     "usd": 1.36,
+     "as_of": "2026-10-31"
+    },
+    "g6.4xlarge": {
+     "usd": 1.3232,
+     "as_of": "2026-10-31"
+    },
+    "c5.9xlarge": {
+     "usd": 1.53,
+     "as_of": "2026-10-31"
+    },
+    "c4.8xlarge": {
+     "usd": 1.591,
+     "as_of": "2026-10-31"
+    },
+    "m7i.8xlarge": {
+     "usd": 1.6128,
+     "as_of": "2026-10-31"
+    },
+    "g5.4xlarge": {
+     "usd": 1.624,
+     "as_of": "2026-10-31"
+    },
+    "c5d.9xlarge": {
+     "usd": 1.728,
+     "as_of": "2026-10-31"
+    },
+    "c7g.12xlarge": {
+     "usd": 1.74,
+     "as_of": "2026-10-31"
+    },
+    "r8g.4xlarge": {
+     "usd": 0.9426,
+     "as_of": "2026-10-31"
+    },
+    "c8g.12xlarge": {
+     "usd": 1.9142,
+     "as_of": "2026-10-31"
+    },
+    "m4.10xlarge": {
+     "usd": 2.0,
+     "as_of": "2026-10-31"
+    },
+    "c6i.12xlarge": {
+     "usd": 2.04,
+     "as_of": "2026-10-31"
+    },
+    "g6.8xlarge": {
+     "usd": 2.0144,
+     "as_of": "2026-10-31"
+    },
+    "r7i.8xlarge": {
+     "usd": 2.1168,
+     "as_of": "2026-10-31"
+    },
+    "g6e.xlarge": {
+     "usd": 1.861,
+     "as_of": "2026-10-31"
+    },
+    "g4dn.8xlarge": {
+     "usd": 2.176,
+     "as_of": "2026-10-31"
+    },
+    "m5.12xlarge": {
+     "usd": 2.304,
+     "as_of": "2026-10-31"
+    },
+    "c7g.16xlarge": {
+     "usd": 2.32,
+     "as_of": "2026-10-31"
+    },
+    "g6e.2xlarge": {
+     "usd": 2.2421,
+     "as_of": "2026-10-31"
+    },
+    "m7i.12xlarge": {
+     "usd": 2.4192,
+     "as_of": "2026-10-31"
+    },
+    "c8g.16xlarge": {
+     "usd": 2.5523,
+     "as_of": "2026-10-31"
+    },
+    "g5.8xlarge": {
+     "usd": 2.448,
+     "as_of": "2026-10-31"
+    },
+    "g7.2xlarge": {
+     "usd": 2.52,
+     "as_of": "2026-10-31"
+    },
+    "m5d.12xlarge": {
+     "usd": 2.712,
+     "as_of": "2026-10-31"
+    },
+    "c6i.16xlarge": {
+     "usd": 2.72,
+     "as_of": "2026-10-31"
+    },
+    "r5.12xlarge": {
+     "usd": 3.024,
+     "as_of": "2026-10-31"
+    },
+    "c5.18xlarge": {
+     "usd": 3.06,
+     "as_of": "2026-10-31"
+    },
+    "g6e.4xlarge": {
+     "usd": 3.0042,
+     "as_of": "2026-10-31"
+    },
+    "g7.4xlarge": {
+     "usd": 3.0421,
+     "as_of": "2026-10-31"
+    },
+    "r7i.12xlarge": {
+     "usd": 3.1752,
+     "as_of": "2026-10-31"
+    },
+    "m4.16xlarge": {
+     "usd": 3.2,
+     "as_of": "2026-10-31"
+    },
+    "m7i.16xlarge": {
+     "usd": 3.2256,
+     "as_of": "2026-10-31"
+    },
+    "c5d.18xlarge": {
+     "usd": 3.456,
+     "as_of": "2026-10-31"
+    },
+    "r5d.12xlarge": {
+     "usd": 3.456,
+     "as_of": "2026-10-31"
+    },
+    "g7e.2xlarge": {
+     "usd": 3.3631,
+     "as_of": "2026-10-31"
+    },
+    "g6.16xlarge": {
+     "usd": 3.3968,
+     "as_of": "2026-10-31"
+    },
+    "r8g.8xlarge": {
+     "usd": 1.8851,
+     "as_of": "2026-10-31"
+    },
+    "c8g.24xlarge": {
+     "usd": 3.8285,
+     "as_of": "2026-10-31"
+    },
+    "g4dn.12xlarge": {
+     "usd": 3.912,
+     "as_of": "2026-10-31"
+    },
+    "c6i.24xlarge": {
+     "usd": 4.08,
+     "as_of": "2026-10-31"
+    },
+    "g7e.4xlarge": {
+     "usd": 3.9982,
+     "as_of": "2026-10-31"
+    },
+    "r7i.16xlarge": {
+     "usd": 4.2336,
+     "as_of": "2026-10-31"
+    },
+    "g7.8xlarge": {
+     "usd": 4.0862,
+     "as_of": "2026-10-31"
+    },
+    "g5.16xlarge": {
+     "usd": 4.096,
+     "as_of": "2026-10-31"
+    },
+    "g4dn.16xlarge": {
+     "usd": 4.352,
+     "as_of": "2026-10-31"
+    },
+    "m5.24xlarge": {
+     "usd": 4.608,
+     "as_of": "2026-10-31"
+    },
+    "g6e.8xlarge": {
+     "usd": 4.5286,
+     "as_of": "2026-10-31"
+    },
+    "g6.12xlarge": {
+     "usd": 4.6016,
+     "as_of": "2026-10-31"
+    },
+    "m7i.24xlarge": {
+     "usd": 4.8384,
+     "as_of": "2026-10-31"
+    },
+    "m5d.24xlarge": {
+     "usd": 5.424,
+     "as_of": "2026-10-31"
+    },
+    "c6i.32xlarge": {
+     "usd": 5.44,
+     "as_of": "2026-10-31"
+    },
+    "g7e.8xlarge": {
+     "usd": 5.2682,
+     "as_of": "2026-10-31"
+    },
+    "r8g.12xlarge": {
+     "usd": 2.8277,
+     "as_of": "2026-10-31"
+    },
+    "g5.12xlarge": {
+     "usd": 5.672,
+     "as_of": "2026-10-31"
+    },
+    "r5.24xlarge": {
+     "usd": 6.048,
+     "as_of": "2026-10-31"
+    },
+    "r7i.24xlarge": {
+     "usd": 6.3504,
+     "as_of": "2026-10-31"
+    },
+    "p5.4xlarge": {
+     "usd": 6.88,
+     "as_of": "2026-10-31"
+    },
+    "r5d.24xlarge": {
+     "usd": 6.912,
+     "as_of": "2026-10-31"
+    },
+    "g6.24xlarge": {
+     "usd": 6.6752,
+     "as_of": "2026-10-31"
+    },
+    "g7.12xlarge": {
+     "usd": 7.1283,
+     "as_of": "2026-10-31"
+    },
+    "r8g.16xlarge": {
+     "usd": 3.7702,
+     "as_of": "2026-10-31"
+    },
+    "c8g.48xlarge": {
+     "usd": 7.657,
+     "as_of": "2026-10-31"
+    },
+    "g6e.16xlarge": {
+     "usd": 7.5772,
+     "as_of": "2026-10-31"
+    },
+    "g5.24xlarge": {
+     "usd": 8.144,
+     "as_of": "2026-10-31"
+    },
+    "g7e.12xlarge": {
+     "usd": 8.2861,
+     "as_of": "2026-10-31"
+    },
+    "m7i.48xlarge": {
+     "usd": 9.6768,
+     "as_of": "2026-10-31"
+    },
+    "g6e.12xlarge": {
+     "usd": 10.4926,
+     "as_of": "2026-10-31"
+    },
+    "r8g.24xlarge": {
+     "usd": 5.6554,
+     "as_of": "2026-10-31"
+    },
+    "r7i.48xlarge": {
+     "usd": 12.7008,
+     "as_of": "2026-10-31"
+    },
+    "g6.48xlarge": {
+     "usd": 13.3504,
+     "as_of": "2026-10-31"
+    },
+    "g7.24xlarge": {
+     "usd": 14.2566,
+     "as_of": "2026-10-31"
+    },
+    "g6e.24xlarge": {
+     "usd": 15.0656,
+     "as_of": "2026-10-31"
+    },
+    "g5.48xlarge": {
+     "usd": 16.288,
+     "as_of": "2026-10-31"
+    },
+    "g7e.24xlarge": {
+     "usd": 16.5722,
+     "as_of": "2026-10-31"
+    },
+    "p4d.24xlarge": {
+     "usd": 21.9576,
+     "as_of": "2026-10-31"
+    },
+    "r8g.48xlarge": {
+     "usd": 11.3107,
+     "as_of": "2026-10-31"
+    },
+    "p4de.24xlarge": {
+     "usd": 27.4471,
+     "as_of": "2026-10-31"
+    },
+    "g7.48xlarge": {
+     "usd": 28.5133,
+     "as_of": "2026-10-31"
+    },
+    "g6e.48xlarge": {
+     "usd": 30.1312,
+     "as_of": "2026-10-31"
+    },
+    "g7e.48xlarge": {
+     "usd": 33.1443,
+     "as_of": "2026-10-31"
+    },
+    "p5.48xlarge": {
+     "usd": 55.04,
+     "as_of": "2026-10-31"
+    },
+    "p5en.48xlarge": {
+     "usd": 63.296,
+     "as_of": "2026-10-31"
+    },
+    "p6-b200.48xlarge": {
+     "usd": 113.9328,
+     "as_of": "2026-10-31"
+    },
+    "p6-b300.48xlarge": {
+     "usd": 142.416,
+     "as_of": "2026-10-31"
+    }
+   }
+  },
+  "us-west-2": {
+   "hosting": {
+    "ml.c7g.xlarge": {
+     "usd": 0.174,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.xlarge": {
+     "usd": 0.1914,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.xlarge": {
+     "usd": 0.204,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.xlarge": {
+     "usd": 0.204,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5d.xlarge": {
+     "usd": 0.23,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.xlarge": {
+     "usd": 0.23,
+     "as_of": "2026-10-31"
+    },
+    "ml.m4.xlarge": {
+     "usd": 0.24,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.xlarge": {
+     "usd": 0.242,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5d.xlarge": {
+     "usd": 0.271,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.xlarge": {
+     "usd": 0.302,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.xlarge": {
+     "usd": 0.318,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.xlarge": {
+     "usd": 0.346,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.2xlarge": {
+     "usd": 0.348,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.2xlarge": {
+     "usd": 0.3828,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.2xlarge": {
+     "usd": 0.408,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.2xlarge": {
+     "usd": 0.408,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5d.2xlarge": {
+     "usd": 0.461,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.2xlarge": {
+     "usd": 0.461,
+     "as_of": "2026-10-31"
+    },
+    "ml.c4.2xlarge": {
+     "usd": 0.478,
+     "as_of": "2026-10-31"
+    },
+    "ml.m4.2xlarge": {
+     "usd": 0.48,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.2xlarge": {
+     "usd": 0.484,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5d.2xlarge": {
+     "usd": 0.542,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8g.xlarge": {
+     "usd": 0.57,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.2xlarge": {
+     "usd": 0.605,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.2xlarge": {
+     "usd": 0.635,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.2xlarge": {
+     "usd": 0.691,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.4xlarge": {
+     "usd": 0.696,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.xlarge": {
+     "usd": 0.736,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.4xlarge": {
+     "usd": 0.7657,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.4xlarge": {
+     "usd": 0.816,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.4xlarge": {
+     "usd": 0.816,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5d.4xlarge": {
+     "usd": 0.922,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.4xlarge": {
+     "usd": 0.922,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.2xlarge": {
+     "usd": 0.94,
+     "as_of": "2026-10-31"
+    },
+    "ml.c4.4xlarge": {
+     "usd": 0.955,
+     "as_of": "2026-10-31"
+    },
+    "ml.m4.4xlarge": {
+     "usd": 0.96,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.4xlarge": {
+     "usd": 0.968,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5d.4xlarge": {
+     "usd": 1.085,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.xlarge": {
+     "usd": 1.1267,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8g.2xlarge": {
+     "usd": 1.13,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.4xlarge": {
+     "usd": 1.21,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.2xlarge": {
+     "usd": 1.222,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.4xlarge": {
+     "usd": 1.27,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.4xlarge": {
+     "usd": 1.382,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.8xlarge": {
+     "usd": 1.392,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.xlarge": {
+     "usd": 1.408,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.4xlarge": {
+     "usd": 1.505,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.2xlarge": {
+     "usd": 1.515,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.8xlarge": {
+     "usd": 1.5314,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.8xlarge": {
+     "usd": 1.632,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.4xlarge": {
+     "usd": 1.654,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.9xlarge": {
+     "usd": 1.836,
+     "as_of": "2026-10-31"
+    },
+    "ml.c4.8xlarge": {
+     "usd": 1.909,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.8xlarge": {
+     "usd": 1.935,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.4xlarge": {
+     "usd": 2.03,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5d.9xlarge": {
+     "usd": 2.074,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.12xlarge": {
+     "usd": 2.088,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8g.4xlarge": {
+     "usd": 2.26,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.12xlarge": {
+     "usd": 2.2971,
+     "as_of": "2026-10-31"
+    },
+    "ml.m4.10xlarge": {
+     "usd": 2.4,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.12xlarge": {
+     "usd": 2.448,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.8xlarge": {
+     "usd": 2.518,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.8xlarge": {
+     "usd": 2.54,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.xlarge": {
+     "usd": 2.6054,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.8xlarge": {
+     "usd": 2.72,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.12xlarge": {
+     "usd": 2.765,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.16xlarge": {
+     "usd": 2.784,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.2xlarge": {
+     "usd": 2.8026,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.12xlarge": {
+     "usd": 2.903,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.16xlarge": {
+     "usd": 3.0628,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.8xlarge": {
+     "usd": 3.06,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.2xlarge": {
+     "usd": 3.15,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5d.12xlarge": {
+     "usd": 3.254,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.16xlarge": {
+     "usd": 3.264,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.12xlarge": {
+     "usd": 3.629,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.18xlarge": {
+     "usd": 3.672,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.4xlarge": {
+     "usd": 3.7553,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.4xlarge": {
+     "usd": 3.8026,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.12xlarge": {
+     "usd": 3.81,
+     "as_of": "2026-10-31"
+    },
+    "ml.m4.16xlarge": {
+     "usd": 3.84,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.16xlarge": {
+     "usd": 3.871,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5d.18xlarge": {
+     "usd": 4.147,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.12xlarge": {
+     "usd": 4.147,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.2xlarge": {
+     "usd": 4.2039,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.16xlarge": {
+     "usd": 4.246,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8g.8xlarge": {
+     "usd": 4.52,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.24xlarge": {
+     "usd": 4.5942,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.12xlarge": {
+     "usd": 4.89,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.24xlarge": {
+     "usd": 4.896,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.4xlarge": {
+     "usd": 4.9977,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.16xlarge": {
+     "usd": 5.08,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.8xlarge": {
+     "usd": 5.1078,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.16xlarge": {
+     "usd": 5.12,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.16xlarge": {
+     "usd": 5.44,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.24xlarge": {
+     "usd": 5.53,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.8xlarge": {
+     "usd": 5.6607,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.12xlarge": {
+     "usd": 5.752,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.24xlarge": {
+     "usd": 5.806,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5d.24xlarge": {
+     "usd": 6.509,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.32xlarge": {
+     "usd": 6.528,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.8xlarge": {
+     "usd": 6.5853,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8g.12xlarge": {
+     "usd": 6.79,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.12xlarge": {
+     "usd": 7.09,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.24xlarge": {
+     "usd": 7.258,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.24xlarge": {
+     "usd": 7.62,
+     "as_of": "2026-10-31"
+    },
+    "ml.p5.4xlarge": {
+     "usd": 7.91,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.24xlarge": {
+     "usd": 8.294,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.24xlarge": {
+     "usd": 8.344,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.12xlarge": {
+     "usd": 8.9104,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8g.16xlarge": {
+     "usd": 9.05,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.48xlarge": {
+     "usd": 9.1884,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.16xlarge": {
+     "usd": 9.4715,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.24xlarge": {
+     "usd": 10.18,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.12xlarge": {
+     "usd": 10.3576,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.48xlarge": {
+     "usd": 11.612,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.12xlarge": {
+     "usd": 13.1158,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8g.24xlarge": {
+     "usd": 13.57,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.48xlarge": {
+     "usd": 15.241,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.48xlarge": {
+     "usd": 16.688,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.24xlarge": {
+     "usd": 17.8208,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.24xlarge": {
+     "usd": 18.832,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.48xlarge": {
+     "usd": 20.36,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.24xlarge": {
+     "usd": 20.7152,
+     "as_of": "2026-10-31"
+    },
+    "ml.p4d.24xlarge": {
+     "usd": 25.2513,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8g.48xlarge": {
+     "usd": 27.15,
+     "as_of": "2026-10-31"
+    },
+    "ml.p4de.24xlarge": {
+     "usd": 31.5641,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.48xlarge": {
+     "usd": 35.6416,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.48xlarge": {
+     "usd": 37.664,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.48xlarge": {
+     "usd": 41.4304,
+     "as_of": "2026-10-31"
+    },
+    "ml.p5.48xlarge": {
+     "usd": 63.296,
+     "as_of": "2026-10-31"
+    },
+    "ml.p5en.48xlarge": {
+     "usd": 72.795,
+     "as_of": "2026-10-31"
+    },
+    "ml.p6-b300.48xlarge": {
+     "usd": 163.7784,
+     "as_of": "2026-10-31"
+    }
+   },
+   "training": {
+    "ml.t3.large": {
+     "usd": 0.1,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i.large": {
+     "usd": 0.1071,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i-flex.large": {
+     "usd": 0.1149,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.large": {
+     "usd": 0.115,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.large": {
+     "usd": 0.115,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i-flex.large": {
+     "usd": 0.1207,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.large": {
+     "usd": 0.121,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.large": {
+     "usd": 0.127,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.large": {
+     "usd": 0.151,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.large": {
+     "usd": 0.1512,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i-flex.large": {
+     "usd": 0.1584,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.large": {
+     "usd": 0.1588,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.large": {
+     "usd": 0.1667,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.large": {
+     "usd": 0.173,
+     "as_of": "2026-10-31"
+    },
+    "ml.t3.xlarge": {
+     "usd": 0.2,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i-flex.xlarge": {
+     "usd": 0.2035,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.xlarge": {
+     "usd": 0.204,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.xlarge": {
+     "usd": 0.204,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i-flex.xlarge": {
+     "usd": 0.2136,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i.xlarge": {
+     "usd": 0.2142,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i.xlarge": {
+     "usd": 0.2249,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i-flex.xlarge": {
+     "usd": 0.2298,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.xlarge": {
+     "usd": 0.23,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.xlarge": {
+     "usd": 0.23,
+     "as_of": "2026-10-31"
+    },
+    "ml.c4.xlarge": {
+     "usd": 0.239,
+     "as_of": "2026-10-31"
+    },
+    "ml.m4.xlarge": {
+     "usd": 0.24,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i-flex.xlarge": {
+     "usd": 0.2413,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.xlarge": {
+     "usd": 0.2419,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.xlarge": {
+     "usd": 0.254,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5n.xlarge": {
+     "usd": 0.259,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.xlarge": {
+     "usd": 0.302,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.xlarge": {
+     "usd": 0.3024,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i-flex.xlarge": {
+     "usd": 0.3167,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.xlarge": {
+     "usd": 0.3175,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.xlarge": {
+     "usd": 0.3334,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.xlarge": {
+     "usd": 0.346,
+     "as_of": "2026-10-31"
+    },
+    "ml.t3.2xlarge": {
+     "usd": 0.399,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i-flex.2xlarge": {
+     "usd": 0.407,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.2xlarge": {
+     "usd": 0.408,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.2xlarge": {
+     "usd": 0.408,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i-flex.2xlarge": {
+     "usd": 0.4273,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i.2xlarge": {
+     "usd": 0.4284,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i.2xlarge": {
+     "usd": 0.4498,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i-flex.2xlarge": {
+     "usd": 0.4596,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.2xlarge": {
+     "usd": 0.461,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.2xlarge": {
+     "usd": 0.461,
+     "as_of": "2026-10-31"
+    },
+    "ml.c4.2xlarge": {
+     "usd": 0.478,
+     "as_of": "2026-10-31"
+    },
+    "ml.m4.2xlarge": {
+     "usd": 0.48,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i-flex.2xlarge": {
+     "usd": 0.4826,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.2xlarge": {
+     "usd": 0.4838,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.2xlarge": {
+     "usd": 0.508,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5n.2xlarge": {
+     "usd": 0.518,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.2xlarge": {
+     "usd": 0.6048,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.2xlarge": {
+     "usd": 0.605,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i-flex.2xlarge": {
+     "usd": 0.6335,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.2xlarge": {
+     "usd": 0.635,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.2xlarge": {
+     "usd": 0.6668,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.2xlarge": {
+     "usd": 0.691,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.xlarge": {
+     "usd": 0.736,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i-flex.4xlarge": {
+     "usd": 0.814,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.4xlarge": {
+     "usd": 0.816,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.4xlarge": {
+     "usd": 0.816,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i-flex.4xlarge": {
+     "usd": 0.8546,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i.4xlarge": {
+     "usd": 0.8568,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i.4xlarge": {
+     "usd": 0.8996,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i-flex.4xlarge": {
+     "usd": 0.9193,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.4xlarge": {
+     "usd": 0.922,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.4xlarge": {
+     "usd": 0.922,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.2xlarge": {
+     "usd": 0.94,
+     "as_of": "2026-10-31"
+    },
+    "ml.c4.4xlarge": {
+     "usd": 0.955,
+     "as_of": "2026-10-31"
+    },
+    "ml.m4.4xlarge": {
+     "usd": 0.96,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i-flex.4xlarge": {
+     "usd": 0.9653,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.4xlarge": {
+     "usd": 0.9677,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.4xlarge": {
+     "usd": 1.0161,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5n.4xlarge": {
+     "usd": 1.037,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.xlarge": {
+     "usd": 1.127,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.4xlarge": {
+     "usd": 1.2096,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.4xlarge": {
+     "usd": 1.21,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.2xlarge": {
+     "usd": 1.222,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i-flex.4xlarge": {
+     "usd": 1.2669,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.4xlarge": {
+     "usd": 1.2701,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.4xlarge": {
+     "usd": 1.3336,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.4xlarge": {
+     "usd": 1.382,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.xlarge": {
+     "usd": 1.408,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.4xlarge": {
+     "usd": 1.505,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.2xlarge": {
+     "usd": 1.515,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i-flex.8xlarge": {
+     "usd": 1.6279,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.8xlarge": {
+     "usd": 1.632,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.4xlarge": {
+     "usd": 1.654,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i-flex.8xlarge": {
+     "usd": 1.7092,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i.8xlarge": {
+     "usd": 1.7136,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i.8xlarge": {
+     "usd": 1.7992,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.9xlarge": {
+     "usd": 1.836,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i-flex.8xlarge": {
+     "usd": 1.8386,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.8xlarge": {
+     "usd": 1.843,
+     "as_of": "2026-10-31"
+    },
+    "ml.c4.8xlarge": {
+     "usd": 1.909,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i-flex.8xlarge": {
+     "usd": 1.9306,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.8xlarge": {
+     "usd": 1.9354,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.4xlarge": {
+     "usd": 2.03,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.8xlarge": {
+     "usd": 2.0321,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5n.9xlarge": {
+     "usd": 2.333,
+     "as_of": "2026-10-31"
+    },
+    "ml.m4.10xlarge": {
+     "usd": 2.4,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.8xlarge": {
+     "usd": 2.419,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.8xlarge": {
+     "usd": 2.4192,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i-flex.12xlarge": {
+     "usd": 2.4419,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.12xlarge": {
+     "usd": 2.448,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.8xlarge": {
+     "usd": 2.518,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i-flex.8xlarge": {
+     "usd": 2.5338,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.8xlarge": {
+     "usd": 2.5402,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i-flex.12xlarge": {
+     "usd": 2.5638,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i.12xlarge": {
+     "usd": 2.5704,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.xlarge": {
+     "usd": 2.61,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.8xlarge": {
+     "usd": 2.6673,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i.12xlarge": {
+     "usd": 2.6988,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.8xlarge": {
+     "usd": 2.72,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i-flex.12xlarge": {
+     "usd": 2.7579,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.8xlarge": {
+     "usd": 2.764,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.12xlarge": {
+     "usd": 2.765,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.12xlarge": {
+     "usd": 2.765,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.2xlarge": {
+     "usd": 2.8,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i-flex.12xlarge": {
+     "usd": 2.8958,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.12xlarge": {
+     "usd": 2.903,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.12xlarge": {
+     "usd": 3.0482,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.8xlarge": {
+     "usd": 3.06,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.2xlarge": {
+     "usd": 3.15,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i-flex.16xlarge": {
+     "usd": 3.2558,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.16xlarge": {
+     "usd": 3.264,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i-flex.16xlarge": {
+     "usd": 3.4184,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i.16xlarge": {
+     "usd": 3.4272,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i.16xlarge": {
+     "usd": 3.5985,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.12xlarge": {
+     "usd": 3.6288,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.12xlarge": {
+     "usd": 3.629,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.18xlarge": {
+     "usd": 3.672,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i-flex.16xlarge": {
+     "usd": 3.6772,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.16xlarge": {
+     "usd": 3.686,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.4xlarge": {
+     "usd": 3.76,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i-flex.12xlarge": {
+     "usd": 3.8007,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.4xlarge": {
+     "usd": 3.8026,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.12xlarge": {
+     "usd": 3.8102,
+     "as_of": "2026-10-31"
+    },
+    "ml.m4.16xlarge": {
+     "usd": 3.84,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i-flex.16xlarge": {
+     "usd": 3.8611,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.16xlarge": {
+     "usd": 3.8707,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.12xlarge": {
+     "usd": 4.0009,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.16xlarge": {
+     "usd": 4.0643,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.12xlarge": {
+     "usd": 4.147,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.2xlarge": {
+     "usd": 4.2039,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.16xlarge": {
+     "usd": 4.246,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5n.18xlarge": {
+     "usd": 4.666,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.16xlarge": {
+     "usd": 4.838,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.16xlarge": {
+     "usd": 4.8384,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.12xlarge": {
+     "usd": 4.89,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.24xlarge": {
+     "usd": 4.896,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.4xlarge": {
+     "usd": 4.9977,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i-flex.16xlarge": {
+     "usd": 5.0676,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.16xlarge": {
+     "usd": 5.0803,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.8xlarge": {
+     "usd": 5.1078,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.16xlarge": {
+     "usd": 5.12,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i.24xlarge": {
+     "usd": 5.1408,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.16xlarge": {
+     "usd": 5.3345,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i.24xlarge": {
+     "usd": 5.3977,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.16xlarge": {
+     "usd": 5.44,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.16xlarge": {
+     "usd": 5.528,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.24xlarge": {
+     "usd": 5.53,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.24xlarge": {
+     "usd": 5.53,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.8xlarge": {
+     "usd": 5.66,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.12xlarge": {
+     "usd": 5.752,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.24xlarge": {
+     "usd": 5.8061,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.24xlarge": {
+     "usd": 6.0964,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.32xlarge": {
+     "usd": 6.528,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.8xlarge": {
+     "usd": 6.5853,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.12xlarge": {
+     "usd": 7.09,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i.32xlarge": {
+     "usd": 7.1969,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.24xlarge": {
+     "usd": 7.2576,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5.24xlarge": {
+     "usd": 7.258,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.32xlarge": {
+     "usd": 7.373,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.24xlarge": {
+     "usd": 7.6205,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.24xlarge": {
+     "usd": 8.0018,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.32xlarge": {
+     "usd": 8.1285,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.24xlarge": {
+     "usd": 8.294,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.24xlarge": {
+     "usd": 8.344,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.12xlarge": {
+     "usd": 8.9104,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.16xlarge": {
+     "usd": 9.47,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.32xlarge": {
+     "usd": 9.6768,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.24xlarge": {
+     "usd": 10.18,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7i.48xlarge": {
+     "usd": 10.2816,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.12xlarge": {
+     "usd": 10.3576,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.32xlarge": {
+     "usd": 10.6691,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i.48xlarge": {
+     "usd": 10.7954,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.48xlarge": {
+     "usd": 11.6122,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.48xlarge": {
+     "usd": 12.1928,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.12xlarge": {
+     "usd": 13.12,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.48xlarge": {
+     "usd": 15.241,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.48xlarge": {
+     "usd": 16.0036,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.48xlarge": {
+     "usd": 16.688,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.24xlarge": {
+     "usd": 17.8208,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.24xlarge": {
+     "usd": 18.83,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.48xlarge": {
+     "usd": 20.36,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.24xlarge": {
+     "usd": 20.7152,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8i.96xlarge": {
+     "usd": 21.5908,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8i.96xlarge": {
+     "usd": 24.3855,
+     "as_of": "2026-10-31"
+    },
+    "ml.p4d.24xlarge": {
+     "usd": 25.2513,
+     "as_of": "2026-10-31"
+    },
+    "ml.p4de.24xlarge": {
+     "usd": 31.5641,
+     "as_of": "2026-10-31"
+    },
+    "ml.r8i.96xlarge": {
+     "usd": 32.0072,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.48xlarge": {
+     "usd": 35.6416,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.48xlarge": {
+     "usd": 37.66,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.48xlarge": {
+     "usd": 41.4304,
+     "as_of": "2026-10-31"
+    },
+    "ml.p5.48xlarge": {
+     "usd": 63.296,
+     "as_of": "2026-10-31"
+    },
+    "ml.p5en.48xlarge": {
+     "usd": 72.795,
+     "as_of": "2026-10-31"
+    },
+    "ml.p6-b200.48xlarge": {
+     "usd": 131.0227,
+     "as_of": "2026-10-31"
+    },
+    "ml.p6-b300.48xlarge": {
+     "usd": 163.783,
+     "as_of": "2026-10-31"
+    }
+   },
+   "cluster": {
+    "ml.c5.12xlarge": {
+     "usd": 2.448,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.18xlarge": {
+     "usd": 3.672,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.24xlarge": {
+     "usd": 4.896,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.2xlarge": {
+     "usd": 0.408,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.4xlarge": {
+     "usd": 0.816,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.9xlarge": {
+     "usd": 1.836,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.large": {
+     "usd": 0.102,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5.xlarge": {
+     "usd": 0.204,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5n.18xlarge": {
+     "usd": 4.666,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5n.2xlarge": {
+     "usd": 0.518,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5n.4xlarge": {
+     "usd": 1.037,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5n.9xlarge": {
+     "usd": 2.333,
+     "as_of": "2026-10-31"
+    },
+    "ml.c5n.large": {
+     "usd": 0.13,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6a.12xlarge": {
+     "usd": 2.2032,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6a.16xlarge": {
+     "usd": 2.9376,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6a.24xlarge": {
+     "usd": 4.4064,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6a.2xlarge": {
+     "usd": 0.3672,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6a.32xlarge": {
+     "usd": 5.8752,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6a.48xlarge": {
+     "usd": 8.8128,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6a.4xlarge": {
+     "usd": 0.7344,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6a.8xlarge": {
+     "usd": 1.4688,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6a.large": {
+     "usd": 0.0918,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6a.xlarge": {
+     "usd": 0.1836,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6g.12xlarge": {
+     "usd": 1.9584,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6g.16xlarge": {
+     "usd": 2.6112,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6g.2xlarge": {
+     "usd": 0.3264,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6g.4xlarge": {
+     "usd": 0.6528,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6g.8xlarge": {
+     "usd": 1.3056,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6g.large": {
+     "usd": 0.0816,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6g.medium": {
+     "usd": 0.0408,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6g.xlarge": {
+     "usd": 0.1632,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.12xlarge": {
+     "usd": 2.448,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.16xlarge": {
+     "usd": 3.264,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.24xlarge": {
+     "usd": 4.896,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.2xlarge": {
+     "usd": 0.408,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.32xlarge": {
+     "usd": 6.528,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.4xlarge": {
+     "usd": 0.816,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.8xlarge": {
+     "usd": 1.632,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.large": {
+     "usd": 0.102,
+     "as_of": "2026-10-31"
+    },
+    "ml.c6i.xlarge": {
+     "usd": 0.204,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.12xlarge": {
+     "usd": 2.088,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.16xlarge": {
+     "usd": 2.784,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.2xlarge": {
+     "usd": 0.348,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.4xlarge": {
+     "usd": 0.696,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.8xlarge": {
+     "usd": 1.392,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.large": {
+     "usd": 0.087,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.medium": {
+     "usd": 0.0436,
+     "as_of": "2026-10-31"
+    },
+    "ml.c7g.xlarge": {
+     "usd": 0.174,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8a.16xlarge": {
+     "usd": 4.1384,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.12xlarge": {
+     "usd": 2.2971,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.16xlarge": {
+     "usd": 3.0628,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.24xlarge": {
+     "usd": 4.5942,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.2xlarge": {
+     "usd": 0.3828,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.48xlarge": {
+     "usd": 9.1884,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.4xlarge": {
+     "usd": 0.7657,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.8xlarge": {
+     "usd": 1.5314,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.large": {
+     "usd": 0.0957,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.medium": {
+     "usd": 0.0479,
+     "as_of": "2026-10-31"
+    },
+    "ml.c8g.xlarge": {
+     "usd": 0.1914,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.12xlarge": {
+     "usd": 4.89,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.16xlarge": {
+     "usd": 5.44,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.2xlarge": {
+     "usd": 0.94,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.4xlarge": {
+     "usd": 1.505,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.8xlarge": {
+     "usd": 2.72,
+     "as_of": "2026-10-31"
+    },
+    "ml.g4dn.xlarge": {
+     "usd": 0.7364,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.12xlarge": {
+     "usd": 7.09,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.16xlarge": {
+     "usd": 5.12,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.24xlarge": {
+     "usd": 10.18,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.2xlarge": {
+     "usd": 1.515,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.48xlarge": {
+     "usd": 20.36,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.4xlarge": {
+     "usd": 2.03,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.8xlarge": {
+     "usd": 3.06,
+     "as_of": "2026-10-31"
+    },
+    "ml.g5.xlarge": {
+     "usd": 1.408,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.12xlarge": {
+     "usd": 5.752,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.16xlarge": {
+     "usd": 4.246,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.24xlarge": {
+     "usd": 8.344,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.2xlarge": {
+     "usd": 1.222,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.48xlarge": {
+     "usd": 16.688,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.4xlarge": {
+     "usd": 1.654,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.8xlarge": {
+     "usd": 2.518,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6.xlarge": {
+     "usd": 1.127,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.12xlarge": {
+     "usd": 13.12,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.16xlarge": {
+     "usd": 9.47,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.24xlarge": {
+     "usd": 18.83,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.2xlarge": {
+     "usd": 2.8,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.48xlarge": {
+     "usd": 37.66,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.4xlarge": {
+     "usd": 3.76,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.8xlarge": {
+     "usd": 5.66,
+     "as_of": "2026-10-31"
+    },
+    "ml.g6e.xlarge": {
+     "usd": 2.61,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.12xlarge": {
+     "usd": 8.9104,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.24xlarge": {
+     "usd": 17.8208,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.2xlarge": {
+     "usd": 3.15,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.48xlarge": {
+     "usd": 35.6416,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.4xlarge": {
+     "usd": 3.8026,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7.8xlarge": {
+     "usd": 5.1078,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.12xlarge": {
+     "usd": 10.3576,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.24xlarge": {
+     "usd": 20.7152,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.2xlarge": {
+     "usd": 4.2039,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.48xlarge": {
+     "usd": 41.4304,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.4xlarge": {
+     "usd": 4.9977,
+     "as_of": "2026-10-31"
+    },
+    "ml.g7e.8xlarge": {
+     "usd": 6.5853,
+     "as_of": "2026-10-31"
+    },
+    "ml.gr6.4xlarge": {
+     "usd": 1.93,
+     "as_of": "2026-10-31"
+    },
+    "ml.gr6.8xlarge": {
+     "usd": 3.06,
+     "as_of": "2026-10-31"
+    },
+    "ml.i3en.12xlarge": {
+     "usd": 6.509,
+     "as_of": "2026-10-31"
+    },
+    "ml.i3en.24xlarge": {
+     "usd": 13.018,
+     "as_of": "2026-10-31"
+    },
+    "ml.i3en.2xlarge": {
+     "usd": 1.085,
+     "as_of": "2026-10-31"
+    },
+    "ml.i3en.3xlarge": {
+     "usd": 1.6272,
+     "as_of": "2026-10-31"
+    },
+    "ml.i3en.6xlarge": {
+     "usd": 3.2544,
+     "as_of": "2026-10-31"
+    },
+    "ml.i3en.large": {
+     "usd": 0.271,
+     "as_of": "2026-10-31"
+    },
+    "ml.i3en.xlarge": {
+     "usd": 0.542,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.12xlarge": {
+     "usd": 2.765,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.16xlarge": {
+     "usd": 3.686,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.24xlarge": {
+     "usd": 5.53,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.2xlarge": {
+     "usd": 0.461,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.4xlarge": {
+     "usd": 0.922,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.8xlarge": {
+     "usd": 1.8432,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.large": {
+     "usd": 0.115,
+     "as_of": "2026-10-31"
+    },
+    "ml.m5.xlarge": {
+     "usd": 0.23,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6a.12xlarge": {
+     "usd": 2.4883,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6a.16xlarge": {
+     "usd": 3.3178,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6a.24xlarge": {
+     "usd": 4.9766,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6a.2xlarge": {
+     "usd": 0.4147,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6a.32xlarge": {
+     "usd": 6.6355,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6a.48xlarge": {
+     "usd": 9.9533,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6a.4xlarge": {
+     "usd": 0.8294,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6a.8xlarge": {
+     "usd": 1.6589,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6a.large": {
+     "usd": 0.1037,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6a.xlarge": {
+     "usd": 0.2074,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6g.12xlarge": {
+     "usd": 2.2176,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6g.16xlarge": {
+     "usd": 2.9568,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6g.2xlarge": {
+     "usd": 0.3696,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6g.4xlarge": {
+     "usd": 0.7392,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6g.8xlarge": {
+     "usd": 1.4784,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6g.large": {
+     "usd": 0.0924,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6g.medium": {
+     "usd": 0.0462,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6g.xlarge": {
+     "usd": 0.1848,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.12xlarge": {
+     "usd": 2.7648,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.16xlarge": {
+     "usd": 3.6864,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.24xlarge": {
+     "usd": 5.5296,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.2xlarge": {
+     "usd": 0.4608,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.32xlarge": {
+     "usd": 7.3728,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.4xlarge": {
+     "usd": 0.9216,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.8xlarge": {
+     "usd": 1.8432,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.large": {
+     "usd": 0.1152,
+     "as_of": "2026-10-31"
+    },
+    "ml.m6i.xlarge": {
+     "usd": 0.2304,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7g.12xlarge": {
+     "usd": 2.3501,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7g.16xlarge": {
+     "usd": 3.1334,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7g.2xlarge": {
+     "usd": 0.3917,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7g.4xlarge": {
+     "usd": 0.7834,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7g.8xlarge": {
+     "usd": 1.5667,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7g.large": {
+     "usd": 0.0979,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7g.medium": {
+     "usd": 0.049,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7g.xlarge": {
+     "usd": 0.1958,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.12xlarge": {
+     "usd": 2.903,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.16xlarge": {
+     "usd": 3.8707,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.24xlarge": {
+     "usd": 5.8061,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.2xlarge": {
+     "usd": 0.4838,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.48xlarge": {
+     "usd": 11.6122,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.4xlarge": {
+     "usd": 0.9677,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.8xlarge": {
+     "usd": 1.9354,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.large": {
+     "usd": 0.121,
+     "as_of": "2026-10-31"
+    },
+    "ml.m7i.xlarge": {
+     "usd": 0.2419,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8a.16xlarge": {
+     "usd": 4.674,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8g.12xlarge": {
+     "usd": 2.5851,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8g.16xlarge": {
+     "usd": 3.4468,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8g.24xlarge": {
+     "usd": 5.1702,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8g.2xlarge": {
+     "usd": 0.4308,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8g.48xlarge": {
+     "usd": 10.3404,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8g.4xlarge": {
+     "usd": 0.8617,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8g.8xlarge": {
+     "usd": 1.7234,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8g.large": {
+     "usd": 0.1077,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8g.medium": {
+     "usd": 0.0539,
+     "as_of": "2026-10-31"
+    },
+    "ml.m8g.xlarge": {
+     "usd": 0.2154,
+     "as_of": "2026-10-31"
+    },
+    "ml.p4d.24xlarge": {
+     "usd": 25.91,
+     "as_of": "2026-10-31"
+    },
+    "ml.p4de.24xlarge": {
+     "usd": 32.3875,
+     "as_of": "2026-10-31"
+    },
+    "ml.p5.48xlarge": {
+     "usd": 66.048,
+     "as_of": "2026-10-31"
+    },
+    "ml.p5.4xlarge": {
+     "usd": 8.256,
+     "as_of": "2026-10-31"
+    },
+    "ml.p5en.48xlarge": {
+     "usd": 75.96,
+     "as_of": "2026-10-31"
+    },
+    "ml.p6-b200.48xlarge": {
+     "usd": 136.7194,
+     "as_of": "2026-10-31"
+    },
+    "ml.p6-b300.48xlarge": {
+     "usd": 170.8992,
+     "as_of": "2026-10-31"
+    },
+    "ml.r5d.16xlarge": {
+     "usd": 5.5296,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.12xlarge": {
+     "usd": 3.6288,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.16xlarge": {
+     "usd": 4.8384,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.24xlarge": {
+     "usd": 7.2576,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.2xlarge": {
+     "usd": 0.6048,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.32xlarge": {
+     "usd": 9.6768,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.4xlarge": {
+     "usd": 1.2096,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.8xlarge": {
+     "usd": 2.4192,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.large": {
+     "usd": 0.1512,
+     "as_of": "2026-10-31"
+    },
+    "ml.r6i.xlarge": {
+     "usd": 0.3024,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.12xlarge": {
+     "usd": 3.8102,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.16xlarge": {
+     "usd": 5.6448,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.24xlarge": {
+     "usd": 7.6205,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.2xlarge": {
+     "usd": 0.635,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.48xlarge": {
+     "usd": 15.241,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.4xlarge": {
+     "usd": 1.2701,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.8xlarge": {
+     "usd": 2.5402,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.large": {
+     "usd": 0.1588,
+     "as_of": "2026-10-31"
+    },
+    "ml.r7i.xlarge": {
+     "usd": 0.3175,
+     "as_of": "2026-10-31"
+    },
+    "ml.t3.2xlarge": {
+     "usd": 0.399,
+     "as_of": "2026-10-31"
+    },
+    "ml.t3.large": {
+     "usd": 0.1,
+     "as_of": "2026-10-31"
+    },
+    "ml.t3.medium": {
+     "usd": 0.05,
+     "as_of": "2026-10-31"
+    },
+    "ml.t3.xlarge": {
+     "usd": 0.2,
+     "as_of": "2026-10-31"
+    },
+    "ml.trn1.32xlarge": {
+     "usd": 24.73,
+     "as_of": "2026-10-31"
+    },
+    "ml.trn1n.32xlarge": {
+     "usd": 28.5,
+     "as_of": "2026-10-31"
+    },
+    "ml.trn2.3xlarge": {
+     "usd": 6.1787,
+     "as_of": "2026-10-31"
+    }
+   },
+   "ec2": {
+    "c7g.xlarge": {
+     "usd": 0.145,
+     "as_of": "2026-10-31"
+    },
+    "c8g.xlarge": {
+     "usd": 0.1595,
+     "as_of": "2026-10-31"
+    },
+    "c6i.xlarge": {
+     "usd": 0.17,
+     "as_of": "2026-10-31"
+    },
+    "c5.xlarge": {
+     "usd": 0.17,
+     "as_of": "2026-10-31"
+    },
+    "c5d.xlarge": {
+     "usd": 0.192,
+     "as_of": "2026-10-31"
+    },
+    "m5.xlarge": {
+     "usd": 0.192,
+     "as_of": "2026-10-31"
+    },
+    "m4.xlarge": {
+     "usd": 0.2,
+     "as_of": "2026-10-31"
+    },
+    "m7i.xlarge": {
+     "usd": 0.2016,
+     "as_of": "2026-10-31"
+    },
+    "m5d.xlarge": {
+     "usd": 0.226,
+     "as_of": "2026-10-31"
+    },
+    "r5.xlarge": {
+     "usd": 0.252,
+     "as_of": "2026-10-31"
+    },
+    "r7i.xlarge": {
+     "usd": 0.2646,
+     "as_of": "2026-10-31"
+    },
+    "r5d.xlarge": {
+     "usd": 0.288,
+     "as_of": "2026-10-31"
+    },
+    "c7g.2xlarge": {
+     "usd": 0.29,
+     "as_of": "2026-10-31"
+    },
+    "c8g.2xlarge": {
+     "usd": 0.319,
+     "as_of": "2026-10-31"
+    },
+    "c6i.2xlarge": {
+     "usd": 0.34,
+     "as_of": "2026-10-31"
+    },
+    "c5.2xlarge": {
+     "usd": 0.34,
+     "as_of": "2026-10-31"
+    },
+    "c5d.2xlarge": {
+     "usd": 0.384,
+     "as_of": "2026-10-31"
+    },
+    "m5.2xlarge": {
+     "usd": 0.384,
+     "as_of": "2026-10-31"
+    },
+    "c4.2xlarge": {
+     "usd": 0.398,
+     "as_of": "2026-10-31"
+    },
+    "m4.2xlarge": {
+     "usd": 0.4,
+     "as_of": "2026-10-31"
+    },
+    "m7i.2xlarge": {
+     "usd": 0.4032,
+     "as_of": "2026-10-31"
+    },
+    "m5d.2xlarge": {
+     "usd": 0.452,
+     "as_of": "2026-10-31"
+    },
+    "r8g.xlarge": {
+     "usd": 0.2356,
+     "as_of": "2026-10-31"
+    },
+    "r5.2xlarge": {
+     "usd": 0.504,
+     "as_of": "2026-10-31"
+    },
+    "r7i.2xlarge": {
+     "usd": 0.5292,
+     "as_of": "2026-10-31"
+    },
+    "r5d.2xlarge": {
+     "usd": 0.576,
+     "as_of": "2026-10-31"
+    },
+    "c7g.4xlarge": {
+     "usd": 0.58,
+     "as_of": "2026-10-31"
+    },
+    "g4dn.xlarge": {
+     "usd": 0.526,
+     "as_of": "2026-10-31"
+    },
+    "c8g.4xlarge": {
+     "usd": 0.6381,
+     "as_of": "2026-10-31"
+    },
+    "c6i.4xlarge": {
+     "usd": 0.68,
+     "as_of": "2026-10-31"
+    },
+    "c5.4xlarge": {
+     "usd": 0.68,
+     "as_of": "2026-10-31"
+    },
+    "c5d.4xlarge": {
+     "usd": 0.768,
+     "as_of": "2026-10-31"
+    },
+    "m5.4xlarge": {
+     "usd": 0.768,
+     "as_of": "2026-10-31"
+    },
+    "g4dn.2xlarge": {
+     "usd": 0.752,
+     "as_of": "2026-10-31"
+    },
+    "c4.4xlarge": {
+     "usd": 0.796,
+     "as_of": "2026-10-31"
+    },
+    "m4.4xlarge": {
+     "usd": 0.8,
+     "as_of": "2026-10-31"
+    },
+    "m7i.4xlarge": {
+     "usd": 0.8064,
+     "as_of": "2026-10-31"
+    },
+    "m5d.4xlarge": {
+     "usd": 0.904,
+     "as_of": "2026-10-31"
+    },
+    "g6.xlarge": {
+     "usd": 0.8048,
+     "as_of": "2026-10-31"
+    },
+    "r8g.2xlarge": {
+     "usd": 0.4713,
+     "as_of": "2026-10-31"
+    },
+    "r5.4xlarge": {
+     "usd": 1.008,
+     "as_of": "2026-10-31"
+    },
+    "g6.2xlarge": {
+     "usd": 0.9776,
+     "as_of": "2026-10-31"
+    },
+    "r7i.4xlarge": {
+     "usd": 1.0584,
+     "as_of": "2026-10-31"
+    },
+    "r5d.4xlarge": {
+     "usd": 1.152,
+     "as_of": "2026-10-31"
+    },
+    "c7g.8xlarge": {
+     "usd": 1.16,
+     "as_of": "2026-10-31"
+    },
+    "g5.xlarge": {
+     "usd": 1.006,
+     "as_of": "2026-10-31"
+    },
+    "g4dn.4xlarge": {
+     "usd": 1.204,
+     "as_of": "2026-10-31"
+    },
+    "g5.2xlarge": {
+     "usd": 1.212,
+     "as_of": "2026-10-31"
+    },
+    "c8g.8xlarge": {
+     "usd": 1.2762,
+     "as_of": "2026-10-31"
+    },
+    "c6i.8xlarge": {
+     "usd": 1.36,
+     "as_of": "2026-10-31"
+    },
+    "g6.4xlarge": {
+     "usd": 1.3232,
+     "as_of": "2026-10-31"
+    },
+    "c5.9xlarge": {
+     "usd": 1.53,
+     "as_of": "2026-10-31"
+    },
+    "c4.8xlarge": {
+     "usd": 1.591,
+     "as_of": "2026-10-31"
+    },
+    "m7i.8xlarge": {
+     "usd": 1.6128,
+     "as_of": "2026-10-31"
+    },
+    "g5.4xlarge": {
+     "usd": 1.624,
+     "as_of": "2026-10-31"
+    },
+    "c5d.9xlarge": {
+     "usd": 1.728,
+     "as_of": "2026-10-31"
+    },
+    "c7g.12xlarge": {
+     "usd": 1.74,
+     "as_of": "2026-10-31"
+    },
+    "r8g.4xlarge": {
+     "usd": 0.9426,
+     "as_of": "2026-10-31"
+    },
+    "c8g.12xlarge": {
+     "usd": 1.9142,
+     "as_of": "2026-10-31"
+    },
+    "m4.10xlarge": {
+     "usd": 2.0,
+     "as_of": "2026-10-31"
+    },
+    "c6i.12xlarge": {
+     "usd": 2.04,
+     "as_of": "2026-10-31"
+    },
+    "g6.8xlarge": {
+     "usd": 2.0144,
+     "as_of": "2026-10-31"
+    },
+    "r7i.8xlarge": {
+     "usd": 2.1168,
+     "as_of": "2026-10-31"
+    },
+    "g6e.xlarge": {
+     "usd": 1.861,
+     "as_of": "2026-10-31"
+    },
+    "g4dn.8xlarge": {
+     "usd": 2.176,
+     "as_of": "2026-10-31"
+    },
+    "m5.12xlarge": {
+     "usd": 2.304,
+     "as_of": "2026-10-31"
+    },
+    "c7g.16xlarge": {
+     "usd": 2.32,
+     "as_of": "2026-10-31"
+    },
+    "g6e.2xlarge": {
+     "usd": 2.2421,
+     "as_of": "2026-10-31"
+    },
+    "m7i.12xlarge": {
+     "usd": 2.4192,
+     "as_of": "2026-10-31"
+    },
+    "c8g.16xlarge": {
+     "usd": 2.5523,
+     "as_of": "2026-10-31"
+    },
+    "g5.8xlarge": {
+     "usd": 2.448,
+     "as_of": "2026-10-31"
+    },
+    "g7.2xlarge": {
+     "usd": 2.52,
+     "as_of": "2026-10-31"
+    },
+    "m5d.12xlarge": {
+     "usd": 2.712,
+     "as_of": "2026-10-31"
+    },
+    "c6i.16xlarge": {
+     "usd": 2.72,
+     "as_of": "2026-10-31"
+    },
+    "r5.12xlarge": {
+     "usd": 3.024,
+     "as_of": "2026-10-31"
+    },
+    "c5.18xlarge": {
+     "usd": 3.06,
+     "as_of": "2026-10-31"
+    },
+    "g6e.4xlarge": {
+     "usd": 3.0042,
+     "as_of": "2026-10-31"
+    },
+    "g7.4xlarge": {
+     "usd": 3.0421,
+     "as_of": "2026-10-31"
+    },
+    "r7i.12xlarge": {
+     "usd": 3.1752,
+     "as_of": "2026-10-31"
+    },
+    "m4.16xlarge": {
+     "usd": 3.2,
+     "as_of": "2026-10-31"
+    },
+    "m7i.16xlarge": {
+     "usd": 3.2256,
+     "as_of": "2026-10-31"
+    },
+    "c5d.18xlarge": {
+     "usd": 3.456,
+     "as_of": "2026-10-31"
+    },
+    "r5d.12xlarge": {
+     "usd": 3.456,
+     "as_of": "2026-10-31"
+    },
+    "g7e.2xlarge": {
+     "usd": 3.3631,
+     "as_of": "2026-10-31"
+    },
+    "g6.16xlarge": {
+     "usd": 3.3968,
+     "as_of": "2026-10-31"
+    },
+    "r8g.8xlarge": {
+     "usd": 1.8851,
+     "as_of": "2026-10-31"
+    },
+    "c8g.24xlarge": {
+     "usd": 3.8285,
+     "as_of": "2026-10-31"
+    },
+    "g4dn.12xlarge": {
+     "usd": 3.912,
+     "as_of": "2026-10-31"
+    },
+    "c6i.24xlarge": {
+     "usd": 4.08,
+     "as_of": "2026-10-31"
+    },
+    "g7e.4xlarge": {
+     "usd": 3.9982,
+     "as_of": "2026-10-31"
+    },
+    "r7i.16xlarge": {
+     "usd": 4.2336,
+     "as_of": "2026-10-31"
+    },
+    "g7.8xlarge": {
+     "usd": 4.0862,
+     "as_of": "2026-10-31"
+    },
+    "g5.16xlarge": {
+     "usd": 4.096,
+     "as_of": "2026-10-31"
+    },
+    "g4dn.16xlarge": {
+     "usd": 4.352,
+     "as_of": "2026-10-31"
+    },
+    "m5.24xlarge": {
+     "usd": 4.608,
+     "as_of": "2026-10-31"
+    },
+    "g6e.8xlarge": {
+     "usd": 4.5286,
+     "as_of": "2026-10-31"
+    },
+    "g6.12xlarge": {
+     "usd": 4.6016,
+     "as_of": "2026-10-31"
+    },
+    "m7i.24xlarge": {
+     "usd": 4.8384,
+     "as_of": "2026-10-31"
+    },
+    "m5d.24xlarge": {
+     "usd": 5.424,
+     "as_of": "2026-10-31"
+    },
+    "c6i.32xlarge": {
+     "usd": 5.44,
+     "as_of": "2026-10-31"
+    },
+    "g7e.8xlarge": {
+     "usd": 5.2682,
+     "as_of": "2026-10-31"
+    },
+    "r8g.12xlarge": {
+     "usd": 2.8277,
+     "as_of": "2026-10-31"
+    },
+    "g5.12xlarge": {
+     "usd": 5.672,
+     "as_of": "2026-10-31"
+    },
+    "r5.24xlarge": {
+     "usd": 6.048,
+     "as_of": "2026-10-31"
+    },
+    "r7i.24xlarge": {
+     "usd": 6.3504,
+     "as_of": "2026-10-31"
+    },
+    "p5.4xlarge": {
+     "usd": 6.88,
+     "as_of": "2026-10-31"
+    },
+    "r5d.24xlarge": {
+     "usd": 6.912,
+     "as_of": "2026-10-31"
+    },
+    "g6.24xlarge": {
+     "usd": 6.6752,
+     "as_of": "2026-10-31"
+    },
+    "g7.12xlarge": {
+     "usd": 7.1283,
+     "as_of": "2026-10-31"
+    },
+    "r8g.16xlarge": {
+     "usd": 3.7702,
+     "as_of": "2026-10-31"
+    },
+    "c8g.48xlarge": {
+     "usd": 7.657,
+     "as_of": "2026-10-31"
+    },
+    "g6e.16xlarge": {
+     "usd": 7.5772,
+     "as_of": "2026-10-31"
+    },
+    "g5.24xlarge": {
+     "usd": 8.144,
+     "as_of": "2026-10-31"
+    },
+    "g7e.12xlarge": {
+     "usd": 8.2861,
+     "as_of": "2026-10-31"
+    },
+    "m7i.48xlarge": {
+     "usd": 9.6768,
+     "as_of": "2026-10-31"
+    },
+    "g6e.12xlarge": {
+     "usd": 10.4926,
+     "as_of": "2026-10-31"
+    },
+    "r8g.24xlarge": {
+     "usd": 5.6554,
+     "as_of": "2026-10-31"
+    },
+    "r7i.48xlarge": {
+     "usd": 12.7008,
+     "as_of": "2026-10-31"
+    },
+    "g6.48xlarge": {
+     "usd": 13.3504,
+     "as_of": "2026-10-31"
+    },
+    "g7.24xlarge": {
+     "usd": 14.2566,
+     "as_of": "2026-10-31"
+    },
+    "g6e.24xlarge": {
+     "usd": 15.0656,
+     "as_of": "2026-10-31"
+    },
+    "g5.48xlarge": {
+     "usd": 16.288,
+     "as_of": "2026-10-31"
+    },
+    "g7e.24xlarge": {
+     "usd": 16.5722,
+     "as_of": "2026-10-31"
+    },
+    "p4d.24xlarge": {
+     "usd": 21.9576,
+     "as_of": "2026-10-31"
+    },
+    "r8g.48xlarge": {
+     "usd": 11.3107,
+     "as_of": "2026-10-31"
+    },
+    "p4de.24xlarge": {
+     "usd": 27.4471,
+     "as_of": "2026-10-31"
+    },
+    "g7.48xlarge": {
+     "usd": 28.5133,
+     "as_of": "2026-10-31"
+    },
+    "g6e.48xlarge": {
+     "usd": 30.1312,
+     "as_of": "2026-10-31"
+    },
+    "g7e.48xlarge": {
+     "usd": 33.1443,
+     "as_of": "2026-10-31"
+    },
+    "p5.48xlarge": {
+     "usd": 55.04,
+     "as_of": "2026-10-31"
+    },
+    "p5en.48xlarge": {
+     "usd": 63.296,
+     "as_of": "2026-10-31"
+    },
+    "p6-b300.48xlarge": {
+     "usd": 142.416,
+     "as_of": "2026-10-31"
+    }
+   }
+  }
+ },
+ "training": [
+  {
+   "type": "ml.t3.large",
+   "arch": "amd64",
+   "vcpu": 2,
+   "cores": 1,
+   "memory_gib": 8,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-B95AAE44",
+   "spot_quota_code": "L-4C7F99A0"
+  },
+  {
+   "type": "ml.c7i.large",
+   "arch": "amd64",
+   "vcpu": 2,
+   "cores": 1,
+   "memory_gib": 4,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-3FD3F6D0",
+   "spot_quota_code": "L-6C44F58D"
+  },
+  {
+   "type": "ml.m7i-flex.large",
+   "arch": "amd64",
+   "vcpu": 2,
+   "cores": 1,
+   "memory_gib": 8,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-AF2D2EF0",
+   "spot_quota_code": "L-660332DA"
+  },
+  {
+   "type": "ml.m5.large",
+   "arch": "amd64",
+   "vcpu": 2,
+   "cores": 1,
+   "memory_gib": 8,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-611FA074",
+   "spot_quota_code": "L-29688C85"
+  },
+  {
+   "type": "ml.m6i.large",
+   "arch": "amd64",
+   "vcpu": 2,
+   "cores": 1,
+   "memory_gib": 8,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-514B50A3",
+   "spot_quota_code": "L-7E503C5F"
+  },
+  {
+   "type": "ml.m8i-flex.large",
+   "arch": "amd64",
+   "vcpu": 2,
+   "cores": 1,
+   "memory_gib": 8,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-B6CCB600",
+   "spot_quota_code": "L-5952A009"
+  },
+  {
+   "type": "ml.m7i.large",
+   "arch": "amd64",
+   "vcpu": 2,
+   "cores": 1,
+   "memory_gib": 8,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-C5747110",
+   "spot_quota_code": "L-CDFDF9FD"
+  },
+  {
+   "type": "ml.m8i.large",
+   "arch": "amd64",
+   "vcpu": 2,
+   "cores": 1,
+   "memory_gib": 8,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-819FD5DE",
+   "spot_quota_code": "L-1ED900F7"
+  },
+  {
+   "type": "ml.r5.large",
+   "arch": "amd64",
+   "vcpu": 2,
+   "cores": 1,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-A810B462",
+   "spot_quota_code": "L-7AB35940"
+  },
+  {
+   "type": "ml.r6i.large",
+   "arch": "amd64",
+   "vcpu": 2,
+   "cores": 1,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-6394029D",
+   "spot_quota_code": "L-C65F49F2"
+  },
+  {
+   "type": "ml.r8i-flex.large",
+   "arch": "amd64",
+   "vcpu": 2,
+   "cores": 1,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-EE4A2013",
+   "spot_quota_code": "L-351B8709"
+  },
+  {
+   "type": "ml.r7i.large",
+   "arch": "amd64",
+   "vcpu": 2,
+   "cores": 1,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-732722E0",
+   "spot_quota_code": "L-E4156D7D"
+  },
+  {
+   "type": "ml.r8i.large",
+   "arch": "amd64",
+   "vcpu": 2,
+   "cores": 1,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-93CA7384",
+   "spot_quota_code": "L-ED17B2A1"
+  },
+  {
+   "type": "ml.r5d.large",
+   "arch": "amd64",
+   "vcpu": 2,
+   "cores": 1,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-F41659C8",
+   "spot_quota_code": "L-744ED636"
+  },
+  {
+   "type": "ml.t3.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-823DAB46",
+   "spot_quota_code": "L-8CD1FE93"
+  },
+  {
+   "type": "ml.c7i-flex.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 8,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-C41D2F34",
+   "spot_quota_code": "L-35E3D13A"
+  },
+  {
+   "type": "ml.c5.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 8,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-E2BB44FE",
+   "spot_quota_code": "L-6FA0D387"
+  },
+  {
+   "type": "ml.c6i.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 8,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-D526E050",
+   "spot_quota_code": "L-6074B0D4"
+  },
+  {
+   "type": "ml.c8i-flex.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 8,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-5D78CA2D",
+   "spot_quota_code": "L-30094123"
+  },
+  {
+   "type": "ml.c7i.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 8,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-194981EA",
+   "spot_quota_code": "L-9723DD27"
+  },
+  {
+   "type": "ml.c8i.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 8,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-AB6AF669",
+   "spot_quota_code": "L-C3D4DF76"
+  },
+  {
+   "type": "ml.m7i-flex.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-0A37CD36",
+   "spot_quota_code": "L-C0932422"
+  },
+  {
+   "type": "ml.m5.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-CCE2AFA6",
+   "spot_quota_code": "L-4CEE6BA6"
+  },
+  {
+   "type": "ml.m6i.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-3A218EBD",
+   "spot_quota_code": "L-3597CD5B"
+  },
+  {
+   "type": "ml.c4.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 7.5,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-85D4BAF3",
+   "spot_quota_code": "L-9BA5373F"
+  },
+  {
+   "type": "ml.m4.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-A373146E",
+   "spot_quota_code": "L-2ECAA15F"
+  },
+  {
+   "type": "ml.m8i-flex.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-046836B9",
+   "spot_quota_code": "L-F073E97F"
+  },
+  {
+   "type": "ml.m7i.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-E84ADEB3",
+   "spot_quota_code": "L-0C545830"
+  },
+  {
+   "type": "ml.m8i.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-F5A3DB41",
+   "spot_quota_code": "L-32711015"
+  },
+  {
+   "type": "ml.c5n.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 10.5,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-04CD765C",
+   "spot_quota_code": "L-DD508305"
+  },
+  {
+   "type": "ml.r5.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-E854D418",
+   "spot_quota_code": "L-C57B8181"
+  },
+  {
+   "type": "ml.r6i.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-2CBF0EDE",
+   "spot_quota_code": "L-2D1DF2F9"
+  },
+  {
+   "type": "ml.r8i-flex.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-18E586D6",
+   "spot_quota_code": "L-6EB47485"
+  },
+  {
+   "type": "ml.r7i.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-B6A6325E",
+   "spot_quota_code": "L-F7D04A63"
+  },
+  {
+   "type": "ml.r8i.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-3672157C",
+   "spot_quota_code": "L-E64AC50E"
+  },
+  {
+   "type": "ml.r5d.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-FA13E20B",
+   "spot_quota_code": "L-0544E72F"
+  },
+  {
+   "type": "ml.t3.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-57AC4E19",
+   "spot_quota_code": "L-39AB5000"
+  },
+  {
+   "type": "ml.c7i-flex.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-EB0D19CE",
+   "spot_quota_code": "L-310E9FC8"
+  },
+  {
+   "type": "ml.c5.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-49679826",
+   "spot_quota_code": "L-4581C083"
+  },
+  {
+   "type": "ml.c6i.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-536D2DD2",
+   "spot_quota_code": "L-8BB74069"
+  },
+  {
+   "type": "ml.c8i-flex.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-AEC7560A",
+   "spot_quota_code": "L-F42F6842"
+  },
+  {
+   "type": "ml.c7i.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-83A50567",
+   "spot_quota_code": "L-320DF9E1"
+  },
+  {
+   "type": "ml.c8i.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-87B4DF3C",
+   "spot_quota_code": "L-E8BFC0D5"
+  },
+  {
+   "type": "ml.m7i-flex.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-CFB5DBA6",
+   "spot_quota_code": "L-D630F51C"
+  },
+  {
+   "type": "ml.m5.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-AD0A282D",
+   "spot_quota_code": "L-4A823FAB"
+  },
+  {
+   "type": "ml.m6i.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-AE3447AD",
+   "spot_quota_code": "L-39DC8B41"
+  },
+  {
+   "type": "ml.c4.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 15,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-C5B4EE09",
+   "spot_quota_code": "L-978CD7EC"
+  },
+  {
+   "type": "ml.m4.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-D589112D",
+   "spot_quota_code": "L-FE159C34"
+  },
+  {
+   "type": "ml.m8i-flex.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-C92FFAA6",
+   "spot_quota_code": "L-15E27A21"
+  },
+  {
+   "type": "ml.m7i.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-940A662A",
+   "spot_quota_code": "L-0AC766BA"
+  },
+  {
+   "type": "ml.m8i.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-FBAF9897",
+   "spot_quota_code": "L-C376D770"
+  },
+  {
+   "type": "ml.c5n.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 21,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-D04B88E2",
+   "spot_quota_code": "L-C1E6B202"
+  },
+  {
+   "type": "ml.r6i.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-5BB0DC68",
+   "spot_quota_code": "L-04EF76A3"
+  },
+  {
+   "type": "ml.r5.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-D4EE434E",
+   "spot_quota_code": "L-558B6165"
+  },
+  {
+   "type": "ml.r8i-flex.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-CC8A31D8",
+   "spot_quota_code": "L-35ABC8BB"
+  },
+  {
+   "type": "ml.r7i.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-06AB0AAC",
+   "spot_quota_code": "L-25EC3C78"
+  },
+  {
+   "type": "ml.r8i.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-8DCEB521",
+   "spot_quota_code": "L-BFC791D3"
+  },
+  {
+   "type": "ml.r5d.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-22E1BC00",
+   "spot_quota_code": "L-3870264F"
+  },
+  {
+   "type": "ml.g4dn.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 16,
+   "gpu": {
+    "count": 1,
+    "model": "T4",
+    "memory_gb": 17.179869184,
+    "bandwidth_gbs": 320,
+    "compute_capability": "7.5"
+   },
+   "efa": 0,
+   "quota_code": "L-3F53BF0F",
+   "spot_quota_code": "L-944F78BB"
+  },
+  {
+   "type": "ml.c7i-flex.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-8424F042",
+   "spot_quota_code": "L-06438B0D"
+  },
+  {
+   "type": "ml.c5.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-E7898792",
+   "spot_quota_code": "L-36C5FA8E"
+  },
+  {
+   "type": "ml.c6i.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-4A20E33E",
+   "spot_quota_code": "L-017831D5"
+  },
+  {
+   "type": "ml.c8i-flex.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-8D386551",
+   "spot_quota_code": "L-DFEAA340"
+  },
+  {
+   "type": "ml.c7i.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-1EC4D7FD",
+   "spot_quota_code": "L-608EFB1F"
+  },
+  {
+   "type": "ml.c8i.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-3838EF5A",
+   "spot_quota_code": "L-4F34820D"
+  },
+  {
+   "type": "ml.m7i-flex.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-4E487FFF",
+   "spot_quota_code": "L-514B723C"
+  },
+  {
+   "type": "ml.m5.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-AFB011B4",
+   "spot_quota_code": "L-2A6ACFF7"
+  },
+  {
+   "type": "ml.m6i.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-AE93C70E",
+   "spot_quota_code": "L-59C3957D"
+  },
+  {
+   "type": "ml.g4dn.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 32,
+   "gpu": {
+    "count": 1,
+    "model": "T4",
+    "memory_gb": 17.179869184,
+    "bandwidth_gbs": 320,
+    "compute_capability": "7.5"
+   },
+   "efa": 0,
+   "quota_code": "L-C2495BC4",
+   "spot_quota_code": "L-0496610F"
+  },
+  {
+   "type": "ml.c4.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 30,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-505634D0",
+   "spot_quota_code": "L-C087612A"
+  },
+  {
+   "type": "ml.m4.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-E60A61DF",
+   "spot_quota_code": "L-D7D166A0"
+  },
+  {
+   "type": "ml.m8i-flex.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-446A17A2",
+   "spot_quota_code": "L-0C59E8F4"
+  },
+  {
+   "type": "ml.m7i.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-06106111",
+   "spot_quota_code": "L-85573624"
+  },
+  {
+   "type": "ml.m8i.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-C54D91F0",
+   "spot_quota_code": "L-D0CF48EC"
+  },
+  {
+   "type": "ml.c5n.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 42,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-E215EF33",
+   "spot_quota_code": "L-37059D02"
+  },
+  {
+   "type": "ml.g6.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 16,
+   "gpu": {
+    "count": 1,
+    "model": "L4",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 300,
+    "compute_capability": "8.9"
+   },
+   "efa": 0,
+   "quota_code": "L-56AE9D73",
+   "spot_quota_code": "L-A886A53A"
+  },
+  {
+   "type": "ml.r6i.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-C6475AE6",
+   "spot_quota_code": "L-D9DCC153"
+  },
+  {
+   "type": "ml.r5.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-B7AE5453",
+   "spot_quota_code": "L-299FAE98"
+  },
+  {
+   "type": "ml.g6.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 32,
+   "gpu": {
+    "count": 1,
+    "model": "L4",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 300,
+    "compute_capability": "8.9"
+   },
+   "efa": 0,
+   "quota_code": "L-A1025C0C",
+   "spot_quota_code": "L-BC684567"
+  },
+  {
+   "type": "ml.r8i-flex.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-C7E07AA3",
+   "spot_quota_code": "L-0C0E7A62"
+  },
+  {
+   "type": "ml.r7i.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-0665041B",
+   "spot_quota_code": "L-326E6232"
+  },
+  {
+   "type": "ml.r8i.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-ADA32A50",
+   "spot_quota_code": "L-CC005C69"
+  },
+  {
+   "type": "ml.r5d.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-57D137CF",
+   "spot_quota_code": "L-7C5EE730"
+  },
+  {
+   "type": "ml.g5.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 16,
+   "gpu": {
+    "count": 1,
+    "model": "A10G",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 600,
+    "compute_capability": "8.6"
+   },
+   "efa": 0,
+   "quota_code": "L-B6D80D9C",
+   "spot_quota_code": "L-DE07CBDF"
+  },
+  {
+   "type": "ml.g4dn.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 64,
+   "gpu": {
+    "count": 1,
+    "model": "T4",
+    "memory_gb": 17.179869184,
+    "bandwidth_gbs": 320,
+    "compute_capability": "7.5"
+   },
+   "efa": 0,
+   "quota_code": "L-2908B1E9",
+   "spot_quota_code": "L-246C5638"
+  },
+  {
+   "type": "ml.g5.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 32,
+   "gpu": {
+    "count": 1,
+    "model": "A10G",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 600,
+    "compute_capability": "8.6"
+   },
+   "efa": 0,
+   "quota_code": "L-2D6DEB3C",
+   "spot_quota_code": "L-CAEE7DB7"
+  },
+  {
+   "type": "ml.c7i-flex.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-6D8344B7",
+   "spot_quota_code": "L-8F196256"
+  },
+  {
+   "type": "ml.c6i.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-845DE61C",
+   "spot_quota_code": "L-6DA79B36"
+  },
+  {
+   "type": "ml.g6.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 64,
+   "gpu": {
+    "count": 1,
+    "model": "L4",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 300,
+    "compute_capability": "8.9"
+   },
+   "efa": 0,
+   "quota_code": "L-07B51BA0",
+   "spot_quota_code": "L-03304C28"
+  },
+  {
+   "type": "ml.c8i-flex.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-0439C368",
+   "spot_quota_code": "L-95D01B50"
+  },
+  {
+   "type": "ml.c7i.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-73081A3A",
+   "spot_quota_code": "L-9849A15E"
+  },
+  {
+   "type": "ml.c8i.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-3402FFF8",
+   "spot_quota_code": "L-FB07A512"
+  },
+  {
+   "type": "ml.c5.9xlarge",
+   "arch": "amd64",
+   "vcpu": 36,
+   "cores": 18,
+   "memory_gib": 72,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-2BE095E2",
+   "spot_quota_code": "L-A2512F8F"
+  },
+  {
+   "type": "ml.m7i-flex.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-498DD93A",
+   "spot_quota_code": "L-BB48CD38"
+  },
+  {
+   "type": "ml.m6i.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-964887D9",
+   "spot_quota_code": "L-7B628106"
+  },
+  {
+   "type": "ml.c4.8xlarge",
+   "arch": "amd64",
+   "vcpu": 36,
+   "cores": 18,
+   "memory_gib": 60,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-6BE85179",
+   "spot_quota_code": "L-C5B2C408"
+  },
+  {
+   "type": "ml.m8i-flex.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-E68656B8",
+   "spot_quota_code": "L-DBEC91B5"
+  },
+  {
+   "type": "ml.m7i.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-80324B66",
+   "spot_quota_code": "L-34866D05"
+  },
+  {
+   "type": "ml.g5.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 64,
+   "gpu": {
+    "count": 1,
+    "model": "A10G",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 600,
+    "compute_capability": "8.6"
+   },
+   "efa": 0,
+   "quota_code": "L-FE869B40",
+   "spot_quota_code": "L-DB4D51CF"
+  },
+  {
+   "type": "ml.m8i.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-EB0702E0",
+   "spot_quota_code": "L-880D1D30"
+  },
+  {
+   "type": "ml.c5n.9xlarge",
+   "arch": "amd64",
+   "vcpu": 36,
+   "cores": 18,
+   "memory_gib": 96,
+   "gpu": null,
+   "efa": 1,
+   "quota_code": "L-D0327E29",
+   "spot_quota_code": "L-D144443B"
+  },
+  {
+   "type": "ml.m4.10xlarge",
+   "arch": "amd64",
+   "vcpu": 40,
+   "cores": 20,
+   "memory_gib": 160,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-D35E48B2",
+   "spot_quota_code": "L-C17B05C4"
+  },
+  {
+   "type": "ml.r5.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 256,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-901586D2",
+   "spot_quota_code": "L-F1ABFE8A"
+  },
+  {
+   "type": "ml.r6i.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 256,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-E2C06CE2",
+   "spot_quota_code": "L-740B1EB1"
+  },
+  {
+   "type": "ml.c7i-flex.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 96,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-B615DA47",
+   "spot_quota_code": "L-A2987032"
+  },
+  {
+   "type": "ml.c6i.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 96,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-81AF96F3",
+   "spot_quota_code": "L-DD42D93D"
+  },
+  {
+   "type": "ml.g6.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 128,
+   "gpu": {
+    "count": 1,
+    "model": "L4",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 300,
+    "compute_capability": "8.9"
+   },
+   "efa": 1,
+   "quota_code": "L-FB830EC3",
+   "spot_quota_code": "L-CDC3B509"
+  },
+  {
+   "type": "ml.r8i-flex.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 256,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-AFA9FE18",
+   "spot_quota_code": "L-83B9E934"
+  },
+  {
+   "type": "ml.r7i.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 256,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-FFABC174",
+   "spot_quota_code": "L-0B434972"
+  },
+  {
+   "type": "ml.c8i-flex.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 96,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-AFE9C4DD",
+   "spot_quota_code": "L-3D46E1E0"
+  },
+  {
+   "type": "ml.c7i.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 96,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-B6A274A9",
+   "spot_quota_code": "L-B83BF0BE"
+  },
+  {
+   "type": "ml.g6e.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 32,
+   "gpu": {
+    "count": 1,
+    "model": "L40S",
+    "memory_gb": 47.999614976,
+    "bandwidth_gbs": 864,
+    "compute_capability": "8.9"
+   },
+   "efa": 0,
+   "quota_code": "L-1E3225F6",
+   "spot_quota_code": "L-1DE24427"
+  },
+  {
+   "type": "ml.r8i.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 256,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-CBC0DA93",
+   "spot_quota_code": "L-F5943914"
+  },
+  {
+   "type": "ml.c8i.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 96,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-138411EA",
+   "spot_quota_code": "L-CE651AF3"
+  },
+  {
+   "type": "ml.g4dn.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 128,
+   "gpu": {
+    "count": 1,
+    "model": "T4",
+    "memory_gb": 17.179869184,
+    "bandwidth_gbs": 320,
+    "compute_capability": "7.5"
+   },
+   "efa": 1,
+   "quota_code": "L-3118B7E1",
+   "spot_quota_code": "L-15F329FB"
+  },
+  {
+   "type": "ml.m7i-flex.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 192,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-C987E47F",
+   "spot_quota_code": "L-81F1B7AE"
+  },
+  {
+   "type": "ml.r5d.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 256,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-BD05AE89",
+   "spot_quota_code": "L-86845C1F"
+  },
+  {
+   "type": "ml.m5.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 192,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-6F6C8949",
+   "spot_quota_code": "L-29B03627"
+  },
+  {
+   "type": "ml.m6i.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 192,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-8716E6AE",
+   "spot_quota_code": "L-EF089D40"
+  },
+  {
+   "type": "ml.g6e.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 64,
+   "gpu": {
+    "count": 1,
+    "model": "L40S",
+    "memory_gb": 47.999614976,
+    "bandwidth_gbs": 864,
+    "compute_capability": "8.9"
+   },
+   "efa": 0,
+   "quota_code": "L-D1AFBF6F",
+   "spot_quota_code": "L-29512C0F"
+  },
+  {
+   "type": "ml.m8i-flex.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 192,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-78071778",
+   "spot_quota_code": "L-FF169B98"
+  },
+  {
+   "type": "ml.m7i.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 192,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-203824E2",
+   "spot_quota_code": "L-402598A2"
+  },
+  {
+   "type": "ml.m8i.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 192,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-EA4EF175",
+   "spot_quota_code": "L-3D416567"
+  },
+  {
+   "type": "ml.g5.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 128,
+   "gpu": {
+    "count": 1,
+    "model": "A10G",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 600,
+    "compute_capability": "8.6"
+   },
+   "efa": 1,
+   "quota_code": "L-43F5FC95",
+   "spot_quota_code": "L-DD18D5D6"
+  },
+  {
+   "type": "ml.g7.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 8,
+   "memory_gib": 32,
+   "gpu": {
+    "count": 1,
+    "model": "RTX PRO 4500",
+    "memory_gb": 34.359738368,
+    "bandwidth_gbs": 800,
+    "compute_capability": "12.0"
+   },
+   "efa": 0,
+   "quota_code": "L-AA009456",
+   "spot_quota_code": "L-2CABAAC7"
+  },
+  {
+   "type": "ml.c7i-flex.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-C672D01A",
+   "spot_quota_code": "L-3D78EEB8"
+  },
+  {
+   "type": "ml.c6i.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-090C5671",
+   "spot_quota_code": "L-0C0D9F82"
+  },
+  {
+   "type": "ml.c8i-flex.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-5D884672",
+   "spot_quota_code": "L-5884171D"
+  },
+  {
+   "type": "ml.c7i.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-4EE1482A",
+   "spot_quota_code": "L-80BD5FD2"
+  },
+  {
+   "type": "ml.c8i.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-15F3426F",
+   "spot_quota_code": "L-EF63AD79"
+  },
+  {
+   "type": "ml.r6i.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 384,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-3C6ABE1D",
+   "spot_quota_code": "L-66EEC93C"
+  },
+  {
+   "type": "ml.r5.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 384,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-B307949A",
+   "spot_quota_code": "L-300538CF"
+  },
+  {
+   "type": "ml.c5.18xlarge",
+   "arch": "amd64",
+   "vcpu": 72,
+   "cores": 36,
+   "memory_gib": 144,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-81482A8C",
+   "spot_quota_code": "L-239B242B"
+  },
+  {
+   "type": "ml.m7i-flex.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 256,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-8E9C8FDD",
+   "spot_quota_code": "L-1CEA1A39"
+  },
+  {
+   "type": "ml.m6i.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 256,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-7412F8CF",
+   "spot_quota_code": "L-614CBE09"
+  },
+  {
+   "type": "ml.g6e.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 128,
+   "gpu": {
+    "count": 1,
+    "model": "L40S",
+    "memory_gb": 47.999614976,
+    "bandwidth_gbs": 864,
+    "compute_capability": "8.9"
+   },
+   "efa": 0,
+   "quota_code": "L-945D83D8",
+   "spot_quota_code": "L-5E2EB366"
+  },
+  {
+   "type": "ml.r8i-flex.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 384,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-A9FC6DCE",
+   "spot_quota_code": "L-E6F368D4"
+  },
+  {
+   "type": "ml.g7.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 16,
+   "memory_gib": 64,
+   "gpu": {
+    "count": 1,
+    "model": "RTX PRO 4500",
+    "memory_gb": 34.359738368,
+    "bandwidth_gbs": 800,
+    "compute_capability": "12.0"
+   },
+   "efa": 0,
+   "quota_code": "L-B2708489",
+   "spot_quota_code": "L-7090EA49"
+  },
+  {
+   "type": "ml.r7i.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 384,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-E31E799C",
+   "spot_quota_code": "L-589D9467"
+  },
+  {
+   "type": "ml.m4.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 256,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-D7CE983F",
+   "spot_quota_code": "L-A50827DD"
+  },
+  {
+   "type": "ml.m8i-flex.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 256,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-DCD507F0",
+   "spot_quota_code": "L-7D04AB42"
+  },
+  {
+   "type": "ml.m7i.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 256,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-23FC2F6E",
+   "spot_quota_code": "L-61116077"
+  },
+  {
+   "type": "ml.r8i.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 384,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-39AD59DE",
+   "spot_quota_code": "L-447AFC67"
+  },
+  {
+   "type": "ml.m8i.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 256,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-83872361",
+   "spot_quota_code": "L-39D2CC9D"
+  },
+  {
+   "type": "ml.r5d.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 384,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-718F98E5",
+   "spot_quota_code": "L-F81A365E"
+  },
+  {
+   "type": "ml.g7e.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 64,
+   "gpu": {
+    "count": 1,
+    "model": "RTX PRO Server 6000",
+    "memory_gb": 103.079215104,
+    "bandwidth_gbs": 1597,
+    "compute_capability": "12.0"
+   },
+   "efa": 0,
+   "quota_code": "L-4BCBE0A9",
+   "spot_quota_code": "L-B2E25E6A"
+  },
+  {
+   "type": "ml.g6.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 256,
+   "gpu": {
+    "count": 1,
+    "model": "L4",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 300,
+    "compute_capability": "8.9"
+   },
+   "efa": 1,
+   "quota_code": "L-C8B8462D",
+   "spot_quota_code": "L-8D196E75"
+  },
+  {
+   "type": "ml.c5n.18xlarge",
+   "arch": "amd64",
+   "vcpu": 72,
+   "cores": 36,
+   "memory_gib": 192,
+   "gpu": null,
+   "efa": 1,
+   "quota_code": "L-A1E21094",
+   "spot_quota_code": "L-266C4F52"
+  },
+  {
+   "type": "ml.r5.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 512,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-45DB9C66",
+   "spot_quota_code": "L-53570353"
+  },
+  {
+   "type": "ml.r6i.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 512,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-240BED68",
+   "spot_quota_code": "L-4A354C53"
+  },
+  {
+   "type": "ml.g4dn.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 192,
+   "gpu": {
+    "count": 4,
+    "model": "T4",
+    "memory_gb": 17.179869184,
+    "bandwidth_gbs": 320,
+    "compute_capability": "7.5"
+   },
+   "efa": 1,
+   "quota_code": "L-7BD2C9FA",
+   "spot_quota_code": "L-199558F0"
+  },
+  {
+   "type": "ml.c6i.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 192,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-DE22CE7F",
+   "spot_quota_code": "L-1B7024B2"
+  },
+  {
+   "type": "ml.g7e.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 128,
+   "gpu": {
+    "count": 1,
+    "model": "RTX PRO Server 6000",
+    "memory_gb": 103.079215104,
+    "bandwidth_gbs": 1597,
+    "compute_capability": "12.0"
+   },
+   "efa": 0,
+   "quota_code": "L-086A0843",
+   "spot_quota_code": "L-C5957AE3"
+  },
+  {
+   "type": "ml.r8i-flex.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 512,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-B1B56F28",
+   "spot_quota_code": "L-84597A27"
+  },
+  {
+   "type": "ml.r7i.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 512,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-3E534129",
+   "spot_quota_code": "L-F62D1B89"
+  },
+  {
+   "type": "ml.g7.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 32,
+   "memory_gib": 128,
+   "gpu": {
+    "count": 1,
+    "model": "RTX PRO 4500",
+    "memory_gb": 34.359738368,
+    "bandwidth_gbs": 800,
+    "compute_capability": "12.0"
+   },
+   "efa": 1,
+   "quota_code": "L-6A1D833C",
+   "spot_quota_code": "L-A075DD71"
+  },
+  {
+   "type": "ml.g5.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 256,
+   "gpu": {
+    "count": 1,
+    "model": "A10G",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 600,
+    "compute_capability": "8.6"
+   },
+   "efa": 1,
+   "quota_code": "L-9FAC65F7",
+   "spot_quota_code": "L-E3DCB664"
+  },
+  {
+   "type": "ml.c7i.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 192,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-4AEBC16B",
+   "spot_quota_code": "L-9FE5CC2D"
+  },
+  {
+   "type": "ml.r8i.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 512,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-D51166BE",
+   "spot_quota_code": "L-DFA2E588"
+  },
+  {
+   "type": "ml.c8i.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 192,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-DAAEE9A4",
+   "spot_quota_code": "L-2A0763AF"
+  },
+  {
+   "type": "ml.g4dn.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 256,
+   "gpu": {
+    "count": 1,
+    "model": "T4",
+    "memory_gb": 17.179869184,
+    "bandwidth_gbs": 320,
+    "compute_capability": "7.5"
+   },
+   "efa": 1,
+   "quota_code": "L-57998C77",
+   "spot_quota_code": "L-AD4C1352"
+  },
+  {
+   "type": "ml.r5d.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 512,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-4CC2593C",
+   "spot_quota_code": "L-70A53B0D"
+  },
+  {
+   "type": "ml.m5.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 384,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-56C564CA",
+   "spot_quota_code": "L-D0EA3DC8"
+  },
+  {
+   "type": "ml.m6i.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 384,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-9778E614",
+   "spot_quota_code": "L-24B0ADC0"
+  },
+  {
+   "type": "ml.g6e.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 256,
+   "gpu": {
+    "count": 1,
+    "model": "L40S",
+    "memory_gb": 47.999614976,
+    "bandwidth_gbs": 864,
+    "compute_capability": "8.9"
+   },
+   "efa": 1,
+   "quota_code": "L-812CA1D8",
+   "spot_quota_code": "L-2E243138"
+  },
+  {
+   "type": "ml.g6.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 192,
+   "gpu": {
+    "count": 4,
+    "model": "L4",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 300,
+    "compute_capability": "8.9"
+   },
+   "efa": 1,
+   "quota_code": "L-50B5B169",
+   "spot_quota_code": "L-2C06E55A"
+  },
+  {
+   "type": "ml.m7i.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 384,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-835D2208",
+   "spot_quota_code": "L-FC6B95EF"
+  },
+  {
+   "type": "ml.m8i.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 384,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-7E9F3C5B",
+   "spot_quota_code": "L-FD5D56FC"
+  },
+  {
+   "type": "ml.c6i.32xlarge",
+   "arch": "amd64",
+   "vcpu": 128,
+   "cores": 64,
+   "memory_gib": 256,
+   "gpu": null,
+   "efa": 1,
+   "quota_code": "L-D8FA228C",
+   "spot_quota_code": "L-B9D177E1"
+  },
+  {
+   "type": "ml.g7e.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 256,
+   "gpu": {
+    "count": 1,
+    "model": "RTX PRO Server 6000",
+    "memory_gb": 103.079215104,
+    "bandwidth_gbs": 1597,
+    "compute_capability": "12.0"
+   },
+   "efa": 1,
+   "quota_code": "L-64ACD16E",
+   "spot_quota_code": "L-E555FB1E"
+  },
+  {
+   "type": "ml.g5.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 192,
+   "gpu": {
+    "count": 4,
+    "model": "A10G",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 600,
+    "compute_capability": "8.6"
+   },
+   "efa": 1,
+   "quota_code": "L-C6383286",
+   "spot_quota_code": "L-03E19172"
+  },
+  {
+   "type": "ml.c8i.32xlarge",
+   "arch": "amd64",
+   "vcpu": 128,
+   "cores": 64,
+   "memory_gib": 256,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-CC2F569C",
+   "spot_quota_code": "L-05C4EFD5"
+  },
+  {
+   "type": "ml.r6i.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 768,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-0190812E",
+   "spot_quota_code": "L-19321539"
+  },
+  {
+   "type": "ml.r5.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 768,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-03C8E8AF",
+   "spot_quota_code": "L-4BAB566C"
+  },
+  {
+   "type": "ml.m6i.32xlarge",
+   "arch": "amd64",
+   "vcpu": 128,
+   "cores": 64,
+   "memory_gib": 512,
+   "gpu": null,
+   "efa": 1,
+   "quota_code": "L-6F01766F",
+   "spot_quota_code": "L-843BE5AB"
+  },
+  {
+   "type": "ml.r7i.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 768,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-DE40B39E",
+   "spot_quota_code": "L-8510FD88"
+  },
+  {
+   "type": "ml.r8i.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 768,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-B18ED706",
+   "spot_quota_code": "L-63D6347F"
+  },
+  {
+   "type": "ml.m8i.32xlarge",
+   "arch": "amd64",
+   "vcpu": 128,
+   "cores": 64,
+   "memory_gib": 512,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-57CC4D0B",
+   "spot_quota_code": "L-73CEF87D"
+  },
+  {
+   "type": "ml.r5d.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 768,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-EAA40023",
+   "spot_quota_code": "L-8F6952F2"
+  },
+  {
+   "type": "ml.g6.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 384,
+   "gpu": {
+    "count": 4,
+    "model": "L4",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 300,
+    "compute_capability": "8.9"
+   },
+   "efa": 1,
+   "quota_code": "L-B0E221DE",
+   "spot_quota_code": "L-148FBB89"
+  },
+  {
+   "type": "ml.g7.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 48,
+   "memory_gib": 192,
+   "gpu": {
+    "count": 2,
+    "model": "RTX PRO 4500",
+    "memory_gb": 34.359738368,
+    "bandwidth_gbs": 800,
+    "compute_capability": "12.0"
+   },
+   "efa": 1,
+   "quota_code": "L-040D0B77",
+   "spot_quota_code": "L-2EB460CE"
+  },
+  {
+   "type": "ml.g6e.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 512,
+   "gpu": {
+    "count": 1,
+    "model": "L40S",
+    "memory_gb": 47.999614976,
+    "bandwidth_gbs": 864,
+    "compute_capability": "8.9"
+   },
+   "efa": 1,
+   "quota_code": "L-68515813",
+   "spot_quota_code": "L-5E942007"
+  },
+  {
+   "type": "ml.r6i.32xlarge",
+   "arch": "amd64",
+   "vcpu": 128,
+   "cores": 64,
+   "memory_gib": 1024,
+   "gpu": null,
+   "efa": 1,
+   "quota_code": "L-ED353621",
+   "spot_quota_code": "L-C2F29972"
+  },
+  {
+   "type": "ml.g5.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 384,
+   "gpu": {
+    "count": 4,
+    "model": "A10G",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 600,
+    "compute_capability": "8.6"
+   },
+   "efa": 1,
+   "quota_code": "L-ED7BD217",
+   "spot_quota_code": "L-8345B953"
+  },
+  {
+   "type": "ml.c7i.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 384,
+   "gpu": null,
+   "efa": 1,
+   "quota_code": "L-01589929",
+   "spot_quota_code": "L-76243C5D"
+  },
+  {
+   "type": "ml.g7e.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 512,
+   "gpu": {
+    "count": 2,
+    "model": "RTX PRO Server 6000",
+    "memory_gb": 103.079215104,
+    "bandwidth_gbs": 1597,
+    "compute_capability": "12.0"
+   },
+   "efa": 1,
+   "quota_code": "L-99850E94",
+   "spot_quota_code": "L-13147793"
+  },
+  {
+   "type": "ml.r8i.32xlarge",
+   "arch": "amd64",
+   "vcpu": 128,
+   "cores": 64,
+   "memory_gib": 1024,
+   "gpu": null,
+   "efa": 0,
+   "quota_code": "L-F0C0F812",
+   "spot_quota_code": "L-7E15CC53"
+  },
+  {
+   "type": "ml.c8i.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 384,
+   "gpu": null,
+   "efa": 1,
+   "quota_code": "L-AA934E56",
+   "spot_quota_code": "L-1EDB26C2"
+  },
+  {
+   "type": "ml.m7i.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 768,
+   "gpu": null,
+   "efa": 1,
+   "quota_code": "L-CB4B91F3",
+   "spot_quota_code": "L-89F2FD35"
+  },
+  {
+   "type": "ml.m8i.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 768,
+   "gpu": null,
+   "efa": 1,
+   "quota_code": "L-65DEC561",
+   "spot_quota_code": "L-0F2A8C63"
+  },
+  {
+   "type": "ml.g6e.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 384,
+   "gpu": {
+    "count": 4,
+    "model": "L40S",
+    "memory_gb": 47.999614976,
+    "bandwidth_gbs": 864,
+    "compute_capability": "8.9"
+   },
+   "efa": 1,
+   "quota_code": "L-F70A2467",
+   "spot_quota_code": "L-C1031CE4"
+  },
+  {
+   "type": "ml.r7i.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 1536,
+   "gpu": null,
+   "efa": 1,
+   "quota_code": "L-F5012757",
+   "spot_quota_code": "L-260E95A6"
+  },
+  {
+   "type": "ml.r8i.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 1536,
+   "gpu": null,
+   "efa": 1,
+   "quota_code": "L-CCCB6E3C",
+   "spot_quota_code": "L-25CD398E"
+  },
+  {
+   "type": "ml.g6.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 768,
+   "gpu": {
+    "count": 8,
+    "model": "L4",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 300,
+    "compute_capability": "8.9"
+   },
+   "efa": 1,
+   "quota_code": "L-8CCF67BD",
+   "spot_quota_code": "L-9C33052B"
+  },
+  {
+   "type": "ml.g7.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 96,
+   "memory_gib": 384,
+   "gpu": {
+    "count": 4,
+    "model": "RTX PRO 4500",
+    "memory_gb": 34.359738368,
+    "bandwidth_gbs": 800,
+    "compute_capability": "12.0"
+   },
+   "efa": 1,
+   "quota_code": "L-6B466E90",
+   "spot_quota_code": "L-8D494B44"
+  },
+  {
+   "type": "ml.g6e.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 768,
+   "gpu": {
+    "count": 4,
+    "model": "L40S",
+    "memory_gb": 47.999614976,
+    "bandwidth_gbs": 864,
+    "compute_capability": "8.9"
+   },
+   "efa": 2,
+   "quota_code": "L-3AE4911A",
+   "spot_quota_code": "L-CE130130"
+  },
+  {
+   "type": "ml.g5.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 768,
+   "gpu": {
+    "count": 8,
+    "model": "A10G",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 600,
+    "compute_capability": "8.6"
+   },
+   "efa": 1,
+   "quota_code": "L-6BC98A55",
+   "spot_quota_code": "L-C87FF004"
+  },
+  {
+   "type": "ml.g7e.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 1024,
+   "gpu": {
+    "count": 4,
+    "model": "RTX PRO Server 6000",
+    "memory_gb": 103.079215104,
+    "bandwidth_gbs": 1597,
+    "compute_capability": "12.0"
+   },
+   "efa": 2,
+   "quota_code": "L-E2612040",
+   "spot_quota_code": "L-35697161"
+  },
+  {
+   "type": "ml.c8i.96xlarge",
+   "arch": "amd64",
+   "vcpu": 384,
+   "cores": 192,
+   "memory_gib": 768,
+   "gpu": null,
+   "efa": 1,
+   "quota_code": "L-E4449A4C",
+   "spot_quota_code": "L-66959465"
+  },
+  {
+   "type": "ml.m8i.96xlarge",
+   "arch": "amd64",
+   "vcpu": 384,
+   "cores": 192,
+   "memory_gib": 1536,
+   "gpu": null,
+   "efa": 1,
+   "quota_code": "L-24CBBB5A",
+   "spot_quota_code": "L-B8C736D2"
+  },
+  {
+   "type": "ml.p4d.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 1152,
+   "gpu": {
+    "count": 8,
+    "model": "A100",
+    "memory_gb": 42.94967296,
+    "bandwidth_gbs": 1555,
+    "compute_capability": "8.0"
+   },
+   "efa": 4,
+   "quota_code": "L-09B4A649",
+   "spot_quota_code": "L-09D56C4F"
+  },
+  {
+   "type": "ml.p4de.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 1152,
+   "gpu": {
+    "count": 8,
+    "model": "A100 80GB",
+    "memory_gb": 85.89934592,
+    "bandwidth_gbs": 2039,
+    "compute_capability": "8.0"
+   },
+   "efa": 4,
+   "quota_code": "L-D948A761",
+   "spot_quota_code": "L-CE8E42E7"
+  },
+  {
+   "type": "ml.r8i.96xlarge",
+   "arch": "amd64",
+   "vcpu": 384,
+   "cores": 192,
+   "memory_gib": 3072,
+   "gpu": null,
+   "efa": 1,
+   "quota_code": "L-145764C5",
+   "spot_quota_code": "L-588D5F24"
+  },
+  {
+   "type": "ml.g7.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 192,
+   "memory_gib": 768,
+   "gpu": {
+    "count": 8,
+    "model": "RTX PRO 4500",
+    "memory_gb": 34.359738368,
+    "bandwidth_gbs": 800,
+    "compute_capability": "12.0"
+   },
+   "efa": 2,
+   "quota_code": "L-C6A59B44",
+   "spot_quota_code": "L-23843F46"
+  },
+  {
+   "type": "ml.g6e.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 1536,
+   "gpu": {
+    "count": 8,
+    "model": "L40S",
+    "memory_gb": 47.999614976,
+    "bandwidth_gbs": 864,
+    "compute_capability": "8.9"
+   },
+   "efa": 4,
+   "quota_code": "L-0DA2E7B0",
+   "spot_quota_code": "L-8497E1A4"
+  },
+  {
+   "type": "ml.g7e.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 2048,
+   "gpu": {
+    "count": 8,
+    "model": "RTX PRO Server 6000",
+    "memory_gb": 103.079215104,
+    "bandwidth_gbs": 1597,
+    "compute_capability": "12.0"
+   },
+   "efa": 4,
+   "quota_code": "L-BE072D49",
+   "spot_quota_code": "L-51B72E7C"
+  },
+  {
+   "type": "ml.p5.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 2048,
+   "gpu": {
+    "count": 8,
+    "model": "H100",
+    "memory_gb": 85.89934592,
+    "bandwidth_gbs": 3350,
+    "compute_capability": "9.0"
+   },
+   "efa": 32,
+   "quota_code": "L-82E1C851",
+   "spot_quota_code": "L-82733FAD"
+  },
+  {
+   "type": "ml.p5en.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 2048,
+   "gpu": {
+    "count": 8,
+    "model": "H200",
+    "memory_gb": 151.397597184,
+    "bandwidth_gbs": 4800,
+    "compute_capability": "9.0"
+   },
+   "efa": 16,
+   "quota_code": "L-1E48384D",
+   "spot_quota_code": "L-16486321"
+  },
+  {
+   "type": "ml.p6-b200.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 2048,
+   "gpu": {
+    "count": 8,
+    "model": "B200",
+    "memory_gb": 192.265846784,
+    "bandwidth_gbs": 8000,
+    "compute_capability": "10.0"
+   },
+   "efa": 8,
+   "quota_code": "L-60EA3D74",
+   "spot_quota_code": "L-08AE20C2"
+  },
+  {
+   "type": "ml.p6-b300.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 4096,
+   "gpu": {
+    "count": 8,
+    "model": "B300",
+    "memory_gb": 288.40034304,
+    "bandwidth_gbs": 8000,
+    "compute_capability": "10.3"
+   },
+   "efa": 16,
+   "quota_code": "L-82BE9A32",
+   "spot_quota_code": "L-799BE65F"
+  }
+ ],
+ "account_quotas": {
+  "instances_across_endpoints": "L-7A3DF611",
+  "instances_per_endpoint": "L-ED8DEE9B"
+ },
+ "excluded": {
+  "c6g": "AWS's arm64 vLLM image builds its bf16 kernels for Graviton 3 and later",
+  "c6gd": "AWS's arm64 vLLM image builds its bf16 kernels for Graviton 3 and later",
+  "c6gn": "AWS's arm64 vLLM image builds its bf16 kernels for Graviton 3 and later",
+  "c7i": "SageMaker refuses it for inference components",
+  "dl1": "gpubox has no Neuron or Habana engine",
+  "inf1": "gpubox has no Neuron or Habana engine",
+  "inf2": "gpubox has no Neuron or Habana engine",
+  "m6g": "AWS's arm64 vLLM image builds its bf16 kernels for Graviton 3 and later",
+  "m6gd": "AWS's arm64 vLLM image builds its bf16 kernels for Graviton 3 and later",
+  "ml.c4.large": "below the measured CPU copy shape",
+  "ml.c4.xlarge": "below the measured CPU copy shape",
+  "ml.c5.large": "below the measured CPU copy shape",
+  "ml.c5d.large": "below the measured CPU copy shape",
+  "ml.c6i.large": "below the measured CPU copy shape",
+  "ml.c7g.large": "below the measured CPU copy shape",
+  "ml.c8g.large": "below the measured CPU copy shape",
+  "ml.c8g.medium": "below the measured CPU copy shape",
+  "ml.m5.large": "below the measured CPU copy shape",
+  "ml.m5d.large": "below the measured CPU copy shape",
+  "ml.m7i.large": "below the measured CPU copy shape",
+  "ml.r5.large": "below the measured CPU copy shape",
+  "ml.r5d.large": "below the measured CPU copy shape",
+  "ml.r7i.large": "below the measured CPU copy shape",
+  "ml.r8g.large": "below the measured CPU copy shape",
+  "ml.r8g.medium": "below the measured CPU copy shape",
+  "p2": "no SageMaker GPU AMI, and CUDA 13 dropped Volta",
+  "p3": "no SageMaker GPU AMI, and CUDA 13 dropped Volta",
+  "p3dn": "no SageMaker GPU AMI, and CUDA 13 dropped Volta",
+  "p6e-gb200": "arm64 Grace host: gpubox has no arm64 GPU image",
+  "r6g": "AWS's arm64 vLLM image builds its bf16 kernels for Graviton 3 and later",
+  "r6gd": "AWS's arm64 vLLM image builds its bf16 kernels for Graviton 3 and later",
+  "t2": "burstable",
+  "trn1": "gpubox has no Neuron or Habana engine",
+  "trn1n": "gpubox has no Neuron or Habana engine",
+  "trn2": "gpubox has no Neuron or Habana engine"
+ },
+ "excluded_training": {
+  "dl1": "gpubox has no Neuron or Habana engine",
+  "inf1": "gpubox has no Neuron or Habana engine",
+  "inf2": "gpubox has no Neuron or Habana engine",
+  "p2": "an older GPU (K80 or V100) that gpubox's GPU table has no row for",
+  "p3": "an older GPU (K80 or V100) that gpubox's GPU table has no row for",
+  "p3dn": "an older GPU (K80 or V100) that gpubox's GPU table has no row for",
+  "p6e-gb200": "arm64 Grace host: gpubox has no arm64 GPU image",
+  "trn1": "gpubox has no Neuron or Habana engine",
+  "trn1n": "gpubox has no Neuron or Habana engine",
+  "trn2": "gpubox has no Neuron or Habana engine"
+ },
+ "instances": [
+  {
+   "type": "ml.c7g.xlarge",
+   "arch": "arm64",
+   "vcpu": 4,
+   "cores": 4,
+   "memory_gib": 8,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-4A5B28AA"
+  },
+  {
+   "type": "ml.c8g.xlarge",
+   "arch": "arm64",
+   "vcpu": 4,
+   "cores": 4,
+   "memory_gib": 8,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-EBB53C25"
+  },
+  {
+   "type": "ml.c6i.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 8,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-28FF72CA",
+   "tested": [
+    "ray-cpu",
+    "tei-cpu"
+   ]
+  },
+  {
+   "type": "ml.c5.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 8,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-E9EE5599"
+  },
+  {
+   "type": "ml.c5d.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 8,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-F30D287E"
+  },
+  {
+   "type": "ml.m5.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-2F737F8D"
+  },
+  {
+   "type": "ml.m4.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-97CF11BE"
+  },
+  {
+   "type": "ml.m7i.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-E793924B"
+  },
+  {
+   "type": "ml.m5d.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-3E65B286"
+  },
+  {
+   "type": "ml.r5.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-BCA2C892"
+  },
+  {
+   "type": "ml.r7i.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-B7476528"
+  },
+  {
+   "type": "ml.r5d.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-37CA4776"
+  },
+  {
+   "type": "ml.c7g.2xlarge",
+   "arch": "arm64",
+   "vcpu": 8,
+   "cores": 8,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-85DBDADC"
+  },
+  {
+   "type": "ml.c8g.2xlarge",
+   "arch": "arm64",
+   "vcpu": 8,
+   "cores": 8,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-CBBEA301"
+  },
+  {
+   "type": "ml.c6i.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-4FDB33AC",
+   "tested": [
+    "ray-cpu",
+    "tei-cpu"
+   ]
+  },
+  {
+   "type": "ml.c5.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-E091038E"
+  },
+  {
+   "type": "ml.c5d.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 16,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-529E971B"
+  },
+  {
+   "type": "ml.m5.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-C88C8F13"
+  },
+  {
+   "type": "ml.c4.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 15,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-54106F23"
+  },
+  {
+   "type": "ml.m4.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-6198DF25"
+  },
+  {
+   "type": "ml.m7i.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-6C9165E8"
+  },
+  {
+   "type": "ml.m5d.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-8F28AFFB"
+  },
+  {
+   "type": "ml.r8g.xlarge",
+   "arch": "arm64",
+   "vcpu": 4,
+   "cores": 4,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-1A35F5CB"
+  },
+  {
+   "type": "ml.r5.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-AA5E2462"
+  },
+  {
+   "type": "ml.r7i.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-FEEF2E8A"
+  },
+  {
+   "type": "ml.r5d.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-A40ED4BA"
+  },
+  {
+   "type": "ml.c7g.4xlarge",
+   "arch": "arm64",
+   "vcpu": 16,
+   "cores": 16,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-52FB7989"
+  },
+  {
+   "type": "ml.g4dn.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 16,
+   "gpu": {
+    "count": 1,
+    "model": "T4",
+    "memory_gb": 17.179869184,
+    "bandwidth_gbs": 320,
+    "compute_capability": "7.5"
+   },
+   "efa": 0,
+   "endpoint_quota_code": "L-B67CFA0C"
+  },
+  {
+   "type": "ml.c8g.4xlarge",
+   "arch": "arm64",
+   "vcpu": 16,
+   "cores": 16,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-4422BF16"
+  },
+  {
+   "type": "ml.c6i.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-B5612E02",
+   "tested": [
+    "ray-cpu",
+    "tei-cpu"
+   ]
+  },
+  {
+   "type": "ml.c5.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-FEF755D6"
+  },
+  {
+   "type": "ml.c5d.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 32,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-A06D6E01"
+  },
+  {
+   "type": "ml.m5.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-E2649D46"
+  },
+  {
+   "type": "ml.g4dn.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 32,
+   "gpu": {
+    "count": 1,
+    "model": "T4",
+    "memory_gb": 17.179869184,
+    "bandwidth_gbs": 320,
+    "compute_capability": "7.5"
+   },
+   "efa": 0,
+   "endpoint_quota_code": "L-EA346344"
+  },
+  {
+   "type": "ml.c4.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 30,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-605A110B"
+  },
+  {
+   "type": "ml.m4.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-3727EAE2"
+  },
+  {
+   "type": "ml.m7i.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-80F387A8"
+  },
+  {
+   "type": "ml.m5d.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-2BF1C629"
+  },
+  {
+   "type": "ml.g6.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 16,
+   "gpu": {
+    "count": 1,
+    "model": "L4",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 300,
+    "compute_capability": "8.9"
+   },
+   "efa": 0,
+   "endpoint_quota_code": "L-D470D954",
+   "tested": [
+    "ray-cuda",
+    "tei-cuda",
+    "vllm"
+   ]
+  },
+  {
+   "type": "ml.r8g.2xlarge",
+   "arch": "arm64",
+   "vcpu": 8,
+   "cores": 8,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-FDD27A76"
+  },
+  {
+   "type": "ml.r5.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-DD362E80"
+  },
+  {
+   "type": "ml.g6.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 32,
+   "gpu": {
+    "count": 1,
+    "model": "L4",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 300,
+    "compute_capability": "8.9"
+   },
+   "efa": 0,
+   "endpoint_quota_code": "L-98BDE811",
+   "tested": [
+    "ray-cuda",
+    "tei-cuda",
+    "vllm"
+   ]
+  },
+  {
+   "type": "ml.r7i.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-7EB267B3"
+  },
+  {
+   "type": "ml.r5d.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-C4DFBAA1"
+  },
+  {
+   "type": "ml.c7g.8xlarge",
+   "arch": "arm64",
+   "vcpu": 32,
+   "cores": 32,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-52008469"
+  },
+  {
+   "type": "ml.g5.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 16,
+   "gpu": {
+    "count": 1,
+    "model": "A10G",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 600,
+    "compute_capability": "8.6"
+   },
+   "efa": 0,
+   "endpoint_quota_code": "L-1928E07B",
+   "tested": [
+    "ray-cuda"
+   ]
+  },
+  {
+   "type": "ml.g4dn.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 64,
+   "gpu": {
+    "count": 1,
+    "model": "T4",
+    "memory_gb": 17.179869184,
+    "bandwidth_gbs": 320,
+    "compute_capability": "7.5"
+   },
+   "efa": 0,
+   "endpoint_quota_code": "L-31522FA6"
+  },
+  {
+   "type": "ml.g5.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 32,
+   "gpu": {
+    "count": 1,
+    "model": "A10G",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 600,
+    "compute_capability": "8.6"
+   },
+   "efa": 0,
+   "endpoint_quota_code": "L-9614C779",
+   "tested": [
+    "ray-cuda"
+   ]
+  },
+  {
+   "type": "ml.c8g.8xlarge",
+   "arch": "arm64",
+   "vcpu": 32,
+   "cores": 32,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-63F6725D"
+  },
+  {
+   "type": "ml.c6i.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 64,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-18904FF8",
+   "tested": [
+    "ray-cpu",
+    "tei-cpu"
+   ]
+  },
+  {
+   "type": "ml.g6.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 64,
+   "gpu": {
+    "count": 1,
+    "model": "L4",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 300,
+    "compute_capability": "8.9"
+   },
+   "efa": 0,
+   "endpoint_quota_code": "L-DFB10FDE",
+   "tested": [
+    "ray-cuda",
+    "tei-cuda",
+    "vllm"
+   ]
+  },
+  {
+   "type": "ml.c5.9xlarge",
+   "arch": "amd64",
+   "vcpu": 36,
+   "cores": 18,
+   "memory_gib": 72,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-C15ACFF4"
+  },
+  {
+   "type": "ml.c4.8xlarge",
+   "arch": "amd64",
+   "vcpu": 36,
+   "cores": 18,
+   "memory_gib": 60,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-DF052B7B"
+  },
+  {
+   "type": "ml.m7i.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-AE505887"
+  },
+  {
+   "type": "ml.g5.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 64,
+   "gpu": {
+    "count": 1,
+    "model": "A10G",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 600,
+    "compute_capability": "8.6"
+   },
+   "efa": 0,
+   "endpoint_quota_code": "L-C1B9A48D",
+   "tested": [
+    "ray-cuda"
+   ]
+  },
+  {
+   "type": "ml.c5d.9xlarge",
+   "arch": "amd64",
+   "vcpu": 36,
+   "cores": 18,
+   "memory_gib": 72,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-50755EC1"
+  },
+  {
+   "type": "ml.c7g.12xlarge",
+   "arch": "arm64",
+   "vcpu": 48,
+   "cores": 48,
+   "memory_gib": 96,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-57850F1B"
+  },
+  {
+   "type": "ml.r8g.4xlarge",
+   "arch": "arm64",
+   "vcpu": 16,
+   "cores": 16,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-81CDC86A"
+  },
+  {
+   "type": "ml.c8g.12xlarge",
+   "arch": "arm64",
+   "vcpu": 48,
+   "cores": 48,
+   "memory_gib": 96,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-9A2C5AF9"
+  },
+  {
+   "type": "ml.m4.10xlarge",
+   "arch": "amd64",
+   "vcpu": 40,
+   "cores": 20,
+   "memory_gib": 160,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-C4008A6B"
+  },
+  {
+   "type": "ml.c6i.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 96,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-2AD0234B",
+   "tested": [
+    "ray-cpu",
+    "tei-cpu"
+   ]
+  },
+  {
+   "type": "ml.g6.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 128,
+   "gpu": {
+    "count": 1,
+    "model": "L4",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 300,
+    "compute_capability": "8.9"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-B0F91871",
+   "tested": [
+    "ray-cuda",
+    "tei-cuda",
+    "vllm"
+   ]
+  },
+  {
+   "type": "ml.r7i.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 256,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-CC3E5CD9"
+  },
+  {
+   "type": "ml.g6e.xlarge",
+   "arch": "amd64",
+   "vcpu": 4,
+   "cores": 2,
+   "memory_gib": 32,
+   "gpu": {
+    "count": 1,
+    "model": "L40S",
+    "memory_gb": 47.999614976,
+    "bandwidth_gbs": 864,
+    "compute_capability": "8.9"
+   },
+   "efa": 0,
+   "endpoint_quota_code": "L-B0729CB4"
+  },
+  {
+   "type": "ml.g4dn.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 128,
+   "gpu": {
+    "count": 1,
+    "model": "T4",
+    "memory_gb": 17.179869184,
+    "bandwidth_gbs": 320,
+    "compute_capability": "7.5"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-7D28AD75"
+  },
+  {
+   "type": "ml.m5.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 192,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-A9F2A8B3"
+  },
+  {
+   "type": "ml.c7g.16xlarge",
+   "arch": "arm64",
+   "vcpu": 64,
+   "cores": 64,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 1,
+   "endpoint_quota_code": "L-A7E8B111"
+  },
+  {
+   "type": "ml.g6e.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 64,
+   "gpu": {
+    "count": 1,
+    "model": "L40S",
+    "memory_gb": 47.999614976,
+    "bandwidth_gbs": 864,
+    "compute_capability": "8.9"
+   },
+   "efa": 0,
+   "endpoint_quota_code": "L-F8D7F460"
+  },
+  {
+   "type": "ml.m7i.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 192,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-0AFA3D20"
+  },
+  {
+   "type": "ml.c8g.16xlarge",
+   "arch": "arm64",
+   "vcpu": 64,
+   "cores": 64,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-882F7F72"
+  },
+  {
+   "type": "ml.g5.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 128,
+   "gpu": {
+    "count": 1,
+    "model": "A10G",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 600,
+    "compute_capability": "8.6"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-065D610E",
+   "tested": [
+    "ray-cuda"
+   ]
+  },
+  {
+   "type": "ml.g7.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 8,
+   "memory_gib": 32,
+   "gpu": {
+    "count": 1,
+    "model": "RTX PRO 4500",
+    "memory_gb": 34.359738368,
+    "bandwidth_gbs": 800,
+    "compute_capability": "12.0"
+   },
+   "efa": 0,
+   "endpoint_quota_code": "L-E67DEC5D"
+  },
+  {
+   "type": "ml.m5d.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 192,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-B7AC53F5"
+  },
+  {
+   "type": "ml.c6i.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 128,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-FE72E327",
+   "tested": [
+    "ray-cpu",
+    "tei-cpu"
+   ]
+  },
+  {
+   "type": "ml.r5.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 384,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-23FF30BF"
+  },
+  {
+   "type": "ml.c5.18xlarge",
+   "arch": "amd64",
+   "vcpu": 72,
+   "cores": 36,
+   "memory_gib": 144,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-409A03CD"
+  },
+  {
+   "type": "ml.g6e.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 128,
+   "gpu": {
+    "count": 1,
+    "model": "L40S",
+    "memory_gb": 47.999614976,
+    "bandwidth_gbs": 864,
+    "compute_capability": "8.9"
+   },
+   "efa": 0,
+   "endpoint_quota_code": "L-93531071"
+  },
+  {
+   "type": "ml.g7.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 16,
+   "memory_gib": 64,
+   "gpu": {
+    "count": 1,
+    "model": "RTX PRO 4500",
+    "memory_gb": 34.359738368,
+    "bandwidth_gbs": 800,
+    "compute_capability": "12.0"
+   },
+   "efa": 0,
+   "endpoint_quota_code": "L-070EBEA7"
+  },
+  {
+   "type": "ml.r7i.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 384,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-F43F60C3"
+  },
+  {
+   "type": "ml.m4.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 256,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-BCA7D0DE"
+  },
+  {
+   "type": "ml.m7i.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 256,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-6F258322"
+  },
+  {
+   "type": "ml.c5d.18xlarge",
+   "arch": "amd64",
+   "vcpu": 72,
+   "cores": 36,
+   "memory_gib": 144,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-6A6E4B44"
+  },
+  {
+   "type": "ml.r5d.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 384,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-283CDA96"
+  },
+  {
+   "type": "ml.g7e.2xlarge",
+   "arch": "amd64",
+   "vcpu": 8,
+   "cores": 4,
+   "memory_gib": 64,
+   "gpu": {
+    "count": 1,
+    "model": "RTX PRO Server 6000",
+    "memory_gb": 103.079215104,
+    "bandwidth_gbs": 1597,
+    "compute_capability": "12.0"
+   },
+   "efa": 0,
+   "endpoint_quota_code": "L-5AA715AC"
+  },
+  {
+   "type": "ml.g6.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 256,
+   "gpu": {
+    "count": 1,
+    "model": "L4",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 300,
+    "compute_capability": "8.9"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-913947FA",
+   "tested": [
+    "ray-cuda",
+    "tei-cuda",
+    "vllm"
+   ]
+  },
+  {
+   "type": "ml.r8g.8xlarge",
+   "arch": "arm64",
+   "vcpu": 32,
+   "cores": 32,
+   "memory_gib": 256,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-8728B705"
+  },
+  {
+   "type": "ml.c8g.24xlarge",
+   "arch": "arm64",
+   "vcpu": 96,
+   "cores": 96,
+   "memory_gib": 192,
+   "gpu": null,
+   "efa": 1,
+   "endpoint_quota_code": "L-866A1DFA"
+  },
+  {
+   "type": "ml.g4dn.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 192,
+   "gpu": {
+    "count": 4,
+    "model": "T4",
+    "memory_gb": 17.179869184,
+    "bandwidth_gbs": 320,
+    "compute_capability": "7.5"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-07BEB181"
+  },
+  {
+   "type": "ml.c6i.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 192,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-9A32E51C",
+   "tested": [
+    "ray-cpu",
+    "tei-cpu"
+   ]
+  },
+  {
+   "type": "ml.g7e.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 128,
+   "gpu": {
+    "count": 1,
+    "model": "RTX PRO Server 6000",
+    "memory_gb": 103.079215104,
+    "bandwidth_gbs": 1597,
+    "compute_capability": "12.0"
+   },
+   "efa": 0,
+   "endpoint_quota_code": "L-E0B29A94"
+  },
+  {
+   "type": "ml.r7i.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 512,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-E1AF5362"
+  },
+  {
+   "type": "ml.g7.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 32,
+   "memory_gib": 128,
+   "gpu": {
+    "count": 1,
+    "model": "RTX PRO 4500",
+    "memory_gb": 34.359738368,
+    "bandwidth_gbs": 800,
+    "compute_capability": "12.0"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-21A0C1CA"
+  },
+  {
+   "type": "ml.g5.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 256,
+   "gpu": {
+    "count": 1,
+    "model": "A10G",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 600,
+    "compute_capability": "8.6"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-962705EA",
+   "tested": [
+    "ray-cuda"
+   ]
+  },
+  {
+   "type": "ml.g4dn.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 256,
+   "gpu": {
+    "count": 1,
+    "model": "T4",
+    "memory_gb": 17.179869184,
+    "bandwidth_gbs": 320,
+    "compute_capability": "7.5"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-8679F6F3"
+  },
+  {
+   "type": "ml.m5.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 384,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-329751EB"
+  },
+  {
+   "type": "ml.g6e.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 256,
+   "gpu": {
+    "count": 1,
+    "model": "L40S",
+    "memory_gb": 47.999614976,
+    "bandwidth_gbs": 864,
+    "compute_capability": "8.9"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-96A28D02"
+  },
+  {
+   "type": "ml.g6.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 192,
+   "gpu": {
+    "count": 4,
+    "model": "L4",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 300,
+    "compute_capability": "8.9"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-0A29AACF",
+   "tested": [
+    "ray-cuda",
+    "tei-cuda",
+    "vllm"
+   ]
+  },
+  {
+   "type": "ml.m7i.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 384,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-C473817C"
+  },
+  {
+   "type": "ml.m5d.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 384,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-24B12C23"
+  },
+  {
+   "type": "ml.c6i.32xlarge",
+   "arch": "amd64",
+   "vcpu": 128,
+   "cores": 64,
+   "memory_gib": 256,
+   "gpu": null,
+   "efa": 1,
+   "endpoint_quota_code": "L-769D172E",
+   "tested": [
+    "ray-cpu",
+    "tei-cpu"
+   ]
+  },
+  {
+   "type": "ml.g7e.8xlarge",
+   "arch": "amd64",
+   "vcpu": 32,
+   "cores": 16,
+   "memory_gib": 256,
+   "gpu": {
+    "count": 1,
+    "model": "RTX PRO Server 6000",
+    "memory_gb": 103.079215104,
+    "bandwidth_gbs": 1597,
+    "compute_capability": "12.0"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-DFC87F45"
+  },
+  {
+   "type": "ml.r8g.12xlarge",
+   "arch": "arm64",
+   "vcpu": 48,
+   "cores": 48,
+   "memory_gib": 384,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-3BBC35A9"
+  },
+  {
+   "type": "ml.g5.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 192,
+   "gpu": {
+    "count": 4,
+    "model": "A10G",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 600,
+    "compute_capability": "8.6"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-65C4BD00",
+   "tested": [
+    "ray-cuda"
+   ]
+  },
+  {
+   "type": "ml.r5.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 768,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-B03C553E"
+  },
+  {
+   "type": "ml.r7i.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 768,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-7E4516BC"
+  },
+  {
+   "type": "ml.p5.4xlarge",
+   "arch": "amd64",
+   "vcpu": 16,
+   "cores": 8,
+   "memory_gib": 256,
+   "gpu": {
+    "count": 1,
+    "model": "H100",
+    "memory_gb": 85.89934592,
+    "bandwidth_gbs": 3350,
+    "compute_capability": "9.0"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-F19FE9CF"
+  },
+  {
+   "type": "ml.r5d.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 768,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-D71E726A"
+  },
+  {
+   "type": "ml.g6.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 384,
+   "gpu": {
+    "count": 4,
+    "model": "L4",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 300,
+    "compute_capability": "8.9"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-6A3E5D65",
+   "tested": [
+    "ray-cuda",
+    "tei-cuda",
+    "vllm"
+   ]
+  },
+  {
+   "type": "ml.g7.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 48,
+   "memory_gib": 192,
+   "gpu": {
+    "count": 2,
+    "model": "RTX PRO 4500",
+    "memory_gb": 34.359738368,
+    "bandwidth_gbs": 800,
+    "compute_capability": "12.0"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-E3DBCF21"
+  },
+  {
+   "type": "ml.r8g.16xlarge",
+   "arch": "arm64",
+   "vcpu": 64,
+   "cores": 64,
+   "memory_gib": 512,
+   "gpu": null,
+   "efa": 0,
+   "endpoint_quota_code": "L-DC90E824"
+  },
+  {
+   "type": "ml.c8g.48xlarge",
+   "arch": "arm64",
+   "vcpu": 192,
+   "cores": 192,
+   "memory_gib": 384,
+   "gpu": null,
+   "efa": 1,
+   "endpoint_quota_code": "L-ED698555"
+  },
+  {
+   "type": "ml.g6e.16xlarge",
+   "arch": "amd64",
+   "vcpu": 64,
+   "cores": 32,
+   "memory_gib": 512,
+   "gpu": {
+    "count": 1,
+    "model": "L40S",
+    "memory_gb": 47.999614976,
+    "bandwidth_gbs": 864,
+    "compute_capability": "8.9"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-2930A179"
+  },
+  {
+   "type": "ml.g5.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 384,
+   "gpu": {
+    "count": 4,
+    "model": "A10G",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 600,
+    "compute_capability": "8.6"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-6821867B",
+   "tested": [
+    "ray-cuda"
+   ]
+  },
+  {
+   "type": "ml.g7e.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 512,
+   "gpu": {
+    "count": 2,
+    "model": "RTX PRO Server 6000",
+    "memory_gb": 103.079215104,
+    "bandwidth_gbs": 1597,
+    "compute_capability": "12.0"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-545CE6C9"
+  },
+  {
+   "type": "ml.m7i.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 768,
+   "gpu": null,
+   "efa": 1,
+   "endpoint_quota_code": "L-452C73A2"
+  },
+  {
+   "type": "ml.g6e.12xlarge",
+   "arch": "amd64",
+   "vcpu": 48,
+   "cores": 24,
+   "memory_gib": 384,
+   "gpu": {
+    "count": 4,
+    "model": "L40S",
+    "memory_gb": 47.999614976,
+    "bandwidth_gbs": 864,
+    "compute_capability": "8.9"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-60313EA3"
+  },
+  {
+   "type": "ml.r8g.24xlarge",
+   "arch": "arm64",
+   "vcpu": 96,
+   "cores": 96,
+   "memory_gib": 768,
+   "gpu": null,
+   "efa": 1,
+   "endpoint_quota_code": "L-04956A25"
+  },
+  {
+   "type": "ml.r7i.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 1536,
+   "gpu": null,
+   "efa": 1,
+   "endpoint_quota_code": "L-BD94420E"
+  },
+  {
+   "type": "ml.g6.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 768,
+   "gpu": {
+    "count": 8,
+    "model": "L4",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 300,
+    "compute_capability": "8.9"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-28FEB563",
+   "tested": [
+    "ray-cuda",
+    "tei-cuda",
+    "vllm"
+   ]
+  },
+  {
+   "type": "ml.g7.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 96,
+   "memory_gib": 384,
+   "gpu": {
+    "count": 4,
+    "model": "RTX PRO 4500",
+    "memory_gb": 34.359738368,
+    "bandwidth_gbs": 800,
+    "compute_capability": "12.0"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-85A2B166"
+  },
+  {
+   "type": "ml.g6e.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 768,
+   "gpu": {
+    "count": 4,
+    "model": "L40S",
+    "memory_gb": 47.999614976,
+    "bandwidth_gbs": 864,
+    "compute_capability": "8.9"
+   },
+   "efa": 2,
+   "endpoint_quota_code": "L-AE407E8B"
+  },
+  {
+   "type": "ml.g5.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 768,
+   "gpu": {
+    "count": 8,
+    "model": "A10G",
+    "memory_gb": 23.999807488,
+    "bandwidth_gbs": 600,
+    "compute_capability": "8.6"
+   },
+   "efa": 1,
+   "endpoint_quota_code": "L-0100B823",
+   "tested": [
+    "ray-cuda"
+   ]
+  },
+  {
+   "type": "ml.g7e.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 1024,
+   "gpu": {
+    "count": 4,
+    "model": "RTX PRO Server 6000",
+    "memory_gb": 103.079215104,
+    "bandwidth_gbs": 1597,
+    "compute_capability": "12.0"
+   },
+   "efa": 2,
+   "endpoint_quota_code": "L-B760DBE2"
+  },
+  {
+   "type": "ml.p4d.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 1152,
+   "gpu": {
+    "count": 8,
+    "model": "A100",
+    "memory_gb": 42.94967296,
+    "bandwidth_gbs": 1555,
+    "compute_capability": "8.0"
+   },
+   "efa": 4,
+   "endpoint_quota_code": "L-09F79647",
+   "tested": [
+    "ray-cuda",
+    "sglang",
+    "tei-cuda",
+    "vllm"
+   ]
+  },
+  {
+   "type": "ml.r8g.48xlarge",
+   "arch": "arm64",
+   "vcpu": 192,
+   "cores": 192,
+   "memory_gib": 1536,
+   "gpu": null,
+   "efa": 1,
+   "endpoint_quota_code": "L-C1E99663"
+  },
+  {
+   "type": "ml.p4de.24xlarge",
+   "arch": "amd64",
+   "vcpu": 96,
+   "cores": 48,
+   "memory_gib": 1152,
+   "gpu": {
+    "count": 8,
+    "model": "A100 80GB",
+    "memory_gb": 85.89934592,
+    "bandwidth_gbs": 2039,
+    "compute_capability": "8.0"
+   },
+   "efa": 4,
+   "endpoint_quota_code": "L-456B4C5F"
+  },
+  {
+   "type": "ml.g7.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 192,
+   "memory_gib": 768,
+   "gpu": {
+    "count": 8,
+    "model": "RTX PRO 4500",
+    "memory_gb": 34.359738368,
+    "bandwidth_gbs": 800,
+    "compute_capability": "12.0"
+   },
+   "efa": 2,
+   "endpoint_quota_code": "L-EEE055D0"
+  },
+  {
+   "type": "ml.g6e.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 1536,
+   "gpu": {
+    "count": 8,
+    "model": "L40S",
+    "memory_gb": 47.999614976,
+    "bandwidth_gbs": 864,
+    "compute_capability": "8.9"
+   },
+   "efa": 4,
+   "endpoint_quota_code": "L-E0C458EA"
+  },
+  {
+   "type": "ml.g7e.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 2048,
+   "gpu": {
+    "count": 8,
+    "model": "RTX PRO Server 6000",
+    "memory_gb": 103.079215104,
+    "bandwidth_gbs": 1597,
+    "compute_capability": "12.0"
+   },
+   "efa": 4,
+   "endpoint_quota_code": "L-FD0C4091"
+  },
+  {
+   "type": "ml.p5.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 2048,
+   "gpu": {
+    "count": 8,
+    "model": "H100",
+    "memory_gb": 85.89934592,
+    "bandwidth_gbs": 3350,
+    "compute_capability": "9.0"
+   },
+   "efa": 32,
+   "endpoint_quota_code": "L-16AF71F1"
+  },
+  {
+   "type": "ml.p5en.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 2048,
+   "gpu": {
+    "count": 8,
+    "model": "H200",
+    "memory_gb": 151.397597184,
+    "bandwidth_gbs": 4800,
+    "compute_capability": "9.0"
+   },
+   "efa": 16,
+   "endpoint_quota_code": "L-B1A16872"
+  },
+  {
+   "type": "ml.p6-b200.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 2048,
+   "gpu": {
+    "count": 8,
+    "model": "B200",
+    "memory_gb": 192.265846784,
+    "bandwidth_gbs": 8000,
+    "compute_capability": "10.0"
+   },
+   "efa": 8,
+   "endpoint_quota_code": "L-A24E5700"
+  },
+  {
+   "type": "ml.p6-b300.48xlarge",
+   "arch": "amd64",
+   "vcpu": 192,
+   "cores": 96,
+   "memory_gib": 4096,
+   "gpu": {
+    "count": 8,
+    "model": "B300",
+    "memory_gb": 288.40034304,
+    "bandwidth_gbs": 8000,
+    "compute_capability": "10.3"
+   },
+   "efa": 16,
+   "endpoint_quota_code": "L-AAEA9BBA"
+  }
+ ]
+}

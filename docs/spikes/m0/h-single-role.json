@@ -1,0 +1,7 @@
+{
+  "passed": false,
+  "app": "gliner2-ray",
+  "iam_changes": [],
+  "error": "ClientError: An error occurred (AccessDeniedException) when calling the CreateInferenceComponent operation: User: arn:aws:sts::<account-id>:assumed-role/gpubox/gpubox-spike-m0h-c5b6d5 is not authorized to perform: sagemaker:CreateInferenceComponent on resource: arn:aws:sagemaker:us-east-1:<account-id>:inference-component/gpubox-m0h-c5b6d5 because no identity-based policy allows the sagemaker:CreateInferenceComponent action",
+  "leftovers": []
+}

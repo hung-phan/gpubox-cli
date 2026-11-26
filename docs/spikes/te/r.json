@@ -1,0 +1,3090 @@
+{
+  "status": "passed",
+  "run": "m0ter-ceeeab",
+  "started": "2026-10-14T07:43:43+00:00",
+  "instance": "ml.c6i.xlarge",
+  "image": {
+    "key": "ray-cpu",
+    "tag": "serve-ml-sagemaker-cpu-v1.5.0",
+    "ray": "2.59.0",
+    "digest": "sha256:1034b43dc77db55e45752be37ba487e1feb0d4ed7c5ab700ed28dded9aa4cb2d"
+  },
+  "load_s": 90,
+  "ic": {
+    "probe": {
+      "suffix": "probe",
+      "cpus": 2,
+      "memory_mb": 4096,
+      "in_service": {
+        "seconds": 207.2,
+        "epoch": 1791964172.8135295,
+        "copies": 1
+      },
+      "log": {
+        "lines": [
+          {
+            "t": 1791964152319,
+            "message": "Starting Ray Serve for SageMaker..."
+          },
+          {
+            "t": 1791964156265,
+            "message": "#033[36m(ServeReplica:app:Probe pid=425)#033[0m GPUBOX-PROBE copy=753c09c0 constructor start, sleeping 90.0 s"
+          },
+          {
+            "t": 1791964158143,
+            "message": "Waiting for Ray Serve to start on port 8000..."
+          },
+          {
+            "t": 1791964158176,
+            "message": "Ray Serve is ready!"
+          },
+          {
+            "t": 1791964158762,
+            "message": "INFO:__main__:Ray Serve backend: http://127.0.0.1:8000, proxy timeout: 300s"
+          },
+          {
+            "t": 1791964246226,
+            "message": "#033[36m(ServeReplica:app:Probe pid=425)#033[0m GPUBOX-PROBE copy=753c09c0 constructor done"
+          },
+          {
+            "t": 1791964780394,
+            "message": "Starting Ray Serve for SageMaker..."
+          },
+          {
+            "t": 1791964780394,
+            "message": "#033[36m(ServeReplica:app:Probe pid=423)#033[0m GPUBOX-PROBE copy=f9218638 constructor start, sleeping 90.0 s"
+          },
+          {
+            "t": 1791964780394,
+            "message": "Waiting for Ray Serve to start on port 8000..."
+          },
+          {
+            "t": 1791964780394,
+            "message": "Ray Serve is ready!"
+          },
+          {
+            "t": 1791964780394,
+            "message": "INFO:__main__:Ray Serve backend: http://127.0.0.1:8000, proxy timeout: 300s"
+          },
+          {
+            "t": 1791964857542,
+            "message": "#033[36m(ServeReplica:app:Probe pid=423)#033[0m GPUBOX-PROBE copy=f9218638 constructor done"
+          }
+        ],
+        "first_health_check": [
+          {
+            "stream": 0,
+            "t": 1791964161457
+          },
+          {
+            "stream": 1,
+            "t": 1791964780394
+          }
+        ]
+      },
+      "drop_s": 153.7
+    },
+    "b58": {
+      "suffix": "b58",
+      "cpus": 2,
+      "memory_mb": 4096,
+      "in_service": {
+        "seconds": 214.1,
+        "epoch": 1791965268.8732648,
+        "copies": 1
+      },
+      "log": {
+        "lines": [
+          {
+            "t": 1791965232310,
+            "message": "Starting Ray Serve for SageMaker..."
+          },
+          {
+            "t": 1791965237922,
+            "message": "#033[36m(ServeReplica:app:Probe pid=423)#033[0m GPUBOX-PROBE copy=75270369 constructor start, sleeping 90.0 s"
+          },
+          {
+            "t": 1791965239788,
+            "message": "Waiting for Ray Serve to start on port 8000..."
+          },
+          {
+            "t": 1791965239821,
+            "message": "Ray Serve is ready!"
+          },
+          {
+            "t": 1791965240437,
+            "message": "INFO:__main__:Ray Serve backend: http://127.0.0.1:8000, proxy timeout: 58s"
+          },
+          {
+            "t": 1791965327180,
+            "message": "ERROR:__main__:Timeout proxying to Ray Serve:"
+          },
+          {
+            "t": 1791965327989,
+            "message": "#033[36m(ServeReplica:app:Probe pid=423)#033[0m GPUBOX-PROBE copy=75270369 constructor done"
+          },
+          {
+            "t": 1791965448005,
+            "message": "ERROR:__main__:Timeout proxying to Ray Serve:"
+          },
+          {
+            "t": 1791965506079,
+            "message": "ERROR:__main__:Timeout proxying to Ray Serve:"
+          }
+        ],
+        "first_health_check": [
+          {
+            "stream": 0,
+            "t": 1791965241432
+          }
+        ]
+      }
+    }
+  },
+  "rate_usd_h": 0.204,
+  "cost_estimate": {
+    "minutes": {
+      "first": 45,
+      "second": 20
+    },
+    "usd": 0.22,
+    "rate": "AWS Pricing API, AmazonSageMaker Hosting, us-east-1 on-demand, read 2026-10-14"
+  },
+  "r2": {
+    "start_errors": {
+      "calls": 24,
+      "non_200": 1,
+      "share": 0.042,
+      "statuses": [
+        "200",
+        "424/0"
+      ],
+      "slow_200": 1,
+      "first_errors": {
+        "424/0": {
+          "s": 60.41,
+          "status": 424,
+          "code": "ModelError",
+          "response_keys": [
+            "Error",
+            "LogStreamArn",
+            "Message",
+            "OriginalMessage",
+            "OriginalStatusCode",
+            "ResponseMetadata"
+          ],
+          "original_status": 0,
+          "original_message": "Your invocation timed out while waiting for a response from container nFKRDN5i4FDp1J0eLwFslSELH1CS6GjprcjQ. Review the latency metrics for each container in Amazon CloudWatch, resolve the issue, and try again.",
+          "has_log_stream_arn": true,
+          "message": "Received server error (0) from nFKRDN5i4FDp1J0eLwFslSELH1CS6GjprcjQ with message \"Your invocation timed out while waiting for a response from container nFKRDN5i4FDp1J0eLwFslSELH1CS6GjprcjQ. Review the latency metrics for each container in Amazon CloudWatch, resolve the issue, and try again.\". See ht"
+        }
+      },
+      "copies_seen": {
+        "753c09c0": {
+          "started": 1791964156.1986222,
+          "ready": 1791964246.19871
+        }
+      },
+      "t0_epoch": 1791964172.8207915,
+      "copies_reached_s": null,
+      "timeline": [
+        {
+          "t": 0.0,
+          "status": 424,
+          "s": 60.41,
+          "error": {
+            "s": 60.41,
+            "status": 424,
+            "code": "ModelError",
+            "response_keys": [
+              "Error",
+              "LogStreamArn",
+              "Message",
+              "OriginalMessage",
+              "OriginalStatusCode",
+              "ResponseMetadata"
+            ],
+            "original_status": 0,
+            "original_message": "Your invocation timed out while waiting for a response from container nFKRDN5i4FDp1J0eLwFslSELH1CS6GjprcjQ. Review the latency metrics for each container in Amazon CloudWatch, resolve the issue, and try again.",
+            "has_log_stream_arn": true,
+            "message": "Received server error (0) from nFKRDN5i4FDp1J0eLwFslSELH1CS6GjprcjQ with message \"Your invocation timed out while waiting for a response from container nFKRDN5i4FDp1J0eLwFslSELH1CS6GjprcjQ. Review the latency metrics for each container in Amazon CloudWatch, resolve the issue, and try again.\". See ht"
+          }
+        },
+        {
+          "t": 62.4,
+          "status": 200,
+          "s": 11.19,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 75.6,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 77.7,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 79.8,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 81.9,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 83.9,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 86.0,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 88.1,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 90.2,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 92.3,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 94.4,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 96.5,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 98.6,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 100.7,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 102.7,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 104.8,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 106.9,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 109.0,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 111.1,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 113.2,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 115.3,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 117.4,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 119.4,
+          "status": 200,
+          "s": 0.09,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        }
+      ],
+      "ready_after_in_service_s": {
+        "753c09c0": 73.4
+      }
+    },
+    "one_part": {
+      "status": 200,
+      "s": 0.66,
+      "first_part_s": 0.53,
+      "parts": 14,
+      "bytes": 100000,
+      "part_bytes": {
+        "min": 343,
+        "max": 8192,
+        "first": [
+          343,
+          2048,
+          8192,
+          8192,
+          8192
+        ]
+      }
+    },
+    "model_errors": {
+      "400": {
+        "s": 0.08,
+        "status": 424,
+        "code": "ModelError",
+        "response_keys": [
+          "Error",
+          "LogStreamArn",
+          "Message",
+          "OriginalMessage",
+          "OriginalStatusCode",
+          "ResponseMetadata"
+        ],
+        "original_status": 400,
+        "original_message": "{\"error\":\"probe failure 400\",\"error_type\":\"probe\"}",
+        "has_log_stream_arn": true,
+        "message": "Received client error (400) from nFKRDN5i4FDp1J0eLwFslSELH1CS6GjprcjQ with message \"{\"error\":\"probe failure 400\",\"error_type\":\"probe\"}\". See https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#logEventViewer:group=/aws/sagemaker/Endpoints/gpubox-m0ter-ceeeab in account <account"
+      },
+      "413": {
+        "s": 0.08,
+        "status": 424,
+        "code": "ModelError",
+        "response_keys": [
+          "Error",
+          "LogStreamArn",
+          "Message",
+          "OriginalMessage",
+          "OriginalStatusCode",
+          "ResponseMetadata"
+        ],
+        "original_status": 413,
+        "original_message": "{\"error\":\"probe failure 413\",\"error_type\":\"probe\"}",
+        "has_log_stream_arn": true,
+        "message": "Received client error (413) from nFKRDN5i4FDp1J0eLwFslSELH1CS6GjprcjQ with message \"{\"error\":\"probe failure 413\",\"error_type\":\"probe\"}\". See https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#logEventViewer:group=/aws/sagemaker/Endpoints/gpubox-m0ter-ceeeab in account <account"
+      },
+      "500": {
+        "s": 0.08,
+        "status": 424,
+        "code": "ModelError",
+        "response_keys": [
+          "Error",
+          "LogStreamArn",
+          "Message",
+          "OriginalMessage",
+          "OriginalStatusCode",
+          "ResponseMetadata"
+        ],
+        "original_status": 500,
+        "original_message": "{\"error\":\"probe failure 500\",\"error_type\":\"probe\"}",
+        "has_log_stream_arn": true,
+        "message": "Received server error (500) from nFKRDN5i4FDp1J0eLwFslSELH1CS6GjprcjQ with message \"{\"error\":\"probe failure 500\",\"error_type\":\"probe\"}\". See https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#logEventViewer:group=/aws/sagemaker/Endpoints/gpubox-m0ter-ceeeab in account <account"
+      }
+    },
+    "model_errors_stream": {
+      "500": {
+        "error_at": "start",
+        "s": 0.08,
+        "status": 424,
+        "code": "ModelError",
+        "response_keys": [
+          "Error",
+          "LogStreamArn",
+          "Message",
+          "OriginalMessage",
+          "OriginalStatusCode",
+          "ResponseMetadata"
+        ],
+        "original_status": 500,
+        "original_message": "{\"error\":\"probe failure 500\",\"error_type\":\"probe\"}",
+        "has_log_stream_arn": true,
+        "message": "Received server error (500) from nFKRDN5i4FDp1J0eLwFslSELH1CS6GjprcjQ with message \"{\"error\":\"probe failure 500\",\"error_type\":\"probe\"}\". See https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#logEventViewer:group=/aws/sagemaker/Endpoints/gpubox-m0ter-ceeeab in account <account"
+      }
+    },
+    "headers_seen": [
+      "x-amzn-sagemaker-custom-attributes",
+      "x-amzn-sagemaker-inference-id"
+    ],
+    "inference_id": {
+      "sent": "gpubox-spike-r-m0ter-ceeeab",
+      "echoed": "gpubox-spike-r-m0ter-ceeeab"
+    },
+    "slow_70s": {
+      "non_stream": {
+        "s": 60.32,
+        "status": 424,
+        "code": "ModelError",
+        "response_keys": [
+          "Error",
+          "LogStreamArn",
+          "Message",
+          "OriginalMessage",
+          "OriginalStatusCode",
+          "ResponseMetadata"
+        ],
+        "original_status": 0,
+        "original_message": "Your invocation timed out while waiting for a response from container nFKRDN5i4FDp1J0eLwFslSELH1CS6GjprcjQ. Review the latency metrics for each container in Amazon CloudWatch, resolve the issue, and try again.",
+        "has_log_stream_arn": true,
+        "message": "Received server error (0) from nFKRDN5i4FDp1J0eLwFslSELH1CS6GjprcjQ with message \"Your invocation timed out while waiting for a response from container nFKRDN5i4FDp1J0eLwFslSELH1CS6GjprcjQ. Review the latency metrics for each container in Amazon CloudWatch, resolve the issue, and try again.\". See ht"
+      },
+      "stream": {
+        "status": 200,
+        "s": 70.1,
+        "first_part_s": 70.1,
+        "parts": 1,
+        "bytes": 14,
+        "part_bytes": {
+          "min": 14,
+          "max": 14,
+          "first": [
+            14
+          ]
+        }
+      },
+      "app_state": {
+        "finished": 2,
+        "cancelled": 0,
+        "copy": "753c09c0"
+      }
+    },
+    "sizes": {
+      "6291456": {
+        "invoke": {
+          "status": 200,
+          "s": 0.97,
+          "bytes": 6291456
+        },
+        "stream": {
+          "status": 200,
+          "s": 0.24,
+          "first_part_s": 0.1,
+          "parts": 769,
+          "bytes": 6291456,
+          "part_bytes": {
+            "min": 138,
+            "max": 8192,
+            "first": [
+              8192,
+              8192,
+              8192,
+              8192,
+              8192
+            ]
+          }
+        }
+      },
+      "7000000": {
+        "invoke": {
+          "status": 200,
+          "s": 0.28,
+          "bytes": 7000000
+        },
+        "stream": {
+          "status": 200,
+          "s": 0.24,
+          "first_part_s": 0.1,
+          "parts": 855,
+          "bytes": 7000000,
+          "part_bytes": {
+            "min": 4170,
+            "max": 8192,
+            "first": [
+              8192,
+              8192,
+              8192,
+              8192,
+              8192
+            ]
+          }
+        }
+      },
+      "20000000": {
+        "invoke": {
+          "status": 200,
+          "s": 0.69,
+          "bytes": 20000000
+        },
+        "stream": {
+          "status": 200,
+          "s": 0.54,
+          "first_part_s": 0.14,
+          "parts": 2442,
+          "bytes": 20000000,
+          "part_bytes": {
+            "min": 3467,
+            "max": 8192,
+            "first": [
+              8192,
+              8192,
+              8192,
+              8192,
+              8192
+            ]
+          }
+        }
+      },
+      "26000000": {
+        "invoke": {
+          "status": 200,
+          "s": 0.8,
+          "bytes": 26000000
+        },
+        "stream": {
+          "status": 200,
+          "s": 0.69,
+          "first_part_s": 0.16,
+          "parts": 3174,
+          "bytes": 26000000,
+          "part_bytes": {
+            "min": 6923,
+            "max": 8192,
+            "first": [
+              8192,
+              8192,
+              8192,
+              8192,
+              8192
+            ]
+          }
+        }
+      }
+    },
+    "scale_out_errors": {
+      "calls": 173,
+      "non_200": 0,
+      "share": 0.0,
+      "statuses": [
+        "200"
+      ],
+      "slow_200": 1,
+      "first_errors": {},
+      "copies_seen": {
+        "753c09c0": {
+          "started": 1791964156.1986222,
+          "ready": 1791964246.19871
+        },
+        "f9218638": {
+          "started": 1791964767.4700587,
+          "ready": 1791964857.4701478
+        }
+      },
+      "t0_epoch": 1791964446.3085344,
+      "copies_reached_s": 327.5,
+      "timeline": [
+        {
+          "t": 0.0,
+          "status": 200,
+          "s": 0.28,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 2.8,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 5.1,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 7.4,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 9.8,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 12.1,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 14.4,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 16.7,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 19.0,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 21.2,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 23.5,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 25.8,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 28.1,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 30.4,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 32.7,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 35.0,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 37.3,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 39.6,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 41.9,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 44.2,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 46.6,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 48.9,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 51.2,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 53.5,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 55.7,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 58.0,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 60.4,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 62.7,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 65.0,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 67.3,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 69.6,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 71.9,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 74.2,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 76.5,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 78.8,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 81.1,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 83.4,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 85.7,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 88.0,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 90.3,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 92.6,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 94.9,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 97.2,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 99.5,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 101.8,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 104.1,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 106.4,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 108.8,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 111.0,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 113.3,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 115.6,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 117.9,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 120.2,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 122.5,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 124.9,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 127.2,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 129.5,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 131.8,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 134.0,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 136.4,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 138.7,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 140.9,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 143.2,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 145.5,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 147.8,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 150.1,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 152.4,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 154.7,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 157.0,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 159.3,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 161.6,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 163.9,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 166.3,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 168.6,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 170.9,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 173.2,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 175.5,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 177.8,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 180.1,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 182.3,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 184.6,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 186.9,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 189.2,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 191.5,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 193.8,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 196.1,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 198.4,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 200.8,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 203.1,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 205.3,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 207.6,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 209.9,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 212.2,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 214.5,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 216.8,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 219.1,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 221.4,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 223.7,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 226.0,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 228.3,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 230.5,
+          "status": 200,
+          "s": 0.07,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 233.0,
+          "status": 200,
+          "s": 0.31,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 235.5,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 237.8,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 240.1,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 242.5,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 244.8,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 247.1,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 249.4,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 251.7,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 254.0,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 256.3,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 258.6,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 260.9,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 263.2,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 265.4,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 267.7,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 270.0,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 272.3,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 274.6,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 276.9,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 279.3,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 281.6,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 283.9,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 286.2,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 288.5,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 290.8,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 293.1,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 295.4,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 297.7,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 300.0,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 302.3,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 304.6,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 306.9,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 309.2,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 311.5,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 313.8,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 316.1,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 318.3,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 320.6,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 322.9,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 325.2,
+          "status": 200,
+          "s": 0.08,
+          "copies": 1,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 327.5,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 329.8,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 332.1,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 334.4,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 336.7,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 339.0,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 341.3,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 343.6,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 345.9,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 348.2,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 350.5,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 352.8,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 355.1,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 357.4,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 359.7,
+          "status": 200,
+          "s": 0.09,
+          "copies": 2,
+          "copy": "753c09c0",
+          "load": {
+            "started": 1791964156.1986222,
+            "ready": 1791964246.19871
+          }
+        },
+        {
+          "t": 362.0,
+          "status": 200,
+          "s": 49.14,
+          "copies": 2,
+          "copy": "f9218638",
+          "load": {
+            "started": 1791964767.4700587,
+            "ready": 1791964857.4701478
+          }
+        },
+        {
+          "t": 413.4,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "f9218638",
+          "load": {
+            "started": 1791964767.4700587,
+            "ready": 1791964857.4701478
+          }
+        },
+        {
+          "t": 415.9,
+          "status": 200,
+          "s": 0.09,
+          "copies": 2,
+          "copy": "f9218638",
+          "load": {
+            "started": 1791964767.4700587,
+            "ready": 1791964857.4701478
+          }
+        },
+        {
+          "t": 418.2,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "f9218638",
+          "load": {
+            "started": 1791964767.4700587,
+            "ready": 1791964857.4701478
+          }
+        },
+        {
+          "t": 420.5,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "f9218638",
+          "load": {
+            "started": 1791964767.4700587,
+            "ready": 1791964857.4701478
+          }
+        },
+        {
+          "t": 422.9,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "f9218638",
+          "load": {
+            "started": 1791964767.4700587,
+            "ready": 1791964857.4701478
+          }
+        },
+        {
+          "t": 425.2,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "f9218638",
+          "load": {
+            "started": 1791964767.4700587,
+            "ready": 1791964857.4701478
+          }
+        },
+        {
+          "t": 427.5,
+          "status": 200,
+          "s": 0.09,
+          "copies": 2,
+          "copy": "f9218638",
+          "load": {
+            "started": 1791964767.4700587,
+            "ready": 1791964857.4701478
+          }
+        },
+        {
+          "t": 429.8,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "f9218638",
+          "load": {
+            "started": 1791964767.4700587,
+            "ready": 1791964857.4701478
+          }
+        },
+        {
+          "t": 432.1,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "f9218638",
+          "load": {
+            "started": 1791964767.4700587,
+            "ready": 1791964857.4701478
+          }
+        },
+        {
+          "t": 434.4,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "f9218638",
+          "load": {
+            "started": 1791964767.4700587,
+            "ready": 1791964857.4701478
+          }
+        },
+        {
+          "t": 436.7,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "f9218638",
+          "load": {
+            "started": 1791964767.4700587,
+            "ready": 1791964857.4701478
+          }
+        },
+        {
+          "t": 439.0,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "f9218638",
+          "load": {
+            "started": 1791964767.4700587,
+            "ready": 1791964857.4701478
+          }
+        },
+        {
+          "t": 441.3,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "f9218638",
+          "load": {
+            "started": 1791964767.4700587,
+            "ready": 1791964857.4701478
+          }
+        },
+        {
+          "t": 443.6,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "f9218638",
+          "load": {
+            "started": 1791964767.4700587,
+            "ready": 1791964857.4701478
+          }
+        },
+        {
+          "t": 445.9,
+          "status": 200,
+          "s": 0.08,
+          "copies": 2,
+          "copy": "f9218638",
+          "load": {
+            "started": 1791964767.4700587,
+            "ready": 1791964857.4701478
+          }
+        }
+      ],
+      "ready_after_in_service_s": {
+        "f9218638": 83.7
+      }
+    },
+    "backend_58": {
+      "env": {
+        "RAYSERVE_BACKEND_TIMEOUT": "58"
+      },
+      "start_errors": {
+        "calls": 30,
+        "non_200": 1,
+        "share": 0.033,
+        "statuses": [
+          "200",
+          "424/504"
+        ],
+        "slow_200": 0,
+        "first_errors": {
+          "424/504": {
+            "s": 58.34,
+            "status": 424,
+            "code": "ModelError",
+            "response_keys": [
+              "Error",
+              "LogStreamArn",
+              "Message",
+              "OriginalMessage",
+              "OriginalStatusCode",
+              "ResponseMetadata"
+            ],
+            "original_status": 504,
+            "original_message": "{\"error\": \"Request timeout\"}",
+            "has_log_stream_arn": true,
+            "message": "Received server error (504) from 3Wwx56AMafPyqJKtvvwDoZwSPmVtGtpLrrrQ with message \"{\"error\": \"Request timeout\"}\". See https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#logEventViewer:group=/aws/sagemaker/Endpoints/gpubox-m0ter-ceeeab in account <account-id> for more informat"
+          }
+        },
+        "copies_seen": {
+          "75270369": {
+            "started": 1791965237.8959002,
+            "ready": 1791965327.8959837
+          }
+        },
+        "t0_epoch": 1791965268.8828483,
+        "copies_reached_s": null,
+        "timeline": [
+          {
+            "t": 0.0,
+            "status": 424,
+            "s": 58.34,
+            "error": {
+              "s": 58.34,
+              "status": 424,
+              "code": "ModelError",
+              "response_keys": [
+                "Error",
+                "LogStreamArn",
+                "Message",
+                "OriginalMessage",
+                "OriginalStatusCode",
+                "ResponseMetadata"
+              ],
+              "original_status": 504,
+              "original_message": "{\"error\": \"Request timeout\"}",
+              "has_log_stream_arn": true,
+              "message": "Received server error (504) from 3Wwx56AMafPyqJKtvvwDoZwSPmVtGtpLrrrQ with message \"{\"error\": \"Request timeout\"}\". See https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#logEventViewer:group=/aws/sagemaker/Endpoints/gpubox-m0ter-ceeeab in account <account-id> for more informat"
+            }
+          },
+          {
+            "t": 60.3,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 62.4,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 64.5,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 66.6,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 68.7,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 70.8,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 72.9,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 74.9,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 77.0,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 79.1,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 81.2,
+            "status": 200,
+            "s": 0.1,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 83.3,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 85.4,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 87.5,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 89.6,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 91.6,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 93.7,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 95.8,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 97.9,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 100.0,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 102.1,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 104.2,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 106.3,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 108.3,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 110.4,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 112.5,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 114.6,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 116.7,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          },
+          {
+            "t": 118.8,
+            "status": 200,
+            "s": 0.09,
+            "copy": "75270369",
+            "load": {
+              "started": 1791965237.8959002,
+              "ready": 1791965327.8959837
+            }
+          }
+        ],
+        "ready_after_in_service_s": {
+          "75270369": 59.0
+        }
+      },
+      "slow_70s": {
+        "non_stream": {
+          "s": 58.3,
+          "status": 424,
+          "code": "ModelError",
+          "response_keys": [
+            "Error",
+            "LogStreamArn",
+            "Message",
+            "OriginalMessage",
+            "OriginalStatusCode",
+            "ResponseMetadata"
+          ],
+          "original_status": 504,
+          "original_message": "{\"error\": \"Request timeout\"}",
+          "has_log_stream_arn": true,
+          "message": "Received server error (504) from 3Wwx56AMafPyqJKtvvwDoZwSPmVtGtpLrrrQ with message \"{\"error\": \"Request timeout\"}\". See https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#logEventViewer:group=/aws/sagemaker/Endpoints/gpubox-m0ter-ceeeab in account <account-id> for more informat"
+        },
+        "stream": {
+          "error_at": "start",
+          "s": 58.08,
+          "status": 424,
+          "code": "ModelError",
+          "response_keys": [
+            "Error",
+            "LogStreamArn",
+            "Message",
+            "OriginalMessage",
+            "OriginalStatusCode",
+            "ResponseMetadata"
+          ],
+          "original_status": 504,
+          "original_message": "{\"error\": \"Request timeout\"}",
+          "has_log_stream_arn": true,
+          "message": "Received server error (504) from 3Wwx56AMafPyqJKtvvwDoZwSPmVtGtpLrrrQ with message \"{\"error\": \"Request timeout\"}\". See https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#logEventViewer:group=/aws/sagemaker/Endpoints/gpubox-m0ter-ceeeab in account <account-id> for more informat"
+        },
+        "app_state": {
+          "finished": 0,
+          "cancelled": 2,
+          "copy": "75270369"
+        }
+      }
+    }
+  },
+  "endpoint_s": 136.7,
+  "r1": {
+    "status": 200,
+    "s": 0.37,
+    "sent_bytes": 10493,
+    "content_type_sent": "multipart/form-data; boundary=3c41a8a8619a495eae1f1840677ed217",
+    "content_type_seen": "multipart/form-data; boundary=3c41a8a8619a495eae1f1840677ed217",
+    "fields": [
+      {
+        "name": "model",
+        "filename": null,
+        "type": "text/plain",
+        "bytes": 1
+      },
+      {
+        "name": "file",
+        "filename": "a.wav",
+        "type": "audio/wav",
+        "bytes": 10240
+      }
+    ],
+    "same_bytes": true,
+    "same_sha256": true,
+    "same_content_type": true,
+    "headers": [
+      "x-amzn-sagemaker-custom-attributes"
+    ]
+  },
+  "decisions": {
+    "multipart_passes": true,
+    "response_cap": {
+      "largest_200": {
+        "invoke": 26000000,
+        "stream": 26000000
+      },
+      "promise_held": true,
+      "cap": 6291456
+    },
+    "buffered_parts": 14,
+    "stream_past_60s": true,
+    "loading_answers": [
+      {
+        "kind": "424/0",
+        "status": 424,
+        "code": "ModelError",
+        "original_status": 0,
+        "s": 60.41,
+        "message": "Received server error (0) from nFKRDN5i4FDp1J0eLwFslSELH1CS6GjprcjQ with message \"Your invocation timed out while waiting for a response from container nFKRDN5i4FDp1J0eLwFslSELH1CS6GjprcjQ. Review the"
+      }
+    ],
+    "loading_answers_backend_58": [
+      {
+        "kind": "424/504",
+        "status": 424,
+        "code": "ModelError",
+        "original_status": 504,
+        "s": 58.34,
+        "message": "Received server error (504) from 3Wwx56AMafPyqJKtvvwDoZwSPmVtGtpLrrrQ with message \"{\"error\": \"Request timeout\"}\". See https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#logEven"
+      }
+    ],
+    "abandoned": {
+      "default_timeout": "ran-to-end",
+      "backend_58": "cancelled"
+    },
+    "scale_out_errors": false,
+    "inference_id_reaches_container": true
+  },
+  "leftovers": [],
+  "endpoint_minutes": 32.3,
+  "second_instance_minutes": 22.0,
+  "cost_usd": 0.18
+}

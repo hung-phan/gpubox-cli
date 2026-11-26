@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "ic_status_while_looping": "Creating",
+  "scheduled_action_on_creating": {
+    "status": "Creating",
+    "desired": 1,
+    "current": 0
+  },
+  "delete_ic_while_creating": "ValidationException: Cannot delete inference component \"arn:aws:sagemaker:us-east-1:<account-id>:inference-component/gpubox-m0f-cddd48\" while it is in state \"CREATE_IN_PROGRESS\".",
+  "delete_endpoint_while_creating": "accepted",
+  "teardown_s": 118.9,
+  "orphans": [],
+  "leftovers": []
+}

@@ -1,0 +1,46 @@
+{
+  "ClusterNodeSummaries": [
+    {
+      "CurrentImageReleaseVersion": "2.2.1",
+      "ImageVersionStatus": "UpToDate",
+      "InstanceGroupName": "ml-m5-2xlarge",
+      "InstanceId": "i-0123456789abcdef0",
+      "InstanceStatus": {
+        "Message": "",
+        "Status": "Running"
+      },
+      "InstanceType": "ml.m5.2xlarge",
+      "LastSoftwareUpdateTime": "2026-10-29 19:50:01+00:00",
+      "LaunchTime": "2026-10-29 19:50:01+00:00",
+      "NodeLogicalId": "5678b3cb-78be-4828-970b-de01664c3736"
+    },
+    {
+      "CurrentImageReleaseVersion": "2.2.1",
+      "ImageVersionStatus": "UpToDate",
+      "InstanceGroupName": "ml-m5-2xlarge",
+      "InstanceId": "i-0123456789abcdef0",
+      "InstanceStatus": {
+        "Message": "",
+        "Status": "Running"
+      },
+      "InstanceType": "ml.m5.2xlarge",
+      "LastSoftwareUpdateTime": "2026-10-29 19:50:01+00:00",
+      "LaunchTime": "2026-10-29 19:50:01+00:00",
+      "NodeLogicalId": "78871017-e847-45b5-8ad2-1dd5c08c6774"
+    },
+    {
+      "CurrentImageReleaseVersion": "2.2.1",
+      "ImageVersionStatus": "UpToDate",
+      "InstanceGroupName": "ml-g5-xlarge",
+      "InstanceId": "i-0123456789abcdef0",
+      "InstanceStatus": {
+        "Message": "",
+        "Status": "Running"
+      },
+      "InstanceType": "ml.g5.xlarge",
+      "LastSoftwareUpdateTime": "2026-10-29 21:00:59+00:00",
+      "LaunchTime": "2026-10-29 21:00:59+00:00",
+      "NodeLogicalId": "92d37476-db25-4d5e-89dc-eda4b712297f"
+    }
+  ]
+}

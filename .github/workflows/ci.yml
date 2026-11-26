@@ -20,6 +20,12 @@ jobs:
     name: lint and unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # Rich colourises where it sees CI, and it then puts escape codes inside a word, so a test that reads a
+      # usage error's text finds no "--agent-principal" in it. A person's terminal gets the colour; this runner
+      # gets what the tests read.
+      NO_COLOR: "1"
+      TERM: dumb
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

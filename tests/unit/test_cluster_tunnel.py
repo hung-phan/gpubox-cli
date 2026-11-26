@@ -54,7 +54,19 @@ def test_real_loopback_listener_passes():
     assert not tunnel.up(port)
 
 
-@pytest.mark.skipif(sys.platform != "linux", reason="unshare is Linux only")
+def _can_unshare() -> bool:
+    """Whether this machine lets an unprivileged process make a user and network namespace. A GitHub runner's
+    AppArmor refuses it, and these three tests need a real 0.0.0.0 listener that reaches nothing."""
+    if sys.platform != "linux":
+        return False
+    tool = shutil.which("unshare") or "/usr/bin/unshare"
+    return subprocess.run([tool, "-rnmu", "true"], check=False, capture_output=True).returncode == 0
+
+
+NAMESPACES = _can_unshare()
+
+
+@pytest.mark.skipif(not NAMESPACES, reason="this machine refuses an unprivileged namespace")
 def test_wildcard_listener_refused():
     # a real 0.0.0.0 listener, only inside an isolated network namespace (working-rules: unshare -rnmu)
     code = (
@@ -128,7 +140,7 @@ def test_a_loopback_listener_is_watched_up_then_stopped(tmp_path):
     tunnel.stop(p)  # an ended forward: nothing to do
 
 
-@pytest.mark.skipif(sys.platform != "linux", reason="unshare is Linux only")
+@pytest.mark.skipif(not NAMESPACES, reason="this machine refuses an unprivileged namespace")
 def test_a_wildcard_forward_is_stopped_and_refused(tmp_path):
     """watch() on a real process listening on 0.0.0.0, in an isolated network namespace: refused, and stopped."""
     code = (
@@ -279,6 +291,12 @@ def test_stop_ends_a_child_that_outlives_aws_and_ignores_sigterm():
     assert _gone(p.pid)
 
 
+def _command_of(pid: int) -> str:
+    """That process's command line, as tunnel.stop_recorded reads it."""
+    ps = ["ps", "-o", "command=", "-p", str(pid)]
+    return subprocess.run(ps, capture_output=True, text=True, check=False).stdout
+
+
 def test_stop_recorded_ends_only_gpubox_s_own_forward(tmp_path):
     """A recorded forward is ended only while its command line is still `aws ssm start-session` to that instance."""
     pids = tunnel.pid_file(tmp_path / "tunnel.log")
@@ -291,6 +309,12 @@ def test_stop_recorded_ends_only_gpubox_s_own_forward(tmp_path):
 
     threading.Thread(target=p.wait, daemon=True).start()  # reaped at its exit, as init reaps an orphaned forward
     pids.write_text(str(p.pid), encoding="utf-8")
+    # Popen returns before the child execs, so ps shows the new argv a moment later. On a busy runner that moment
+    # is long enough for stop_recorded to read the old one and leave the forward alone (CI, 2026-11-26).
+    end = time.monotonic() + 10
+    while "start-session" not in _command_of(p.pid):
+        assert time.monotonic() < end, "the stand-in forward never showed its argv"
+        time.sleep(0.1)
     assert not tunnel.stop_recorded(pids, "i-0other")  # another instance's: left alone
     assert p.poll() is None
     assert tunnel.stop_recorded(pids, "i-0abc")

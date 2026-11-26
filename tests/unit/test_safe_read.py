@@ -31,7 +31,7 @@ from gpubox.targets.base import PlanContext
 from gpubox.targets.sagemaker.target import SageMakerTarget
 from gpubox.templates.playground import read_playground
 from gpubox.templates.render import render_app
-from tests.harness.helpers import deployed
+from tests.harness.helpers import DEEP_JSON_RAISES, deployed
 from tests.unit.test_sagemaker_preflight import hero_detection
 
 DEP = "gliner2-base-v1-3fa9c2"
@@ -236,12 +236,14 @@ def test_a_parse_error_names_a_line_never_the_content(gpubox_home, tmp_path):
     assert "line" in e.value.cause and CANARY not in e.value.cause
 
 
+@pytest.mark.skipif(not DEEP_JSON_RAISES, reason="this build parses 100k levels: no RecursionError to report")
 def test_nesting_alone_is_bad_config_not_a_crash(gpubox_home, tmp_path):
     """Both parsers recurse: a project-written file nested deep enough, well under the 1 MiB cap, raises
-    RecursionError, which gpubox reports as bad-config instead of an internal error."""
+    RecursionError, which gpubox reports as bad-config instead of an internal error. The brackets close, so depth
+    is the only fault in the file."""
     app_dir, _ = hero(tmp_path)
-    (app_dir / APP_FILE).write_text("v = " + "[" * 100_000)
-    (app_dir / "playground.json").write_text("[" * 100_000)
+    (app_dir / APP_FILE).write_text("v = " + "[" * 100_000 + "]" * 100_000)
+    (app_dir / "playground.json").write_text("[" * 100_000 + "]" * 100_000)
     for read in (lambda: config.load_app(app_dir / APP_FILE), lambda: read_playground(app_dir)):
         with pytest.raises(GpuboxError) as e:
             read()

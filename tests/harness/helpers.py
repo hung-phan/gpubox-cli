@@ -30,6 +30,26 @@ if TYPE_CHECKING:
 # The GLiNER2 app: a test fixture deployed as the user's own code (it was gpubox's GLiNER2 preset until 2026-10-13).
 GLINER2_FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "apps" / "gliner2"
 DEP = "gliner2-base-v1-3fa9c2"
+
+
+def deep_json_raises() -> bool:
+    """Whether this build refuses 100 000 levels of nesting. CPython's JSON and TOML parsers recurse, and whether
+    100k levels exhaust the C stack depends on the build and the thread: the GitHub runner's Python 3.14.4 parsed
+    the same input the local 3.14.7 refuses. The tests that pin gpubox's handling of a RecursionError skip where
+    there is none to handle."""
+    import json
+
+    try:
+        json.loads("[" * 100_000 + "]" * 100_000)
+    except RecursionError:
+        return True
+    except ValueError:  # a build that rejects it another way still gives gpubox an error to report
+        return True
+    return False
+
+
+DEEP_JSON_RAISES = deep_json_raises()
+
 OTHER = "other-0a1b2c"
 SHA = "f9634218e53580c56edf0de97ca1a7d3f1c2354e"
 HERO = "fastino/gliner2-base-v1"

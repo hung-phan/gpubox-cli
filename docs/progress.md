@@ -13,6 +13,24 @@ maintainer's agent-manager repository: one job, every action pinned by commit, n
 `contents: read`. It installs the dependencies, then runs `make lint`, `make test-frontend` and
 `make test-unit`. The paid tiers and the local tier stay out, and `docs/development.md` says why.
 
+The first run went red, on the unit tests and not on lint, for three reasons that all belong to the runner:
+
+- Rich colourises where it sees `CI`, and it puts escape codes inside a word, so the test that reads a usage
+  error's text found no `--agent-principal` in it. The workflow sets `NO_COLOR` and `TERM=dumb`, which is what a
+  person's own run gives those tests. `FORCE_COLOR=1 CI=true` reproduces the failure locally, and the two variables
+  fix it.
+- Three tunnel tests need an unprivileged user and network namespace, and the runner's AppArmor refuses one. They
+  skip where `unshare -rnmu true` fails, which is a probe, not a guess.
+- Three tests pin what gpubox does with a `RecursionError` from 100 000 levels of nesting, and the runner's Python
+  3.14.4 parses that depth without one. They skip where the build raises nothing, and `test_safe_read`'s input now
+  closes its brackets: it was passing locally as a syntax error, not as a depth error.
+
+One real race came out with them. `test_stop_recorded_ends_only_gpubox_s_own_forward` wrote the child's PID and
+read its command line at once, but `Popen` returns before the child execs, so a busy runner showed the old argv and
+`stop_recorded` left the forward alone. The test now waits for the argv.
+
+**From now on** gpubox work goes through a pull request, and lint and the unit tests pass before it merges.
+
 **Next.** The release workflow: a tag that publishes to PyPI. The maintainer asked to leave it for later.
 
 ## 2026-11-26 — The dashboard wears the logo, and reads better while it works

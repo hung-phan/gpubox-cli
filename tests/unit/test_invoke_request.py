@@ -8,6 +8,7 @@ import pytest
 from gpubox.errors import GpuboxError
 from gpubox.invoke import MAX_BODY, is_json
 from gpubox.invoke.request import check_body, check_headers
+from tests.harness.helpers import DEEP_JSON_RAISES
 
 
 def test_bodies_are_checked_before_any_call():
@@ -21,6 +22,7 @@ def test_bodies_are_checked_before_any_call():
         assert e.value.code == code
 
 
+@pytest.mark.skipif(not DEEP_JSON_RAISES, reason="this build parses 100k levels: no RecursionError to report")
 def test_json_nested_100k_levels_is_a_bad_body_not_an_internal_error():
     deep = b"[" * 100_000 + b"]" * 100_000
     with pytest.raises(GpuboxError) as e:

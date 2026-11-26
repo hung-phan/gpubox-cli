@@ -17,6 +17,7 @@ from gpubox import capped, config, safe_read
 from gpubox.errors import GpuboxError
 from gpubox.ship import bundle
 from gpubox.templates import playground
+from tests.harness.helpers import DEEP_JSON_RAISES
 
 GOOD = {"v": 1, "deployment": "hero-0a1b2c", "target": "sagemaker", "model": "", "template": "blank"}
 
@@ -263,6 +264,7 @@ def test_a_playground_file_over_the_small_cap_is_refused_unread(tmp_path):
     assert (e.value.cls, e.value.code) == ("preflight", "file-too-large") and str(safe_read.SMALL_CAP) in e.value.cause
 
 
+@pytest.mark.skipif(not DEEP_JSON_RAISES, reason="this build parses 100k levels: no RecursionError to report")
 def test_a_playground_file_nested_past_what_json_reads_is_bad_config(tmp_path):
     """Main's own: nesting alone (100,000 levels, 200 KB, well under the cap) is a bad-config naming the file, never
     an internal error, through the view's reader and the defaults every plan reads."""

@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "idle_to_zero_copies_s": 883.4,
+  "idle_to_zero_instances_s": 1643.8,
+  "no_capacity_status": 400,
+  "no_capacity_message": "Inference Component has no capacity to process this request. ApplicationAutoScaling may be in-progress (if configured) or try to increase the capacity by invoking UpdateInferenceComponentRuntimeConfig API.",
+  "wake_s": 364.1,
+  "leftovers": []
+}

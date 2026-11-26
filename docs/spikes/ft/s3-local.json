@@ -1,0 +1,80 @@
+{
+  "what": "local smokes on this host (docker, --network none) before any AWS spend; not SageMaker",
+  "train_smoke": {
+    "image": "pytorch:2.14.0-cpu-amzn2023-sagemaker @ sha256:6cc1023a...",
+    "docker": "--cpus 4 --memory 8g --network none, python as PID 1",
+    "total_s": 184.1,
+    "timing": {
+      "install": 34.6,
+      "verify-inputs": 12.0,
+      "baseline": 52.8,
+      "train": 38.5,
+      "select": 23.3,
+      "test": 22.7,
+      "gate": 0.0,
+      "golden": 0.0,
+      "write": 0.0
+    },
+    "train": {
+      "steps": 4,
+      "epochs_run": 1,
+      "seconds": 35.7,
+      "step_s": 8.926,
+      "best_val_micro_f1": 0.7741935483870968,
+      "history": [
+        {
+          "epoch": 1,
+          "val_micro_f1": 0.7741935483870968,
+          "eval_loss": 25.902713775634766
+        }
+      ]
+    },
+    "install": {
+      "seconds": 34.6,
+      "uninstalled": true,
+      "tail": "f-6.33.6\n  Attempting uninstall: torch\n    Found existing installation: torch 2.14.0+cpu\n    Uninstalling torch-2.14.0+cpu:\n      Successfully uninstalled torch-2.14.0+cpu\n\nSuccessfully installed accelerate-1.15.0 gliner2-2.1.0 hf-xet-1.7.0 huggingface_hub-1.33.0 peft-0.21.2 protobuf-7.36.2 regex-2026.9.29 safetensors-0.8.0 sentencepiece-0.2.2 tokenizers-0.23.2 torch-2.10.0+cpu transformers-5.19.0"
+    },
+    "versions": {
+      "python": "3.12.14",
+      "gliner2": "2.1.0",
+      "peft": "0.21.2",
+      "transformers": "5.19.0",
+      "torch": "2.10.0+cpu",
+      "tokenizers": "0.23.2",
+      "safetensors": "0.8.0",
+      "huggingface_hub": "1.33.0",
+      "numpy": "2.5.3",
+      "accelerate": "1.15.0"
+    },
+    "zero_shot_val": {
+      "raw": 0.8,
+      "described": 1.0
+    },
+    "tuned_val_f1": 0.7741935483870968,
+    "rows": {
+      "train": 32,
+      "val": 16,
+      "test": 24
+    },
+    "adapter_bytes": 3314094,
+    "note": "tqdm bars still printed: GLiNER2's trainer passes disable= explicitly, so TQDM_DISABLE is ignored; fixed by patching gliner2.training.trainer.tqdm"
+  },
+  "serve_smoke": {
+    "image": "ray serve-ml-sagemaker-cpu-v1 @ sha256:1034b43d...",
+    "python": "3.13.12",
+    "torch": "2.10.0+cu128 (on CPU)",
+    "vendored_install": "Successfully installed accelerate-1.15.0 gliner2-2.1.0 peft-0.21.2 psutil-7.2.2 (pip --no-index from the bundle)",
+    "golden_replay": {
+      "requests": 40,
+      "max_abs_score_delta": 1.1920928955078125e-07,
+      "mismatches": 0,
+      "borderline": 0
+    },
+    "memory_two_handles": "3.2 GiB of a 4 GiB container (2 CPUs), Ray included",
+    "base_sha_mismatch": "load-failed: RuntimeError('adapter trained on fastino/gliner2-base-v1@000..., IC serves fastino/gliner2-base-v1@f9634218...')"
+  },
+  "sigterm": {
+    "default_entrypoint": "docker stop: the script never saw SIGTERM (bash start_with_right_hostname.sh is PID 1, the toolkit doesn't forward it); killed after the stop timeout",
+    "python_as_entrypoint": "SIGTERM delivered at once (pid 1), handler wrote sigterm.json; stop took 0.09 s"
+  }
+}

@@ -1,0 +1,38 @@
+{
+ "$defs": {
+  "FillMaskParameters": {
+   "properties": {
+    "targets": {
+     "description": "When passed, the model will limit the scores to the passed targets instead of looking up in the whole vocabulary. If the provided targets are not in the model vocab, they will be tokenized and the first resulting token will be used (with a warning, and that might be slower).",
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "top_k": {
+     "description": "When passed, overrides the number of predictions to return.",
+     "type": "integer"
+    }
+   },
+   "title": "FillMaskParameters",
+   "type": "object"
+  }
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "description": "Inputs for Fill Mask inference",
+ "properties": {
+  "inputs": {
+   "description": "The text with masked tokens",
+   "type": "string"
+  },
+  "parameters": {
+   "$ref": "#/$defs/FillMaskParameters",
+   "description": "Additional inference parameters for Fill Mask"
+  }
+ },
+ "required": [
+  "inputs"
+ ],
+ "title": "FillMaskInput",
+ "type": "object"
+}

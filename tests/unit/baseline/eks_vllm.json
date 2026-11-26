@@ -1,0 +1,505 @@
+{
+ "plan": {
+  "v": 1,
+  "deployment": "llm-a1b2c3",
+  "command": "deploy",
+  "target": "eks",
+  "context": "ctx",
+  "namespace": "team-a",
+  "model": "org/m",
+  "revision": "f9634218e53580c56edf0de97ca1a7d3f1c2354e",
+  "template": "chat",
+  "resources": [
+   {
+    "kind": "rayservice",
+    "name": "gpubox-llm-a1b2c3",
+    "action": "create"
+   }
+  ],
+  "instance_type": null,
+  "price_per_hour": "unknown",
+  "idle_tail": "unknown",
+  "quota_checks": [],
+  "warnings": [],
+  "excluded": [],
+  "wake": null,
+  "warm_s": null,
+  "idle": "on",
+  "app_dir": "/w/app",
+  "requests": [
+   {
+    "kind": "rayservice",
+    "name": "gpubox-llm-a1b2c3",
+    "action": "create",
+    "api": "kubectl:apply",
+    "request": {
+     "apiVersion": "ray.io/v1",
+     "kind": "RayService",
+     "metadata": {
+      "name": "gpubox-llm-a1b2c3",
+      "namespace": "team-a",
+      "labels": {
+       "app.kubernetes.io/managed-by": "gpubox",
+       "gpubox/app": "app",
+       "gpubox/deployment": "llm-a1b2c3"
+      },
+      "annotations": {
+       "gpubox/spec-sha256": "cc5580a190983bd98da2d84ee2a2d6752120191a7f52086a1c27a378a86d675a",
+       "gpubox/cluster-sha256": "96af9fa8014133ca09ed52b427f921fa976b366a84c7319b92abb0e2e83d2cf8",
+       "gpubox/min-copies": "1"
+      }
+     },
+     "spec": {
+      "upgradeStrategy": {
+       "type": "NewCluster"
+      },
+      "serveConfigV2": "applications:\n- name: llm\n  route_prefix: /\n  import_path: ray.serve.llm:build_openai_app\n  args:\n    llm_configs:\n    - model_loading_config:\n        model_id: llm-a1b2c3\n        model_source: /gpubox/weights\n      engine_kwargs:\n        max_model_len: 8192\n        override_generation_config:\n          max_new_tokens: 2038\n        gpu_memory_utilization: 0.9\n        otlp_traces_endpoint: http://cloudwatch-agent.amazon-cloudwatch:4316/v1/traces\n      deployment_config:\n        autoscaling_config:\n          min_replicas: 0\n          initial_replicas: 1\n          max_replicas: 1\n          target_ongoing_requests: 8\n          upscale_delay_s: 30\n          downscale_delay_s: 600\n          downscale_to_zero_delay_s: 900\n      runtime_env:\n        env_vars:\n          HF_HUB_OFFLINE: '1'\n          VLLM_NO_USAGE_STATS: '1'\n          DO_NOT_TRACK: '1'\n    ingress_deployment_config:\n      autoscaling_config:\n        max_replicas: 1\n        target_ongoing_requests: 8\n        upscale_delay_s: 30\n        downscale_delay_s: 600\n      ray_actor_options:\n        num_cpus: 1\n",
+      "rayClusterConfig": {
+       "rayVersion": "2.58.0",
+       "enableInTreeAutoscaling": true,
+       "autoscalerOptions": {
+        "version": "v2",
+        "idleTimeoutSeconds": 300,
+        "upscalingMode": "Default",
+        "resources": {
+         "requests": {
+          "cpu": "500m",
+          "memory": "512Mi"
+         },
+         "limits": {
+          "memory": "512Mi"
+         }
+        },
+        "securityContext": {
+         "allowPrivilegeEscalation": false,
+         "capabilities": {
+          "drop": [
+           "ALL"
+          ]
+         }
+        },
+        "env": [
+         {
+          "name": "NVIDIA_VISIBLE_DEVICES",
+          "value": "void"
+         },
+         {
+          "name": "RAY_NUM_REDIS_GET_RETRIES",
+          "value": "50"
+         }
+        ],
+        "volumeMounts": [
+         {
+          "name": "autoscaler-token",
+          "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+          "readOnly": true
+         }
+        ]
+       },
+       "headGroupSpec": {
+        "rayStartParams": {
+         "num-cpus": "0",
+         "num-gpus": "0",
+         "runtime-env-agent-port": "52367"
+        },
+        "template": {
+         "metadata": {
+          "labels": {
+           "app.kubernetes.io/managed-by": "gpubox",
+           "gpubox/app": "app",
+           "gpubox/deployment": "llm-a1b2c3"
+          },
+          "annotations": {
+           "karpenter.sh/do-not-disrupt": "true",
+           "instrumentation.opentelemetry.io/inject-python": "true"
+          }
+         },
+         "spec": {
+          "automountServiceAccountToken": false,
+          "nodeSelector": {
+           "kubernetes.io/arch": "amd64"
+          },
+          "containers": [
+           {
+            "name": "ray-head",
+            "image": "763104351884.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:a594ccb027b36d9096a25deb99b61468ad6b177c789b83ca2b8db6f9e6797628",
+            "resources": {
+             "requests": {
+              "cpu": "4",
+              "memory": "28Gi"
+             },
+             "limits": {
+              "memory": "28Gi"
+             }
+            },
+            "securityContext": {
+             "allowPrivilegeEscalation": false,
+             "capabilities": {
+              "drop": [
+               "ALL"
+              ]
+             }
+            },
+            "lifecycle": {
+             "preStop": {
+              "exec": {
+               "command": [
+                "ray",
+                "stop"
+               ]
+              }
+             }
+            },
+            "env": [
+             {
+              "name": "RAY_LOG_TO_STDERR",
+              "value": "1"
+             },
+             {
+              "name": "RAY_event_stats_print_interval_ms",
+              "value": "86400000"
+             },
+             {
+              "name": "RAY_SERVE_ENABLE_HA_PROXY",
+              "value": "1"
+             },
+             {
+              "name": "RAY_SERVE_USE_GRPC_BY_DEFAULT",
+              "value": "1"
+             },
+             {
+              "name": "HOME",
+              "value": "/tmp/ray/home"
+             },
+             {
+              "name": "RAY_DASHBOARD_SUBPROCESS_MODULE_WAIT_READY_TIMEOUT",
+              "value": "300"
+             },
+             {
+              "name": "NVIDIA_VISIBLE_DEVICES",
+              "value": "void"
+             },
+             {
+              "name": "OTEL_SERVICE_NAME",
+              "value": "llm-a1b2c3"
+             },
+             {
+              "name": "OTEL_AWS_SERVICE_EVENTS_ENABLED",
+              "value": "false"
+             },
+             {
+              "name": "OTEL_PYTHON_DISABLED_INSTRUMENTATIONS",
+              "value": "grpc_client,grpc_server,grpc_aio_client,grpc_aio_server,aiohttp-client,fastapi,jinja2"
+             },
+             {
+              "name": "OTEL_PYTHON_LOG_AUTO_INSTRUMENTATION",
+              "value": "false"
+             },
+             {
+              "name": "GPUBOX_TRACE_LOGS",
+              "value": "1"
+             }
+            ],
+            "volumeMounts": [
+             {
+              "name": "ray-tmp",
+              "mountPath": "/tmp/ray"
+             }
+            ]
+           }
+          ],
+          "volumes": [
+           {
+            "name": "ray-tmp",
+            "emptyDir": {}
+           },
+           {
+            "name": "autoscaler-token",
+            "projected": {
+             "sources": [
+              {
+               "serviceAccountToken": {
+                "path": "token",
+                "expirationSeconds": 3607
+               }
+              },
+              {
+               "configMap": {
+                "name": "kube-root-ca.crt",
+                "items": [
+                 {
+                  "key": "ca.crt",
+                  "path": "ca.crt"
+                 }
+                ]
+               }
+              },
+              {
+               "downwardAPI": {
+                "items": [
+                 {
+                  "path": "namespace",
+                  "fieldRef": {
+                   "fieldPath": "metadata.namespace"
+                  }
+                 }
+                ]
+               }
+              }
+             ]
+            }
+           }
+          ]
+         }
+        }
+       },
+       "workerGroupSpecs": [
+        {
+         "groupName": "gpu",
+         "replicas": 0,
+         "minReplicas": 0,
+         "maxReplicas": 1,
+         "scaleStrategy": {},
+         "rayStartParams": {},
+         "template": {
+          "metadata": {
+           "labels": {
+            "app.kubernetes.io/managed-by": "gpubox",
+            "gpubox/app": "app",
+            "gpubox/deployment": "llm-a1b2c3"
+           },
+           "annotations": {
+            "karpenter.sh/do-not-disrupt": "true",
+            "instrumentation.opentelemetry.io/inject-python": "true",
+            "gpubox/placement-sha256": "9becf951c3fac2de4df8dea648531a7088f31c0fdf749f390469ac096fbaf70b"
+           }
+          },
+          "spec": {
+           "automountServiceAccountToken": false,
+           "nodeSelector": {
+            "kubernetes.io/arch": "amd64",
+            "node.kubernetes.io/instance-type": "g6.xlarge"
+           },
+           "containers": [
+            {
+             "name": "ray-worker",
+             "image": "763104351884.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:a594ccb027b36d9096a25deb99b61468ad6b177c789b83ca2b8db6f9e6797628",
+             "resources": {
+              "requests": {
+               "cpu": "3",
+               "memory": "12Gi",
+               "nvidia.com/gpu": "1"
+              },
+              "limits": {
+               "memory": "12Gi",
+               "nvidia.com/gpu": "1"
+              }
+             },
+             "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+               "drop": [
+                "ALL"
+               ]
+              }
+             },
+             "lifecycle": {
+              "preStop": {
+               "exec": {
+                "command": [
+                 "ray",
+                 "stop"
+                ]
+               }
+              }
+             },
+             "env": [
+              {
+               "name": "RAY_LOG_TO_STDERR",
+               "value": "1"
+              },
+              {
+               "name": "RAY_event_stats_print_interval_ms",
+               "value": "86400000"
+              },
+              {
+               "name": "RAY_SERVE_ENABLE_HA_PROXY",
+               "value": "1"
+              },
+              {
+               "name": "RAY_SERVE_USE_GRPC_BY_DEFAULT",
+               "value": "1"
+              },
+              {
+               "name": "HOME",
+               "value": "/tmp/ray/home"
+              },
+              {
+               "name": "VLLM_PORT",
+               "value": "8004"
+              },
+              {
+               "name": "OTEL_SERVICE_NAME",
+               "value": "llm-a1b2c3"
+              },
+              {
+               "name": "OTEL_AWS_SERVICE_EVENTS_ENABLED",
+               "value": "false"
+              },
+              {
+               "name": "OTEL_PYTHON_DISABLED_INSTRUMENTATIONS",
+               "value": "grpc_client,grpc_server,grpc_aio_client,grpc_aio_server,aiohttp-client,fastapi,jinja2"
+              },
+              {
+               "name": "OTEL_PYTHON_LOG_AUTO_INSTRUMENTATION",
+               "value": "false"
+              },
+              {
+               "name": "GPUBOX_TRACE_LOGS",
+               "value": "1"
+              }
+             ],
+             "volumeMounts": [
+              {
+               "name": "ray-tmp",
+               "mountPath": "/tmp/ray"
+              },
+              {
+               "name": "weights",
+               "mountPath": "/gpubox/weights",
+               "readOnly": true
+              }
+             ],
+             "readinessProbe": {
+              "exec": {
+               "command": [
+                "python",
+                "-I",
+                "-c",
+                "import json, os, socket, urllib.request as r\nok = all(b'success' in r.urlopen(u, timeout=2).read() for u in ('http://localhost:52365/api/local_raylet_healthz', 'http://localhost:8000/-/healthz'))\ntry: apps = json.load(r.urlopen(f\"http://{os.environ['FQ_RAY_IP']}:8265/api/serve/applications/\", timeout=1))\nexcept OSError: apps = None\napps = apps if apps and apps.get('controller_info') else None\nip = socket.gethostbyname(socket.gethostname())\nds = [d for a in apps['applications'].values() for d in a['deployments'].values()] if apps else []\nxs = [x for d in ds for x in d['replicas'] if x['state'] != 'STOPPING']\nmine = [x['state'] for x in xs if x.get('node_ip') == ip]\nup = apps is None or bool(apps['applications']) and all(a['deployments'] for a in apps['applications'].values()) and all(d['target_num_replicas'] == 0 or any(x['state'] == 'RUNNING' for x in d['replicas']) for d in ds) and all(s == 'RUNNING' for s in mine) and bool(mine or all(x.get('node_ip') for x in xs))\nexit(0 if ok and up else 1)"
+               ]
+              },
+              "initialDelaySeconds": 10,
+              "timeoutSeconds": 5,
+              "periodSeconds": 5,
+              "successThreshold": 1,
+              "failureThreshold": 3
+             }
+            }
+           ],
+           "volumes": [
+            {
+             "name": "ray-tmp",
+             "emptyDir": {}
+            },
+            {
+             "name": "weights",
+             "emptyDir": {}
+            }
+           ],
+           "initContainers": [
+            {
+             "name": "gpubox-weights",
+             "image": "763104351884.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:a594ccb027b36d9096a25deb99b61468ad6b177c789b83ca2b8db6f9e6797628",
+             "command": [
+              "hf",
+              "download",
+              "--revision",
+              "f171d7baecaf37b5da5a3616d8833b9969753535",
+              "--local-dir",
+              "/gpubox/weights",
+              "--",
+              "org/m",
+              "config.json",
+              "model.safetensors"
+             ],
+             "env": [
+              {
+               "name": "HF_HUB_DISABLE_IMPLICIT_TOKEN",
+               "value": "1"
+              },
+              {
+               "name": "HF_HUB_DISABLE_TELEMETRY",
+               "value": "1"
+              },
+              {
+               "name": "HF_HUB_DISABLE_PROGRESS_BARS",
+               "value": "1"
+              },
+              {
+               "name": "HF_HUB_DISABLE_UPDATE_CHECK",
+               "value": "1"
+              },
+              {
+               "name": "HF_HOME",
+               "value": "/gpubox/weights/.cache/hf-home"
+              },
+              {
+               "name": "HF_XET_CHUNK_CACHE_SIZE_BYTES",
+               "value": "0"
+              }
+             ],
+             "resources": {
+              "requests": {
+               "cpu": "250m",
+               "memory": "512Mi"
+              },
+              "limits": {
+               "memory": "32Gi"
+              }
+             },
+             "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+               "drop": [
+                "ALL"
+               ]
+              }
+             },
+             "terminationMessagePolicy": "FallbackToLogsOnError",
+             "volumeMounts": [
+              {
+               "name": "weights",
+               "mountPath": "/gpubox/weights"
+              }
+             ]
+            }
+           ],
+           "tolerations": [
+            {
+             "key": "nvidia.com/gpu",
+             "operator": "Exists",
+             "effect": "NoSchedule"
+            }
+           ]
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "live": null,
+    "flow": "eks-deploy"
+   }
+  ],
+  "plan_hash": "692238b409825881226905a037fcd21a44c836d579d2a7b41360240743af48ef"
+ },
+ "card": [
+  "Your coding agent runs as you. Consent is a check it agrees to respect, not a lock.",
+  "gpubox deploy llm-a1b2c3",
+  "  cost:      no instance at $/h unknown",
+  "  deletes:   0",
+  "  runs:      org/m@f9634218e53580c56edf0de97ca1a7d3f1c2354e",
+  "  hub:       https://huggingface.co/org/m/commit/f9634218e53580c56edf0de97ca1a7d3f1c2354e",
+  "  where:     context ctx, cluster None at None, namespace team-a, app /w/app",
+  "  resources:",
+  "    create  rayservice               gpubox-llm-a1b2c3",
+  "  plan:      692238b409825881226905a037fcd21a44c836d579d2a7b41360240743af48ef"
+ ],
+ "plan_text": [
+  "plan 692238b40982 for llm-a1b2c3 (eks, deploy): no instance, $/h unknown",
+  "  create  rayservice               gpubox-llm-a1b2c3"
+ ],
+ "recap": "  approve:   no instance at $/h unknown; 0 deletes; plan 692238b40982"
+}

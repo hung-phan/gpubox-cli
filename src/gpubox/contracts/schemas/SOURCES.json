@@ -1,0 +1,182 @@
+{
+ "commits": {
+  "huggingface.js": "22fdf6d7ed3c928cbd7fbcb69530726a6508fd21",
+  "open-inference-protocol": "d49cc23f89d709d87b210ef9449e273ae243984e",
+  "openai-python": "86cae50785fb7b7bf2a5d2383370b214b304acd2"
+ },
+ "licenses": {
+  "huggingface.js": {
+   "sha256": "d6e7b19451c1b3d1d66353bb4b1274138953b3bfd9ae60c56e77b1f548796982",
+   "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/LICENSE",
+   "spdx": "MIT"
+  },
+  "open-inference-protocol": {
+   "sha256": "c95bae1d1ce0235ecccd3560b772ec1efb97f348a79f0fbe0a634f0c2ccefe2c",
+   "source": "https://raw.githubusercontent.com/kserve/open-inference-protocol/d49cc23f89d709d87b210ef9449e273ae243984e/LICENSE",
+   "spdx": "Apache-2.0"
+  },
+  "openai-python": {
+   "sha256": "636eb7d79da9bb6d515a4b3fd417aa26679eb3cf16396ddab4bc55fa74e616e4",
+   "source": "https://raw.githubusercontent.com/openai/openai-python/86cae50785fb7b7bf2a5d2383370b214b304acd2/LICENSE",
+   "spdx": "Apache-2.0"
+  }
+ },
+ "schemas": {
+  "hf/audio-classification.input": {
+   "also": [
+    {
+     "sha256": "75b511b26bde8dd18888bc1efc50544cfc8dad37d2c3f7e3060b53c12d6e3757",
+     "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/common-definitions.json"
+    }
+   ],
+   "license": "huggingface.js",
+   "sha256": "984c0d4204040c7392c96e9d148796aa4607f1697fc01639165312433790e3f5",
+   "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/audio-classification/spec/input.json",
+   "upstream_sha256": "743168a24b22da75ccaad38ada93508819e270ff050e5cce57c8f1f141c88afd"
+  },
+  "hf/automatic-speech-recognition.input": {
+   "also": [
+    {
+     "sha256": "75b511b26bde8dd18888bc1efc50544cfc8dad37d2c3f7e3060b53c12d6e3757",
+     "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/common-definitions.json"
+    }
+   ],
+   "license": "huggingface.js",
+   "sha256": "c7476ff59d3b70095ca5ed07375d024e798aa08e407e453d9075600cfa9fb4ac",
+   "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/automatic-speech-recognition/spec/input.json",
+   "upstream_sha256": "21fd2d6d21a22b737ce4477110d1b8437c33dc0014e297d3fc58d8db4bb10079"
+  },
+  "hf/feature-extraction.input": {
+   "license": "huggingface.js",
+   "sha256": "4d105991949ba3a41afd4cf2422feba8b3c490017171149bfeb050f3f9db587e",
+   "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/feature-extraction/spec/input.json",
+   "upstream_sha256": "669ac2ebb84e87df3863d2ebd505c68270d68efe2613bb70d94e89358be31aed"
+  },
+  "hf/fill-mask.input": {
+   "license": "huggingface.js",
+   "sha256": "6005d971f39235a0be0027986d4801a6d42483d69bc753e2077b2f8cebcd80cb",
+   "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/fill-mask/spec/input.json",
+   "upstream_sha256": "fb2996364bc9cf6efb2087852d5dc113130e50e3ae5c0dd71de37b4390e02f3c"
+  },
+  "hf/image-classification.input": {
+   "also": [
+    {
+     "sha256": "75b511b26bde8dd18888bc1efc50544cfc8dad37d2c3f7e3060b53c12d6e3757",
+     "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/common-definitions.json"
+    }
+   ],
+   "license": "huggingface.js",
+   "sha256": "37ffee12a34d8fb9f5b90d7a0dc677e57686d52bf620469ff7403bbf52999015",
+   "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/image-classification/spec/input.json",
+   "upstream_sha256": "83b07db8f3cf890052183ca831da5a7d9b5ee5ec1162ea1edff7c468d785bc28"
+  },
+  "hf/image-segmentation.input": {
+   "license": "huggingface.js",
+   "sha256": "409f5e680de052c7a00cac8ffebc5a7e774ed1055de8137acc8513c94c576a28",
+   "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/image-segmentation/spec/input.json",
+   "upstream_sha256": "8838b5f43e7b1498f1bde31ccff58c2952b88c6da4066e2de841984148453321"
+  },
+  "hf/image-to-text.input": {
+   "also": [
+    {
+     "sha256": "75b511b26bde8dd18888bc1efc50544cfc8dad37d2c3f7e3060b53c12d6e3757",
+     "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/common-definitions.json"
+    }
+   ],
+   "license": "huggingface.js",
+   "sha256": "24e23db7133cf0f2d81e24e69f46394b6e3c2e4dd5853e54fb2448af4bf12671",
+   "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/image-to-text/spec/input.json",
+   "upstream_sha256": "358de6e4891385e8483f1d634a9048ca2c70eee3f86da831f4cf6dbd4238b0f2"
+  },
+  "hf/object-detection.input": {
+   "license": "huggingface.js",
+   "sha256": "9d2825dd25e4db0c62872e3bbfa767dcf715d9d16cb5a8395317ee06c2793586",
+   "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/object-detection/spec/input.json",
+   "upstream_sha256": "4394f171002609aa67fc7484d1cf0a43e835924d9cd9b20ebb23b7f3a063d2bd"
+  },
+  "hf/question-answering.input": {
+   "license": "huggingface.js",
+   "sha256": "3e0a27f1173c15388a918e063171ae2f17bbbc536297518329302e15d23872a1",
+   "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/question-answering/spec/input.json",
+   "upstream_sha256": "fcb75db5ab2ae95cf3d2ddf8a96dbbe645c9259386036ddb2b1aa1f59ec4d264"
+  },
+  "hf/summarization.input": {
+   "license": "huggingface.js",
+   "sha256": "73e44f1ae05baf42553c29d33c2ca0b269c5ba826df700fee4370234044e1714",
+   "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/summarization/spec/input.json",
+   "upstream_sha256": "48a8ecc951c2a894126c528dd6ed604258566b500a0c3a002aa6b16ddbd8f8ea"
+  },
+  "hf/text-classification.input": {
+   "also": [
+    {
+     "sha256": "75b511b26bde8dd18888bc1efc50544cfc8dad37d2c3f7e3060b53c12d6e3757",
+     "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/common-definitions.json"
+    }
+   ],
+   "license": "huggingface.js",
+   "sha256": "d6d28312733c5e3395c747cdb1abfe7f42a671fd40c3f73b8a1e55df54b89e59",
+   "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/text-classification/spec/input.json",
+   "upstream_sha256": "e80c860984dd4f2bbb98ae2b145d1c929d1366a9d1c33c84bfa42732d6b15278"
+  },
+  "hf/text-to-speech.input": {
+   "also": [
+    {
+     "sha256": "75b511b26bde8dd18888bc1efc50544cfc8dad37d2c3f7e3060b53c12d6e3757",
+     "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/common-definitions.json"
+    }
+   ],
+   "license": "huggingface.js",
+   "sha256": "594febb19a33015f4ac28e9ab201a37ba4b1ff142560d458b61fc9a4de0f1f26",
+   "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/text-to-speech/spec/input.json",
+   "upstream_sha256": "08623a33c515f061617b32e8c24419989c4e4b77882096d29d2e510b938be4f8"
+  },
+  "hf/token-classification.input": {
+   "license": "huggingface.js",
+   "sha256": "3d016293a884a5a3f3ccc0eeba9da52c9e5f4322433edebd42cc53d3abe9a12a",
+   "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/token-classification/spec/input.json",
+   "upstream_sha256": "7f2cd8bc5bcb023cccde06f1a5f45d65a4093f711c4f6474c28193908e126aad"
+  },
+  "hf/zero-shot-classification.input": {
+   "license": "huggingface.js",
+   "sha256": "7234fde7fbb8238330be6c26c35dae2c7d039a89649b5bf09816dff9d228f5e7",
+   "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/zero-shot-classification/spec/input.json",
+   "upstream_sha256": "fdbd9434fd64d03783d3bef93a5dfa6dcdef8e389684733117c4de53060b9585"
+  },
+  "hf/zero-shot-image-classification.input": {
+   "license": "huggingface.js",
+   "sha256": "e4840e151143c8fffb1c58f27983d8091bf55855c13c1cf149fdbe52bacf41f3",
+   "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/zero-shot-image-classification/spec/input.json",
+   "upstream_sha256": "b9baa9dedb5657fd803ae40ca664179934ec52cb6f2933f257c32d0b3913b1b2"
+  },
+  "hf/zero-shot-object-detection.input": {
+   "license": "huggingface.js",
+   "sha256": "5ae4ccd64749001693ee1a8978a9cf9e043a2b2d79f6c56660c0496f882999d2",
+   "source": "https://raw.githubusercontent.com/huggingface/huggingface.js/22fdf6d7ed3c928cbd7fbcb69530726a6508fd21/packages/tasks/src/tasks/zero-shot-object-detection/spec/input.json",
+   "upstream_sha256": "4ba87e851bb851a3bc2bc29a514558e8ddce97c8bc5f3be8948cb97f6c10cfd9"
+  },
+  "oip/inference-request": {
+   "license": "open-inference-protocol",
+   "overlay": "oip.inference-request.json",
+   "overlay_version": 1,
+   "sha256": "092edf73a23e51dfc50296217c2ed27b5b56d3da2c2971dd34d4340c3af7140a",
+   "source": "https://raw.githubusercontent.com/kserve/open-inference-protocol/d49cc23f89d709d87b210ef9449e273ae243984e/specification/protocol/open_inference_rest.yaml",
+   "upstream_sha256": "719644d1cec52d1c98268ee16f3b75d6de7f523c6686463cbf06bf79134edbb2"
+  },
+  "openai/create-speech": {
+   "also": [
+    {
+     "sha256": "fb7ed16cd7b5546b5542f87483d6a94a265c04a7f05359d55e1b75c1532d1c8f",
+     "source": "https://raw.githubusercontent.com/openai/openai-python/86cae50785fb7b7bf2a5d2383370b214b304acd2/src/openai/types/audio/speech_model.py"
+    }
+   ],
+   "license": "openai-python",
+   "overlay": "openai.create-speech.json",
+   "overlay_version": 1,
+   "sha256": "e08517be197f6cf5a4bf9cde934124393483815b2b3ab7f1853cb4bf12f80fb5",
+   "source": "https://raw.githubusercontent.com/openai/openai-python/86cae50785fb7b7bf2a5d2383370b214b304acd2/src/openai/types/audio/speech_create_params.py",
+   "upstream_sha256": "06581082c44e97a09ba13040a3cf571b647f2adcc7299b5b670a7805665c3d2a"
+  }
+ },
+ "sha256": "043764537162607383c03488e814e2b2895b1812343fb65eadb63a5807b80aee",
+ "source": "scripts/bump_schemas.py"
+}

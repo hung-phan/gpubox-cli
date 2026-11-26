@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "account": "<test-account>",
+  "ami_used": "al2023-ami-sagemaker-inference-gpu-4-1",
+  "attempts": [
+    {
+      "ami": "al2023-ami-sagemaker-inference-gpu-4-1",
+      "placement": [
+        {
+          "ic": "gpubox-m0c-c400be",
+          "ok": true,
+          "seconds": 396.8,
+          "copies": 1
+        }
+      ],
+      "ic_s": 396.8,
+      "invoke": 200,
+      "leftovers": []
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+v = 3
+deployment = "intent-run-000000"
+app = "intent-run"
+model = "distilbert/distilbert-base-uncased"
+revision = "12040accade4e8a0f71eabdb258fecc2e7e948be"
+target = "sagemaker-training"
+instance_type = "ml.c5.xlarge"
+
+[code]
+dir = "train"
+
+[train]
+data = "data"
+test = "test.jsonl"
+spot = true
+max_runtime = "60m"
+max_cost_usd = 5.0

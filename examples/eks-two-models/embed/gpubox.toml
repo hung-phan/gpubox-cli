@@ -1,0 +1,23 @@
+v = 3
+deployment = "eks-embed-000000"
+app = "bge-small-en-v1.5"
+model = "BAAI/bge-small-en-v1.5"
+revision = "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+task = "embeddings"
+target = "eks"
+engine = "ray"
+idle = "on"
+warm_window = "4h"
+
+[eks]
+context = "my-cluster"
+namespace = "gpubox"
+tolerations = []
+
+[eks.node_selector]
+
+[invoke]
+content_type = "application/json"
+accept = "application/json"
+custom_attributes = "route=/embed"
+example = "examples/embed.json"

@@ -1,0 +1,14 @@
+# The serve lock for S3: the same gliner2, peft, transformers and torch versions as the training job's lock (ML
+# review finding 8). Vendored: pip installs from the bundle's wheels only, never from PyPI.
+--no-index
+--find-links /opt/ml/model/code/wheels
+gliner2==2.1.0
+peft==0.21.2
+accelerate==1.15.0
+psutil==7.2.2
+transformers==5.19.0
+tokenizers==0.23.2
+safetensors==0.8.0
+huggingface_hub==1.33.0
+numpy==2.5.3
+torch==2.10.0

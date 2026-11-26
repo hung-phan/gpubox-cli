@@ -1,0 +1,46 @@
+{
+ "$defs": {
+  "ZeroShotClassificationParameters": {
+   "properties": {
+    "candidate_labels": {
+     "description": "The set of possible class labels to classify the text into.",
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "hypothesis_template": {
+     "description": "The sentence used in conjunction with `candidate_labels` to attempt the text classification by replacing the placeholder with the candidate labels.",
+     "type": "string"
+    },
+    "multi_label": {
+     "description": "Whether multiple candidate labels can be true. If false, the scores are normalized such that the sum of the label likelihoods for each sequence is 1. If true, the labels are considered independent and probabilities are normalized for each candidate.",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "candidate_labels"
+   ],
+   "title": "ZeroShotClassificationParameters",
+   "type": "object"
+  }
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "description": "Inputs for Zero Shot Classification inference",
+ "properties": {
+  "inputs": {
+   "description": "The text to classify",
+   "type": "string"
+  },
+  "parameters": {
+   "$ref": "#/$defs/ZeroShotClassificationParameters",
+   "description": "Additional inference parameters for Zero Shot Classification"
+  }
+ },
+ "required": [
+  "inputs",
+  "parameters"
+ ],
+ "title": "ZeroShotClassificationInput",
+ "type": "object"
+}

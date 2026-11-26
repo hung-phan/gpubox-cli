@@ -1,0 +1,22 @@
+{
+ "hold": {
+  "deploy_hold_s": 1499.8,
+  "deploy_release_s": 41.4,
+  "start_hold_s": 1198.8,
+  "start_release_s": 51.6,
+  "plain_start_hold_s": 898.5,
+  "wall_s": 4263
+ },
+ "idle_after": {
+  "plain_to_fill": "updated in place: Metrics, 20 periods, the idle policy's ARN",
+  "periods_changed": "updated in place: 25 periods, the idle policy's ARN",
+  "hold_s": 1798.7,
+  "gone_after_call_s": 1647.8,
+  "lag_s": 147.8,
+  "alarm_at_zero": "ALARM",
+  "wake_invoke": "{\"v\":1,\"command\":\"invoke\",\"error\":{\"class\":\"invoke\",\"code\":\"waking\",\"cause\":\"the deployment is waking up from zero copies\",\"fix\":\"wait a few minutes; follow it with gpubox status\",\"logs_tail\":\"\"},\"deployment\":\"keepidle-5345b3\"}\n",
+  "landed_s": 213.6,
+  "undone": false,
+  "wall_s": 5024
+ }
+}

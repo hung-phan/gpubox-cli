@@ -1,0 +1,26 @@
+v = 3
+deployment = "eks-capacity-reservation-000000"
+app = "Qwen3-0.6B"
+model = "Qwen/Qwen3-0.6B"
+revision = "c1899de289a04d12100db370d81485cdf75e47ca"
+task = "chat"
+target = "eks"
+idle = "on"
+warm_window = "4h"
+
+[eks]
+context = "my-cluster"
+namespace = "gpubox"
+tolerations = []
+
+[eks.node_selector]
+"node.kubernetes.io/instance-type" = "p4d.24xlarge"
+
+[engine_args]
+reasoning_parser = "qwen3"
+
+[invoke]
+content_type = "application/json"
+accept = "application/json"
+custom_attributes = "route=/v1/chat/completions"
+example = "examples/chat.json"

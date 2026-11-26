@@ -1,0 +1,1023 @@
+{
+  "passed": true,
+  "run_id": "ft-s1-a96ccf",
+  "jobs": {
+    "c": {
+      "name": "gpubox-ft-s1-a96ccf-c",
+      "arn": "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-c",
+      "status": "Stopped",
+      "secondary_status": "Stopped",
+      "failure_reason": null,
+      "transitions": [
+        {
+          "status": "Starting",
+          "start": "2026-10-12T07:16:38.122000+00:00",
+          "end": "2026-10-12T07:17:28.649000+00:00",
+          "message": "Preparing the instances for training"
+        },
+        {
+          "status": "Downloading",
+          "start": "2026-10-12T07:17:28.649000+00:00",
+          "end": "2026-10-12T07:18:24.480000+00:00",
+          "message": "Downloading the training image"
+        },
+        {
+          "status": "Training",
+          "start": "2026-10-12T07:18:24.480000+00:00",
+          "end": "2026-10-12T07:18:59.977000+00:00",
+          "message": "Training image download completed. Training in progress."
+        },
+        {
+          "status": "Stopping",
+          "start": "2026-10-12T07:18:59.977000+00:00",
+          "end": "2026-10-12T07:19:05.397000+00:00",
+          "message": "Stopping the training job"
+        },
+        {
+          "status": "Uploading",
+          "start": "2026-10-12T07:19:05.397000+00:00",
+          "end": "2026-10-12T07:19:12.938000+00:00",
+          "message": "Uploading generated training model"
+        },
+        {
+          "status": "Stopped",
+          "start": "2026-10-12T07:19:12.938000+00:00",
+          "end": "2026-10-12T07:19:12.938000+00:00",
+          "message": "Training job stopped"
+        }
+      ],
+      "creation_time": "2026-10-12T07:16:38.122000+00:00",
+      "training_start_time": "2026-10-12T07:17:28.649000+00:00",
+      "training_end_time": "2026-10-12T07:19:12.938000+00:00",
+      "last_modified_time": "2026-10-12T07:19:12.938000+00:00",
+      "wall_seconds": 154.8,
+      "training_time_s": 98,
+      "billable_time_s": 26,
+      "spot": true,
+      "instance_type": "ml.m5.xlarge",
+      "keep_alive_s": 0,
+      "warm_pool": null,
+      "retained_billable_s": null,
+      "network_isolation": true,
+      "model_artifacts": "s3://gpubox-<account-id>-us-east-1/runs/test-ft-s1-a96ccf/c/output/gpubox-ft-s1-a96ccf-c/output/model",
+      "output_config": {
+        "KmsKeyId": "",
+        "S3OutputPath": "s3://gpubox-<account-id>-us-east-1/runs/test-ft-s1-a96ccf/c/output/",
+        "CompressionType": "NONE"
+      },
+      "final_metrics": [
+        {
+          "name": "train:loss",
+          "value": 0.25
+        }
+      ],
+      "cost_usd": 0.00166,
+      "rate_per_h": 0.23,
+      "output": [],
+      "checkpoints": [],
+      "report": null,
+      "log_streams": [
+        "gpubox-ft-s1-a96ccf-c/algo-1-1791789448"
+      ],
+      "log_lines": 98,
+      "log_tail": [
+        "SM_NUM_CPUS=4",
+        "SM_NUM_GPUS=0",
+        "SM_NUM_NEURONS=0",
+        "SM_MODEL_DIR=/opt/ml/model",
+        "SM_MODULE_DIR=/opt/ml/input/data/code",
+        "SM_TRAINING_ENV={\"additional_framework_parameters\":{},\"channel_input_dirs\":{\"code\":\"/opt/ml/input/data/code\",\"deps\":\"/opt/ml/input/data/deps\",\"train\":\"/opt/ml/input/data/train\"},\"current_host\":\"algo-1\",\"current_instance_group\":\"homogeneousCluster\",\"current_instance_group_hosts\":[\"algo-1\"],\"current_instance_type\":\"ml.m5.xlarge\",\"distribution_hosts\":[],\"distribution_instance_groups\":[],\"framework_module\":\"sagemaker_pytorch_container.training:main\",\"hosts\":[\"algo-1\"],\"hyperparameters\":{\"mode\":\"sigterm\"},\"input_config_dir\":\"/opt/ml/input/config\",\"input_data_config\":{\"code\":{\"RecordWrapperType\":\"None\",\"S3DistributionType\":\"FullyReplicated\",\"TrainingInputMode\":\"File\"},\"deps\":{\"RecordWrapperType\":\"None\",\"S3DistributionType\":\"FullyReplicated\",\"TrainingInputMode\":\"File\"},\"train\":{\"RecordWrapperType\":\"None\",\"S3DistributionType\":\"FullyReplicated\",\"TrainingInputMode\":\"File\"}},\"input_dir\":\"/opt/ml/input\",\"instance_groups\":[\"homogeneousCluster\"],\"instance_groups_dict\":{\"homogeneousCluster\":{\"hosts\":[\"algo-1\"],\"instance_group_name\":\"homogeneousCluster\",\"instance_type\":\"ml.m5.xlarge\"}},\"is_hetero\":false,\"is_master\":true,\"is_modelparallel_enabled\":null,\"is_smddpmprun_installed\":false,\"is_smddprun_installed\":false,\"job_name\":\"gpubox-ft-s1-a96ccf-c\",\"log_level\":20,\"master_hostname\":\"algo-1\",\"model_dir\":\"/opt/ml/model\",\"module_dir\":\"/opt/ml/input/data/code\",\"module_name\":\"s1_job\",\"network_interface_name\":\"eth0\",\"num_cpus\":4,\"num_gpus\":0,\"num_neurons\":0,\"output_data_dir\":\"/opt/ml/output/data\",\"output_dir\":\"/opt/ml/output\",\"output_intermediate_dir\":\"/opt/ml/output/intermediate\",\"resource_config\":{\"current_group_name\":\"homogeneousCluster\",\"current_host\":\"algo-1\",\"current_instance_type\":\"ml.m5.xlarge\",\"hosts\":[\"algo-1\"],\"instance_groups\":[{\"hosts\":[\"algo-1\"],\"instance_group_name\":\"homogeneousCluster\",\"instance_type\":\"ml.m5.xlarge\"}],\"network_interface_name\":\"eth0\",\"topology\":null},\"topology\":null,\"user_entry_point\":\"s1_job.py\"}",
+        "SM_USER_ARGS=[\"--mode\",\"sigterm\"]",
+        "SM_OUTPUT_INTERMEDIATE_DIR=/opt/ml/output/intermediate",
+        "SM_CHANNEL_CODE=/opt/ml/input/data/code",
+        "SM_CHANNEL_DEPS=/opt/ml/input/data/deps",
+        "SM_CHANNEL_TRAIN=/opt/ml/input/data/train",
+        "SM_HP_MODE=sigterm",
+        "PYTHONPATH=/opt/ml/code:/opt/venv/bin:/usr/lib64/python312.zip:/usr/lib64/python3.12:/usr/lib64/python3.12/lib-dynload:/opt/venv/lib64/python3.12/site-packages:/opt/venv/lib/python3.12/site-packages",
+        "Invoking script with the following command:",
+        "/opt/venv/bin/python s1_job.py --mode sigterm",
+        "2026-10-12 07:18:41,697 sagemaker-training-toolkit INFO     Exceptions not imported for SageMaker Debugger as it is not installed.",
+        "2026-10-12 07:18:41,698 sagemaker-training-toolkit INFO     Exceptions not imported for SageMaker TF as Tensorflow is not installed.",
+        "ERROR: ld.so: object '/libchangehostname.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.",
+        "ERROR: ld.so: object '/libchangehostname.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.",
+        "[s1 +   0.0s] mode=sigterm pid=48 python=3.12.14 cwd=/opt/ml/code argv=['--mode', 'sigterm']",
+        "[s1 +   0.0s] ready: waiting for StopTrainingJob",
+        "step=0 loss=1.0000",
+        "step=1 loss=0.5000",
+        "step=2 loss=0.3333",
+        "step=3 loss=0.2500"
+      ],
+      "lineage": {
+        "trial_components": [
+          "gpubox-ft-s1-a96ccf-c-aws-training-job"
+        ],
+        "associations": [
+          {
+            "SourceArn": "ValidationException"
+          },
+          {
+            "DestinationArn": "ValidationException"
+          }
+        ],
+        "tagged_resources": [
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-d-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-a-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-a",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-c-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-d",
+          "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-c"
+        ]
+      },
+      "stop_to_end_s": 14.9,
+      "sigterm": null
+    },
+    "d": {
+      "name": "gpubox-ft-s1-a96ccf-d",
+      "arn": "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-d",
+      "status": "Stopped",
+      "secondary_status": "Stopped",
+      "failure_reason": null,
+      "transitions": [
+        {
+          "status": "Starting",
+          "start": "2026-10-12T07:16:39.715000+00:00",
+          "end": "2026-10-12T07:17:23.852000+00:00",
+          "message": "Preparing the instances for training"
+        },
+        {
+          "status": "Downloading",
+          "start": "2026-10-12T07:17:23.852000+00:00",
+          "end": "2026-10-12T07:18:19.693000+00:00",
+          "message": "Downloading the training image"
+        },
+        {
+          "status": "Training",
+          "start": "2026-10-12T07:18:19.693000+00:00",
+          "end": "2026-10-12T07:18:50.368000+00:00",
+          "message": "Training image download completed. Training in progress."
+        },
+        {
+          "status": "Stopping",
+          "start": "2026-10-12T07:18:50.368000+00:00",
+          "end": "2026-10-12T07:18:55.799000+00:00",
+          "message": "Stopping the training job"
+        },
+        {
+          "status": "Uploading",
+          "start": "2026-10-12T07:18:55.799000+00:00",
+          "end": "2026-10-12T07:19:03.305000+00:00",
+          "message": "Uploading generated training model"
+        },
+        {
+          "status": "Stopped",
+          "start": "2026-10-12T07:19:03.305000+00:00",
+          "end": "2026-10-12T07:19:03.305000+00:00",
+          "message": "Training job stopped"
+        }
+      ],
+      "creation_time": "2026-10-12T07:16:39.715000+00:00",
+      "training_start_time": "2026-10-12T07:17:23.852000+00:00",
+      "training_end_time": "2026-10-12T07:19:03.305000+00:00",
+      "last_modified_time": "2026-10-12T07:19:03.305000+00:00",
+      "wall_seconds": 143.6,
+      "training_time_s": 95,
+      "billable_time_s": 25,
+      "spot": true,
+      "instance_type": "ml.m5.xlarge",
+      "keep_alive_s": 0,
+      "warm_pool": null,
+      "retained_billable_s": null,
+      "network_isolation": true,
+      "model_artifacts": "s3://gpubox-<account-id>-us-east-1/runs/test-ft-s1-a96ccf/d/output/gpubox-ft-s1-a96ccf-d/output/model",
+      "output_config": {
+        "KmsKeyId": "",
+        "S3OutputPath": "s3://gpubox-<account-id>-us-east-1/runs/test-ft-s1-a96ccf/d/output/",
+        "CompressionType": "NONE"
+      },
+      "final_metrics": [
+        {
+          "name": "train:loss",
+          "value": 0.20000000298023224
+        }
+      ],
+      "cost_usd": 0.0016,
+      "rate_per_h": 0.23,
+      "output": [
+        {
+          "key": "gpubox-ft-s1-a96ccf-d/output/model/sigterm.json",
+          "bytes": 41
+        }
+      ],
+      "checkpoints": [],
+      "report": null,
+      "log_streams": [
+        "gpubox-ft-s1-a96ccf-d/algo-1-1791789443"
+      ],
+      "log_lines": 8,
+      "log_tail": [
+        "[s1 +   0.0s] mode=sigterm pid=7 python=3.12.14 cwd=/workspace argv=[]",
+        "[s1 +   0.0s] ready: waiting for StopTrainingJob",
+        "step=0 loss=1.0000",
+        "step=1 loss=0.5000",
+        "step=2 loss=0.3333",
+        "step=3 loss=0.2500",
+        "step=4 loss=0.2000",
+        "[s1 +  23.4s] SIGTERM: wrote /opt/ml/model/sigterm.json"
+      ],
+      "lineage": {
+        "trial_components": [
+          "gpubox-ft-s1-a96ccf-d-aws-training-job"
+        ],
+        "associations": [
+          {
+            "SourceArn": "ValidationException"
+          },
+          {
+            "DestinationArn": "ValidationException"
+          }
+        ],
+        "tagged_resources": [
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-d-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-a-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-a",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-c-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-d",
+          "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-c"
+        ]
+      },
+      "stop_to_end_s": 16.5,
+      "sigterm": {
+        "signal": 15,
+        "after_s": 23.4,
+        "pid": 7
+      }
+    },
+    "a": {
+      "name": "gpubox-ft-s1-a96ccf-a",
+      "arn": "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-a",
+      "status": "Completed",
+      "secondary_status": "Completed",
+      "failure_reason": null,
+      "transitions": [
+        {
+          "status": "Starting",
+          "start": "2026-10-12T07:16:41.430000+00:00",
+          "end": "2026-10-12T07:19:24.354000+00:00",
+          "message": "Preparing the instances for training"
+        },
+        {
+          "status": "Downloading",
+          "start": "2026-10-12T07:19:24.354000+00:00",
+          "end": "2026-10-12T07:20:15.394000+00:00",
+          "message": "Downloading the training image"
+        },
+        {
+          "status": "Training",
+          "start": "2026-10-12T07:20:15.394000+00:00",
+          "end": "2026-10-12T07:23:16.465000+00:00",
+          "message": "Training image download completed. Training in progress."
+        },
+        {
+          "status": "Uploading",
+          "start": "2026-10-12T07:23:16.465000+00:00",
+          "end": "2026-10-12T07:23:23.858000+00:00",
+          "message": "Uploading generated training model"
+        },
+        {
+          "status": "Completed",
+          "start": "2026-10-12T07:23:23.858000+00:00",
+          "end": "2026-10-12T07:23:23.858000+00:00",
+          "message": "Training job completed"
+        }
+      ],
+      "creation_time": "2026-10-12T07:16:41.430000+00:00",
+      "training_start_time": "2026-10-12T07:19:24.354000+00:00",
+      "training_end_time": "2026-10-12T07:23:23.858000+00:00",
+      "last_modified_time": "2026-10-12T07:23:23.858000+00:00",
+      "wall_seconds": 402.4,
+      "training_time_s": 239,
+      "billable_time_s": 61,
+      "spot": true,
+      "instance_type": "ml.m5.xlarge",
+      "keep_alive_s": 0,
+      "warm_pool": null,
+      "retained_billable_s": null,
+      "network_isolation": true,
+      "model_artifacts": "s3://gpubox-<account-id>-us-east-1/runs/test-ft-s1-a96ccf/a/output/gpubox-ft-s1-a96ccf-a/output/model",
+      "output_config": {
+        "KmsKeyId": "",
+        "S3OutputPath": "s3://gpubox-<account-id>-us-east-1/runs/test-ft-s1-a96ccf/a/output/",
+        "CompressionType": "NONE"
+      },
+      "final_metrics": [
+        {
+          "name": "val:f1",
+          "value": 0.30000001192092896
+        },
+        {
+          "name": "train:loss",
+          "value": 0.33329999446868896
+        }
+      ],
+      "cost_usd": 0.0039,
+      "rate_per_h": 0.23,
+      "output": [
+        {
+          "key": "gpubox-ft-s1-a96ccf-a/output/model/adapter/adapter_model.safetensors",
+          "bytes": 4096
+        },
+        {
+          "key": "gpubox-ft-s1-a96ccf-a/output/model/gpubox-run.json",
+          "bytes": 15
+        },
+        {
+          "key": "gpubox-ft-s1-a96ccf-a/output/model/s1-report.json",
+          "bytes": 4497
+        },
+        {
+          "key": "gpubox-ft-s1-a96ccf-a/output/output/extra.txt",
+          "bytes": 11
+        }
+      ],
+      "checkpoints": [
+        "ckpt-1.bin",
+        "ckpt-2.bin",
+        "ckpt-3.bin"
+      ],
+      "report": {
+        "python": "3.12.14 (main, Aug 24 2026, 00:00:00) [GCC 11.5.0 20240719 (Red Hat 11.5.0-5)]",
+        "mode": "probe",
+        "torch": "2.14.0+cpu",
+        "configs": {
+          "resourceconfig.json": {
+            "current_host": "algo-1",
+            "current_instance_type": "ml.m5.xlarge",
+            "current_group_name": "homogeneousCluster",
+            "hosts": [
+              "algo-1"
+            ],
+            "instance_groups": [
+              {
+                "instance_group_name": "homogeneousCluster",
+                "instance_type": "ml.m5.xlarge",
+                "hosts": [
+                  "algo-1"
+                ]
+              }
+            ],
+            "network_interface_name": "eth0",
+            "topology": null
+          },
+          "inputdataconfig.json": {
+            "code": {
+              "TrainingInputMode": "File",
+              "S3DistributionType": "FullyReplicated",
+              "RecordWrapperType": "None"
+            },
+            "deps": {
+              "TrainingInputMode": "File",
+              "S3DistributionType": "FullyReplicated",
+              "RecordWrapperType": "None"
+            },
+            "train": {
+              "TrainingInputMode": "File",
+              "S3DistributionType": "FullyReplicated",
+              "RecordWrapperType": "None"
+            }
+          },
+          "checkpointconfig.json": {
+            "LocalPath": "/opt/ml/checkpoints"
+          },
+          "hyperparameter_keys": [
+            "bucket",
+            "mode",
+            "probe_key"
+          ],
+          "channels": {
+            "train": [
+              "train.jsonl"
+            ],
+            "deps": [
+              "lock.txt",
+              "orjson-3.11.4-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+              "xxhash-3.6.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+            ],
+            "code": [
+              "s1_job.py"
+            ]
+          }
+        },
+        "train_rows": 5,
+        "probes": {
+          "env_names": [
+            "AWS_METADATA_SERVICE_NUM_ATTEMPTS",
+            "AWS_METADATA_SERVICE_TIMEOUT",
+            "AWS_REGION",
+            "HF_HUB_OFFLINE",
+            "SAGEMAKER_JOB_NAME",
+            "SAGEMAKER_MANAGED_WARMPOOL_CACHE_DIRECTORY",
+            "SAGEMAKER_METRICS_DIRECTORY",
+            "SAGEMAKER_REGION",
+            "SAGEMAKER_TRAINING_MODULE",
+            "SM_CHANNELS",
+            "SM_CHANNEL_CODE",
+            "SM_CHANNEL_DEPS",
+            "SM_CHANNEL_TRAIN",
+            "SM_CURRENT_HOST",
+            "SM_CURRENT_INSTANCE_GROUP",
+            "SM_CURRENT_INSTANCE_GROUP_HOSTS",
+            "SM_CURRENT_INSTANCE_TYPE",
+            "SM_DISTRIBUTION_INSTANCE_GROUPS",
+            "SM_DLC_TORCH_VERSION",
+            "SM_FRAMEWORK_MODULE",
+            "SM_FRAMEWORK_PARAMS",
+            "SM_HOSTS",
+            "SM_HPS",
+            "SM_HP_BUCKET",
+            "SM_HP_MODE",
+            "SM_HP_PROBE_KEY",
+            "SM_INPUT_CONFIG_DIR",
+            "SM_INPUT_DATA_CONFIG",
+            "SM_INPUT_DIR",
+            "SM_INSTANCE_GROUPS",
+            "SM_INSTANCE_GROUPS_DICT",
+            "SM_IS_HETERO",
+            "SM_LOG_LEVEL",
+            "SM_MODEL_DIR",
+            "SM_MODULE_DIR",
+            "SM_MODULE_NAME",
+            "SM_NETWORK_INTERFACE_NAME",
+            "SM_NUM_CPUS",
+            "SM_NUM_GPUS",
+            "SM_NUM_NEURONS",
+            "SM_OUTPUT_DATA_DIR",
+            "SM_OUTPUT_DIR",
+            "SM_OUTPUT_INTERMEDIATE_DIR",
+            "SM_RESOURCE_CONFIG",
+            "SM_TRAINING_ENV",
+            "SM_USER_ARGS",
+            "SM_USER_ENTRY_POINT",
+            "TRAINING_JOB_ARN",
+            "TRAINING_JOB_NAME"
+          ],
+          "container_credentials_uri_set": false,
+          "imds_v2_token": "URLError: <urlopen error [Errno 22] Invalid argument>",
+          "container_credentials": "RuntimeError: no AWS_CONTAINER_CREDENTIALS_RELATIVE_URI",
+          "boto3_credentials": "ok: none",
+          "s3_put_object": "NoCredentialsError: Unable to locate credentials",
+          "dns_pypi": "gaierror: [Errno -2] Name or service not known",
+          "dns_s3": "gaierror: [Errno -2] Name or service not known",
+          "tcp_1_1_1_1": "TimeoutError: timed out",
+          "pip_from_pypi": {
+            "rc": 1,
+            "tail": [
+              "ERROR: No matching distribution found for six"
+            ]
+          }
+        },
+        "vendored": {
+          "pip_rc": 0,
+          "pip_s": 1.4,
+          "pip_tail": [
+            "",
+            "Successfully installed orjson-3.11.4 xxhash-3.6.0"
+          ],
+          "xxhash": {
+            "version": "3.6.0",
+            "file": "/tmp/vendor-e4dv_x1n/xxhash/__init__.py"
+          },
+          "orjson": {
+            "version": "3.11.4",
+            "file": "/tmp/vendor-e4dv_x1n/orjson/__init__.py"
+          },
+          "use": {
+            "xxh64": "b6ed01f1446f85f3",
+            "orjson": "{\"a\":1}"
+          }
+        },
+        "checkpoints": {
+          "written_1_2": [
+            "ckpt-1.bin",
+            "ckpt-2.bin"
+          ],
+          "deleted_1": [
+            "ckpt-1.bin.sagemaker-uploaded",
+            "ckpt-2.bin",
+            "ckpt-2.bin.sagemaker-uploaded"
+          ],
+          "written_3": [
+            "ckpt-1.bin.sagemaker-uploaded",
+            "ckpt-2.bin",
+            "ckpt-2.bin.sagemaker-uploaded",
+            "ckpt-3.bin"
+          ]
+        },
+        "elapsed_s": 159.4
+      },
+      "log_streams": [
+        "gpubox-ft-s1-a96ccf-a/algo-1-1791789563"
+      ],
+      "log_lines": 120,
+      "log_tail": [
+        "SM_TRAINING_ENV={\"additional_framework_parameters\":{},\"channel_input_dirs\":{\"code\":\"/opt/ml/input/data/code\",\"deps\":\"/opt/ml/input/data/deps\",\"train\":\"/opt/ml/input/data/train\"},\"current_host\":\"algo-1\",\"current_instance_group\":\"homogeneousCluster\",\"current_instance_group_hosts\":[\"algo-1\"],\"current_instance_type\":\"ml.m5.xlarge\",\"distribution_hosts\":[],\"distribution_instance_groups\":[],\"framework_module\":\"sagemaker_pytorch_container.training:main\",\"hosts\":[\"algo-1\"],\"hyperparameters\":{\"bucket\":\"gpubox-<account-id>-us-east-1\",\"mode\":\"probe\",\"probe_key\":\"runs/test-ft-s1-a96ccf/probe-a.txt\"},\"input_config_dir\":\"/opt/ml/input/config\",\"input_data_config\":{\"code\":{\"RecordWrapperType\":\"None\",\"S3DistributionType\":\"FullyReplicated\",\"TrainingInputMode\":\"File\"},\"deps\":{\"RecordWrapperType\":\"None\",\"S3DistributionType\":\"FullyReplicated\",\"TrainingInputMode\":\"File\"},\"train\":{\"RecordWrapperType\":\"None\",\"S3DistributionType\":\"FullyReplicated\",\"TrainingInputMode\":\"File\"}},\"input_dir\":\"/opt/ml/input\",\"instance_groups\":[\"homogeneousCluster\"],\"instance_groups_dict\":{\"homogeneousCluster\":{\"hosts\":[\"algo-1\"],\"instance_group_name\":\"homogeneousCluster\",\"instance_type\":\"ml.m5.xlarge\"}},\"is_hetero\":false,\"is_master\":true,\"is_modelparallel_enabled\":null,\"is_smddpmprun_installed\":false,\"is_smddprun_installed\":false,\"job_name\":\"gpubox-ft-s1-a96ccf-a\",\"log_level\":20,\"master_hostname\":\"algo-1\",\"model_dir\":\"/opt/ml/model\",\"module_dir\":\"/opt/ml/input/data/code\",\"module_name\":\"s1_job\",\"network_interface_name\":\"eth0\",\"num_cpus\":4,\"num_gpus\":0,\"num_neurons\":0,\"output_data_dir\":\"/opt/ml/output/data\",\"output_dir\":\"/opt/ml/output\",\"output_intermediate_dir\":\"/opt/ml/output/intermediate\",\"resource_config\":{\"current_group_name\":\"homogeneousCluster\",\"current_host\":\"algo-1\",\"current_instance_type\":\"ml.m5.xlarge\",\"hosts\":[\"algo-1\"],\"instance_groups\":[{\"hosts\":[\"algo-1\"],\"instance_group_name\":\"homogeneousCluster\",\"instance_type\":\"ml.m5.xlarge\"}],\"network_interface_name\":\"eth0\",\"topology\":null},\"topology\":null,\"user_entry_point\":\"s1_job.py\"}",
+        "SM_USER_ARGS=[\"--bucket\",\"gpubox-<account-id>-us-east-1\",\"--mode\",\"probe\",\"--probe_key\",\"runs/test-ft-s1-a96ccf/probe-a.txt\"]",
+        "SM_OUTPUT_INTERMEDIATE_DIR=/opt/ml/output/intermediate",
+        "SM_CHANNEL_CODE=/opt/ml/input/data/code",
+        "SM_CHANNEL_DEPS=/opt/ml/input/data/deps",
+        "SM_CHANNEL_TRAIN=/opt/ml/input/data/train",
+        "SM_HP_BUCKET=gpubox-<account-id>-us-east-1",
+        "SM_HP_MODE=probe",
+        "SM_HP_PROBE_KEY=runs/test-ft-s1-a96ccf/probe-a.txt",
+        "PYTHONPATH=/opt/ml/code:/opt/venv/bin:/usr/lib64/python312.zip:/usr/lib64/python3.12:/usr/lib64/python3.12/lib-dynload:/opt/venv/lib64/python3.12/site-packages:/opt/venv/lib/python3.12/site-packages",
+        "Invoking script with the following command:",
+        "/opt/venv/bin/python s1_job.py --bucket gpubox-<account-id>-us-east-1 --mode probe --probe_key runs/test-ft-s1-a96ccf/probe-a.txt",
+        "2026-10-12 07:20:29,159 sagemaker-training-toolkit INFO     Exceptions not imported for SageMaker Debugger as it is not installed.",
+        "2026-10-12 07:20:29,160 sagemaker-training-toolkit INFO     Exceptions not imported for SageMaker TF as Tensorflow is not installed.",
+        "ERROR: ld.so: object '/libchangehostname.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.",
+        "ERROR: ld.so: object '/libchangehostname.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.",
+        "[s1 +   0.0s] mode=probe pid=48 python=3.12.14 cwd=/opt/ml/code argv=['--bucket', 'gpubox-<account-id>-us-east-1', '--mode', 'probe', '--probe_key', 'runs/test-ft-s1-a96ccf/probe-a.txt']",
+        "[s1 +   8.0s] probes: {\"env_names\": [\"AWS_METADATA_SERVICE_NUM_ATTEMPTS\", \"AWS_METADATA_SERVICE_TIMEOUT\", \"AWS_REGION\", \"HF_HUB_OFFLINE\", \"SAGEMAKER_JOB_NAME\", \"SAGEMAKER_MANAGED_WARMPOOL_CACHE_DIRECTORY\", \"SAGEMAKER_METRICS_DIRECTORY\", \"SAGEMAKER_REGION\", \"SAGEMAKER_TRAINING_MODULE\", \"SM_CHANNELS\", \"SM_CHANNEL_CODE\", \"SM_CHANNEL_DEPS\", \"SM_CHANNEL_TRAIN\", \"SM_CURRENT_HOST\", \"SM_CURRENT_INSTANCE_GROUP\", \"SM_CURRENT_INSTANCE_GROUP_HOSTS\", \"SM_CURRENT_INSTANCE_TYPE\", \"SM_DISTRIBUTION_INSTANCE_GROUPS\", \"SM_DLC_TORCH_VERSION\", \"SM_FRAMEWORK_MODULE\", \"SM_FRAMEWORK_PARAMS\", \"SM_HOSTS\", \"SM_HPS\", \"SM_HP_BUCKET\", \"SM_HP_MODE\", \"SM_HP_PROBE_KEY\", \"SM_INPUT_CONFIG_DIR\", \"SM_INPUT_DATA_CONFIG\", \"SM_INPUT_DIR\", \"SM_INSTANCE_GROUPS\", \"SM_INSTANCE_GROUPS_DICT\", \"SM_IS_HETERO\", \"SM_LOG_LEVEL\", \"SM_MODEL_DIR\", \"SM_MODULE_DIR\", \"SM_MODULE_NAME\", \"SM_NETWORK_INTERFACE_NAME\", \"SM_NUM_CPUS\", \"SM_NUM_GPUS\", \"SM_NUM_NEURONS\", \"SM_OUTPUT_DATA_DIR\", \"SM_OUTPUT_DIR\", \"SM_OUTPUT_INTERMEDIATE_DIR\", \"SM_RESOURCE_CONFIG\", \"SM_TRAINING_ENV\", \"SM_USER_ARGS\", \"SM_USER_ENTRY_POINT\", \"TRAINING_JOB_ARN\", \"TRAINING_JOB_NAME\"], \"container_credentials_uri_set\": false, \"imds_v2_token\": \"URLError: <urlopen error [Errno 22] Invalid argument>\", \"container_credentials\": \"RuntimeError: no AWS_CONTAINER_CREDENTIALS_RELATIVE_URI\", \"boto3_credentials\": \"ok: none\", \"s3_put_object\": \"NoCredentialsError: Unable to locate credentials\", \"dns_pypi\": \"gaierror: [Errno -2] Name or service not known\", \"dns_s3\": \"gaierror: [Errno -2] Name or service not known\", \"tcp_1_1_1_1\": \"TimeoutError: timed out\", \"pip_from_pypi\": {\"rc\": 1, \"tail\": [\"ERROR: No matching distribution found for six\"]}}",
+        "[s1 +   9.4s] vendored: {\"pip_rc\": 0, \"pip_s\": 1.4, \"pip_tail\": [\"\", \"Successfully installed orjson-3.11.4 xxhash-3.6.0\"], \"xxhash\": {\"version\": \"3.6.0\", \"file\": \"/tmp/vendor-e4dv_x1n/xxhash/__init__.py\"}, \"orjson\": {\"version\": \"3.11.4\", \"file\": \"/tmp/vendor-e4dv_x1n/orjson/__init__.py\"}, \"use\": {\"xxh64\": \"b6ed01f1446f85f3\", \"orjson\": \"{\\\"a\\\":1}\"}}",
+        "step=1 loss=1.0000 lr=0.001 val_f1=0.1000",
+        "step=2 loss=0.5000 lr=0.001 val_f1=0.2000",
+        "step=3 loss=0.3333 lr=0.001 val_f1=0.3000",
+        "2026-10-12 07:23:09,105 sagemaker-training-toolkit INFO     Waiting for the process to finish and give a return code.",
+        "2026-10-12 07:23:09,105 sagemaker-training-toolkit INFO     Done waiting for a return code. Received 0 from exiting process.",
+        "2026-10-12 07:23:09,105 sagemaker-training-toolkit INFO     Reporting training SUCCESS"
+      ],
+      "lineage": {
+        "trial_components": [
+          "gpubox-ft-s1-a96ccf-a-aws-training-job"
+        ],
+        "associations": [
+          {
+            "SourceArn": "ValidationException"
+          },
+          {
+            "DestinationArn": "ValidationException"
+          }
+        ],
+        "tagged_resources": [
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-d-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-a-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-a",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-c-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-d",
+          "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-c"
+        ]
+      }
+    },
+    "b": {
+      "name": "gpubox-ft-s1-a96ccf-b",
+      "arn": "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-b",
+      "status": "Completed",
+      "secondary_status": "Completed",
+      "failure_reason": null,
+      "transitions": [
+        {
+          "status": "Starting",
+          "start": "2026-10-12T07:24:14.709000+00:00",
+          "end": "2026-10-12T07:24:58.960000+00:00",
+          "message": "Preparing the instances for training"
+        },
+        {
+          "status": "Downloading",
+          "start": "2026-10-12T07:24:58.960000+00:00",
+          "end": "2026-10-12T07:25:49.820000+00:00",
+          "message": "Downloading the training image"
+        },
+        {
+          "status": "Training",
+          "start": "2026-10-12T07:25:49.820000+00:00",
+          "end": "2026-10-12T07:28:45.894000+00:00",
+          "message": "Training image download completed. Training in progress."
+        },
+        {
+          "status": "Uploading",
+          "start": "2026-10-12T07:28:45.894000+00:00",
+          "end": "2026-10-12T07:28:58.320000+00:00",
+          "message": "Uploading generated training model"
+        },
+        {
+          "status": "Completed",
+          "start": "2026-10-12T07:28:58.320000+00:00",
+          "end": "2026-10-12T07:28:58.320000+00:00",
+          "message": "Training job completed"
+        }
+      ],
+      "creation_time": "2026-10-12T07:24:14.709000+00:00",
+      "training_start_time": "2026-10-12T07:24:58.960000+00:00",
+      "training_end_time": "2026-10-12T07:28:58.320000+00:00",
+      "last_modified_time": "2026-10-12T07:28:58.320000+00:00",
+      "wall_seconds": 283.6,
+      "training_time_s": 240,
+      "billable_time_s": 66,
+      "spot": true,
+      "instance_type": "ml.m5.xlarge",
+      "keep_alive_s": 0,
+      "warm_pool": null,
+      "retained_billable_s": null,
+      "network_isolation": true,
+      "model_artifacts": "s3://gpubox-<account-id>-us-east-1/runs/test-ft-s1-a96ccf/b/output/gpubox-ft-s1-a96ccf-b/output/model",
+      "output_config": {
+        "KmsKeyId": "",
+        "S3OutputPath": "s3://gpubox-<account-id>-us-east-1/runs/test-ft-s1-a96ccf/b/output/",
+        "CompressionType": "NONE"
+      },
+      "final_metrics": [
+        {
+          "name": "val:f1",
+          "value": 0.30000001192092896
+        },
+        {
+          "name": "train:loss",
+          "value": 0.33329999446868896
+        }
+      ],
+      "cost_usd": 0.00422,
+      "rate_per_h": 0.23,
+      "output": [
+        {
+          "key": "gpubox-ft-s1-a96ccf-b/output/model/adapter/adapter_model.safetensors",
+          "bytes": 4096
+        },
+        {
+          "key": "gpubox-ft-s1-a96ccf-b/output/model/gpubox-run.json",
+          "bytes": 15
+        },
+        {
+          "key": "gpubox-ft-s1-a96ccf-b/output/model/s1-report.json",
+          "bytes": 4497
+        },
+        {
+          "key": "gpubox-ft-s1-a96ccf-b/output/output/extra.txt",
+          "bytes": 11
+        }
+      ],
+      "checkpoints": [
+        "ckpt-2.bin",
+        "ckpt-3.bin"
+      ],
+      "report": {
+        "python": "3.12.14 (main, Aug 24 2026, 00:00:00) [GCC 11.5.0 20240719 (Red Hat 11.5.0-5)]",
+        "mode": "probe",
+        "torch": "2.14.0+cpu",
+        "configs": {
+          "resourceconfig.json": {
+            "current_host": "algo-1",
+            "current_instance_type": "ml.m5.xlarge",
+            "current_group_name": "homogeneousCluster",
+            "hosts": [
+              "algo-1"
+            ],
+            "instance_groups": [
+              {
+                "instance_group_name": "homogeneousCluster",
+                "instance_type": "ml.m5.xlarge",
+                "hosts": [
+                  "algo-1"
+                ]
+              }
+            ],
+            "network_interface_name": "eth0",
+            "topology": null
+          },
+          "inputdataconfig.json": {
+            "code": {
+              "TrainingInputMode": "File",
+              "S3DistributionType": "FullyReplicated",
+              "RecordWrapperType": "None"
+            },
+            "deps": {
+              "TrainingInputMode": "File",
+              "S3DistributionType": "FullyReplicated",
+              "RecordWrapperType": "None"
+            },
+            "train": {
+              "TrainingInputMode": "File",
+              "S3DistributionType": "FullyReplicated",
+              "RecordWrapperType": "None"
+            }
+          },
+          "checkpointconfig.json": {
+            "LocalPath": "/opt/ml/checkpoints"
+          },
+          "hyperparameter_keys": [
+            "bucket",
+            "mode",
+            "probe_key"
+          ],
+          "channels": {
+            "code": [
+              "s1_job.py"
+            ],
+            "train": [
+              "train.jsonl"
+            ],
+            "deps": [
+              "lock.txt",
+              "orjson-3.11.4-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+              "xxhash-3.6.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+            ]
+          }
+        },
+        "train_rows": 5,
+        "probes": {
+          "env_names": [
+            "AWS_METADATA_SERVICE_NUM_ATTEMPTS",
+            "AWS_METADATA_SERVICE_TIMEOUT",
+            "AWS_REGION",
+            "HF_HUB_OFFLINE",
+            "SAGEMAKER_JOB_NAME",
+            "SAGEMAKER_MANAGED_WARMPOOL_CACHE_DIRECTORY",
+            "SAGEMAKER_METRICS_DIRECTORY",
+            "SAGEMAKER_REGION",
+            "SAGEMAKER_TRAINING_MODULE",
+            "SM_CHANNELS",
+            "SM_CHANNEL_CODE",
+            "SM_CHANNEL_DEPS",
+            "SM_CHANNEL_TRAIN",
+            "SM_CURRENT_HOST",
+            "SM_CURRENT_INSTANCE_GROUP",
+            "SM_CURRENT_INSTANCE_GROUP_HOSTS",
+            "SM_CURRENT_INSTANCE_TYPE",
+            "SM_DISTRIBUTION_INSTANCE_GROUPS",
+            "SM_DLC_TORCH_VERSION",
+            "SM_FRAMEWORK_MODULE",
+            "SM_FRAMEWORK_PARAMS",
+            "SM_HOSTS",
+            "SM_HPS",
+            "SM_HP_BUCKET",
+            "SM_HP_MODE",
+            "SM_HP_PROBE_KEY",
+            "SM_INPUT_CONFIG_DIR",
+            "SM_INPUT_DATA_CONFIG",
+            "SM_INPUT_DIR",
+            "SM_INSTANCE_GROUPS",
+            "SM_INSTANCE_GROUPS_DICT",
+            "SM_IS_HETERO",
+            "SM_LOG_LEVEL",
+            "SM_MODEL_DIR",
+            "SM_MODULE_DIR",
+            "SM_MODULE_NAME",
+            "SM_NETWORK_INTERFACE_NAME",
+            "SM_NUM_CPUS",
+            "SM_NUM_GPUS",
+            "SM_NUM_NEURONS",
+            "SM_OUTPUT_DATA_DIR",
+            "SM_OUTPUT_DIR",
+            "SM_OUTPUT_INTERMEDIATE_DIR",
+            "SM_RESOURCE_CONFIG",
+            "SM_TRAINING_ENV",
+            "SM_USER_ARGS",
+            "SM_USER_ENTRY_POINT",
+            "TRAINING_JOB_ARN",
+            "TRAINING_JOB_NAME"
+          ],
+          "container_credentials_uri_set": false,
+          "imds_v2_token": "URLError: <urlopen error [Errno 22] Invalid argument>",
+          "container_credentials": "RuntimeError: no AWS_CONTAINER_CREDENTIALS_RELATIVE_URI",
+          "boto3_credentials": "ok: none",
+          "s3_put_object": "NoCredentialsError: Unable to locate credentials",
+          "dns_pypi": "gaierror: [Errno -2] Name or service not known",
+          "dns_s3": "gaierror: [Errno -2] Name or service not known",
+          "tcp_1_1_1_1": "TimeoutError: timed out",
+          "pip_from_pypi": {
+            "rc": 1,
+            "tail": [
+              "ERROR: No matching distribution found for six"
+            ]
+          }
+        },
+        "vendored": {
+          "pip_rc": 0,
+          "pip_s": 1.2,
+          "pip_tail": [
+            "",
+            "Successfully installed orjson-3.11.4 xxhash-3.6.0"
+          ],
+          "xxhash": {
+            "version": "3.6.0",
+            "file": "/tmp/vendor-v0kq69p4/xxhash/__init__.py"
+          },
+          "orjson": {
+            "version": "3.11.4",
+            "file": "/tmp/vendor-v0kq69p4/orjson/__init__.py"
+          },
+          "use": {
+            "xxh64": "b6ed01f1446f85f3",
+            "orjson": "{\"a\":1}"
+          }
+        },
+        "checkpoints": {
+          "written_1_2": [
+            "ckpt-1.bin",
+            "ckpt-2.bin"
+          ],
+          "deleted_1": [
+            "ckpt-1.bin.sagemaker-uploaded",
+            "ckpt-2.bin",
+            "ckpt-2.bin.sagemaker-uploaded"
+          ],
+          "written_3": [
+            "ckpt-1.bin.sagemaker-uploaded",
+            "ckpt-2.bin",
+            "ckpt-2.bin.sagemaker-uploaded",
+            "ckpt-3.bin"
+          ]
+        },
+        "elapsed_s": 158.8
+      },
+      "log_streams": [
+        "gpubox-ft-s1-a96ccf-b/algo-1-1791789898"
+      ],
+      "log_lines": 120,
+      "log_tail": [
+        "SM_TRAINING_ENV={\"additional_framework_parameters\":{},\"channel_input_dirs\":{\"code\":\"/opt/ml/input/data/code\",\"deps\":\"/opt/ml/input/data/deps\",\"train\":\"/opt/ml/input/data/train\"},\"current_host\":\"algo-1\",\"current_instance_group\":\"homogeneousCluster\",\"current_instance_group_hosts\":[\"algo-1\"],\"current_instance_type\":\"ml.m5.xlarge\",\"distribution_hosts\":[],\"distribution_instance_groups\":[],\"framework_module\":\"sagemaker_pytorch_container.training:main\",\"hosts\":[\"algo-1\"],\"hyperparameters\":{\"bucket\":\"gpubox-<account-id>-us-east-1\",\"mode\":\"probe\",\"probe_key\":\"runs/test-ft-s1-a96ccf/probe-b.txt\"},\"input_config_dir\":\"/opt/ml/input/config\",\"input_data_config\":{\"code\":{\"RecordWrapperType\":\"None\",\"S3DistributionType\":\"FullyReplicated\",\"TrainingInputMode\":\"File\"},\"deps\":{\"RecordWrapperType\":\"None\",\"S3DistributionType\":\"FullyReplicated\",\"TrainingInputMode\":\"File\"},\"train\":{\"RecordWrapperType\":\"None\",\"S3DistributionType\":\"FullyReplicated\",\"TrainingInputMode\":\"File\"}},\"input_dir\":\"/opt/ml/input\",\"instance_groups\":[\"homogeneousCluster\"],\"instance_groups_dict\":{\"homogeneousCluster\":{\"hosts\":[\"algo-1\"],\"instance_group_name\":\"homogeneousCluster\",\"instance_type\":\"ml.m5.xlarge\"}},\"is_hetero\":false,\"is_master\":true,\"is_modelparallel_enabled\":null,\"is_smddpmprun_installed\":false,\"is_smddprun_installed\":false,\"job_name\":\"gpubox-ft-s1-a96ccf-b\",\"log_level\":20,\"master_hostname\":\"algo-1\",\"model_dir\":\"/opt/ml/model\",\"module_dir\":\"/opt/ml/input/data/code\",\"module_name\":\"s1_job\",\"network_interface_name\":\"eth0\",\"num_cpus\":4,\"num_gpus\":0,\"num_neurons\":0,\"output_data_dir\":\"/opt/ml/output/data\",\"output_dir\":\"/opt/ml/output\",\"output_intermediate_dir\":\"/opt/ml/output/intermediate\",\"resource_config\":{\"current_group_name\":\"homogeneousCluster\",\"current_host\":\"algo-1\",\"current_instance_type\":\"ml.m5.xlarge\",\"hosts\":[\"algo-1\"],\"instance_groups\":[{\"hosts\":[\"algo-1\"],\"instance_group_name\":\"homogeneousCluster\",\"instance_type\":\"ml.m5.xlarge\"}],\"network_interface_name\":\"eth0\",\"topology\":null},\"topology\":null,\"user_entry_point\":\"s1_job.py\"}",
+        "SM_USER_ARGS=[\"--bucket\",\"gpubox-<account-id>-us-east-1\",\"--mode\",\"probe\",\"--probe_key\",\"runs/test-ft-s1-a96ccf/probe-b.txt\"]",
+        "SM_OUTPUT_INTERMEDIATE_DIR=/opt/ml/output/intermediate",
+        "SM_CHANNEL_CODE=/opt/ml/input/data/code",
+        "SM_CHANNEL_DEPS=/opt/ml/input/data/deps",
+        "SM_CHANNEL_TRAIN=/opt/ml/input/data/train",
+        "SM_HP_BUCKET=gpubox-<account-id>-us-east-1",
+        "SM_HP_MODE=probe",
+        "SM_HP_PROBE_KEY=runs/test-ft-s1-a96ccf/probe-b.txt",
+        "PYTHONPATH=/opt/ml/code:/opt/venv/bin:/usr/lib64/python312.zip:/usr/lib64/python3.12:/usr/lib64/python3.12/lib-dynload:/opt/venv/lib64/python3.12/site-packages:/opt/venv/lib/python3.12/site-packages",
+        "Invoking script with the following command:",
+        "/opt/venv/bin/python s1_job.py --bucket gpubox-<account-id>-us-east-1 --mode probe --probe_key runs/test-ft-s1-a96ccf/probe-b.txt",
+        "2026-10-12 07:26:00,381 sagemaker-training-toolkit INFO     Exceptions not imported for SageMaker Debugger as it is not installed.",
+        "2026-10-12 07:26:00,381 sagemaker-training-toolkit INFO     Exceptions not imported for SageMaker TF as Tensorflow is not installed.",
+        "ERROR: ld.so: object '/libchangehostname.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.",
+        "ERROR: ld.so: object '/libchangehostname.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.",
+        "[s1 +   0.0s] mode=probe pid=48 python=3.12.14 cwd=/opt/ml/code argv=['--bucket', 'gpubox-<account-id>-us-east-1', '--mode', 'probe', '--probe_key', 'runs/test-ft-s1-a96ccf/probe-b.txt']",
+        "[s1 +   7.5s] probes: {\"env_names\": [\"AWS_METADATA_SERVICE_NUM_ATTEMPTS\", \"AWS_METADATA_SERVICE_TIMEOUT\", \"AWS_REGION\", \"HF_HUB_OFFLINE\", \"SAGEMAKER_JOB_NAME\", \"SAGEMAKER_MANAGED_WARMPOOL_CACHE_DIRECTORY\", \"SAGEMAKER_METRICS_DIRECTORY\", \"SAGEMAKER_REGION\", \"SAGEMAKER_TRAINING_MODULE\", \"SM_CHANNELS\", \"SM_CHANNEL_CODE\", \"SM_CHANNEL_DEPS\", \"SM_CHANNEL_TRAIN\", \"SM_CURRENT_HOST\", \"SM_CURRENT_INSTANCE_GROUP\", \"SM_CURRENT_INSTANCE_GROUP_HOSTS\", \"SM_CURRENT_INSTANCE_TYPE\", \"SM_DISTRIBUTION_INSTANCE_GROUPS\", \"SM_DLC_TORCH_VERSION\", \"SM_FRAMEWORK_MODULE\", \"SM_FRAMEWORK_PARAMS\", \"SM_HOSTS\", \"SM_HPS\", \"SM_HP_BUCKET\", \"SM_HP_MODE\", \"SM_HP_PROBE_KEY\", \"SM_INPUT_CONFIG_DIR\", \"SM_INPUT_DATA_CONFIG\", \"SM_INPUT_DIR\", \"SM_INSTANCE_GROUPS\", \"SM_INSTANCE_GROUPS_DICT\", \"SM_IS_HETERO\", \"SM_LOG_LEVEL\", \"SM_MODEL_DIR\", \"SM_MODULE_DIR\", \"SM_MODULE_NAME\", \"SM_NETWORK_INTERFACE_NAME\", \"SM_NUM_CPUS\", \"SM_NUM_GPUS\", \"SM_NUM_NEURONS\", \"SM_OUTPUT_DATA_DIR\", \"SM_OUTPUT_DIR\", \"SM_OUTPUT_INTERMEDIATE_DIR\", \"SM_RESOURCE_CONFIG\", \"SM_TRAINING_ENV\", \"SM_USER_ARGS\", \"SM_USER_ENTRY_POINT\", \"TRAINING_JOB_ARN\", \"TRAINING_JOB_NAME\"], \"container_credentials_uri_set\": false, \"imds_v2_token\": \"URLError: <urlopen error [Errno 22] Invalid argument>\", \"container_credentials\": \"RuntimeError: no AWS_CONTAINER_CREDENTIALS_RELATIVE_URI\", \"boto3_credentials\": \"ok: none\", \"s3_put_object\": \"NoCredentialsError: Unable to locate credentials\", \"dns_pypi\": \"gaierror: [Errno -2] Name or service not known\", \"dns_s3\": \"gaierror: [Errno -2] Name or service not known\", \"tcp_1_1_1_1\": \"TimeoutError: timed out\", \"pip_from_pypi\": {\"rc\": 1, \"tail\": [\"ERROR: No matching distribution found for six\"]}}",
+        "[s1 +   8.8s] vendored: {\"pip_rc\": 0, \"pip_s\": 1.2, \"pip_tail\": [\"\", \"Successfully installed orjson-3.11.4 xxhash-3.6.0\"], \"xxhash\": {\"version\": \"3.6.0\", \"file\": \"/tmp/vendor-v0kq69p4/xxhash/__init__.py\"}, \"orjson\": {\"version\": \"3.11.4\", \"file\": \"/tmp/vendor-v0kq69p4/orjson/__init__.py\"}, \"use\": {\"xxh64\": \"b6ed01f1446f85f3\", \"orjson\": \"{\\\"a\\\":1}\"}}",
+        "step=1 loss=1.0000 lr=0.001 val_f1=0.1000",
+        "step=2 loss=0.5000 lr=0.001 val_f1=0.2000",
+        "step=3 loss=0.3333 lr=0.001 val_f1=0.3000",
+        "2026-10-12 07:28:39,766 sagemaker-training-toolkit INFO     Waiting for the process to finish and give a return code.",
+        "2026-10-12 07:28:39,766 sagemaker-training-toolkit INFO     Done waiting for a return code. Received 0 from exiting process.",
+        "2026-10-12 07:28:39,766 sagemaker-training-toolkit INFO     Reporting training SUCCESS"
+      ],
+      "lineage": {
+        "trial_components": [
+          "gpubox-ft-s1-a96ccf-b-aws-training-job"
+        ],
+        "associations": [
+          {
+            "SourceArn": "ValidationException"
+          },
+          {
+            "DestinationArn": "ValidationException"
+          }
+        ],
+        "tagged_resources": [
+          "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-b",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-d-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-b-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-a-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-a",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-c-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-d",
+          "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-c"
+        ]
+      }
+    }
+  },
+  "attempts": [],
+  "image": {
+    "uri": "763104351884.dkr.ecr.us-east-1.amazonaws.com/pytorch@sha256:6cc1023a3a99fe323224b04023d19c5013ececc6b442aea570e6ba5eeafaf6fd",
+    "tag": "2.14.0-cpu-amzn2023-sagemaker",
+    "digest": "sha256:6cc1023a3a99fe323224b04023d19c5013ececc6b442aea570e6ba5eeafaf6fd"
+  },
+  "trust_source_arn": true,
+  "wheels": {
+    "seconds": 0.6,
+    "python": "3.12",
+    "wheels": [
+      "orjson-3.11.4-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "xxhash-3.6.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+    ],
+    "non_wheels": [],
+    "bytes": 330208,
+    "requirements": [
+      "xxhash==3.6.0",
+      "orjson==3.11.4"
+    ]
+  },
+  "operator_identity": "arn:aws:sts::<account-id>:assumed-role/gpubox-ft-spike-operator/gpubox-ft-ft-s1-a96ccf",
+  "create_s": 4.3,
+  "probe_objects_in_s3": [],
+  "delete_training_job": {
+    "c": {
+      "delete": "allowed",
+      "gone_after_s": 0.5,
+      "describe_error": "Requested resource not found.",
+      "lineage_after_delete": {
+        "trial_components": [
+          "gpubox-ft-s1-a96ccf-c-aws-training-job"
+        ],
+        "associations": [
+          {
+            "SourceArn": "ValidationException"
+          },
+          {
+            "DestinationArn": "ValidationException"
+          }
+        ],
+        "tagged_resources": [
+          "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-b",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-d-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-b-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-a-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-a",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-c-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-d"
+        ]
+      }
+    },
+    "d": {
+      "delete": "allowed",
+      "gone_after_s": 0.5,
+      "describe_error": "Requested resource not found.",
+      "lineage_after_delete": {
+        "trial_components": [
+          "gpubox-ft-s1-a96ccf-d-aws-training-job"
+        ],
+        "associations": [
+          {
+            "SourceArn": "ValidationException"
+          },
+          {
+            "DestinationArn": "ValidationException"
+          }
+        ],
+        "tagged_resources": [
+          "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-b",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-d-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-b-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-a-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-a",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-c-aws-training-job"
+        ]
+      }
+    },
+    "a": {
+      "delete": "allowed",
+      "gone_after_s": 0.5,
+      "describe_error": "Requested resource not found.",
+      "lineage_after_delete": {
+        "trial_components": [
+          "gpubox-ft-s1-a96ccf-a-aws-training-job"
+        ],
+        "associations": [
+          {
+            "SourceArn": "ValidationException"
+          },
+          {
+            "DestinationArn": "ValidationException"
+          }
+        ],
+        "tagged_resources": [
+          "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-b",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-d-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-b-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-a-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-c-aws-training-job"
+        ]
+      }
+    },
+    "b": {
+      "delete": "allowed",
+      "gone_after_s": 0.7,
+      "describe_error": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ft-spike-operator/gpubox-ft-ft-s1-a96ccf is not authorized to perform: sagemaker:DescribeTrainingJob on resource: arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s1-a96ccf-b because no identity-based policy allows the sagemaker:DescribeTrainingJob action",
+      "lineage_after_delete": {
+        "trial_components": [
+          "gpubox-ft-s1-a96ccf-b-aws-training-job"
+        ],
+        "associations": [
+          {
+            "SourceArn": "ValidationException"
+          },
+          {
+            "DestinationArn": "ValidationException"
+          }
+        ],
+        "tagged_resources": [
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-d-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-b-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-a-aws-training-job",
+          "arn:aws:sagemaker:us-east-1:<account-id>:experiment-trial-component/gpubox-ft-s1-a96ccf-c-aws-training-job"
+        ]
+      }
+    }
+  },
+  "delete_log_streams": {
+    "gpubox-ft-s1-a96ccf-c/algo-1-1791789448": "allowed",
+    "gpubox-ft-s1-a96ccf-d/algo-1-1791789443": "allowed",
+    "gpubox-ft-s1-a96ccf-a/algo-1-1791789563": "allowed",
+    "gpubox-ft-s1-a96ccf-b/algo-1-1791789898": "allowed"
+  },
+  "leftovers": [],
+  "cost_usd": 0.01138
+}

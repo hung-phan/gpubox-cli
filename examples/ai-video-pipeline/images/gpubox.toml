@@ -1,0 +1,29 @@
+v = 3
+deployment = "ai-images-000000"
+app = "Qwen-Image-Edit-2511"
+model = "Qwen/Qwen-Image-Edit-2511"
+revision = "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9"
+task = "custom"
+target = "eks"
+idle = "on"
+warm_window = "4h"
+# 86.6 GB of weights over 2 A100s leaves nothing for activations; 4 x 42.95 GB is the headroom
+gpus = 4
+
+[eks]
+context = "my-cluster"
+namespace = "default"
+tolerations = []
+
+[eks.node_selector]
+"node.kubernetes.io/instance-type" = "p4d.24xlarge"
+
+[invoke]
+content_type = "application/json"
+accept = "image/png"
+custom_attributes = "route=/predict"
+example = "examples/request.json"
+
+[scale]
+preset = "auto"
+max = 1  # one copy: two would each load 58 GB of weights onto the same node for no gain on one-at-a-time panels

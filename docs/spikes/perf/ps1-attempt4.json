@@ -1,0 +1,38 @@
+{
+  "cpu": {
+    "status": "error",
+    "run": "perf-ps1c-eb537b",
+    "error": "stopped by hand: a stale wake alarm (TreatMissingData=missing, datapoints evaluated ~4.5 min late) re-ran the step policy after the 150 s settle, so the warm alarm wake started at +14.6 s and the cold cycle's instance could never release; replaced by prepare_wake (actions disabled while draining) and rerun",
+    "wakes_recorded": [
+      {
+        "state": "warm",
+        "path": "explicit",
+        "first_200_s": 234.9,
+        "phases": {
+          "alarm_in_alarm_s": 170.7,
+          "scaling_activity_s": null,
+          "desired_1_s": 1.6,
+          "instance_1_s": 1.6,
+          "copy_1_s": 198.6,
+          "first_200_s": 234.9
+        },
+        "drain_s": 157.5
+      },
+      {
+        "state": "warm",
+        "path": "alarm",
+        "first_200_s": 244.2,
+        "phases": {
+          "alarm_in_alarm_s": null,
+          "scaling_activity_s": 14.6,
+          "desired_1_s": 18.7,
+          "instance_1_s": 1.1,
+          "copy_1_s": 236.5,
+          "first_200_s": 244.2
+        },
+        "drain_s": 167.7
+      }
+    ],
+    "teardown": "reaper --run perf-ps1c-eb537b --prefix weights/test-perf-ps1c-eb537b/ --apply: left []"
+  }
+}

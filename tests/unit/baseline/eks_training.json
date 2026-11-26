@@ -1,0 +1,763 @@
+{
+ "plan": {
+  "v": 1,
+  "deployment": "tune-a1b2c3",
+  "command": "train",
+  "target": "eks-training",
+  "account": "123456789012",
+  "region": "us-east-1",
+  "model": "",
+  "revision": "f9634218e53580c56edf0de97ca1a7d3f1c2354e",
+  "template": "",
+  "resources": [
+   {
+    "kind": "serviceaccount",
+    "name": "gpubox-tune-a1b2c3",
+    "action": "create"
+   },
+   {
+    "kind": "configmap",
+    "name": "gpubox-tune-a1b2c3-code",
+    "action": "create"
+   },
+   {
+    "kind": "rayjob",
+    "name": "gpubox-tune-a1b2c3-5ce86bed",
+    "action": "create"
+   }
+  ],
+  "instance_type": "p4d.24xlarge",
+  "price_per_hour": "unknown",
+  "idle_tail": "unknown",
+  "quota_checks": [],
+  "warnings": [],
+  "excluded": [],
+  "wake": null,
+  "warm_s": null,
+  "idle": "on",
+  "app_dir": "/w/app",
+  "requests": [
+   {
+    "kind": "serviceaccount",
+    "name": "gpubox-tune-a1b2c3",
+    "action": "create",
+    "api": "kubectl:apply",
+    "request": {
+     "apiVersion": "v1",
+     "kind": "ServiceAccount",
+     "metadata": {
+      "name": "gpubox-tune-a1b2c3",
+      "namespace": "team-a",
+      "labels": {
+       "app.kubernetes.io/managed-by": "gpubox",
+       "gpubox/app": "tune",
+       "gpubox/deployment": "tune-a1b2c3"
+      },
+      "annotations": {
+       "gpubox/spec-sha256": "f7086da90999fb5f3e6d19fa4c69acf8e0922dae2004229bf6d1a38e310efd56"
+      }
+     },
+     "automountServiceAccountToken": false
+    }
+   },
+   {
+    "kind": "configmap",
+    "name": "gpubox-tune-a1b2c3-code",
+    "action": "create",
+    "api": "kubectl:apply",
+    "request": {
+     "apiVersion": "v1",
+     "kind": "ConfigMap",
+     "metadata": {
+      "name": "gpubox-tune-a1b2c3-code",
+      "namespace": "team-a",
+      "labels": {
+       "app.kubernetes.io/managed-by": "gpubox",
+       "gpubox/app": "tune",
+       "gpubox/deployment": "tune-a1b2c3"
+      },
+      "annotations": {
+       "gpubox/bundle": "e52c9ceb5ac28b36f1b71473e0402559d85c95fa8a0e6fad6d1e7a5306563519"
+      }
+     },
+     "data": {
+      "f-ed183d67207df065": "\"\"\"A training script for a SageMaker training job, written by `gpubox train init`. Edit it to train your model.\n\ngpubox runs it as the job's entrypoint (`python train.py`: the container's main process) on the image your\ndeployment serves on, network isolated, with these set:\n- GPUBOX_WEIGHTS: the base model's staged files (read-only; unset when gpubox.toml names no model);\n- GPUBOX_DATA: your data/ folder; GPUBOX_TEST: the held-out test file ([train] test), which fit() never gets;\n- GPUBOX_OUT: where you save what your serving app loads; `gpubox deploy --from-run` mounts it at GPUBOX_RUN;\n- GPUBOX_GPUS: the instance's GPUs (unset on a CPU type); GPUBOX_CPUS: its vCPUs.\n\nWrite load_base, fit and score (each marked EDIT), and list in requirements.txt (beside gpubox.toml) only what they\nimport that the image lacks; gpubox vendors it. The rest is gpubox's contract: score() runs on the test file before\nand after fit(), and main() writes GPUBOX_OUT/eval.json, which the deploy gate reads: one score per independent unit\n(a document, a user, a template; never two rows of one), the mean of those scores being the metric you decide on.\n`gpubox stop` and the max runtime send SIGTERM: main() then writes an incomplete eval.json and keeps whatever fit()\nsaved in GPUBOX_OUT so far (the job has 120 s). A spot interruption restarts this script from the start. Print plain\n`step=<n> loss=<x>` lines, not progress bars: `gpubox logs` shows them.\n\nWith [train] nodes above 1, or several GPUs: one process per GPU runs this file (torchrun on SageMaker, Ray Train\non EKS). RANK, LOCAL_RANK and WORLD_SIZE are set, and main() starts the NCCL process group before load_base. Every\nprocess runs load_base and fit; only RANK 0 scores and writes GPUBOX_OUT and eval.json. So in fit(), save on RANK 0\nonly, and return a model that score() can use on RANK 0 alone (for example, load the saved model back).\n\nPut your training files in data/ (beside gpubox.toml). The held-out test file is test.jsonl there unless\ngpubox.toml's [train] test names another; fit() never gets it.\n\"\"\"\n\nimport hashlib\nimport json\nimport os\nimport signal\nimport sys\nfrom pathlib import Path\n\nWEIGHTS = os.environ.get(\"GPUBOX_WEIGHTS\", \"\")\nDATA = Path(os.environ.get(\"GPUBOX_DATA\", \"data\"))\nTEST = Path(os.environ.get(\"GPUBOX_TEST\", \"data/test.jsonl\"))\nOUT = Path(os.environ.get(\"GPUBOX_OUT\", \"out\"))\n# what fit() trains on: every data file but the held-out test file and gpubox's manifest (the leakage guard)\nTRAIN_FILES = [p for p in sorted(DATA.rglob(\"*\")) if p.is_file() and p not in {TEST, DATA / \"gpubox-manifest.json\"}]\nRANK, WORLD_SIZE = int(os.environ.get(\"RANK\", \"0\")), int(os.environ.get(\"WORLD_SIZE\", \"1\"))\nMETRIC = \"score\"  # EDIT: the metric's name, as the gate shows it\nHIGHER_IS_BETTER = True  # EDIT: False for a loss or an error rate\n\n\nclass Stopped(BaseException):  # a BaseException, so a library's `except Exception` can't swallow the stop\n    pass\n\n\ndef on_sigterm(signum, frame):\n    raise Stopped\n\n\ndef load_base(weights: str):\n    \"\"\"EDIT: load the base model from `weights` (the staged files; \"\" with no model) and return it.\"\"\"\n    raise NotImplementedError(\"load_base() isn't written yet: edit train/train.py\")\n\n\ndef fit(base, files: list[Path], out: Path):\n    \"\"\"EDIT: train from `base` on `files` (the data files, the test file left out), save what your serving app loads\n    into `out`, and return the tuned model. Pick checkpoints and thresholds on a validation split of your own, never\n    on TEST.\"\"\"\n    raise NotImplementedError(\"fit() isn't written yet: edit train/train.py\")\n\n\ndef score(model, test: Path) -> list[dict]:\n    \"\"\"EDIT: score `model` on the held-out `test` file: one {\"id\": <str>, \"score\": <float>} per independent unit.\n    The gate reads at most 10,000 units (gpubox's gate.MAX_UNITS) and an eval.json of at most 4 MiB: keep ids short,\n    and sample a bigger test file down to 10,000 units.\"\"\"\n    raise NotImplementedError(\"score() isn't written yet: edit train/train.py\")\n\n\ndef write_eval(base: list[dict] | None, tuned: list[dict] | None, *, complete: bool) -> None:\n    # float(): numpy and torch scalars don't json.dumps; str(): the gate wants string ids\n    b = [(str(u[\"id\"]), float(u[\"score\"])) for u in base or []]\n    t = [(str(u[\"id\"]), float(u[\"score\"])) for u in tuned or []]\n    first_b, first_t = {}, {}\n    for pairs, first in ((b, first_b), (t, first_t)):\n        for i, x in pairs:\n            first.setdefault(i, x)\n    if complete and (len(first_b) != len(b) or len(first_t) != len(t) or first_b.keys() != first_t.keys()):\n        print(\"base and tuned scored different or repeated units: eval.json is marked incomplete\", flush=True)\n        complete = False\n    units = [{\"id\": i, \"base\": x, \"tuned\": first_t[i]} for i, x in first_b.items() if i in first_t]\n    doc = {\n        \"v\": 1,\n        \"metric\": METRIC,\n        \"higher_is_better\": HIGHER_IS_BETTER,\n        \"complete\": complete,\n        \"test_sha256\": hashlib.sha256(TEST.read_bytes()).hexdigest(),\n        \"units\": units,\n    }\n    OUT.mkdir(parents=True, exist_ok=True)\n    (OUT / \"eval.json.tmp\").write_text(json.dumps(doc), encoding=\"utf-8\")\n    (OUT / \"eval.json.tmp\").replace(OUT / \"eval.json\")  # never a half-written eval.json\n\n\ndef start_process_group() -> None:\n    \"\"\"With more than one process, the NCCL process group fit() uses: torchrun leaves it to the script, Ray Train\n    has started it already.\"\"\"\n    if WORLD_SIZE > 1:\n        import torch\n        import torch.distributed as dist\n\n        if not dist.is_initialized():\n            torch.cuda.set_device(int(os.environ.get(\"LOCAL_RANK\", \"0\")))\n            dist.init_process_group(\"nccl\")\n\n\ndef main() -> int:\n    signal.signal(signal.SIGTERM, on_sigterm)\n    OUT.mkdir(parents=True, exist_ok=True)\n    base_scores = tuned_scores = None\n    try:\n        start_process_group()\n        base = load_base(WEIGHTS)\n        if RANK == 0:\n            base_scores = score(base, TEST)\n        tuned = fit(base, TRAIN_FILES, OUT)\n        if RANK == 0:\n            tuned_scores = score(tuned, TEST)\n    except Stopped:\n        signal.signal(signal.SIGTERM, signal.SIG_IGN)\n        if RANK == 0:\n            write_eval(base_scores, tuned_scores, complete=False)\n            print(\"stopped: eval.json is marked incomplete\", flush=True)\n        return 0\n    signal.signal(signal.SIGTERM, signal.SIG_IGN)  # a late SIGTERM can't cut the final write\n    if RANK == 0:\n        write_eval(base_scores, tuned_scores, complete=True)\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+      "f-609ff57efe8e99b8": "\"\"\"gpubox's driver for a training run on EKS (spec 2026-11-06 B), shipped beside train.py in the code ConfigMap as\ngpubox_train.py: the RayJob's entrypoint. It runs train.py's main() on every Ray Train worker, one per GPU (one per node\non CPU), with the rank variables set, while rank 0 syncs GPUBOX_OUT to the run's output prefix: every SYNC_S, then\nonce when train.py ends. Ray Train starts the process group (NCCL on GPU, gloo on CPU). The standard library, Ray and\nboto3 only: the image's.\"\"\"\n\nimport os\nimport signal\nimport threading\nfrom collections.abc import Callable\nfrom pathlib import Path\n\nSTART_FILE = \"gpubox-started\"  # rank 0's first write: a missing PutObject right fails the run in seconds\n# Ray Train v2 writes its run state there (default ~/ray_results: the image's HOME is read-only); the pods' ray-tmp\nSTORAGE = \"/tmp/ray/gpubox-train\"  # noqa: S108  an emptyDir mount path inside the pod (render.RAY_TMP)\n# shortcut: a stop keeps what the last sync saw (up to SYNC_S old), and a file fit() is still writing can land half\n# written until the next sync; upgrade to a sync on SIGTERM or checkpoint hooks once runs resume\nSYNC_S = 120.0\n\n\ndef scaling(nodes: int, gpus: int, cpus: int) -> dict:\n    \"\"\"ScalingConfig's arguments (pure): a worker per GPU of every node, else a worker per node on all its CPUs.\"\"\"\n    if gpus:\n        return {\"num_workers\": nodes * gpus, \"use_gpu\": True, \"resources_per_worker\": {\"GPU\": 1}}\n    return {\"num_workers\": nodes, \"use_gpu\": False, \"resources_per_worker\": {\"CPU\": cpus}}\n\n\ndef rank_env(rank: int, local_rank: int, world_size: int, nodes: int) -> dict[str, str]:\n    \"\"\"The environment train.py reads (pure): torchrun's names, which the template reads, and gpubox's own.\"\"\"\n    names = {\"RANK\": rank, \"LOCAL_RANK\": local_rank, \"WORLD_SIZE\": world_size}\n    return {\n        **{k: str(v) for k, v in names.items()},\n        **{f\"GPUBOX_{k}\": str(v) for k, v in names.items()},\n        \"GPUBOX_NODES\": str(nodes),\n    }\n\n\ndef output_keys(out: Path, prefix: str) -> list[tuple[Path, str]]:\n    \"\"\"Each file under `out` and its key under `prefix` (pure but for the walk), sorted.\"\"\"\n    return [(p, prefix + p.relative_to(out).as_posix()) for p in sorted(out.rglob(\"*\")) if p.is_file()]\n\n\ndef changed(out: Path, prefix: str, seen: dict[str, tuple[int, int]]) -> list[tuple[Path, str, tuple[int, int]]]:\n    \"\"\"output_keys' files new or changed (size, mtime) since `seen`, with their mark: the caller records the mark in\n    `seen` once the upload succeeds, so a failed upload is tried again by the next sync.\"\"\"\n    todo = []\n    for path, key in output_keys(out, prefix):\n        st = path.stat()\n        if seen.get(key) != (mark := (st.st_size, st.st_mtime_ns)):\n            todo.append((path, key, mark))\n    return todo\n\n\ndef sync_every(every: float, sync: Callable[[], None]) -> Callable[[], None]:\n    \"\"\"Run `sync` every `every` s on a daemon thread (a failed one is printed, and the next tries again); the call it\n    returns stops the thread and syncs once more, raising what that last sync raises.\"\"\"\n    done = threading.Event()\n\n    def run() -> None:\n        while not done.wait(every):\n            try:\n                sync()\n            except Exception as e:  # the run goes on; the next sync, or the last, tries again\n                print(f\"gpubox-train: a sync of GPUBOX_OUT failed ({e}); the next one tries again\", flush=True)\n\n    t = threading.Thread(target=run, daemon=True)\n    t.start()\n\n    def finish() -> None:\n        done.set()\n        t.join()\n        sync()\n\n    return finish\n\n\ndef quiet_signals() -> None:\n    \"\"\"Ray Train runs the loop off the main thread, where signal.signal raises: there it keeps the handler.\"\"\"\n    real = signal.signal\n\n    def only_main(sig, handler):\n        return real(sig, handler) if threading.current_thread() is threading.main_thread() else signal.getsignal(sig)\n\n    signal.signal = only_main  # pyrefly: ignore[bad-assignment]  the same call shape, by name\n\n\ndef loop(config: dict) -> None:\n    import boto3\n    import ray.train\n\n    ctx = ray.train.get_context()\n    os.environ.update(rank_env(ctx.get_world_rank(), ctx.get_local_rank(), ctx.get_world_size(), config[\"nodes\"]))\n    bucket, prefix = os.environ.get(\"GPUBOX_BUCKET\"), os.environ.get(\"GPUBOX_RUN_OUTPUT\", \"\")\n    s3 = boto3.client(\"s3\") if bucket else None  # none: no bucket (the k3d tier), so nothing is uploaded\n    rank0 = ctx.get_world_rank() == 0\n    if rank0 and s3:\n        s3.put_object(Bucket=bucket, Key=prefix.removesuffix(\"output/model/\") + START_FILE, Body=b\"\")\n    finish = None\n    if rank0 and s3:\n        out, seen = Path(os.environ[\"GPUBOX_OUT\"]), {}\n\n        def sync() -> None:\n            for path, key, mark in changed(out, prefix, seen):\n                s3.upload_file(str(path), bucket, key)\n                seen[key] = mark\n\n        finish = sync_every(SYNC_S, sync)\n    quiet_signals()\n    import train  # pyrefly: ignore[missing-import]  the run's own, beside it; imported after the env it reads\n\n    try:\n        code = train.main()\n    finally:\n        if finish is not None:  # a failed run keeps what fit() saved too\n            finish()\n            print(f\"gpubox-train: synced {os.environ['GPUBOX_OUT']} to s3://{bucket}/{prefix}\", flush=True)\n    if code != 0:\n        raise RuntimeError(f\"train.py's main() returned {code}\")\n\n\ndef main() -> None:\n    from ray.train import FailureConfig, RunConfig, ScalingConfig\n    from ray.train.torch import TorchConfig, TorchTrainer\n\n    nodes, gpus = int(os.environ[\"GPUBOX_NODES\"]), int(os.environ.get(\"GPUBOX_GPUS\", \"0\"))\n    trainer = TorchTrainer(\n        loop,\n        train_loop_config={\"nodes\": nodes},\n        scaling_config=ScalingConfig(**scaling(nodes, gpus, int(os.environ[\"GPUBOX_CPUS\"]))),\n        torch_config=TorchConfig(backend=\"nccl\" if gpus else \"gloo\"),\n        run_config=RunConfig(storage_path=STORAGE, failure_config=FailureConfig(max_failures=0)),\n    )\n    trainer.fit()\n\n\nif __name__ == \"__main__\":\n    main()\n"
+     }
+    }
+   },
+   {
+    "kind": "rayjob",
+    "name": "gpubox-tune-a1b2c3-5ce86bed",
+    "action": "create",
+    "api": "kubectl:apply",
+    "request": {
+     "apiVersion": "ray.io/v1",
+     "kind": "RayJob",
+     "metadata": {
+      "name": "gpubox-tune-a1b2c3-5ce86bed",
+      "namespace": "team-a",
+      "labels": {
+       "app.kubernetes.io/managed-by": "gpubox",
+       "gpubox/app": "tune",
+       "gpubox/deployment": "tune-a1b2c3"
+      },
+      "annotations": {
+       "gpubox/spec-sha256": "8de221bc1b5a465787778471d1da6cc377843b878fa3c21c93809d10d0d13480",
+       "gpubox/bundle": "e52c9ceb5ac28b36f1b71473e0402559d85c95fa8a0e6fad6d1e7a5306563519"
+      }
+     },
+     "spec": {
+      "entrypoint": "python /gpubox/app/gpubox_train.py",
+      "submissionMode": "K8sJobMode",
+      "submitterConfig": {
+       "backoffLimit": 0
+      },
+      "shutdownAfterJobFinishes": true,
+      "ttlSecondsAfterFinished": 0,
+      "backoffLimit": 0,
+      "submitterPodTemplate": {
+       "metadata": {
+        "labels": {
+         "app.kubernetes.io/managed-by": "gpubox",
+         "gpubox/app": "tune",
+         "gpubox/deployment": "tune-a1b2c3"
+        }
+       },
+       "spec": {
+        "restartPolicy": "Never",
+        "automountServiceAccountToken": false,
+        "nodeSelector": {
+         "kubernetes.io/arch": "amd64"
+        },
+        "containers": [
+         {
+          "name": "ray-job-submitter",
+          "image": "763104351884.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:474cbfb639776f4ea3947e980ff5918316572342b5253057912fd56cb71ac6cc",
+          "securityContext": {
+           "allowPrivilegeEscalation": false,
+           "capabilities": {
+            "drop": [
+             "ALL"
+            ]
+           }
+          },
+          "resources": {
+           "requests": {
+            "cpu": "500m",
+            "memory": "512Mi"
+           },
+           "limits": {
+            "memory": "512Mi"
+           }
+          },
+          "env": [
+           {
+            "name": "NVIDIA_VISIBLE_DEVICES",
+            "value": "void"
+           }
+          ]
+         }
+        ]
+       }
+      },
+      "activeDeadlineSeconds": 7200,
+      "rayClusterSpec": {
+       "rayVersion": "2.59.0",
+       "workerGroupSpecs": [
+        {
+         "groupName": "gpu",
+         "replicas": 1,
+         "minReplicas": 1,
+         "maxReplicas": 1,
+         "rayStartParams": {},
+         "template": {
+          "metadata": {
+           "labels": {
+            "app.kubernetes.io/managed-by": "gpubox",
+            "gpubox/app": "tune",
+            "gpubox/deployment": "tune-a1b2c3"
+           },
+           "annotations": {
+            "karpenter.sh/do-not-disrupt": "true",
+            "instrumentation.opentelemetry.io/inject-python": "true",
+            "gpubox/placement-sha256": "9704dcd4eb1f0864591a433721a020512fc02e6e0dfd51834432c8689e6f8185"
+           }
+          },
+          "spec": {
+           "automountServiceAccountToken": false,
+           "nodeSelector": {
+            "kubernetes.io/arch": "amd64",
+            "node.kubernetes.io/instance-type": "p4d.24xlarge"
+           },
+           "containers": [
+            {
+             "name": "ray-worker",
+             "image": "763104351884.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:474cbfb639776f4ea3947e980ff5918316572342b5253057912fd56cb71ac6cc",
+             "resources": {
+              "requests": {
+               "cpu": "72",
+               "memory": "864Gi",
+               "nvidia.com/gpu": "8"
+              },
+              "limits": {
+               "memory": "864Gi",
+               "nvidia.com/gpu": "8"
+              }
+             },
+             "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+               "drop": [
+                "ALL"
+               ]
+              }
+             },
+             "lifecycle": {
+              "preStop": {
+               "exec": {
+                "command": [
+                 "ray",
+                 "stop"
+                ]
+               }
+              }
+             },
+             "env": [
+              {
+               "name": "PYTHONPATH",
+               "value": "/gpubox/app:/gpubox/model/gpubox-deps"
+              },
+              {
+               "name": "RAY_LOG_TO_STDERR",
+               "value": "0"
+              },
+              {
+               "name": "RAY_event_stats_print_interval_ms",
+               "value": "86400000"
+              },
+              {
+               "name": "OTEL_SERVICE_NAME",
+               "value": "tune-a1b2c3"
+              },
+              {
+               "name": "OTEL_AWS_SERVICE_EVENTS_ENABLED",
+               "value": "false"
+              },
+              {
+               "name": "OTEL_PYTHON_DISABLED_INSTRUMENTATIONS",
+               "value": "grpc_client,grpc_server,grpc_aio_client,grpc_aio_server,aiohttp-client,fastapi,jinja2"
+              },
+              {
+               "name": "OTEL_PYTHON_LOG_AUTO_INSTRUMENTATION",
+               "value": "false"
+              },
+              {
+               "name": "GPUBOX_TRACE_LOGS",
+               "value": "1"
+              },
+              {
+               "name": "HF_HUB_OFFLINE",
+               "value": "1"
+              },
+              {
+               "name": "GPUBOX_DATA",
+               "value": "/gpubox/model/gpubox-data"
+              },
+              {
+               "name": "GPUBOX_TEST",
+               "value": "/gpubox/model/gpubox-data/test.jsonl"
+              },
+              {
+               "name": "GPUBOX_OUT",
+               "value": "/tmp/ray/gpubox-out"
+              },
+              {
+               "name": "GPUBOX_CPUS",
+               "value": "80"
+              },
+              {
+               "name": "GPUBOX_GPUS",
+               "value": "8"
+              },
+              {
+               "name": "GPUBOX_NODES",
+               "value": "1"
+              },
+              {
+               "name": "GPUBOX_BUCKET",
+               "value": "gpubox-000000000000-us-east-1"
+              },
+              {
+               "name": "AWS_REGION",
+               "value": "us-east-1"
+              },
+              {
+               "name": "AWS_EC2_METADATA_DISABLED",
+               "value": "true"
+              },
+              {
+               "name": "NCCL_DEBUG",
+               "value": "INFO"
+              },
+              {
+               "name": "NCCL_DEBUG_SUBSYS",
+               "value": "INIT,NET"
+              },
+              {
+               "name": "GPUBOX_RUN_OUTPUT",
+               "value": "runs/tune-a1b2c3/gpubox-tune-a1b2c3-5ce86bed/output/model/"
+              }
+             ],
+             "volumeMounts": [
+              {
+               "name": "code",
+               "mountPath": "/gpubox/app",
+               "readOnly": true
+              },
+              {
+               "name": "ray-tmp",
+               "mountPath": "/tmp/ray"
+              },
+              {
+               "name": "model",
+               "mountPath": "/gpubox/model",
+               "readOnly": true
+              }
+             ]
+            }
+           ],
+           "volumes": [
+            {
+             "name": "code",
+             "configMap": {
+              "name": "gpubox-tune-a1b2c3-code",
+              "items": [
+               {
+                "key": "f-ed183d67207df065",
+                "path": "train.py"
+               },
+               {
+                "key": "f-609ff57efe8e99b8",
+                "path": "gpubox_train.py"
+               }
+              ]
+             }
+            },
+            {
+             "name": "ray-tmp",
+             "emptyDir": {}
+            },
+            {
+             "name": "model",
+             "emptyDir": {}
+            }
+           ],
+           "serviceAccountName": "gpubox-tune-a1b2c3",
+           "initContainers": [
+            {
+             "name": "gpubox-deps",
+             "image": "763104351884.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:474cbfb639776f4ea3947e980ff5918316572342b5253057912fd56cb71ac6cc",
+             "command": [
+              "python3",
+              "-c",
+              "import os, subprocess, sys\nfrom concurrent.futures import ThreadPoolExecutor\nn, src, dst = int(sys.argv[2]), sys.argv[3], sys.argv[4]\nb, _, p = src.removeprefix(\"s3://\").partition(\"/\")\nos.makedirs(dst, exist_ok=True)\nr = subprocess.run([\"aws\", \"s3api\", \"list-objects-v2\", \"--bucket\", b, \"--prefix\", p, \"--query\", \"Contents[].[Key]\",\n        \"--output\", \"text\"], capture_output=True, text=True)\nif r.returncode:\n    sys.exit(r.stderr.strip() or f\"listing {src} failed\")\nkeys = [k for k in r.stdout.splitlines() if k and k != \"None\"]\nif not keys:\n    sys.exit(f\"no objects under {src}\")\ndef cp(k):\n    to = os.path.join(dst, k[len(p):])\n    os.makedirs(os.path.dirname(to), exist_ok=True)\n    subprocess.run([\"aws\", \"s3\", \"cp\", \"--only-show-errors\", \"--no-progress\", f\"s3://{b}/{k}\", to], check=True)\nwith ThreadPoolExecutor(n) as pool:\n    list(pool.map(cp, keys))\n",
+              "gpubox-copy",
+              "4",
+              "s3://gpubox-000000000000-us-east-1/bundles/eks/tune-a1b2c3/1111111111111111111111111111111111111111111111111111111111111111/gpubox-deps/",
+              "/gpubox/model/gpubox-deps"
+             ],
+             "env": [
+              {
+               "name": "AWS_REGION",
+               "value": "us-east-1"
+              },
+              {
+               "name": "AWS_EC2_METADATA_DISABLED",
+               "value": "true"
+              }
+             ],
+             "resources": {
+              "requests": {
+               "cpu": "250m",
+               "memory": "512Mi"
+              },
+              "limits": {
+               "memory": "1Gi"
+              }
+             },
+             "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+               "drop": [
+                "ALL"
+               ]
+              }
+             },
+             "terminationMessagePolicy": "FallbackToLogsOnError",
+             "volumeMounts": [
+              {
+               "name": "model",
+               "mountPath": "/gpubox/model"
+              }
+             ]
+            },
+            {
+             "name": "gpubox-data",
+             "image": "763104351884.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:474cbfb639776f4ea3947e980ff5918316572342b5253057912fd56cb71ac6cc",
+             "command": [
+              "python3",
+              "-c",
+              "import os, subprocess, sys\nfrom concurrent.futures import ThreadPoolExecutor\nn, src, dst = int(sys.argv[2]), sys.argv[3], sys.argv[4]\nb, _, p = src.removeprefix(\"s3://\").partition(\"/\")\nos.makedirs(dst, exist_ok=True)\nr = subprocess.run([\"aws\", \"s3api\", \"list-objects-v2\", \"--bucket\", b, \"--prefix\", p, \"--query\", \"Contents[].[Key]\",\n        \"--output\", \"text\"], capture_output=True, text=True)\nif r.returncode:\n    sys.exit(r.stderr.strip() or f\"listing {src} failed\")\nkeys = [k for k in r.stdout.splitlines() if k and k != \"None\"]\nif not keys:\n    sys.exit(f\"no objects under {src}\")\ndef cp(k):\n    to = os.path.join(dst, k[len(p):])\n    os.makedirs(os.path.dirname(to), exist_ok=True)\n    subprocess.run([\"aws\", \"s3\", \"cp\", \"--only-show-errors\", \"--no-progress\", f\"s3://{b}/{k}\", to], check=True)\nwith ThreadPoolExecutor(n) as pool:\n    list(pool.map(cp, keys))\n",
+              "gpubox-copy",
+              "16",
+              "s3://gpubox-000000000000-us-east-1/bundles/eks/tune-a1b2c3/2222222222222222222222222222222222222222222222222222222222222222/",
+              "/gpubox/model/gpubox-data"
+             ],
+             "env": [
+              {
+               "name": "AWS_REGION",
+               "value": "us-east-1"
+              },
+              {
+               "name": "AWS_EC2_METADATA_DISABLED",
+               "value": "true"
+              }
+             ],
+             "resources": {
+              "requests": {
+               "cpu": "250m",
+               "memory": "512Mi"
+              },
+              "limits": {
+               "memory": "32Gi"
+              }
+             },
+             "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+               "drop": [
+                "ALL"
+               ]
+              }
+             },
+             "terminationMessagePolicy": "FallbackToLogsOnError",
+             "volumeMounts": [
+              {
+               "name": "model",
+               "mountPath": "/gpubox/model"
+              }
+             ]
+            }
+           ],
+           "tolerations": [
+            {
+             "key": "nvidia.com/gpu",
+             "operator": "Exists",
+             "effect": "NoSchedule"
+            }
+           ]
+          }
+         }
+        }
+       ],
+       "headGroupSpec": {
+        "rayStartParams": {
+         "num-cpus": "0",
+         "num-gpus": "0",
+         "runtime-env-agent-port": "52367"
+        },
+        "template": {
+         "metadata": {
+          "labels": {
+           "app.kubernetes.io/managed-by": "gpubox",
+           "gpubox/app": "tune",
+           "gpubox/deployment": "tune-a1b2c3"
+          },
+          "annotations": {
+           "karpenter.sh/do-not-disrupt": "true",
+           "instrumentation.opentelemetry.io/inject-python": "true"
+          }
+         },
+         "spec": {
+          "automountServiceAccountToken": false,
+          "nodeSelector": {
+           "kubernetes.io/arch": "amd64"
+          },
+          "containers": [
+           {
+            "name": "ray-head",
+            "image": "763104351884.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:474cbfb639776f4ea3947e980ff5918316572342b5253057912fd56cb71ac6cc",
+            "resources": {
+             "requests": {
+              "cpu": "4",
+              "memory": "28Gi"
+             },
+             "limits": {
+              "memory": "28Gi"
+             }
+            },
+            "securityContext": {
+             "allowPrivilegeEscalation": false,
+             "capabilities": {
+              "drop": [
+               "ALL"
+              ]
+             }
+            },
+            "lifecycle": {
+             "preStop": {
+              "exec": {
+               "command": [
+                "ray",
+                "stop"
+               ]
+              }
+             }
+            },
+            "env": [
+             {
+              "name": "PYTHONPATH",
+              "value": "/gpubox/app:/gpubox/model/gpubox-deps"
+             },
+             {
+              "name": "RAY_LOG_TO_STDERR",
+              "value": "0"
+             },
+             {
+              "name": "RAY_event_stats_print_interval_ms",
+              "value": "86400000"
+             },
+             {
+              "name": "RAY_DASHBOARD_SUBPROCESS_MODULE_WAIT_READY_TIMEOUT",
+              "value": "300"
+             },
+             {
+              "name": "NVIDIA_VISIBLE_DEVICES",
+              "value": "void"
+             },
+             {
+              "name": "OTEL_SERVICE_NAME",
+              "value": "tune-a1b2c3"
+             },
+             {
+              "name": "OTEL_AWS_SERVICE_EVENTS_ENABLED",
+              "value": "false"
+             },
+             {
+              "name": "OTEL_PYTHON_DISABLED_INSTRUMENTATIONS",
+              "value": "grpc_client,grpc_server,grpc_aio_client,grpc_aio_server,aiohttp-client,fastapi,jinja2"
+             },
+             {
+              "name": "OTEL_PYTHON_LOG_AUTO_INSTRUMENTATION",
+              "value": "false"
+             },
+             {
+              "name": "GPUBOX_TRACE_LOGS",
+              "value": "1"
+             },
+             {
+              "name": "HF_HUB_OFFLINE",
+              "value": "1"
+             },
+             {
+              "name": "GPUBOX_DATA",
+              "value": "/gpubox/model/gpubox-data"
+             },
+             {
+              "name": "GPUBOX_TEST",
+              "value": "/gpubox/model/gpubox-data/test.jsonl"
+             },
+             {
+              "name": "GPUBOX_OUT",
+              "value": "/tmp/ray/gpubox-out"
+             },
+             {
+              "name": "GPUBOX_CPUS",
+              "value": "80"
+             },
+             {
+              "name": "GPUBOX_GPUS",
+              "value": "8"
+             },
+             {
+              "name": "GPUBOX_NODES",
+              "value": "1"
+             },
+             {
+              "name": "GPUBOX_BUCKET",
+              "value": "gpubox-000000000000-us-east-1"
+             },
+             {
+              "name": "AWS_REGION",
+              "value": "us-east-1"
+             },
+             {
+              "name": "AWS_EC2_METADATA_DISABLED",
+              "value": "true"
+             },
+             {
+              "name": "NCCL_DEBUG",
+              "value": "INFO"
+             },
+             {
+              "name": "NCCL_DEBUG_SUBSYS",
+              "value": "INIT,NET"
+             },
+             {
+              "name": "GPUBOX_RUN_OUTPUT",
+              "value": "runs/tune-a1b2c3/gpubox-tune-a1b2c3-5ce86bed/output/model/"
+             }
+            ],
+            "volumeMounts": [
+             {
+              "name": "code",
+              "mountPath": "/gpubox/app",
+              "readOnly": true
+             },
+             {
+              "name": "ray-tmp",
+              "mountPath": "/tmp/ray"
+             },
+             {
+              "name": "model",
+              "mountPath": "/gpubox/model",
+              "readOnly": true
+             }
+            ]
+           }
+          ],
+          "volumes": [
+           {
+            "name": "code",
+            "configMap": {
+             "name": "gpubox-tune-a1b2c3-code",
+             "items": [
+              {
+               "key": "f-ed183d67207df065",
+               "path": "train.py"
+              },
+              {
+               "key": "f-609ff57efe8e99b8",
+               "path": "gpubox_train.py"
+              }
+             ]
+            }
+           },
+           {
+            "name": "ray-tmp",
+            "emptyDir": {}
+           },
+           {
+            "name": "model",
+            "emptyDir": {}
+           }
+          ],
+          "serviceAccountName": "gpubox-tune-a1b2c3",
+          "initContainers": [
+           {
+            "name": "gpubox-deps",
+            "image": "763104351884.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:474cbfb639776f4ea3947e980ff5918316572342b5253057912fd56cb71ac6cc",
+            "command": [
+             "python3",
+             "-c",
+             "import os, subprocess, sys\nfrom concurrent.futures import ThreadPoolExecutor\nn, src, dst = int(sys.argv[2]), sys.argv[3], sys.argv[4]\nb, _, p = src.removeprefix(\"s3://\").partition(\"/\")\nos.makedirs(dst, exist_ok=True)\nr = subprocess.run([\"aws\", \"s3api\", \"list-objects-v2\", \"--bucket\", b, \"--prefix\", p, \"--query\", \"Contents[].[Key]\",\n        \"--output\", \"text\"], capture_output=True, text=True)\nif r.returncode:\n    sys.exit(r.stderr.strip() or f\"listing {src} failed\")\nkeys = [k for k in r.stdout.splitlines() if k and k != \"None\"]\nif not keys:\n    sys.exit(f\"no objects under {src}\")\ndef cp(k):\n    to = os.path.join(dst, k[len(p):])\n    os.makedirs(os.path.dirname(to), exist_ok=True)\n    subprocess.run([\"aws\", \"s3\", \"cp\", \"--only-show-errors\", \"--no-progress\", f\"s3://{b}/{k}\", to], check=True)\nwith ThreadPoolExecutor(n) as pool:\n    list(pool.map(cp, keys))\n",
+             "gpubox-copy",
+             "4",
+             "s3://gpubox-000000000000-us-east-1/bundles/eks/tune-a1b2c3/1111111111111111111111111111111111111111111111111111111111111111/gpubox-deps/",
+             "/gpubox/model/gpubox-deps"
+            ],
+            "env": [
+             {
+              "name": "AWS_REGION",
+              "value": "us-east-1"
+             },
+             {
+              "name": "AWS_EC2_METADATA_DISABLED",
+              "value": "true"
+             },
+             {
+              "name": "NVIDIA_VISIBLE_DEVICES",
+              "value": "void"
+             }
+            ],
+            "resources": {
+             "requests": {
+              "cpu": "250m",
+              "memory": "512Mi"
+             },
+             "limits": {
+              "memory": "1Gi"
+             }
+            },
+            "securityContext": {
+             "allowPrivilegeEscalation": false,
+             "capabilities": {
+              "drop": [
+               "ALL"
+              ]
+             }
+            },
+            "terminationMessagePolicy": "FallbackToLogsOnError",
+            "volumeMounts": [
+             {
+              "name": "model",
+              "mountPath": "/gpubox/model"
+             }
+            ]
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "flow": "eks-train"
+   }
+  ],
+  "plan_hash": "c62c1e3574962a960d62b5e5b433990dd53a03e9272b9a59de871ccbd11de131"
+ },
+ "card": [
+  "Your coding agent runs as you. Consent is a check it agrees to respect, not a lock.",
+  "gpubox train tune-a1b2c3",
+  "  cost:      p4d.24xlarge at $/h unknown",
+  "  deletes:   0",
+  "  runs:      no model@f9634218e53580c56edf0de97ca1a7d3f1c2354e on 763104351884.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:474cbfb639776f4ea3947e980ff5918316572342b5253057912fd56cb71ac6cc (network open (egress))",
+  "    env AWS_EC2_METADATA_DISABLED=true",
+  "    env AWS_REGION=us-east-1",
+  "    env GPUBOX_BUCKET=gpubox-000000000000-us-east-1",
+  "    env GPUBOX_CPUS=80",
+  "    env GPUBOX_DATA=/gpubox/model/gpubox-data",
+  "    env GPUBOX_GPUS=8",
+  "    env GPUBOX_NODES=1",
+  "    env GPUBOX_OUT=/tmp/ray/gpubox-out",
+  "    env GPUBOX_RUN_OUTPUT=runs/tune-a1b2c3/gpubox-tune-a1b2c3-5ce86bed/output/model/",
+  "    env GPUBOX_TEST=/gpubox/model/gpubox-data/test.jsonl",
+  "    env GPUBOX_TRACE_LOGS=1",
+  "    env HF_HUB_OFFLINE=1",
+  "    env NCCL_DEBUG=INFO",
+  "    env NCCL_DEBUG_SUBSYS=INIT,NET",
+  "    env OTEL_AWS_SERVICE_EVENTS_ENABLED=false",
+  "    env OTEL_PYTHON_DISABLED_INSTRUMENTATIONS=grpc_client,grpc_server,grpc_aio_client,grpc_aio_server,aiohttp-client,fastapi,jinja2",
+  "    env OTEL_PYTHON_LOG_AUTO_INSTRUMENTATION=false",
+  "    env OTEL_SERVICE_NAME=tune-a1b2c3",
+  "    env PYTHONPATH=/gpubox/app:/gpubox/model/gpubox-deps",
+  "    env RAY_LOG_TO_STDERR=0",
+  "    env RAY_event_stats_print_interval_ms=86400000",
+  "  train:     0 data files, 0.0 MB, held-out test None; max runtime 120m; spot off; output s3://gpubox-000000000000-us-east-1/runs/tune-a1b2c3/gpubox-tune-a1b2c3-5ce86bed/output/model/",
+  "  where:     account 123456789012, region us-east-1, app /w/app",
+  "  resources:",
+  "    create  serviceaccount           gpubox-tune-a1b2c3",
+  "    create  configmap                gpubox-tune-a1b2c3-code",
+  "    create  rayjob                   gpubox-tune-a1b2c3-5ce86bed",
+  "  plan:      c62c1e3574962a960d62b5e5b433990dd53a03e9272b9a59de871ccbd11de131"
+ ],
+ "plan_text": [
+  "plan c62c1e357496 for tune-a1b2c3 (eks-training, train): p4d.24xlarge, $/h unknown",
+  "  create  serviceaccount           gpubox-tune-a1b2c3",
+  "  create  configmap                gpubox-tune-a1b2c3-code",
+  "  create  rayjob                   gpubox-tune-a1b2c3-5ce86bed"
+ ],
+ "recap": "  approve:   p4d.24xlarge at $/h unknown; 0 deletes; plan c62c1e357496"
+}

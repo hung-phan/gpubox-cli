@@ -1,0 +1,15 @@
+v = 3
+deployment = "intent-serve-000000"
+app = "intent-serve"
+model = "distilbert/distilbert-base-uncased"
+revision = "12040accade4e8a0f71eabdb258fecc2e7e948be"
+task = "custom"
+target = "sagemaker"
+idle = "on"
+warm_window = "4h"
+
+[invoke]
+content_type = "application/json"
+accept = "application/json"
+custom_attributes = "route=/predict"
+example = "examples/request.json"

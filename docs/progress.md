@@ -2,6 +2,19 @@
 
 Newest first. Each entry gives the work, the decisions and what is next.
 
+## 2026-11-26 — One commit on main, and a CI workflow
+
+The maintainer asked for the whole history as one commit, and it is: `main` holds a single commit whose tree is
+byte-identical to what the nine commits produced. The push was a forced update, so every clone of the old history
+has to reset. A local tag, `pre-squash-2026-11-26`, still points at the last of those nine commits on this machine.
+
+`.github/workflows/ci.yml` now runs on every pull request and on a push to `main`, in the shape of the
+maintainer's agent-manager repository: one job, every action pinned by commit, no credentials in the checkout, and
+`contents: read`. It installs the dependencies, then runs `make lint`, `make test-frontend` and
+`make test-unit`. The paid tiers and the local tier stay out, and `docs/development.md` says why.
+
+**Next.** The release workflow: a tag that publishes to PyPI. The maintainer asked to leave it for later.
+
 ## 2026-11-26 — The dashboard wears the logo, and reads better while it works
 
 The maintainer asked for the logo in `gpubox ui` and for the app to be better. The mark now sits in the header and

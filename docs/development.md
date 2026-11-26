@@ -138,6 +138,18 @@ The other four hooks are Git LFS's own, because one file in the repo is stored i
 `post-merge` replace a pointer file in your working tree with the video itself. You need `git-lfs` on your path and
 `git lfs install` once in the clone.
 
+## GitHub Actions
+
+`.github/workflows/ci.yml` runs on every pull request and on a push to `main`. One job installs the dependencies
+(`uv sync --all-groups` and both `npm ci`), then runs `make lint`, `make test-frontend` and `make test-unit`. Every
+action is pinned by commit, and the job gets `contents: read` and no credentials in the checkout.
+
+The paid tiers never run there. `make test-aws`, `test-cluster*`, `test-hyperpod*` and `test-stack` create real AWS
+resources and cost money, so a person runs them. `make test-local` stays out too, because it drives a real browser
+and a local Ray. The coverage gate reads the unit and local tiers together, so it stays a local gate as well.
+
+A release workflow does not exist yet. The plan is a tag that publishes to PyPI.
+
 ## No account info
 
 The rule is in `docs/working-rules.md`. The values live in the git-ignored `.env`, which `tests/conftest.py` and the

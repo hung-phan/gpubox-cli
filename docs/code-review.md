@@ -1,5 +1,8 @@
 # How to organize code, and how to review it
 
+This file holds every code rule, and `AGENTS.md` points here instead of repeating them. `docs/working-rules.md`
+holds the rules for testing and for AWS and Kubernetes safety.
+
 Follow SOLID principles, so the code is easy to understand. Use classes instead of ad-hoc functions. Make the code
 pythonic, and use dataclasses. `docs/plans/2026-11-11-refactor.md` describes this shape in full. Keep new code in
 this shape.
@@ -46,6 +49,19 @@ A module imports only from its own layer or the layers below it.
   value, so text and plan hashes do not change.
 - **Pythonic:** `pathlib`, context managers, comprehensions, type hints on every public function.
 
+## How small, and what a comment says
+
+- **Make the smallest change that fully solves the task**, and reuse what the repo already has. Finish every place
+  the change reaches: the callers, the tests, the fixtures and the docs.
+- **Write no code nobody asked for.** No wrapper, no alias, no option and no flag for a case the task does not have.
+  Add a dependency only when it does real work.
+- **A comment says the why** that the code cannot show, in one line. Write it so it stays true while the code around
+  it changes.
+- **Keep bookkeeping out of comments.** No dates, no review rounds, no trial or run numbers, no "the maintainer asked
+  for this". A measurement that justifies a value may stay, with the hardware it was measured on. Everything else
+  belongs in `docs/product-decisions.md` (why a behaviour is what it is) or `docs/progress.md` (what a session did).
+- **A shortcut with a known limit** gets one comment in this form: `shortcut: <the limit>, <when to upgrade>`.
+
 ## Tests move with the code
 
 - A moved function takes its tests with it, and each file keeps 95% line and function coverage over all tiers.
@@ -61,8 +77,10 @@ A module imports only from its own layer or the layers below it.
 2. **Layers:** no import from `cli/` or `ui/`. No target imports another target. No new `if target ==` above the
    targets.
 3. **Shape:** classes earn their place. Values are frozen dataclasses. Fixed codes are enums. No wrappers or aliases.
-   No dead code.
-4. **Tests:** moved with the code. Coverage holds. The baseline is green. `make lint` and `make test` pass.
-5. **Rules:** no model-specific code, no account info, nothing public (see `docs/working-rules.md`).
-6. **Docs:** a user-facing option is in `skills/gpubox-deploy/`. A behaviour change is in `product-decisions.md`.
+   No dead code. Nothing the task did not ask for.
+4. **Comments:** each one says a why the code cannot show, and carries no date, no review round and no session
+   history.
+5. **Tests:** moved with the code. Coverage holds. The baseline is green. `make lint` and `make test` pass.
+6. **Rules:** no model-specific code, no account info, nothing public (see `docs/working-rules.md`).
+7. **Docs:** a user-facing option is in `skills/gpubox-deploy/`. A behaviour change is in `product-decisions.md`.
    The step is in `progress.md`.

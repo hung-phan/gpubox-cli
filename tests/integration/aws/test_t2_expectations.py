@@ -306,8 +306,6 @@ def test_the_one_prefix_t2s_start_bound_is_the_measured_start_with_margin():
     warm = [w["first_200_s"] for w in record["cpu-single-prefix-cache"]["wakes"] if w["state"] == "warm"]
     # PS1's warm wakes are still recorded and are still faster than the bound: why the question stays open
     assert len(warm) == 2 and max(warm) < min(MEASURED_START_S)
-    plan = (HERE.parents[2] / "docs/plans/2026-10-16-m1b-own-code.md").read_text(encoding="utf-8")
-    assert "PS1 (d)'s 63 s" in plan[plan.index("### Task 20:") :]
 
 
 def test_the_rolling_t2_records_each_call_beside_what_sagemaker_did():

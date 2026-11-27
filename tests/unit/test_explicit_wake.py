@@ -16,7 +16,6 @@ from gpubox.targets.sagemaker import render
 from gpubox.targets.sagemaker.view import SageMakerView
 from gpubox.targets.sagemaker.wake import Wake, wants_wake
 from tests.harness.helpers import BLANK, deployed
-from tests.unit.test_skill import pack
 
 TRAFFIC = dataclasses.replace(BLANK, wake="traffic", warm_s=None)
 
@@ -205,24 +204,14 @@ ROOT = Path(__file__).resolve().parents[2]
 BILLED = "wakes one billed instance and its copies"
 
 
-def test_no_agent_or_person_facing_text_says_a_call_never_wakes_a_traffic_deployment():
-    """Under wake = "traffic" a call at 0 copies wakes one billed instance and its copies (the consent line says so): the skill, the README,
-    the playground, the snippets' proxy note and `gpubox invoke --help` must not tell anyone a call is free."""
+def test_no_person_facing_text_says_a_call_never_wakes_a_traffic_deployment():
+    """Under wake = "traffic" a call at 0 copies wakes one billed instance and its copies, so no text a person reads
+    may say a call is free. The product's own text: the playground page, the snippets' proxy note and
+    `gpubox invoke --help`."""
     from gpubox import snippets
     from gpubox.cli.invoke import invoke
 
-    skill = pack()
     page = (ROOT / "src/gpubox/ui/static/playground.html").read_text()
-    for stale in (
-        "never wake one)",
-        "It never wakes a deployment\n  at 0 copies",
-        "`/r/` never wake one",
-        "never wakes a deployment at 0 copies (409",
-    ):
-        assert stale not in skill, stale
-    assert skill.count(BILLED) >= 3
-    readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
-    assert "never wakes a deployment that has scaled to zero" not in readme and BILLED in readme
     assert "this page never wakes" not in page and "never wakes a deployment that is scaled" not in page
     assert BILLED in page
     assert BILLED in snippets.PROXY_NOTE and "never wakes" not in snippets.PROXY_NOTE
@@ -329,16 +318,6 @@ def test_a_timed_out_wake_says_it_may_still_have_gone_through():
     assert "may still have gone through" not in f"{plain.cause} {plain.fix}"  # never sent
 
 
-def test_the_specs_and_comments_no_longer_say_a_call_never_wakes_a_traffic_deployment():
-    for rel in ("docs/specs/2026-10-11-gpubox-interfaces.md", "docs/specs/2026-10-11-gpubox-design.md"):
-        text = (ROOT / rel).read_text()
-        assert (
-            "never wake a deployment at 0 copies" not in text and "never wakes a deployment at 0 copies" not in text
-        ), rel
-    skill = pack()
-    assert "wakes nothing at 0 copies (409" not in skill  # the CLI has no HTTP status
-
-
 @pytest.mark.parametrize(
     ("ic", "settles"),
     [
@@ -359,7 +338,6 @@ def test_a_traffic_stops_wait_settles_when_drained_or_when_a_wake_got_in(ic, set
 # ---- fix round 4 (task-18-rereview-2.md) ---------------------------------------------------------------------------
 
 PRICE = {"usd": 0.204, "source": "static us-east-1 rate", "as_of": "2026-10-11"}
-INTERFACES = ROOT / "docs/specs/2026-10-11-gpubox-interfaces.md"
 T2 = ROOT / "tests/integration/aws/test_t2_explicit_wake.py"
 WAKE_OF = "await run_in_threadpool(Wake.of, dep)"
 
@@ -569,25 +547,3 @@ def test_the_undo_keeps_their_own_fix_where_stop_again_meets_the_same_refusal_an
         assert "run `gpubox stop` again" not in lifecycle.billing(err, PRICE, "stop").fix
     late = lifecycle.billing(lifecycle.undo_failure(GpuboxError("capacity", "timeout", "x", "wait")), PRICE, "stop")
     assert late.fix.startswith(lifecycle.LATE_WAKE_FIX) and late.fix.count("run `gpubox stop` again") == 1
-
-
-def test_the_interfaces_doc_lists_the_late_wake_phase_code_and_result_field():
-    text = INTERFACES.read_text(encoding="utf-8")
-    capacity = next(x for x in text.splitlines() if x.startswith("| `capacity` |")).split("|")
-    assert "`late-wake`" in capacity[2] and "`late-wake`" in capacity[3]  # its phases, and its codes
-    stop_flow = next(x for x in text.splitlines() if x.startswith("| `stop`, `start`, `idle` |"))
-    assert "`late-wake`" in stop_flow
-    result = next(x for x in text.splitlines() if x.startswith("- `stop`, `start`: `command`"))
-    assert "`late_wake_undone`" in result
-
-
-def test_the_skill_and_the_interfaces_say_a_late_call_is_undone_and_to_check_status_after_a_stop():
-    """N1's residual, documented (the code fix is parked): on a traffic deployment a call landing as stop runs is
-    undone within the wake span; a stall in the caller longer than that (a credential refresh, DNS) can still start a
-    copy, which gpubox status shows and target tracking scales in. After a stop with calls in flight, check status."""
-    stop = (ROOT / "skills/gpubox-deploy/references/lifecycle.md").read_text(encoding="utf-8")  # moved there in M3a
-    deadlines = INTERFACES.read_text(encoding="utf-8").split("### 5.9 Wait deadlines", 1)[1].split("\n## ", 1)[0]
-    for text in (stop, deadlines):
-        flat = " ".join(text.split())
-        for words in ("wake span", "credential refresh", "DNS", "target tracking", "in flight", "gpubox status"):
-            assert words in flat, words

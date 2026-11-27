@@ -86,6 +86,14 @@ being true is a defect. So justify each one before you write it, and delete one 
   green with no baseline change. A behaviour change updates the baseline on purpose, in its own commit, with the
   reason.
 - No mocks. No tests that read source as text.
+- **No test asserts on a document's prose.** A test never asserts that `README.md`, a file under `docs/` or the
+  skill pack holds a sentence, a phrase or a word, and never that one is absent. A document gets rewritten, and a
+  test on its wording turns every improvement into a red run, which teaches the writer to word the document for the
+  test. A test may still check that a reference resolves, because that cannot be satisfied by rewording: a command
+  the skill pack names exists in the CLI, a code it names is text in `src/`, a link points at a file that is there,
+  and the pack stays inside its size caps. Product text is not a document: the CLI's `--help`, a page gpubox
+  serves, a message it prints and a file it generates are pinned, by `tests/unit/test_baseline.py` and by the tests
+  beside them.
 
 ## Review checklist
 

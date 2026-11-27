@@ -48,35 +48,14 @@ def _expand(cmd: str) -> str:
     return cmd
 
 
-def _make_recipe(target: str) -> str:
-    """The first command of a make target, expanded; inside `$(call verified,...)` (the command, then the verify
-    sweep), the command."""
-    text = (REPO / "Makefile").read_text()
-    m = re.search(rf"^{target}:.*\n(?:\t#.*\n)*\t(.+)$", text, re.MULTILINE)
-    assert m, target
-    return _expand(re.sub(r"^\$\(call verified,(.*)\)$", r"\1", m.group(1)))
-
-
-SUITES = {  # the docs/verification.md line that documents each run, and the make target that runs it
-    "- **Unit**": "test-unit",
-    "  - **Integration, local**": "test-local",
-    "  - **Integration, hub**": "test-network",
-    "  - **Integration, containers**": "test-containers",
-    "  - **Integration, aws**": "test-aws",
-    "  - **The tooling self-tests**": "test-tooling",
-    "  - **The Ray Python run**": "test-ray-python",
-}
 CONTAINERS = REPO / "tests" / "integration" / "containers"
 
 
-def test_the_documented_suite_commands_are_what_make_runs():
-    """Minor 12: docs/verification.md used to say `pytest -m "not aws"`, which also ran the network tests. Each documented
-    command is the one its make target runs, and `make test`, the offline commit gate, runs the dashboard app's tests,
-    unit and local, the tooling self-tests, and the unit suite again in the Ray images' Python (Task 14)."""
-    lines = (REPO / "docs/verification.md").read_text().splitlines()
-    for prefix, target in SUITES.items():
-        line = next(ln for ln in lines if ln.startswith(prefix))
-        assert f"`{_make_recipe(target)}`" in line, target
+def test_the_offline_gate_and_the_verified_aws_runs_are_what_make_runs():
+    """`make test` is the offline commit gate, so it runs the dashboard app's tests, unit and local, the tooling
+    self-tests, and the unit suite again in the Python the Ray images run. Every real-AWS run goes through
+    `verified`, which appends the reaper's verify sweep, so no step can run the paid suite without the sweep after
+    it."""
     makefile = (REPO / "Makefile").read_text()
     gate = re.search(r"^test: (.+)$", makefile, re.MULTILINE)
     assert gate and gate.group(1).split() == [
@@ -86,11 +65,9 @@ def test_the_documented_suite_commands_are_what_make_runs():
         "test-tooling",
         "test-ray-python",
     ]
-    # The real-AWS runs (test-aws, and coverage's aws step) end with the verify sweep, and the docs say which.
-    aws = next(ln for ln in lines if ln.startswith(next(p for p, t in SUITES.items() if t == "test-aws")))
-    assert f"`{_expand('$(VERIFY)')}`" in aws and "--verify" in _expand("$(VERIFY)")
+    assert "--verify" in _expand("$(VERIFY)")
     # Prerequisites are allowed on the target line (test-aws takes TMPDIR's directory as an order-only one); what this
-    # pins is the recipe: one line, the verified AWS command, so no step can run the suite without the sweep after it.
+    # pins is the recipe: one line, the verified AWS command.
     assert re.search(r"^test-aws:.*\n\t\$\(call verified,\$\(AWS\)\)$", makefile, re.MULTILINE)
     assert (
         "\t$(call verified,COVERAGE_FILE=$(COV_AWS) COVERAGE_CORE=ctrace $(AWS) $(COV) --cov-context=test --cov-report=)\n"

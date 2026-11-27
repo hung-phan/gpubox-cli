@@ -4,7 +4,6 @@ checks every phase's writes against (events.PhaseDetail); and the interfaces doc
 refuses stops the apply with a SchemaError, so a key added on one side only is caught here, not on AWS (the T2 run of
 2026-10-15: every vLLM and TEI deploy stopped at `bundle`)."""
 
-import re
 from pathlib import Path
 
 import pytest
@@ -18,7 +17,6 @@ from gpubox.targets.sagemaker.apply import BUNDLE_SKIPPED, bundle_phases
 from tests.harness.helpers import DEP
 
 REPO = Path(__file__).resolve().parents[2]
-INTERFACES = REPO / "docs/specs/2026-10-11-gpubox-interfaces.md"
 
 
 def test_an_engine_deploys_bundle_phase_passes_the_event_schema(gpubox_home):
@@ -40,13 +38,6 @@ def test_the_phase_detail_type_is_the_schemas_keys():
     """events.PhaseDetail is the type Phases.run yields and every callee returns into a phase's detail, so pyrefly
     checks each key a SageMaker phase writes, on paths only AWS runs; it names the schema's keys, no more and no fewer."""
     assert PhaseDetail.__optional_keys__ == set(PHASE_DETAIL["properties"])
-
-
-def test_the_interfaces_doc_lists_every_phase_detail_key():
-    """Section 4's list of the SageMaker phases' detail keys is events.PHASE_DETAIL's, no more and no fewer."""
-    line = next(x for x in INTERFACES.read_text(encoding="utf-8").splitlines() if "**SageMaker phase `detail`**" in x)
-    listed = line.split("counts and timings only:", 1)[1].split("(`events.PHASE_DETAIL`)", 1)[0]
-    assert set(re.findall(r"`([a-z_]+)`", listed)) == set(PHASE_DETAIL["properties"]), line
 
 
 def test_a_phase_whose_detail_fails_the_schema_still_ends_with_a_classified_failed_event(gpubox_home):

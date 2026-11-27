@@ -212,8 +212,8 @@ ALLOWED = (
         "transformers 5.19.0",
         1,
         (
-            "trial 14: the image's own version of a package agents often pin, beside Ray's and torch's (the freeze "
-            "records it; test_skill holds the two equal): a version in prose, not code for a model"
+            "the image's own version of a package an agent often pins, beside Ray's and torch's: a version in "
+            "prose, not code for a model"
         ),
     ),
     (

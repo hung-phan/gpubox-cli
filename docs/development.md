@@ -3,16 +3,66 @@
 ## Setup
 
 ```sh
-uv sync --group dev
+make setup
 ```
 
-The dev group has pytest, pytest-xdist, pytest-cov, ruff, pyrefly and python-dotenv. Integration/aws (T2) also needs
-`--group spike`, which has python-dotenv too, for the reaper.
+It syncs every dependency group with uv, installs the npm packages of `frontend/` and `infra/`, points git at
+`hooks/` so a commit runs `make lint`, and copies `.env.example` to `.env` with mode 600 when there is no `.env`
+yet. After it, `make lint` and `make test` run.
 
-Unit, integration/local and integration/hub need no configuration. Real-AWS tests and the reaper need `.env`: run
-`cp .env.example .env`, then set your AWS profile, the test account, the region and the admin role (`docs/testing.md`,
-Running the integration tests). The profile is your own, kept where you want: `~/.aws/config`, or any file
-`GPUBOX_AWS_CONFIG_FILE` names. `.env` is git-ignored. Never commit it.
+The dev group has pytest, pytest-xdist, pytest-cov, ruff, pyrefly and python-dotenv. Integration/aws (T2) also needs
+`--group spike`, which has python-dotenv too, for the reaper. `uv sync --group dev` installs the smallest set that
+lints and runs the offline tests.
+
+## Set up `.env`
+
+`.env` holds the configuration of the real-AWS tests, and git ignores it. Unit, integration/local and
+integration/hub need nothing from it, so a contributor who runs only the offline tests can leave the copied file as
+it is. The real-AWS tiers and the reaper read it, and they skip with the name of the missing variable.
+
+`.env.example` is the template, and every variable there carries its own comment. `make setup` copies it. Copy it by
+hand with `cp .env.example .env && chmod 600 .env` when you want a second one.
+
+Three values are required, and they all come from one AWS account you may test in. Run
+`aws sts get-caller-identity --profile <your profile>` and read them out of the answer:
+
+| Variable | What to set | Where the value comes from |
+|---|---|---|
+| `GPUBOX_AWS_PROFILE` | the name of your own AWS profile for that account, which is an admin there | you choose the name when you write the profile |
+| `GPUBOX_AWS_ACCOUNT` | the account's 12-digit id, which every test pins and never leaves | the `Account` field |
+| `GPUBOX_AWS_ADMIN_ROLE` | the name of the role the profile assumes | the role name inside the `Arn` field, between `assumed-role/` and the session name |
+
+`GPUBOX_AWS_REGION` is already `us-east-1` in the template. Change it only for a session in the second region, and a
+`GPUBOX_AWS_REGION` in the shell beats the file.
+
+The profile is your own, and it is kept where you want: `~/.aws/config`, or any file `GPUBOX_AWS_CONFIG_FILE` names,
+such as `.integration/aws-config`, which git ignores. The profile takes its credentials from a `credential_process`,
+or it assumes a role from such a profile. A profile that signs in with SSO does not work, because the CLI tests run
+under a temporary HOME where botocore finds no SSO token cache.
+
+Check the three values and the profile, offline and read-only:
+
+```sh
+uv run --group dev python -c "
+from dotenv import find_dotenv, load_dotenv
+load_dotenv(find_dotenv(usecwd=True))
+from tests.harness import testenv
+print(testenv.missing(testenv.T2_NEEDS) or 'ready')"
+```
+
+It prints `ready`, or the one variable to set next.
+
+The rest of `.env` is optional, and each test that needs one of them skips with the reason:
+
+- `GPUBOX_TEST_HF_TOKEN` and `GPUBOX_TEST_HF_PRIVATE_REPO`: the gated and private Hub tests (`docs/testing.md` says
+  what the private repo holds).
+- `GPUBOX_AWS_RO_PROFILE`: the read-only profile of the same account, for the tests and spikes that need one.
+- `GPUBOX_TEST_PROTECTED_K3D`: every local k3d cluster the tests must never touch.
+- `GPUBOX_AWS_MAX_INSTANCES`, `GPUBOX_AWS_LLM_INSTANCE`, `GPUBOX_AWS_LAYOUT_BUDGET_USD`: what the paid tiers may
+  hold and spend.
+
+`docs/testing.md` (Test configuration) says how the tests load the file and where their local files live. Never
+commit `.env`, and never print it.
 
 ## Make targets
 

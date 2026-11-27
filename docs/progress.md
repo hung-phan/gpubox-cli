@@ -2,6 +2,35 @@
 
 Newest first. Each entry gives the work, the decisions and what is next.
 
+## 2026-11-27 — Every comment states a why
+
+The comments in `src/` carried a second history: dates, trial and run numbers, review and audit rounds, spike
+letters and pointers into plan documents. That text has to be kept true while the code moves, and it was already
+wrong in places, so it went. 159 files changed, and the code itself did not.
+
+Three passes did it. One stripped the bookkeeping. One read the diff of every file and reported 123 points where the
+strip had taken something real or left a sentence broken. One applied the 106 that mattered, under a single rule: a
+live reference comes back, a dead one stays out.
+
+- **Back:** the ruling and decision labels that `docs/product-decisions.md` defines and the code itself prints to a
+  user (R53, D1, D2, D6), the paths of source files, tests and research notes, the facts about a service's own
+  behaviour, the measured numbers with the hardware they were measured on, and the `(opinion)` marks that tell a
+  free choice from a derived limit.
+- **Out:** every date, round, trial and spike letter, and every label that only a plan document defines. A round
+  label became the path of the test that pins the behaviour, because a path cannot rot into a wrong meaning.
+- **Mended:** a sentence left as a fragment, or in a past tense with no occasion, now stands on its own in the
+  present with an actor. Where only a restatement of the code was left, the comment went instead of coming back.
+
+Each repair agent compared its files' ASTs with docstrings removed against the base, so no code line, no
+user-facing string and no test moved. The one test effect was expected: gpubox ships its serving runtime inside the
+bundle, and the bundle sits in the plan and in the EKS manifest, so a comment in that runtime moves the bundle's
+digest. Three plan baselines and one golden hash moved with it, in their own commit, and `llm`, which carries no
+bundle, held still as the proof that no render changed.
+
+Next: the same sweep over the 345 test files, and over the helper docstrings under `src/gpubox/cli/`, which the
+first pass was told to leave alone because a command's docstring is the `--help` text. `translate.py` and
+`snippets.py` still carry plan-doc labels the sweep's file list missed.
+
 ## 2026-11-27 — One home for the code rules
 
 `AGENTS.md` restated `docs/code-review.md` in five bullets, so the two could drift apart and a reader could not tell

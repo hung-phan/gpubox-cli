@@ -1,6 +1,6 @@
 # The only 12-digit numbers a tracked file may hold (tests/unit/test_no_account_info.py): AWS-owned public accounts,
 # documentation placeholders and synthetic data. One per line: the number, a space, then why it's allowed.
-# Never add a real account of ours: write <test-account> or <account-id> instead (docs/testing.md, Test configuration).
+# Never add a real account of ours: write <test-account> or <account-id> instead (docs/verification.md, Test configuration).
 602401143452 AWS's public EKS registry (the EFA device plugin image, efa.py; the same registry as the EKS add-ons)
 763104351884 AWS Deep Learning Containers registry for the 16 core regions (Ray, PyTorch, vLLM DLCs; bootstrap ECR grant)
 683313688378 AWS's TEI (text-embeddings-inference) DLC registry in us-east-1 (engines.lock.json, bootstrap ECR grant)

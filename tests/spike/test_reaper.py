@@ -147,7 +147,7 @@ def test_an_empty_run_id_is_refused_and_every_sweep_without_one_takes_the_sessio
     """Fix round 4, R3-5: `--run ""` (say `--run "$RUN"` with RUN unset) would sweep spike/ whole, every session's,
     with no lock: parse refuses an empty or blank run id. The lock decision is sweep_needs_lock (pure): an apply
     without a run id (its S3 sweep is spike/ whole), or with the fixtures or the stack, takes the session lock; one
-    run's own reap doesn't (docs/testing.md); a listing deletes nothing. bucket_sweep refuses an empty run id too."""
+    run's own reap doesn't (docs/verification.md); a listing deletes nothing. bucket_sweep refuses an empty run id too."""
     for blank in ("", "  "):
         with pytest.raises(SystemExit) as refused:
             reap.parse(["--run", blank, "--apply"])

@@ -10,7 +10,7 @@
 - the GLiNER2 template render: `app/` from the proven M0 bundle. Also the weights staged from the CLI host to the content-addressed `weights/` prefix, and the DLC digest pinned by hand
 - `deploy`, `invoke`, `status`, `logs`, `stop`, `start`, `down` and `bootstrap print`/`status` wired in `cli.py`. Gated commands go through `consent.gate`. `invoke` never wakes a deployment at 0 copies
 - the minimal `gpubox ui` additions: the SigV4 proxy route `/api/d/<id>/invoke` and the GLiNER2 playground view, behind the Part A guard
-- a hand-written `skills/gpubox-deploy/SKILL.md`, vLLM Qwen3-0.6B as a conditional task, and the T2 section of `docs/testing.md`. M0 spike (i) already answers the two-instance question. Task 14 records the rule
+- a hand-written `skills/gpubox-deploy/SKILL.md`, vLLM Qwen3-0.6B as a conditional task, and the T2 section of `docs/verification.md`. M0 spike (i) already answers the two-instance question. Task 14 records the rule
 
 **Architecture:**
 - **Small modules under `src/gpubox/targets/sagemaker/`**, one job each:
@@ -180,7 +180,7 @@ gpubox/
   tests/aws/test_t2_{harness,aws,plan,ship,deploy,scaling_iam,teardown,lifecycle,bootstrap,e2e_cli,vllm}.py
   tests/reaper/reap.py, tests/spike/conftest.py  # (modified)
   src/gpubox/bootstrap/gpubox.yaml             # (modified) 0.6-draft: tag-scoped scaling writes
-  docs/testing.md                              # (modified) T2 section
+  docs/verification.md                              # (modified) T2 section
 ```
 
 ---
@@ -1613,7 +1613,7 @@ with:
 - [ ] **Step 15: Create `tests/aws/conftest.py`**
 
 ```python
-"""T2: the real SageMaker test account (docs/testing.md). Gated by GPUBOX_T2=1, one test at a time, account pinned."""
+"""T2: the real SageMaker test account (docs/verification.md). Gated by GPUBOX_T2=1, one test at a time, account pinned."""
 import fcntl
 import os
 from pathlib import Path
@@ -1621,7 +1621,7 @@ from pathlib import Path
 import pytest
 
 from tests.aws import t2 as harness
-from tests.spike.conftest import aws_stack  # noqa: F401  the shared session stack (docs/testing.md, Fixtures)
+from tests.spike.conftest import aws_stack  # noqa: F401  the shared session stack (docs/verification.md, Fixtures)
 
 HERE = Path(__file__).resolve().parent
 
@@ -7767,7 +7767,7 @@ git commit -m "M1a-B: vLLM Qwen3-0.6B on ml.g6.xlarge (AL2023 GPU AMI), and the 
 
 **Files:**
 - Create: `skills/gpubox-deploy/SKILL.md`, `tests/unit/test_skill.py`
-- Modify: `docs/testing.md` (append the T2 section), `docs/specs/2026-10-11-gpubox-interfaces.md` (sections 1, 2, 3, 4, 5.9, 6.3 and 7: the contract Part B added, and bootstrap 0.6-draft), `docs/specs/2026-10-11-gpubox-design.md` (section 4 step 1, Idle and Teardown, section 7 MFA and least privilege, and section 9.7: Part B's rulings), `docs/README.md` (plans list), `docs/progress.md` (log entry, with the open questions for the human)
+- Modify: `docs/verification.md` (append the T2 section), `docs/specs/2026-10-11-gpubox-interfaces.md` (sections 1, 2, 3, 4, 5.9, 6.3 and 7: the contract Part B added, and bootstrap 0.6-draft), `docs/specs/2026-10-11-gpubox-design.md` (section 4 step 1, Idle and Teardown, section 7 MFA and least privilege, and section 9.7: Part B's rulings), `docs/README.md` (plans list), `docs/progress.md` (log entry, with the open questions for the human)
 
 **Interfaces:**
 - Consumes:
@@ -7775,7 +7775,7 @@ git commit -m "M1a-B: vLLM Qwen3-0.6B on ml.g6.xlarge (AL2023 GPU AMI), and the 
   - every name, code, document, detail key, deadline and route that Tasks 1 to 15 added or changed
 - Produces:
   - a hand-written `skills/gpubox-deploy/SKILL.md` (spec 10): plan, relay `needs-approval`, follow events to a terminal phase, stop and report on `superseded` or `expired`, never start `gpubox ui` and never give its token to anyone
-  - `docs/testing.md` T2 section, with the cost of every T2 test
+  - `docs/verification.md` T2 section, with the cost of every T2 test
   - the interfaces doc and the design spec agree with the code at the end of M1a. The progress entry lists the judgement calls the human hasn't ruled on
 
 - [ ] **Step 1: Write the failing test `tests/unit/test_skill.py`**
@@ -7875,7 +7875,7 @@ receipt: what was removed, what was kept because another deployment shares it, a
 Run: `uv run --group dev pytest tests/unit/test_skill.py -v`
 Expected: 2 passed.
 
-- [ ] **Step 5: Append to `docs/testing.md`**
+- [ ] **Step 5: Append to `docs/verification.md`**
 
 ```markdown
 ## T2 in practice (M1a part B)
@@ -7998,7 +7998,7 @@ Expected: every T2 test passes (19 with the GPU test, the 3 offline harness test
 - [ ] **Step 12: Commit**
 
 ```bash
-git add skills/gpubox-deploy/SKILL.md tests/unit/test_skill.py docs/testing.md docs/specs/2026-10-11-gpubox-interfaces.md docs/specs/2026-10-11-gpubox-design.md docs/README.md docs/progress.md
+git add skills/gpubox-deploy/SKILL.md tests/unit/test_skill.py docs/verification.md docs/specs/2026-10-11-gpubox-interfaces.md docs/specs/2026-10-11-gpubox-design.md docs/README.md docs/progress.md
 git commit -m "M1a-B: gpubox-deploy skill, T2 testing docs, the interfaces doc and spec at Part B's contract, plans index, progress log"
 ```
 
@@ -8033,7 +8033,7 @@ git commit -m "M1a-B: gpubox-deploy skill, T2 testing docs, the interfaces doc a
   | Two instances behind one endpoint: M0 spike (i) answered it. Task 14 records the rule, with nothing to build | 14 |
   | Least privilege for scaling writes: IAM denies an untagged foreign scalable target. A request that sends `gpubox:app` is the recorded residual (spec 9.7, 7, part 2 S2) | 8 |
   | vLLM Qwen3-0.6B if quota allows, and the measured LLM wake (spec 12, 13) | 15 |
-  | `skills/gpubox-deploy/SKILL.md` (spec 10), `docs/testing.md` T2 section, the interfaces doc and spec at Part B's contract | 16 |
+  | `skills/gpubox-deploy/SKILL.md` (spec 10), `docs/verification.md` T2 section, the interfaces doc and spec at Part B's contract | 16 |
 
 - **Deferred, by design:**
   - drain-then-swap redeploys, in-place endpoint changes, overlap swaps, and a max-copies setting (M2)
@@ -8093,7 +8093,7 @@ git commit -m "M1a-B: gpubox-deploy skill, T2 testing docs, the interfaces doc a
   - **Two instances:** M0 spike (i) answered it, so Task 14 builds nothing. gpubox keeps max 1 instance and copy in M1a.
   - **The scaling residual:** with tag-scoped scaling writes, a RegisterScalableTarget that sends gpubox's tags still looks like a create to IAM on any target. TagResource, which that tagged registration needs, can tag a foreign target into scope. Tag-scoping blocks accidental changes to untagged foreign targets, not deliberate ones. Task 16 records it next to `AutoScalingCallerCheck`. `RESIDUAL` in `test_t2_scaling_iam.py` pins it. The plan lists it as an open question, and hides nothing.
 - **Research and reviewer-minor pass (2026-10-11):** one line per change, with why. Sources: `docs/research/2026-10-11-sagemaker-hosting-options.md` ("Changes to the gpubox spec", numbered) and the M0 evidence.
-  - **M0 (i) already did Task 14:** `tests/spike/test_i_multi_instance.py` and `docs/spikes/m0/i.json` already showed 2 instances x 2 copies, a 372 s scale-out, and 48 concurrent requests over both containers. So the plan's own spike test, its JSON, its $0.14 and its testing.md rows are gone. The T2 total is about $1.50, not $1.65.
+  - **M0 (i) already did Task 14:** `tests/spike/test_i_multi_instance.py` and `docs/spikes/m0/i.json` already showed 2 instances x 2 copies, a 372 s scale-out, and 48 concurrent requests over both containers. So the plan's own spike test, its JSON, its $0.14 and its verification.md rows are gone. The T2 total is about $1.50, not $1.65.
   - **Change 3:** Task 15's `BODY_ROUTED` keeps `route=` off chat and completions, because neither the HF vLLM image nor vLLM 0.30.0 reads CustomAttributes. The Ray `route=/predict` path stays the same (M0 (a)).
   - **Change 4:** Task 15's vLLM env sets `HF_ENABLE_LMCACHE=0`, because LMCache's default takes about 7 GB of ml.g6.xlarge's 16 GiB host. Task 15's T2 run is the first with it off.
   - **Changes 5 and 15:** Task 1's table and tests pin vLLM (cu130) to gpu-4-1 only, with no gpu-3-1 fallback (NVIDIA's compat matrix). They pin Ray CUDA to gpu-3-1 (M0 (e)). A test checks every cu130 tag.

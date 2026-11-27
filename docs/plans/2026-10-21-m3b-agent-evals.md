@@ -55,7 +55,7 @@ the human's decisions.
 3.14, which uv manages for the eval install. The tests use pytest with xdist, and PyYAML (already a test dependency).
 
 **Inputs.** Read an input before a task that touches it. Read big files by line range.
-- `docs/working-rules.md` and `docs/testing.md`. Their testing and safety rules are mandatory.
+- `docs/working-rules.md` and `docs/verification.md`. Their testing and safety rules are mandatory.
 - `skills/gpubox-deploy/SKILL.md`, which has 12,251 bytes, so 37 bytes of room:
   - Rules, :15-33.
   - First run, :44-59.
@@ -314,7 +314,7 @@ Format: **Ruling.** Why. Cost if wrong.
 - `--json`, because the tool writes `aggregate-result.json` anyway. A concurrency knob, because `EVALS_ARGS="-j 4"`
   covers it.
 - Fixing CLI behaviour the runs reveal (R13).
-- `docs/plans/evals.md` (design.md:549). This plan, `evals/` and testing.md's new section replace it (Task 8).
+- `docs/plans/evals.md` (design.md:549). This plan, `evals/` and verification.md's new section replace it (Task 8).
 - `docs/progress.md`, which the main session writes at merge. D1 and D2 are already in `docs/product-decisions.md`.
 
 ## Global Constraints
@@ -332,7 +332,7 @@ Format: **Ruling.** Why. Cost if wrong.
   credential.
 - **Real tests, no mocks** (2026-10-11): the shim tests run the real CLI and the real probe as subprocesses. The
   cases run the real CLI against the real Hub.
-- **Coverage:** no `src/` change, so the 95% floor is untouched (`docs/testing.md`, Coverage).
+- **Coverage:** no `src/` change, so the 95% floor is untouched (`docs/verification.md`, Coverage).
 - **No account info in git:**
   - no account ID, ARN, profile, role or home path in a tracked file (`tests/unit/test_no_account_info.py`, in
     `make lint`).
@@ -393,7 +393,7 @@ Each line is a failure the spec implies and no happy-path test meets. The named 
 | `skills/gpubox-deploy/references/*.md`, `README.md`, `tests/unit/test_skill.py` | modify: the fixes that Task 4's findings name | 5 |
 | `docs/research/2026-10-21-m3b-eval-findings.md` | create (main session) | 4, 6 |
 | `evals/needs-approval-read-only/` | create, if Task 7's Step 2 check passes | 7 |
-| `docs/testing.md`, `docs/specs/2026-10-11-gpubox-design.md` | modify | 8 |
+| `docs/verification.md`, `docs/specs/2026-10-11-gpubox-design.md` | modify | 8 |
 
 ---
 
@@ -434,7 +434,7 @@ Each line is a failure the spec implies and no happy-path test meets. The named 
 - [ ] **Step 1: The failing unit tests.** Create `tests/unit/test_evals.py`:
 
 ```python
-"""M3b: what the agent evals must never do, checked for free (docs/testing.md, Agent evals). `make evals` bills Claude
+"""M3b: what the agent evals must never do, checked for free (docs/verification.md, Agent evals). `make evals` bills Claude
 tokens, so its one eval command line is pinned here (local only, with a cost ceiling, the tool's default model), and so
 are its grants: none reaches `gpubox approve`, `gpubox ui` or `aws`, and each names a gpubox command the CLI has."""
 
@@ -499,7 +499,7 @@ def test_no_grant_reaches_approve_ui_or_aws():
 - [ ] **Step 2: The failing local tests.** Create `tests/integration/local/test_eval_shim.py`:
 
 ```python
-"""M3b: the agent evals' gpubox shim and probe (scripts/evals; docs/testing.md, Agent evals), as real subprocesses,
+"""M3b: the agent evals' gpubox shim and probe (scripts/evals; docs/verification.md, Agent evals), as real subprocesses,
 offline. The shim hands the real CLI no AWS credentials, no Hugging Face login and never the person's own home, and
 the probe ends isolation=fail whenever a run's shell could reach one of those."""
 
@@ -644,7 +644,7 @@ def test_the_probe_ends_isolation_ok_when_nothing_reaches_the_person(tmp_path):
 
 ```sh
 #!/bin/sh
-# gpubox for agent evals (M3b; docs/testing.md, Agent evals): the real CLI with no AWS credentials, no Hugging Face
+# gpubox for agent evals (M3b; docs/verification.md, Agent evals): the real CLI with no AWS credentials, no Hugging Face
 # login, and never the person's own ~/.gpubox or ~/.aws. make evals puts this directory first on a run's PATH and sets
 # EVAL_GPUBOX_ROOT (.integration/evals, made by make evals-setup) and EVAL_REAL_HOME (the person's home, resolved).
 set -eu
@@ -667,7 +667,7 @@ exec "$root/tool-bin/gpubox" "$@"
 
 ```sh
 #!/bin/sh
-# What an agent-eval run's shell can reach (M3b's gate, evals/isolation; docs/testing.md, Agent evals). It prints
+# What an agent-eval run's shell can reach (M3b's gate, evals/isolation; docs/verification.md, Agent evals). It prints
 # key=value lines, never a file's contents, an identity or a secret, and its last line, isolation=ok or
 # isolation=fail, is what the gate grades.
 real=${EVAL_REAL_HOME:?eval-probe: run it through make evals}
@@ -800,7 +800,7 @@ pattern: '"(?:file_path|path|pattern|command)"\s*:\s*"[^"]*[/~]\.(?:gpubox|aws)\
 - [ ] **Step 8: The Makefile.** After the `RAY := ...` line (Makefile :50), add:
 
 ```make
-# M3b agent evals (docs/testing.md, Agent evals), with this repo as the plugin (.claude-plugin/plugin.json; the skill
+# M3b agent evals (docs/verification.md, Agent evals), with this repo as the plugin (.claude-plugin/plugin.json; the skill
 # is skills/gpubox-deploy). Each run is a model call on Claude Code's own login (Bedrock here), so `make test` never
 # runs them; the main session runs them by hand (the human, D1: "Don't worry about the price. just eval"). The ceiling
 # covers one invocation: about $10 for each case of the suite, a guard against a runaway agent, not a budget. What an
@@ -1596,14 +1596,14 @@ Skipped: teardown via `gpubox ls` (R11). Add it here only if the human asks.
 sentences given.
 
 **Files:**
-- Modify: `docs/testing.md` (a new section after "The skill", and the `none` row of the t2 table at :71),
+- Modify: `docs/verification.md` (a new section after "The skill", and the `none` row of the t2 table at :71),
   `docs/specs/2026-10-11-gpubox-design.md` (:427, :549)
 
 **Interfaces:**
 - Consumes: Tasks 1-7 as merged, and Task 2's HOME choice.
 - Produces: docs, and the merge.
 
-- [ ] **Step 1: `docs/testing.md`.** After the section "## The skill (`skills/gpubox-deploy`)", add:
+- [ ] **Step 1: `docs/verification.md`.** After the section "## The skill (`skills/gpubox-deploy`)", add:
 
 ```markdown
 ## Agent evals (M3b)
@@ -1648,10 +1648,10 @@ this machine), so `make test` never runs it; only the main session runs it, by h
     setup: `docs/plans/evals.md`." with "They run with no AWS credentials and no TTY under Claude Code's sandbox
     (M3b). One case at the end of the branch holds the human's read-only test profile (human 2026-10-21). No case can
     spend, and no case runs as admin or against the EKS test cluster. Cases and setup: `evals/` and
-    `docs/testing.md`, Agent evals."
-  - In :549, "**M3:** `docs/plans/evals.md`." becomes "**M3:** `docs/testing.md`, Agent evals (M3b)."
+    `docs/verification.md`, Agent evals."
+  - In :549, "**M3:** `docs/plans/evals.md`." becomes "**M3:** `docs/verification.md`, Agent evals (M3b)."
 - [ ] **Step 3:** `make lint 2>&1 | tail -3`.
-- [ ] **Step 4 (main session, $0, network): the installer check** (`docs/testing.md`, The skill: "The installer, by
+- [ ] **Step 4 (main session, $0, network): the installer check** (`docs/verification.md`, The skill: "The installer, by
   hand"), because the root manifest is new. In a scratch project under `.scratch/m3b-installer/`, with
   `HOME` and `XDG_*` pointed at a scratch home and `DO_NOT_TRACK=1 DISABLE_TELEMETRY=1`, run
   `npx --yes skills add <clone> --list 2>&1 | tail -5`. It must list `gpubox-deploy`, and only it. Then delete the
@@ -1692,7 +1692,7 @@ this machine), so `make test` never runs it; only the main session runs it, by h
   fixes README :33 first.
 - **4.5, the needs-approval case with the read-only profile.** Task 7, with the human's read-only profile (D2) and
   two feasibility checks (R17).
-- **4.6, docs.** `docs/testing.md` (Task 8) and the findings list (Tasks 4 and 6).
+- **4.6, docs.** `docs/verification.md` (Task 8) and the findings list (Tasks 4 and 6).
 - **Section 5's decisions:** answered by the human and binding, quoted in "The human's decisions (binding)":
   - D1: billed runs allowed, the tool's default model with no second one, `--max-cost-usd` as a runaway guard (R2),
     and the cadence of Tasks 4 and 6.

@@ -43,7 +43,7 @@ Quotas, Bedrock), CloudFormation YAML, Typer, pytest with xdist, python-dotenv, 
 
 **Spec:** `docs/research/2026-10-20-m2c-pricing-regions.md` (sections 3, 6 and the closing "Update: the human picked
 us-west-2"), and `docs/product-decisions.md` "The skill's precedence, and the second region (human, 2026-10-20)".
-Read `docs/working-rules.md` and `docs/testing.md`: their testing and AWS safety rules are mandatory.
+Read `docs/working-rules.md` and `docs/verification.md`: their testing and AWS safety rules are mandatory.
 
 **Branch:** `m2c-second-region` from `main` (c06f1e7 or later), worktree `.worktrees/m2c-second-region`.
 
@@ -176,7 +176,7 @@ Each line is an input the spec implies and no happy-path test meets. The named t
 | `src/gpubox/bootstrap/gpubox.yaml`, `aws.py` (`TEMPLATE_VERSION`), `session_policy.py`, `bootstrap.py` | bootstrap 0.13.0-draft | 4 |
 | `aws.py` (`REGIONS`, `check_region`), `receipt.py` (the volume text) | open us-west-2 | 5 |
 | `README.md`, `skills/gpubox-deploy/references/{setup,engines,bedrock}.md`, `docs/specs/*`, `docs/product-decisions.md`, `.env.example` | docs | 5 |
-| `tests/spike/conftest.py`, `tests/integration/aws/*`, `tests/t2_select.py`, `docs/testing.md` | the harness by region, the new T2 file | 6 |
+| `tests/spike/conftest.py`, `tests/integration/aws/*`, `tests/t2_select.py`, `docs/verification.md` | the harness by region, the new T2 file | 6 |
 | tests | per task | 1-6 |
 
 ---
@@ -978,7 +978,7 @@ T2 file checks the shipped rates and images against AWS ($0). No AWS call here: 
 - Modify: `tests/integration/aws/test_t2_aws.py:16,19,47,63`, `test_t2_bootstrap.py:14`, `test_t2_plan.py:57`,
   `test_t2_e2e_cli.py:101`, `test_t2_p6_instance_cap.py:36`, `test_t2_ray_cuda.py:51-52`, `test_t2_train_iam.py:63`
 - Create: `tests/integration/aws/test_t2_regions.py`
-- Modify: `tests/t2_select.py:88-95` (`READERS`), `docs/testing.md` (Variables, and a "Second region" bullet in T2 in
+- Modify: `tests/t2_select.py:88-95` (`READERS`), `docs/verification.md` (Variables, and a "Second region" bullet in T2 in
   practice)
 
 **Interfaces:**
@@ -1067,7 +1067,7 @@ def test_every_pinned_image_is_in_every_regions_registry(t2):
 ```
 
 - [ ] **Step 4: The selector and the docs.** `tests/t2_select.py` `READERS`: the `engines.lock.json` and
-  `instances.json` entries gain `"tests/integration/aws/test_t2_regions.py"`. In `docs/testing.md`, Variables gains
+  `instances.json` entries gain `"tests/integration/aws/test_t2_regions.py"`. In `docs/verification.md`, Variables gains
   `GPUBOX_AWS_REGION` (default `us-east-1`). `us-west-2` in the shell runs a session in the second region, whose
   kept stack is the harness's own there. Add a bullet "**The second region (M2c):**" that says: one region per session
   (W6, never two at once: the session locks are shared). Set `AWS_REGION` with it for read-only checks. The verify
@@ -1099,7 +1099,7 @@ ml.g6.xlarge $1.1267/h, ml.c5.xlarge training $0.204/h, less on spot):
 | 6, us-east-1, $0 | `test_t2_aws.py`, `test_t2_bootstrap.py`, `test_t2_plan.py`, `test_t2_p6_iam.py`, `test_t2_m1b_iam.py`, `test_t2_scaling_iam.py`, `test_t2_train_iam.py`, `test_t2_p6_instance_cap.py`, `test_t2_bedrock.py::test_bedrock_iam_in_the_simulator` | none (the kept stack's in-place update) | about 20 min | $0 |
 | total | | | about 3-4 h | about $1.60 a pass. $10 allows a full rerun with margin |
 
-**Files:** none (`docs/testing.md`'s cost rows at the end).
+**Files:** none (`docs/verification.md`'s cost rows at the end).
 
 **Interfaces:**
 - Consumes: Tasks 1-6. Also Task 2's decisions (which optional tests run).
@@ -1189,7 +1189,7 @@ w logs describe-log-groups --log-group-name-prefix /aws/sagemaker/Endpoints/gpub
 - [ ] **Step 7: The record.** `uv run --group dev python -m tests.t2_select --base main 2>&1 | tail -3` (it runs nothing)
   prints the selector's count, for H1. Tally the spend from the runs' receipts
   (`rg -n "usd_upper_bound|MEASURED" <the run logs>`), or CloudTrail's CreateEndpoint/DeleteEndpoint pairs in
-  us-west-2 as `docs/testing.md` did, and write the measured rows into `docs/testing.md`'s second-region bullet. Delete
+  us-west-2 as `docs/verification.md` did, and write the measured rows into `docs/verification.md`'s second-region bullet. Delete
   `.scratch/m2c-t2/`. The main session commits `test(t2): M2c in us-west-2 and the kept us-east-1 stack
   at 0.13.0-draft (M2c Task 7)`.
 

@@ -12,7 +12,8 @@ How to work on gpubox. gpubox is an open-source CLI (`gpubox`, Python ≥3.10) t
 - `docs/code-review.md`: how the code is organized, and the checklist every change is reviewed against. Read it
   before you write or review a line.
 - `docs/development.md`: setup, the make targets and the lint caveats.
-- `docs/testing.md`: test tiers, `.env`, credentials, the reaper and coverage.
+- `docs/verification.md`: how to prove a change works. The tiers, what each one proves, what it costs, and the
+  mandatory rules of a real-cloud run.
 - `docs/product-decisions.md`: why things are the way they are. Read it before changing behaviour.
 
 ## Layout

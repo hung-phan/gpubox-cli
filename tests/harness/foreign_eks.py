@@ -1,6 +1,6 @@
 """The foreign EKS cluster (human 2026-11-17): a private EKS Auto Mode cluster in the test account that gpubox did not
 make, set up the way a person's own admin would, so gpubox can be tried on "someone else's" cluster. Kept up between
-sessions on purpose (the first-user trial); `delete` takes it down. docs/testing.md, Foreign EKS cluster.
+sessions on purpose (the first-user trial); `delete` takes it down. docs/verification.md, What each cloud tier proves.
 
     python -m tests.harness.foreign_eks create|status|tunnel|delete     (make foreign-eks-<verb>)
 

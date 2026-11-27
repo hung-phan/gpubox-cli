@@ -46,7 +46,7 @@
 
 ## Task 1: `check` reads every region and picks the AMI
 
-Files: `scripts/bump_engines.py`, `tests/unit/test_bump_engines.py`, `docs/specs/2026-10-11-gpubox-design.md:74`, `docs/testing.md:36`.
+Files: `scripts/bump_engines.py`, `tests/unit/test_bump_engines.py`, `docs/specs/2026-10-11-gpubox-design.md:74`, `docs/verification.md:36`.
 - **Regions.** For each region in `regions` (us-east-1 included), call `describe_images(registryId=regions[r].get(acct, acct), repositoryName=repo, imageIds=[{"imageDigest": d}])` on the proposed digest. Record `regions: {region: "present" | <error code>}`. The text output says "missing in <region>".
 - **AMI.**
   - Add `AMIS`, with the doc cited in one comment.
@@ -67,7 +67,7 @@ Files: `scripts/bump_engines.py`, `tests/unit/test_bump_engines.py`, `docs/specs
 
 ## Task 2: `propose <entry>... [--write]`
 
-Files: `scripts/bump_engines.py`, `tests/spike/ds/image_probe.py`, `tests/unit/test_bump_engines.py`, `tests/unit/test_contract.py:117`, `docs/testing.md:36`.
+Files: `scripts/bump_engines.py`, `tests/spike/ds/image_probe.py`, `tests/unit/test_bump_engines.py`, `tests/unit/test_contract.py:117`, `docs/verification.md:36`.
 - **Per entry.** Run `check_entry`.
   - Skip an unchanged entry and say so.
   - Refuse one that is unresolved, missing in a region, or without an AMI, and give the reason.

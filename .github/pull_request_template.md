@@ -24,7 +24,7 @@ have run.
 | cluster create, an add-on, a node group or EFA (**costs money**) | `make test-cluster` |
 | HyperPod (**costs money**) | `make test-cluster-hyperpod` |
 | the CloudFormation stack (**costs money**) | `make test-stack` |
-| a message, the selection, or the shape of the CLI | read the first-day path by hand (`docs/testing.md`) |
+| a message, the selection, or the shape of the CLI | read the first-day path by hand (`docs/verification.md`) |
 
 - [ ] A real-cloud tier ran, and `python -m tests.reaper.reap --verify` reported nothing left
 - [ ] Not run: <!-- which tier, and why -->

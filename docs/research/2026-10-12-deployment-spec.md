@@ -687,7 +687,7 @@ The `[train]` table sketched in the fine-tuning doc [ft] sits beside these keys.
 
 ## 9. Spikes
 
-Every AWS spike follows the same rules (working rules, `docs/testing.md`):
+Every AWS spike follows the same rules (working rules, `docs/verification.md`):
 - it runs in <test-account>
 - it's tagged `gpubox:app=test-<run>`. The harness creates it, and the reaper tears it down with a verify sweep
 - nothing is public

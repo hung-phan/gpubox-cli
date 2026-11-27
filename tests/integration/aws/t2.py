@@ -213,7 +213,7 @@ def write_config(dest: Path, config: Path | None = None, real_home: Path = REAL_
 
 
 # The T2 tests' cross-process locks, in <local_dir>/locks (tests/harness/testenv.py), shared by every xdist worker, session and
-# worktree (docs/testing.md, Parallel runs). t2.lock is a readers-writer lock: an ordinary aws test holds it shared, an
+# worktree (docs/verification.md, The locks that serialize paid runs). t2.lock is a readers-writer lock: an ordinary aws test holds it shared, an
 # aws_exclusive one exclusive, so that one runs alone. The turnstile gives a waiting exclusive test priority: a shared
 # test arriving after it waits behind it, so a stream of shared tests can't starve it. gpu.lock: one aws_gpu test at a
 # time (some GPU endpoint quotas are 1).
@@ -857,7 +857,7 @@ def finding(findings: list[str], what: str, **numbers: object) -> None:
 
 def measured(what: str, **numbers: object) -> None:
     """Print what a T2 measured for the docs (M1c Task 13: a MEASURED line the main session copies into
-    docs/testing.md; pytest shows a passed test's lines with -rP)."""
+    docs/verification.md; pytest shows a passed test's lines with -rP)."""
     print(f"\nMEASURED {what} {json.dumps(numbers, default=str)}", flush=True)
 
 

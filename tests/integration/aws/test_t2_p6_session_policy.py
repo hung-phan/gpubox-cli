@@ -487,9 +487,9 @@ def test_one_apply_reaches_only_its_deployment(t2, monkeypatch):
         old = json.loads(tracked.read_text(encoding="utf-8")) if tracked.exists() else None
         diff = record_diff(json.loads(written.read_text(encoding="utf-8")), old)
         assert diff == [], (
-            f"{diff} differ from docs/spikes/p6/{RECORD}; refresh it with {RECORD_SWITCH}=1 if intended ("
-            "the tracked record predates the training writes and streams (bootstrap 0.11.0-draft, M1c Task 13): their "
-            "keys are new until the first refresh, docs/testing.md Before the combined run)"
+            f"{diff} differ from docs/spikes/p6/{RECORD}; refresh it with {RECORD_SWITCH}=1 if intended, then read "
+            "the refreshed record before you keep it. A key the tracked record has never held, such as a training "
+            "write or a log stream, is new until that first refresh"
         )
 
 

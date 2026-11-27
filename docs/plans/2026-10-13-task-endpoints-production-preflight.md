@@ -107,10 +107,10 @@ Status: OK means producer and consumer agree. CONFLICT names the exact clash.
 | 74 | 12–13 | `tests/integration/aws/conftest.py` `LONG` | 12 / 13 | OK | — |
 | 75 | 12–15 | `conftest.py` `LONG` | 12 / 15 | OK | — |
 | 76 | 13–15 | `conftest.py` `LONG` | 13 / 15 | OK | — |
-| 77 | 12–13 | `docs/testing.md` | 12 / 13 (T1 engine tier) | OK | — |
-| 78 | 13–16 | `docs/testing.md` | 13 / 16 | OK | — |
-| 79 | 16–18 | `docs/testing.md` | 16 / 18 | OK | — |
-| 80 | 18–19 | `docs/testing.md`, progress | 18 / 19 | OK | — |
+| 77 | 12–13 | `docs/verification.md` | 12 / 13 (T1 engine tier) | OK | — |
+| 78 | 13–16 | `docs/verification.md` | 13 / 16 | OK | — |
+| 79 | 16–18 | `docs/verification.md` | 16 / 18 | OK | — |
+| 80 | 18–19 | `docs/verification.md`, progress | 18 / 19 | OK | — |
 | 81 | 13–16 | `tests/engines_local` (`pull`, `serve(..., cpus=, extra_mounts=)`, `timed`, `inputs_per_second`) | 13 → 16 | OK | — |
 | 82 | 9–16 | `contracts/select.py` / `test_select.py` | 9 → 16 | OK | — |
 | 83 | 14–15 | `serve_runtime/loading.py`, ingress | 14 → 15 (unwritten `load` is 501) | OK | — |

@@ -528,7 +528,7 @@ information.
 
 **Files:** new `tests/integration/aws/test_t2_fill_node.py` (`aws` + `aws_gpu`: one GPU test at a time under
 `gpu.lock`), on the harness (`tests/integration/aws/t2.py`), wiring like `test_t2_ray_cuda.py` and
-`test_t2_explicit_wake.py`. Also `tests/integration/aws/conftest.py` (`LONG`), `docs/testing.md` (the `.env` variable and
+`test_t2_explicit_wake.py`. Also `tests/integration/aws/conftest.py` (`LONG`), `docs/verification.md` (the `.env` variable and
 the cost table), and `.env.example` (the variable, a placeholder-free default).
 
 **Type.** `.env`'s `GPUBOX_AWS_FILL_INSTANCE`, default ml.p4d.24xlarge (k = 8, $25.2513/h, allowed by the test stack,
@@ -600,7 +600,7 @@ device proves each copy sees only its own GPU. That check has not run on SageMak
 deploy, two idle tails, the wake, stop to 0 instances, start from 0, the redeploy and down. Step 5 is about $15 of
 it and the main session may drop it. On ml.g6.12xlarge the same run is about $13-15, up to about $20. Wall time about
 2.5 h. In
-`LONG` and in docs/testing.md's cost table.
+`LONG` and in docs/verification.md's cost table.
 
 **Acceptance.** It passes once on the chosen type. The standing check and the reaper verify the teardown. The
 evidence and the product-decisions entry record k, the idle tail with k copies, the wake and start times and the

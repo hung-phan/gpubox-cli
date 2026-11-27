@@ -28,7 +28,7 @@ The lead's rulings:
 - **Open questions 1 and 8:** settled by I3 and the budget ruling.
 - **Base:** main at 2aa0f67. `render.PACKED` now carries `AvailabilityZoneBalance` PERMISSIVE: SageMaker refuses
   BINPACK without it. The T2 asserts it at k > 1. No line reference below moved between 2fc505a and 2aa0f67, except
-  `docs/testing.md:323` → `:324`.
+  `docs/verification.md:323` → `:324`.
 
 The Minor findings:
 - **Folded in:** M1 (EP uses no all-to-all at DP = 1). M2 (vLLM's padding path needs an explicit `moe_backend`). M3
@@ -758,7 +758,7 @@ layouts.
   `Qwen/Qwen3-30B-A3B-Instruct-2507-FP8` at sha `5a5a776300a41aaa681dd7ff0106608ef2bc90db`. Both are `task` "chat"
   and `use` ["t2"]. Both are Apache-2.0 and not gated (read 2026-10-23).
 - `tests/unit/test_layout.py`: `derive`, the pin test, `layouts_within`, the matrix test and the prompt test.
-- `docs/testing.md`: the T2, its variable and its cost table.
+- `docs/verification.md`: the T2, its variable and its cost table.
 - `.env.example`: `GPUBOX_AWS_LAYOUT_BUDGET_USD=65`.
 
 **Fixtures (generic: chosen by shape, never named in `src/`):**
@@ -919,7 +919,7 @@ gives True), over the layouts with both loads measured:
 **After the run (main session):**
 1. `uv run python -c "from tests.unit.test_layout import derive; ..."` prints the constants.
 2. Paste them into `target.py`.
-3. Commit them with the evidence, the cost line in `docs/testing.md` and a `docs/product-decisions.md` note of the
+3. Commit them with the evidence, the cost line in `docs/verification.md` and a `docs/product-decisions.md` note of the
    result.
 4. The branch merges then, with Tasks 1-3 and the measured constants together. A live p4d deployment is then never
    recreated twice, once for the unmeasured span and once for the measured rule (the review's sequencing note).
@@ -928,7 +928,7 @@ gives True), over the layouts with both loads measured:
 
 Basis:
 - The TP T2: 707 s from CreateEndpoint to serving for 30 GB at TP 2 (measured). Its staging, 362 s, comes before the
-  endpoint and isn't billed (`docs/testing.md:324`).
+  endpoint and isn't billed (`docs/verification.md:324`).
 - A vLLM recreate: a 704 s median from the deploy's start to the smoke's 200 (`docs/spikes/te/vllm-update.json`, on
   ml.g6.xlarge, and p4d's is assumed equal).
 - A bench is about 4 min, and a down about 3 min (estimates).

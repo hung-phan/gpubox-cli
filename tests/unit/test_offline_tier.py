@@ -57,7 +57,7 @@ def _make_recipe(target: str) -> str:
     return _expand(re.sub(r"^\$\(call verified,(.*)\)$", r"\1", m.group(1)))
 
 
-SUITES = {  # the docs/testing.md line that documents each run, and the make target that runs it
+SUITES = {  # the docs/verification.md line that documents each run, and the make target that runs it
     "- **Unit**": "test-unit",
     "  - **Integration, local**": "test-local",
     "  - **Integration, hub**": "test-network",
@@ -70,10 +70,10 @@ CONTAINERS = REPO / "tests" / "integration" / "containers"
 
 
 def test_the_documented_suite_commands_are_what_make_runs():
-    """Minor 12: docs/testing.md used to say `pytest -m "not aws"`, which also ran the network tests. Each documented
+    """Minor 12: docs/verification.md used to say `pytest -m "not aws"`, which also ran the network tests. Each documented
     command is the one its make target runs, and `make test`, the offline commit gate, runs the dashboard app's tests,
     unit and local, the tooling self-tests, and the unit suite again in the Ray images' Python (Task 14)."""
-    lines = (REPO / "docs/testing.md").read_text().splitlines()
+    lines = (REPO / "docs/verification.md").read_text().splitlines()
     for prefix, target in SUITES.items():
         line = next(ln for ln in lines if ln.startswith(prefix))
         assert f"`{_make_recipe(target)}`" in line, target
@@ -99,7 +99,7 @@ def test_the_documented_suite_commands_are_what_make_runs():
 
 
 def test_every_engine_container_test_is_marked_container_from_its_path():
-    """The T1 engine container tier (docs/testing.md) is set from the path, as the suites are: `make test-containers`
+    """The T1 engine container tier (docs/verification.md) is set from the path, as the suites are: `make test-containers`
     selects -m container, so a test under tests/integration/containers without the marker would never run. What
     pytest itself resolves, from a real collection (collect-only: nothing runs, no container starts), outside this
     run's coverage."""

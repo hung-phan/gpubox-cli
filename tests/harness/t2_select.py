@@ -1,4 +1,4 @@
-"""Which T2s a change needs (docs/testing.md, Which T2s a change needs):
+"""Which T2s a change needs (docs/verification.md, Where the detail lives):
 
     python -m tests.harness.t2_select --base <commit> [--data build/aws-contexts.coverage]
 
@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 
 REPO = Path(__file__).resolve().parents[2]
 DATA = "build/aws-contexts.coverage"
-# The canonical data, in the main checkout, beside its .commit: what each reseed replaces (docs/testing.md)
+# The canonical data, in the main checkout, beside its .commit: what each reseed replaces (docs/verification.md)
 ARCHIVED = ".scratch/archive/t2-selection/aws-contexts.coverage"
 T2_FILE = "tests/integration/aws/test_t2_*.py"
 BUNDLE = "src/gpubox/ship/bundle.py"
@@ -328,8 +328,8 @@ def main(argv: list[str] | None = None) -> int:
     commit = args.data.with_suffix(".commit")
     if not (args.data.is_file() and commit.is_file()):
         print(
-            f"t2_select: no contexts data ({args.data} and {commit}): seed it (docs/testing.md, Which T2s a change "
-            "needs)",
+            f"t2_select: no contexts data ({args.data} and {commit}): seed it (docs/verification.md, Where the detail "
+            "lives)",
             file=sys.stderr,
         )
         return 2

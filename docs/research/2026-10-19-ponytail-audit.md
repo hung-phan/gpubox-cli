@@ -38,7 +38,7 @@ Six auditors each covered one area. Three adversarial verifiers then tried to re
 
 6. **The cleanup tool's `--prefix` can delete shared data, or the whole bucket** (`tests/reaper/reap.py:902,454-460`)
    - **What this is:** The reaper deletes test resources, and `--prefix` points it at S3 keys.
-   - **Problem:** Only the test harness filters out shared prefixes. The command line takes any prefix, with no lock. `--prefix weights/...` deletes weights that parallel test runs hold leases on, and `--prefix ""` empties the bucket. `docs/testing.md:167` tells people to pass `--prefix` by hand.
+   - **Problem:** Only the test harness filters out shared prefixes. The command line takes any prefix, with no lock. `--prefix weights/...` deletes weights that parallel test runs hold leases on, and `--prefix ""` empties the bucket. `docs/verification.md:167` tells people to pass `--prefix` by hand.
    - **Fix:** Move the harness's `reapable` rule into `parse()`, refusing an empty prefix or one that overlaps `weights/`, `bundles/` or `leases/`. Fix the docs line.
    - **If we skip it:** One mistyped cleanup command breaks every running test, or wipes the stack's bucket.
 

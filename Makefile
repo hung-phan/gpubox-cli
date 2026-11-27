@@ -1,25 +1,25 @@
 SHELL := /bin/sh
 RUN := uv run --group dev
 
-# The two suites (docs/testing.md, Suites): unit (tests/unit) and integration (tests/integration: local, hub, aws).
+# The two suites (docs/verification.md, Pick the cheapest evidence): unit (tests/unit) and integration (tests/integration: local, hub, aws).
 UNIT := $(RUN) pytest -n auto tests/unit
 LOCAL := $(RUN) pytest -n auto -m "not aws and not network" tests/integration/local
 # The hub suite also syncs the models group: test_engine_capabilities runs scripts/probe_engines.py check, which reads
 # the Hub library's registered model types (transformers).
 HUB := $(RUN) --group models pytest -m "network and not parity" tests/integration/hub
-# T1 engine containers (docs/testing.md): local Docker, the Hub and one read-only ECR login; serial (each test owns
+# T1 engine containers (docs/verification.md): local Docker, the Hub and one read-only ECR login; serial (each test owns
 # the host's cores while it measures), with the reference libraries of the models group.
 CONTAINERS := uv run --group dev --group models pytest -m container tests/integration/containers
-# The k3d tier (docs/testing.md, k3d tier): a local k3d cluster with the real KubeRay operator, $0 apart from one
+# The k3d tier (docs/verification.md, What each cloud tier proves): a local k3d cluster with the real KubeRay operator, $0 apart from one
 # read-only ECR token. Serial: one namespace.
 K3D := uv run --group dev --group spike pytest -n 0 -m k3d tests/integration/k3d
 # The cluster tier (M4c Task 7, M4d Task 11, M4e Task 11): a per-session private EKS Auto Mode cluster made by gpubox
 # cluster create in the SageMaker test account, us-east-1 only; serial, one session and one cluster at a time
-# (hyperpod.lock). Costs money: test-cluster (plain Auto Mode, the CPU rung and one g6.xlarge GPU rung) is capped at
-# $6.00 a try; test-cluster-hyperpod (the add-on ladder, then both HyperPod rungs; its g5 added only for the GPU
-# rung) at $9.50.
+# (hyperpod.lock). Costs money: test-cluster (plain Auto Mode, the CPU rung and one p4d.24xlarge GPU rung) runs
+# about $6.00 a try; test-cluster-hyperpod (the add-on ladder, then both HyperPod rungs) about $9.50. Those are the
+# measured figures, not a limit: no code stops a run when it passes one.
 HP := GPUBOX_TEST_HYPERPOD=1 GPUBOX_AWS_REGION=us-east-1 AWS_REGION=us-east-1 uv run --group dev --group spike pytest -n 0 -m hyperpod tests/integration/hyperpod
-# integration/aws in parallel (docs/testing.md, Parallel runs): GPUBOX_AWS_WORKERS xdist workers, each its own session
+# integration/aws in parallel (docs/verification.md, The locks that serialize paid runs): GPUBOX_AWS_WORKERS xdist workers, each its own session
 # holding at most one SageMaker instance (default 3; 0 runs serially). The session refuses more workers than .env's
 # GPUBOX_AWS_MAX_INSTANCES (default 3), and every test holds an instance slot of that cap, shared with the spikes and
 # other worktrees: a shared account allows only a few instances at once. Tests marked aws_exclusive run alone, last;
@@ -32,11 +32,11 @@ GPUBOX_AWS_WORKERS ?= 3
 # A T2 stages model files through the test HOME, which lives under pytest's basetemp, which follows TMPDIR. Where /tmp
 # is a RAM tmpfs (this devbox: 62 GB of memory) the harness refuses to stage there before any AWS call, so the target
 # owns the disk path rather than the person launching it: a hand-launched GPU chain without it lost test_t2_sglang's
-# video leg at 5.2 GB (2026-11-19), which docs/testing.md had warned about twice.
+# video leg at 5.2 GB (2026-11-19), which docs/verification.md had warned about twice.
 AWS_TMP := $(CURDIR)/.integration/tmp
 AWS := GPUBOX_T2=1 TMPDIR=$(AWS_TMP) uv run --group dev --group spike --group models pytest -n $(GPUBOX_AWS_WORKERS) --dist loadgroup --no-loadscope-reorder --max-worker-restart 0 --durations=0 -m aws tests/integration/aws
 # The verify sweep after every aws run, passed or failed: the reaper deletes every test-* resource the run left and
-# fails, naming each, if there was any. Never the kept stack, its caches or fixtures (docs/testing.md, Verify sweep).
+# fails, naming each, if there was any. Never the kept stack, its caches or fixtures (docs/verification.md, The verify sweep).
 VERIFY := uv run --group dev --group spike python -m tests.reaper.reap --verify
 # $(call verified,COMMAND): COMMAND, then the verify sweep whatever COMMAND did (a Ctrl-C, a closed terminal or a kill
 # of make included: the shell waits for COMMAND, then sweeps); fails if either failed, with COMMAND's exit code first.
@@ -111,8 +111,8 @@ help:
 	@echo "test-network      integration/hub: the real Hugging Face Hub (serial); alias test-hub"
 	@echo "test-containers   integration/containers: pinned engine images in local Docker (T1, \$$0; needs Docker)"
 	@echo "test-k3d          integration/k3d: a local k3d cluster with the real KubeRay operator (\$$0 but one read-only ECR token)"
-	@echo "test-cluster      integration/hyperpod: one plain Auto Mode cluster, the CPU and g6 GPU rungs, then the verify sweep (cap \$$6.00)"
-	@echo "test-cluster-hyperpod  integration/hyperpod: HyperPod on Auto Mode, the add-on ladder, both rungs (cap \$$9.50)"
+	@echo "test-cluster      integration/hyperpod: one plain Auto Mode cluster, the CPU and p4d GPU rungs, then the verify sweep (about \$$6.00)"
+	@echo "test-cluster-hyperpod  integration/hyperpod: HyperPod on Auto Mode, the add-on ladder, both rungs (about \$$9.50)"
 	@echo "test-aws          integration/aws: the real AWS test account, in parallel, then the verify sweep (costs money)"
 	@echo "test-sglang-gpu   the SGLang adapter on a real GPU: one ml.g6.xlarge training job, then the verify sweep (costs money)"
 	@echo "test-integration  test-local, test-hub, test-containers and test-aws (runs AWS: costs money)"
@@ -140,7 +140,7 @@ setup:
 	$(INFRA) ci --ignore-scripts
 	git config core.hooksPath hooks
 	@[ -f .env ] || { cp .env.example .env && chmod 600 .env && \
-		echo "created .env from .env.example: set GPUBOX_AWS_* to run the AWS tests (docs/testing.md)"; }
+		echo "created .env from .env.example: set GPUBOX_AWS_* to run the AWS tests (docs/verification.md)"; }
 
 build:
 	rm -rf dist
@@ -236,7 +236,7 @@ test-cluster-hyperpod:
 test-stack:
 	$(call verified,GPUBOX_TEST_STACK=1 GPUBOX_AWS_REGION=us-east-1 AWS_REGION=us-east-1 uv run --group dev --group spike pytest -n 0 -m stack tests/integration/stack)
 
-# The foreign EKS cluster (docs/testing.md, Foreign EKS cluster): made as a person's own admin would, kept up until
+# The foreign EKS cluster (docs/verification.md, What each cloud tier proves): made as a person's own admin would, kept up until
 # foreign-eks-delete, which ends with the verify sweep. foreign-eks-tunnel holds the SSM forward its kubeconfigs use.
 FOREIGN_EKS := GPUBOX_AWS_REGION=us-east-1 AWS_REGION=us-east-1 uv run --group dev --group spike python -m tests.harness.foreign_eks
 foreign-eks-create:
@@ -249,9 +249,9 @@ foreign-eks-delete:
 	$(FOREIGN_EKS) delete
 	$(VERIFY)
 
-# In parallel, then always the verify sweep (docs/testing.md, Parallel runs). The spikes stay serial: no make target
+# In parallel, then always the verify sweep (docs/verification.md, The locks that serialize paid runs). The spikes stay serial: no make target
 # runs them, and their perf numbers would be skewed by other tests sharing the host and the account.
-# An order-only prerequisite, so the recipe stays the one command docs/testing.md quotes (test_offline_tier).
+# An order-only prerequisite, so the recipe stays the one command docs/verification.md quotes (test_offline_tier).
 $(AWS_TMP):
 	@mkdir -p $@
 
@@ -283,10 +283,10 @@ test-ray-python:
 	$(RAY)
 
 # Every suite, each into its own data file, then unit, integration (local + hub + containers + aws) and both combined,
-# then the 95% gate (docs/testing.md, Coverage). The containers' tests run gpubox's own select, engine_render and
+# then the 95% gate (docs/verification.md, Coverage). The containers' tests run gpubox's own select, engine_render and
 # tei_env in process, so they count. The aws suite is real AWS and costs money: it runs as test-aws does (in
 # parallel, pytest-cov combining the workers' data, then the verify sweep). Each aws run with coverage records which
-# test ran each line (docs/testing.md, Which T2s a change needs): --cov-context=test labels the test process, the aws
+# test ran each line (docs/verification.md, Where the detail lives): --cov-context=test labels the test process, the aws
 # conftest's coverage_context its children, and the C tracer, since Python 3.14's default core (sysmon) records a line
 # again only for the first test that runs it.
 coverage: coverage-offline | $(AWS_TMP)
@@ -321,7 +321,7 @@ coverage-rerun: | $(AWS_TMP)
 	@test -n "$(T)" || { echo "set T=tests/integration/aws/<file>" >&2; exit 2; }
 	$(call verified,COVERAGE_FILE=$(COV_AWS) COVERAGE_CORE=ctrace GPUBOX_T2=1 TMPDIR=$(AWS_TMP) uv run --group dev --group spike --group models pytest --durations=0 -m aws $(T) $(COV) --cov-context=test --cov-append --cov-report=)
 
-# Only the T2s a change can affect (tests/harness/t2_select.py: docs/testing.md, Which T2s a change needs), as coverage-rerun
+# Only the T2s a change can affect (tests/harness/t2_select.py: docs/verification.md, Where the detail lives), as coverage-rerun
 # runs a file, then the verify sweep; nothing when none is: make t2-related BASE=<commit>
 t2-related: | $(AWS_TMP)
 	@test -n "$(BASE)" || { echo "set BASE=<commit>, the commit the change starts from" >&2; exit 2; }

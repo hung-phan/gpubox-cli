@@ -26,7 +26,7 @@ Written 2026-10-27 on branch `m4d-hyperpod-create`, from main `e2ee3cb` (M4c mer
   - create waits for allocatable `nvidia.com/gpu` after a GPU node is Ready.
   - the room on `ml.m5.xlarge`.
 - `docs/research/2026-10-26-hyperpod-inference-addon.md` §"Recommendation" item A and line 114 (the detection follow-up).
-- `docs/testing.md` "HyperPod tier", `docs/working-rules.md`.
+- `docs/verification.md` "HyperPod tier", `docs/working-rules.md`.
 
 ## Global Constraints
 
@@ -162,7 +162,7 @@ Written 2026-10-27 on branch `m4d-hyperpod-create`, from main `e2ee3cb` (M4c mer
 | `tests/unit/test_hyperpod_spec.py`, `test_hyperpod_tunnel.py`, `test_hyperpod_target.py`, `test_hyperpod_cli.py` | create (`test_hyperpod_frame.py`'s pure tests move into the first) | unit |
 | `tests/integration/k3d/test_k3d_hyperpod_steps.py` | create | KubeRay step, the kubeconfig merge, the inference add-on CRD read, on k3d ($0) |
 | `skills/gpubox-deploy/references/eks.md`, `SKILL.md` | modify | every option |
-| `docs/testing.md`, `docs/specs/2026-10-11-gpubox-interfaces.md` | modify | tier and codes |
+| `docs/verification.md`, `docs/specs/2026-10-11-gpubox-interfaces.md` | modify | tier and codes |
 
 ---
 
@@ -753,7 +753,7 @@ def test_doctor_line():
 ### Task 11: The test tier calls the product
 
 **Files:**
-- Modify: `tests/hyperpod_frame.py`, `tests/integration/hyperpod/conftest.py`, `test_hp_cpu.py`, `test_hp_gpu.py`, `tests/reaper/reap.py`, `Makefile` (cap lines), `docs/testing.md` (HyperPod tier)
+- Modify: `tests/hyperpod_frame.py`, `tests/integration/hyperpod/conftest.py`, `test_hp_cpu.py`, `test_hp_gpu.py`, `tests/reaper/reap.py`, `Makefile` (cap lines), `docs/verification.md` (HyperPod tier)
 - Test: `tests/unit/test_reaper.py` (`frame_owned`), `tests/unit/test_hyperpod_spec.py` (inventory `stops` with the new names)
 
 **Interfaces:**
@@ -793,7 +793,7 @@ def test_frame_owned_product_names():
 ### Task 12: Skill and docs, then the real run (main session, after the human's approval)
 
 **Files:**
-- Modify: `skills/gpubox-deploy/references/eks.md`, section "Create a private HyperPod cluster". `skills/gpubox-deploy/SKILL.md`: one line in the commands list and one in Never ("never run `gpubox hyperpod create` without the person asking for a new cluster: it bills until delete"). `docs/specs/2026-10-11-gpubox-interfaces.md`: the codes `hyperpod-region`, `not-for-hyperpod`, `tool-missing`, `tunnel-not-loopback`, `tunnel-unchecked`, `tunnel-down`, `hyperpod-failed`, `hyperpod-in-use`, `not-owned` and `left-over`, plus the status variant. `docs/testing.md`
+- Modify: `skills/gpubox-deploy/references/eks.md`, section "Create a private HyperPod cluster". `skills/gpubox-deploy/SKILL.md`: one line in the commands list and one in Never ("never run `gpubox hyperpod create` without the person asking for a new cluster: it bills until delete"). `docs/specs/2026-10-11-gpubox-interfaces.md`: the codes `hyperpod-region`, `not-for-hyperpod`, `tool-missing`, `tunnel-not-loopback`, `tunnel-unchecked`, `tunnel-down`, `hyperpod-failed`, `hyperpod-in-use`, `not-owned` and `left-over`, plus the status variant. `docs/verification.md`
 - Test: `tests/unit/test_skill_*` (the existing skill lints must pass)
 
 The skill section has one entry per option. Each entry says what the option does, what it bills, and gives an example:

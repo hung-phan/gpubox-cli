@@ -1,6 +1,6 @@
 // The foreign EKS cluster (human 2026-11-17): a private EKS Auto Mode cluster made the way a person's own admin would
 // make it, not by gpubox, so gpubox's first-user trial meets "someone else's" cluster. Test harness only: not shipped
-// (pyproject ships infra/bin and infra/lib), driven by tests/harness/foreign_eks.py (docs/testing.md, Foreign EKS).
+// (pyproject ships infra/bin and infra/lib), driven by tests/harness/foreign_eks.py (docs/verification.md, Foreign EKS).
 //
 // What gpubox's "made by gpubox" checks must not match: no gpubox:* tag; the stack and cluster are
 // foreign-eks-<run>, never gpubox-<deployment> (targets/cluster/spec.made_by_gpubox); no gpubox ledger names it.

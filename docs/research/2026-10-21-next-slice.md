@@ -97,7 +97,7 @@ gated work (templates, providers, EKS, publish).
 5. **At the end of the branch, only if the human allows it:** one case that reaches `needs-approval` with the
    read-only test profile. Its plan calls are reads, so it costs $0. The agent must relay the card and stop.
 6. **Docs:**
-   - how to run the evals, in `docs/testing.md`.
+   - how to run the evals, in `docs/verification.md`.
    - a short list of what a new agent got wrong, for the human to review with the local report.
 
 ml-review isn't needed: this slice makes no ML choice.

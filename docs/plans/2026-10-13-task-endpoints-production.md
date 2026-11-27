@@ -15,7 +15,7 @@
 
 **Tech Stack:** Python 3.12 (dev) / 3.13 (Ray image), Typer, Starlette, uvicorn, boto3/botocore, huggingface_hub, jsonschema 4.26 (Draft 2020-12), Ray Serve 2.59 and transformers 5.19 (in the pinned Ray DLC), AWS AL2023 vLLM SageMaker DLC (vLLM 0.30.0), Hugging Face TEI 1.9.4 SageMaker DLCs (CPU, CUDA), Docker (local container tests), the OpenAI Python SDK (tests and snippets), pytest + xdist, ruff, pyrefly.
 
-**Spec:** `docs/research/2026-10-13-task-endpoints.md` (the study). Read it with `docs/product-decisions.md` "No model-specific code in the product" and "Production grade everywhere (human, 2026-10-13)". Those two decisions lift the TEI/vLLM gate. Task and goal choose the engine, and no non-production path ships as a default. Read it also with `docs/research/2026-10-12-deployment-spec.md` (gpubox.toml v2, engine catalog 3.1, env rules 2.3, isolation 9.1), `docs/research/2026-10-12-performance-and-scaling.md` (goals 2.2, vLLM sizing 3.2, engine defaults 4.1-4.2), `docs/plans/2026-10-11-m1a-part-b-sagemaker.md` (Task 15: the skipped vLLM template, and how T2 tests are written), `docs/spikes/2026-10-11-m0-results.md` (M0 (g): TEI CPU on an IC. M0 (j): the AL2023 vLLM image on an IC, streaming, honest `/ping`), `docs/testing.md` and `docs/working-rules.md`.
+**Spec:** `docs/research/2026-10-13-task-endpoints.md` (the study). Read it with `docs/product-decisions.md` "No model-specific code in the product" and "Production grade everywhere (human, 2026-10-13)". Those two decisions lift the TEI/vLLM gate. Task and goal choose the engine, and no non-production path ships as a default. Read it also with `docs/research/2026-10-12-deployment-spec.md` (gpubox.toml v2, engine catalog 3.1, env rules 2.3, isolation 9.1), `docs/research/2026-10-12-performance-and-scaling.md` (goals 2.2, vLLM sizing 3.2, engine defaults 4.1-4.2), `docs/plans/2026-10-11-m1a-part-b-sagemaker.md` (Task 15: the skipped vLLM template, and how T2 tests are written), `docs/spikes/2026-10-11-m0-results.md` (M0 (g): TEI CPU on an IC. M0 (j): the AL2023 vLLM image on an IC, streaming, honest `/ping`), `docs/verification.md` and `docs/working-rules.md`.
 
 > **Pre-flight rulings (2026-10-14):** The pre-flight scan found 51 rulings (C1–C52, R1–R52). [`2026-10-13-task-endpoints-production-preflight.md`](2026-10-13-task-endpoints-production-preflight.md) holds them. Each ruling overrides the task text it names. Read the rulings for your task before you do its steps.
 
@@ -28,7 +28,7 @@
   - P6 routes every human-side project read through its safe reads. It routes every init write through `housekeeping.create_new_file`. The new reads and writes here (`isolated_for`, `uses_runtime`, `runtime_warning`, `render_task_app`, the examples) use them after the rebase.
   - P6 Task 12 changes `UiServer(port, renderer=None)` and adds the broker. P6 Task 17 rewrites `consent.html` and the Guard, and adds `summary_lines`/`consent_view`. Tasks 8, 10, 11 and 17 here edit the same code. `engine_lines` goes through P6's `consent_view`/`summary_lines`, and `/r/` belongs to the broker.
   - P6 Task 5 splits `~/.gpubox` into `state/` and `private/`. The proxy key lives in `private/proxy-key`. With one broker per user, `gpubox ui --rotate-key` rotates the broker's key. The running broker reloads it, and scripts that hold the old key get 401.
-- No mocks: real Hugging Face Hub, real local processes and containers, real SageMaker in the test account. Never moto, botocore Stubber, `unittest.mock` or fake Hub/AWS responses (`docs/testing.md`).
+- No mocks: real Hugging Face Hub, real local processes and containers, real SageMaker in the test account. Never moto, botocore Stubber, `unittest.mock` or fake Hub/AWS responses (`docs/verification.md`).
 - Coverage: every file's line coverage, the total line coverage and the total function coverage are at least 95%. `make coverage` and `tests/covgate.py` measure unit + integration combined. Use `# pragma: no cover` only for lines that genuinely cannot run, each with its reason. Coverage measures `source = ["gpubox"]` only. A test therefore never measures code copied into an app (`app/gpubox_serve/`). Tests of the runtime and the stubs import `gpubox.serve_runtime.*` directly.
 - Lint gate before every commit: `make lint` (ruff format check, ruff check, pyrefly, the account-info guard) and `make test` pass. `scripts/` joins ruff (Task 2) with its own per-file ignores. pyrefly's `ignore-missing-imports` gains `gpubox_serve`, `gpubox_serve.*`, `sentence_transformers` and `sentence_transformers.*` (Task 2). The reason: the app copies and the `models` test group are not importable in every venv.
 - Only the main session commits (working-rules). A subagent that implements a task stops at its commit step and reports. The main session runs the commit.
@@ -7554,7 +7554,7 @@ The vLLM preset end to end in the test account. It runs through gpubox's own dep
 
 **Files:**
 - Create: `tests/integration/aws/test_t2_vllm.py`
-- Modify: `tests/integration/aws/t2.py` (`T2.retarget`, `proxy`, `page`), `tests/integration/aws/conftest.py` (`LONG`), `src/gpubox/cli.py` (`write_invoke`, factored out of `_init`'s engine branch), `src/gpubox/targets/sagemaker/target.py` (`VLLM_CORES_PENALTY`, `UPDATE_DOWN_MIN["vllm"]`, from this run), `docs/testing.md` (the GPU T2 line, its cost and the measured figures)
+- Modify: `tests/integration/aws/t2.py` (`T2.retarget`, `proxy`, `page`), `tests/integration/aws/conftest.py` (`LONG`), `src/gpubox/cli.py` (`write_invoke`, factored out of `_init`'s engine branch), `src/gpubox/targets/sagemaker/target.py` (`VLLM_CORES_PENALTY`, `UPDATE_DOWN_MIN["vllm"]`, from this run), `docs/verification.md` (the GPU T2 line, its cost and the measured figures)
 
 **Interfaces:**
 - Consumes: Task 10 `T2.init_model`, the vLLM preset, `smoke_checks`. Task 8 `UiServer`, `proxy_key`, `gpubox logs --request-id`. Task 11 `streamed`, `gpubox invoke --stream`, `snippets(..., contract=, port=)`. Task 20 `gpubox status`'s serving metrics. Task 9 `[engine_args] hf_overrides`, `select`. `harness.plan`, `approve_plan`, `harness.emitter`, `t2.standing`, `t2.reap`, `targets.get("sagemaker").apply/teardown`.
@@ -7627,7 +7627,7 @@ def page(srv) -> httpx.Client:
 """T2 GPU (task-endpoints plan Task 12): the vLLM preset through gpubox's deploy, the /r/ proxy with the OpenAI SDK,
 gpubox invoke --stream, the UI's stream branch and the snippets, on one ml.g6.xlarge endpoint that takes six models in
 turn (chat, vision chat, an LLM embedder, an encoder embedder on vLLM, an LLM reranker, speech to text), then down and
-the verify sweep. Prints the measured update downtime and throughput (-s), which docs/testing.md and target.py record.
+the verify sweep. Prints the measured update downtime and throughput (-s), which docs/verification.md and target.py record.
 Cost: about 80 min of ml.g6.xlarge at $1.1267/h, about $1.50; up to about $2.05 with a slow GPU start (M0 (e))."""
 
 import base64
@@ -7853,13 +7853,13 @@ def test_vllm_serves_every_llm_route_then_down_leaves_nothing(t2, approve_plan):
 Run: `GPUBOX_T2=1 uv run --group dev --group models pytest -m aws tests/integration/aws/test_t2_vllm.py -v -s`, then `make test-aws`'s verify sweep (`uv run --group dev --group spike python -m tests.reaper.reap --verify`).
 Expected: 1 passed in about 80 min, and the sweep prints no leftovers. The deploy's own wait retries an `InsufficientInstanceCapacity`. Three in a row is a finding for the human, not a code bug.
 
-- [ ] **Step 4: Record the measured figures.** Read the `MEASURED` lines. Set `target.UPDATE_DOWN_MIN["vllm"]` to the swaps' median downtime in minutes, rounded up. Set `target.VLLM_CORES_PENALTY` to `"<rate> tokens/s at concurrency 8 on 2 cores"`, with spike V's a2 rate beside it where 3 cores placed. Then add this under the T2 section of `docs/testing.md`: "`test_t2_vllm.py` (`aws_gpu`, `LONG`): one ml.g6.xlarge for about 80 min. About $1.50 per run, or up to $2.05 with a slow GPU start. Run it when the vLLM preset, the proxy's stream path or `engines.lock.json`'s vLLM entry changes. Measured on <date>: update downtime <n> min, and <rate> tokens/s at concurrency 8."
+- [ ] **Step 4: Record the measured figures.** Read the `MEASURED` lines. Set `target.UPDATE_DOWN_MIN["vllm"]` to the swaps' median downtime in minutes, rounded up. Set `target.VLLM_CORES_PENALTY` to `"<rate> tokens/s at concurrency 8 on 2 cores"`, with spike V's a2 rate beside it where 3 cores placed. Then add this under the T2 section of `docs/verification.md`: "`test_t2_vllm.py` (`aws_gpu`, `LONG`): one ml.g6.xlarge for about 80 min. About $1.50 per run, or up to $2.05 with a slow GPU start. Run it when the vLLM preset, the proxy's stream path or `engines.lock.json`'s vLLM entry changes. Measured on <date>: update downtime <n> min, and <rate> tokens/s at concurrency 8."
 
 - [ ] **Step 5: Commit (main session)**
 
 ```bash
 git add tests/integration/aws/test_t2_vllm.py tests/integration/aws/t2.py tests/integration/aws/conftest.py \
-  src/gpubox/cli.py src/gpubox/targets/sagemaker/target.py docs/testing.md
+  src/gpubox/cli.py src/gpubox/targets/sagemaker/target.py docs/verification.md
 git commit -m "test(t2): vLLM on a g6 IC: chat, stream, vision, embeddings, rerank, ASR, the proxy, the SDK and down"
 ```
 
@@ -7873,7 +7873,7 @@ TEI's correctness traps are silent: a wrong pooling, normalization, reranker act
 
 **Files:**
 - Create: `tests/integration/containers/__init__.py`, `tests/integration/containers/test_t1_tei_container.py`, `tests/integration/aws/test_t2_tei.py`, `tests/engines_local.py`, `docs/spikes/te/tei-throughput.json` (written by the T1 and T2 tests)
-- Modify: `pyproject.toml` (the `container` marker), `Makefile` (`test-containers` with its own coverage file, `test-aws` with the `models` group, `coverage` combines both), `tests/conftest.py` (the `container` marker set from the path, as `unit` and `integration` are), `src/gpubox/targets/sagemaker/engine_env.py` (`REF_RPS`, `REF_BYTES` from the measurement), `tests/unit/test_engine_env.py` (pin them), `tests/integration/aws/conftest.py` (`LONG`), `docs/testing.md` (the T1 engine container tier)
+- Modify: `pyproject.toml` (the `container` marker), `Makefile` (`test-containers` with its own coverage file, `test-aws` with the `models` group, `coverage` combines both), `tests/conftest.py` (the `container` marker set from the path, as `unit` and `integration` are), `src/gpubox/targets/sagemaker/engine_env.py` (`REF_RPS`, `REF_BYTES` from the measurement), `tests/unit/test_engine_env.py` (pin them), `tests/integration/aws/conftest.py` (`LONG`), `docs/verification.md` (the T1 engine container tier)
 
 **Interfaces:**
 - Consumes: Task 10 `engine_env.tei_env`, `engine_env.tei_sizes`, `REF_IPS`, `REF_BYTES`, `T2.init_model`, `T2.retarget`, `harness.proxy`. Task 9 `select`, `sizing.checkpoint_dtype`. Task 7 `choose_task`, `catalog.load().filled`. Task 6 `configs.read`. `ship.weights.select`. `tests.spike.sm.session`. Task 2 `images.engine("tei-cpu")`, `images.FAMILIES`.
@@ -8175,11 +8175,11 @@ def record_throughput(key: str, repo: str, weights_bytes: int, rate: float) -> N
 
 (imports: `import fcntl`, `import tempfile`, `from collections.abc import Callable`, `from concurrent.futures import ThreadPoolExecutor`, `from typing import TypeVar`, `T = TypeVar("T")`.)
 
-- [ ] **Step 4: The container tier.** In `tests/conftest.py`, beside `SUITES`, add `TIERS = {"container": TESTS / "integration" / "containers"}  # docs/testing.md, T1 engine containers` and, in `pytest_collection_modifyitems`, mark each item under a tier's root with that tier, the way the code marks the suites. In `pyproject.toml`'s markers add `"container: under tests/integration/containers: T1 engine containers: the pinned engine image in local Docker, the Hub and one read-only ECR login, $0 (set from the path by tests/conftest.py)"`. In the `Makefile`:
+- [ ] **Step 4: The container tier.** In `tests/conftest.py`, beside `SUITES`, add `TIERS = {"container": TESTS / "integration" / "containers"}  # docs/verification.md, T1 engine containers` and, in `pytest_collection_modifyitems`, mark each item under a tier's root with that tier, the way the code marks the suites. In `pyproject.toml`'s markers add `"container: under tests/integration/containers: T1 engine containers: the pinned engine image in local Docker, the Hub and one read-only ECR login, $0 (set from the path by tests/conftest.py)"`. In the `Makefile`:
 
 ```make
 COV_CONTAINERS := build/containers.coverage
-# T1 engine containers (docs/testing.md): local Docker, the Hub and one read-only ECR login; serial (each test owns
+# T1 engine containers (docs/verification.md): local Docker, the Hub and one read-only ECR login; serial (each test owns
 # the host's cores while it measures), with the reference libraries of the models group.
 CONTAINERS := uv run --group dev --group models pytest -m container tests/integration/containers
 
@@ -8377,7 +8377,7 @@ def test_the_tei_rates_are_task_13s_measurements_on_the_target():
 
 (imports: `from pathlib import Path`, `from gpubox.targets.sagemaker import images`.) Change `REF_IPS`'s comment to name the evidence: `# Task 13's T2 rates (docs/spikes/te/tei-throughput.json)`. Run: `uv run --group dev pytest tests/unit/test_engine_env.py -q`.
 
-- [ ] **Step 9: Document the engine container tier.** In `docs/testing.md` add: "T1 engine containers (`tests/integration/containers`, marker `container`, `make test-containers`): the pinned engine image in local Docker with plan's env and the IC's CPU reservation (`--cpus`). It runs on an `--internal` network with no published ports. It uses the reference libraries of the `models` group. It uses the RO profile for one `ecr:GetAuthorizationToken`. Serial, $0, with its own coverage file that `make coverage` combines." Also add the T2 TEI lines with their costs (CPU about $0.17, GPU about $0.56). Also record that `docs/spikes/te/tei-throughput.json` holds the rates that pin `REF_IPS`. Re-measure them when the TEI pin or the CPU IC changes.
+- [ ] **Step 9: Document the engine container tier.** In `docs/verification.md` add: "T1 engine containers (`tests/integration/containers`, marker `container`, `make test-containers`): the pinned engine image in local Docker with plan's env and the IC's CPU reservation (`--cpus`). It runs on an `--internal` network with no published ports. It uses the reference libraries of the `models` group. It uses the RO profile for one `ecr:GetAuthorizationToken`. Serial, $0, with its own coverage file that `make coverage` combines." Also add the T2 TEI lines with their costs (CPU about $0.17, GPU about $0.56). Also record that `docs/spikes/te/tei-throughput.json` holds the rates that pin `REF_IPS`. Re-measure them when the TEI pin or the CPU IC changes.
 
 - [ ] **Step 10: Run the gates and commit (main session)**
 
@@ -8386,7 +8386,7 @@ Run: `make lint && make test`
 ```bash
 git add pyproject.toml Makefile tests/conftest.py tests/engines_local.py tests/integration/containers \
   tests/integration/aws/test_t2_tei.py tests/integration/aws/conftest.py src/gpubox/targets/sagemaker/engine_env.py \
-  tests/unit/test_engine_env.py docs/spikes/te/tei-throughput.json docs/testing.md
+  tests/unit/test_engine_env.py docs/spikes/te/tei-throughput.json docs/verification.md
 git commit -m "test(tei): pinned TEI image parity, 422 and 429 (T1), measured rates pinned, TEI on CPU and GPU ICs (T2)"
 ```
 
@@ -10595,7 +10595,7 @@ T1 runs the task apps in the pinned Ray CPU image. The bundle is exactly what pl
 
 **Files:**
 - Create: `tests/integration/containers/test_t1_ray_containers.py`, `tests/integration/aws/test_t2_ray_tasks.py`, `docs/spikes/te/ray-cpu.json` (written by T1)
-- Modify: `src/gpubox/targets/sagemaker/render.py` (`HF_HUB_OFFLINE=1` on isolated Ray containers), `tests/unit/test_sagemaker_render.py`, `src/gpubox/contracts/select.py` (`ASR_GPU_BYTES` from the measurement), `tests/unit/test_select.py` (pin it), `docs/testing.md`
+- Modify: `src/gpubox/targets/sagemaker/render.py` (`HF_HUB_OFFLINE=1` on isolated Ray containers), `tests/unit/test_sagemaker_render.py`, `src/gpubox/contracts/select.py` (`ASR_GPU_BYTES` from the measurement), `tests/unit/test_select.py` (pin it), `docs/verification.md`
 
 **Interfaces:**
 - Consumes: Task 15 `render_task_app`, `render_app`, `contract.dumps`, `bundles.build(root, extra)`, `tests/fixtures/apps/oip_linear`, `RAY_BATCH`. Task 13 `tests/engines_local` (`pull`, `weights_dir`, `serve(..., cpus=)`, `timed`) and the `container` tier. Task 12 `T2.retarget`, `harness.proxy`. Task 10 `T2.init_model`. Task 9 `select.ASR_GPU_BYTES`. `render.WEIGHTS_MOUNT`, `render.RAY_ENV`, `render.CPU_IC`.
@@ -10910,7 +10910,7 @@ def test_ray_task_apps_serve_their_contracts_then_down_leaves_nothing(t2, approv
 Run: `GPUBOX_T2=1 uv run --group dev pytest -m aws tests/integration/aws/test_t2_ray_tasks.py -v`, then the verify sweep.
 Expected: 1 passed in about 50 min. No leftovers.
 
-- [ ] **Step 6: Document** two things in `docs/testing.md`. The first is the Ray half of the T1 engine container tier, like Task 13's TEI one. `docs/spikes/te/ray-cpu.json` holds the ASR measurement that `ASR_GPU_BYTES` is pinned to. The second is "`test_t2_ray_tasks.py`: one ml.c6i.xlarge for about 50 min, about $0.17 per run".
+- [ ] **Step 6: Document** two things in `docs/verification.md`. The first is the Ray half of the T1 engine container tier, like Task 13's TEI one. `docs/spikes/te/ray-cpu.json` holds the ASR measurement that `ASR_GPU_BYTES` is pinned to. The second is "`test_t2_ray_tasks.py`: one ml.c6i.xlarge for about 50 min, about $0.17 per run".
 
 - [ ] **Step 7: Commit (main session)**
 
@@ -10918,7 +10918,7 @@ Run: `make lint && make test`
 
 ```bash
 git add src/gpubox/targets/sagemaker/render.py tests/unit/test_sagemaker_render.py tests/engines_local.py \
-  tests/integration/containers/test_t1_ray_containers.py tests/integration/aws/test_t2_ray_tasks.py docs/testing.md \
+  tests/integration/containers/test_t1_ray_containers.py tests/integration/aws/test_t2_ray_tasks.py docs/verification.md \
   src/gpubox/contracts/select.py tests/unit/test_select.py docs/spikes/te/ray-cpu.json
 git commit -m "test(ray): task apps in the pinned Ray image (T1) and four Ray tasks on a CPU IC (T2)"
 ```
@@ -11164,7 +11164,7 @@ The agent skill and the docs say what now ships. Every task gets its standard AP
 
 **Files:**
 - Create: `skills/gpubox-deploy/references/*.md` (Step 5b's playbooks)
-- Modify: `skills/gpubox-deploy/SKILL.md`, `tests/unit/test_skill.py`, `src/gpubox/templates/apps/task/README.md.tmpl` (Step 5b), `README.md`, `docs/specs/2026-10-11-gpubox-interfaces.md`, `docs/specs/2026-10-11-gpubox-design.md`, `docs/research/2026-10-12-deployment-spec.md`, `docs/research/2026-10-13-task-endpoints.md` (a status note at the top), `docs/testing.md`
+- Modify: `skills/gpubox-deploy/SKILL.md`, `tests/unit/test_skill.py`, `src/gpubox/templates/apps/task/README.md.tmpl` (Step 5b), `README.md`, `docs/specs/2026-10-11-gpubox-interfaces.md`, `docs/specs/2026-10-11-gpubox-design.md`, `docs/research/2026-10-12-deployment-spec.md`, `docs/research/2026-10-13-task-endpoints.md` (a status note at the top), `docs/verification.md`
 
 P6 rebase: P6 Task 5 moves the proxy key to `~/.gpubox/private/proxy-key`. P6 Task 12 makes `/r/` the broker's. After the rebase, the skill names that path, and the must-say line below changes with it.
 
@@ -11280,7 +11280,7 @@ Expected: pass. (A guard hit in SKILL.md is a model or library name: say "the Hu
   - `docs/specs/2026-10-11-gpubox-design.md`: in the engines section, add the selection rule (task and goal, never model), the contract runtime and the `/r/` surface. Add the availability statement: one copy, one instance, no rollback, and packing later. Link this plan.
   - `docs/research/2026-10-13-task-endpoints.md`: a status line under the title: "Built by `docs/plans/2026-10-13-task-endpoints-production.md` (production ruling of 2026-10-13: vLLM and TEI for their tasks; no Ray chat, completion or embedding stubs)."
   - `README.md`: write the "what it deploys" paragraph from Step 3's first three bullets, shortened. Add the `/r/` surface with the OpenAI SDK line.
-  - `docs/testing.md`: add the tiers Tasks 13 and 16 added (T1 engine containers, `make test-containers`, with Docker and the `models` group). Add the `aws_gpu` tests and their costs. Add `make coverage` with the containers suite, and the `models` group in the hub and aws suites. Add the measured rates the unit tests pin (`docs/spikes/te/tei-throughput.json`, `ray-cpu.json`).
+  - `docs/verification.md`: add the tiers Tasks 13 and 16 added (T1 engine containers, `make test-containers`, with Docker and the `models` group). Add the `aws_gpu` tests and their costs. Add `make coverage` with the containers suite, and the `models` group in the hub and aws suites. Add the measured rates the unit tests pin (`docs/spikes/te/tei-throughput.json`, `ray-cpu.json`).
 
 - [ ] **Step 8: Run the gates**
 
@@ -11290,7 +11290,7 @@ Expected: pass (the guard scans `README.md` and `skills/`).
 - [ ] **Step 9: Commit (main session)**
 
 ```bash
-git add skills/gpubox-deploy/SKILL.md tests/unit/test_skill.py README.md docs/specs docs/research docs/testing.md
+git add skills/gpubox-deploy/SKILL.md tests/unit/test_skill.py README.md docs/specs docs/research docs/verification.md
 git commit -m "docs: task-typed endpoints, engines by task and goal, the /r/ surface, streaming, in the skill and specs"
 ```
 
@@ -11301,7 +11301,7 @@ git commit -m "docs: task-typed endpoints, engines by task and goal, the /r/ sur
 Every gate on the finished branch, the whole AWS suite once with its cost recorded, and the progress note.
 
 **Files:**
-- Modify: `docs/progress.md`, `docs/testing.md` (the measured costs), `docs/product-decisions.md`. In `docs/product-decisions.md`, each answered one of D1 to D7 goes in a decided section. Each unanswered one gets a line under "Pending" with the default this branch built. Any spike decision that needs the human goes there too.
+- Modify: `docs/progress.md`, `docs/verification.md` (the measured costs), `docs/product-decisions.md`. In `docs/product-decisions.md`, each answered one of D1 to D7 goes in a decided section. Each unanswered one gets a line under "Pending" with the default this branch built. Any spike decision that needs the human goes there too.
 
 **Interfaces:**
 - Consumes: everything above.
@@ -11326,7 +11326,7 @@ Expected: all pass.
 
 Run: `make test-aws`. It runs the existing T2 tests and the new ones: `test_t2_plan_engines.py`, `test_t2_vllm.py` and the GPU half of `test_t2_tei.py` one at a time under `gpu.lock`, and the CPU tests in parallel. Then confirm the sweep printed no leftovers.
 Before it (Task 12 fix round 1, M4): `test_t2_vllm.py` reads `gpubox status --serving`, which is one InvokeEndpoint on status's session. If the P6 rebase has landed, its carry must have given that session `sagemaker:InvokeEndpoint` first. Otherwise the run fails at `check_status_serving`, about 20 min in. The test ends with `assert findings == []`. A `FINDING` line it printed is a result to report, not a reason to rerun (vLLM's behaviour behind a client that left, the reranker's order, the encoder's similarity order, the hang-up's quiet window, the ITL counter's calibration, Qwen3 thinking past its cap).
-Expected: all pass. Expected cost of the new tests: vLLM about $1.60 (up to $2.15 with a slow GPU start, and Task 11's stream T2 is merged into it), TEI about $0.73 (up to $0.80), Ray about $0.17 (up to $0.20), the crash-loop apply path about $0.05, and plans $0. The total is about $2.55, up to about $3.20. There are no detailed-observability metrics, because every endpoint config sends `EnableDetailedObservability: False` (Task 12 fix round 1). The existing suite adds what `docs/testing.md` lists for it. Read the endpoint minutes from the run's events. Record the measured figures in `docs/testing.md`.
+Expected: all pass. Expected cost of the new tests: vLLM about $1.60 (up to $2.15 with a slow GPU start, and Task 11's stream T2 is merged into it), TEI about $0.73 (up to $0.80), Ray about $0.17 (up to $0.20), the crash-loop apply path about $0.05, and plans $0. The total is about $2.55, up to about $3.20. There are no detailed-observability metrics, because every endpoint config sends `EnableDetailedObservability: False` (Task 12 fix round 1). The existing suite adds what `docs/verification.md` lists for it. Read the endpoint minutes from the run's events. Record the measured figures in `docs/verification.md`.
 
 - [ ] **Step 5: Coverage**
 
@@ -11340,7 +11340,7 @@ Expected: every file, the total lines and the total functions at 95% or more (`t
 - [ ] **Step 7: Commit (main session)**
 
 ```bash
-git add docs/progress.md docs/testing.md docs/product-decisions.md
+git add docs/progress.md docs/verification.md docs/product-decisions.md
 git commit -m "docs(progress): task-typed endpoints, production grade: what shipped, spike decisions, measured T2 cost"
 ```
 

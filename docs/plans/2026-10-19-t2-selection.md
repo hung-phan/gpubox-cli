@@ -80,10 +80,10 @@
 
 ### Task 3: `make t2-related` and the docs
 
-**Files:** `Makefile`, `docs/testing.md`, `docs/working-rules.md` (one line, if it names how to pick T2s).
+**Files:** `Makefile`, `docs/verification.md`, `docs/working-rules.md` (one line, if it names how to pick T2s).
 
 - [ ] `make t2-related BASE=<commit>` runs `python -m tests.t2_select --base $(BASE)`. If the list is empty it prints "no T2 is related" and exits 0. Otherwise it runs `$(call verified,COVERAGE_FILE=$(COV_AWS) COVERAGE_CORE=ctrace GPUBOX_T2=1 uv run ... pytest -n $(GPUBOX_AWS_WORKERS) --dist loadgroup -m aws --cov-context=test $(COV) --cov-append --cov-report= <ids>)`.
-- [ ] In `docs/testing.md`, a short "Which T2s a change needs" section covers:
+- [ ] In `docs/verification.md`, a short "Which T2s a change needs" section covers:
   - the contexts.
   - the rules table.
   - fail safe.
@@ -101,4 +101,4 @@
   - every non-GPU test that passed has a context.
   - a CLI-driven test such as `test_cli_end_to_end_hero` has lines in `cli.py` under its own context, which proves the children are labelled.
 - [ ] `python -m tests.t2_select --base HEAD~1` on a docs-only commit prints nothing. On a `targets/sagemaker/teardown.py` change it prints the deploying tests and not the 52 that deploy nothing.
-- [ ] Archive the data and its commit to `.scratch/archive/t2-selection/`, and record the run's time, cost and every test's duration in `docs/testing.md` and `docs/progress.md`.
+- [ ] Archive the data and its commit to `.scratch/archive/t2-selection/`, and record the run's time, cost and every test's duration in `docs/verification.md` and `docs/progress.md`.

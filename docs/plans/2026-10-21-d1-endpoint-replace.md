@@ -132,7 +132,7 @@ If the plan in step 2 stops with `quota` (no ml.c7i.xlarge quota in the test acc
 **Run at the end, alone, after Tasks 1-2 are reviewed and merged:** `make coverage-rerun T=tests/integration/aws/test_t2_endpoint_replace.py 2>&1 | tail -30`.
 - It appends to the aws coverage data, then always runs the verify sweep.
 - Afterwards, check that the sweep reports nothing left, then run `make covgate`.
-- Copy the MEASURED line into `docs/testing.md` and `docs/progress.md` (main session).
+- Copy the MEASURED line into `docs/verification.md` and `docs/progress.md` (main session).
 
 ---
 

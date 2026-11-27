@@ -21,7 +21,7 @@ Written 2026-10-25 on branch `m4c-hyperpod`, from main `719b0e4` (M4a and M4b me
 - `docs/product-decisions.md`: "HyperPod on EKS (human, 2026-10-22)", including "Where (human, 2026-10-25): M4c's HyperPod runs go to the SageMaker test account" and "The real HyperPod test (human, 2026-10-22)", "Privacy on EKS is no ingress", "EKS: no NetworkPolicy", "No model-specific code".
 - `docs/specs/2026-10-11-gpubox-design.md`: section 4 (EKS plan, "M4c reads DescribeCluster's node pools for the amd64-head warning", line 131), section 7 (private only, EKS scope), section 8 (errors, line 361's M4c warnings), section 12 (the M4 row), section 13.
 - `docs/specs/2026-10-11-gpubox-interfaces.md`: section 4 (phases and classes), 5.6 (the ledger header, line 337), 5.9 (EKS deadlines).
-- `docs/working-rules.md` (nothing public, no account info in git, the test account, tear down and verify) and `docs/testing.md` (tiers, `.env`, the reaper, locks).
+- `docs/working-rules.md` (nothing public, no account info in git, the test account, tear down and verify) and `docs/verification.md` (tiers, `.env`, the reaper, locks).
 
 ---
 
@@ -172,7 +172,7 @@ Numbers continue M4b's. Each is a main-session ruling the human may reverse. The
     - After the stack the driver makes the calls the stack can't wait on. They are the EKS add-ons (`vpc-cni`, `kube-proxy`, `coredns`, `eks-pod-identity-agent`, created but not waited on), the image mirror, the HyperPod Helm chart (Neuron, EFA and MPI off, images from ECR), KubeRay 1.7.0 (image from ECR), and `CreateCluster` (`Continuous`, `NodeRecovery: Automatic`, no deep health checks, `VpcConfig` subnet A and `FrameSg`, tags).
     - Images: the pinned DLC digests come from AWS's DLC registry through `ecr.dkr` and the S3 gateway. The driver copies by digest, from the devbox, every other image that the KubeRay chart and the HyperPod chart render outside an `*.dkr.ecr.*.amazonaws.com` registry. The copies go into `gpubox-test-<run>-<name>` repositories in the test account, tagged `gpubox:app=test-<run>`. The cluster never pulls from Docker Hub, quay.io or nvcr.io.
     - The lifecycle script is a no-op `on_create.sh` at `s3://sagemaker-gpubox-test-hp-<run>/hp/`. The frame stack makes that bucket (block public access on, SSE-S3, `DenyInsecureTransport`, no versioning, tagged `gpubox:app=test-<run>`). **The prefix rule (run 1 try 2, 2026-10-26):** `CreateCluster` refused the gpubox harness bucket with a ValidationException ("is not owned by your account. Cross-account S3 buckets are not allowed for lifecycle scripts"). `HeadBucket` with `ExpectedBucketOwner` showed that the bucket is ours. The API reference for `ClusterLifeCycleConfig.SourceS3Uri` says the path must start with `s3://sagemaker-`. So the name, not the owner, was the cause. `Frame.down` empties the bucket by its exact name before the stack's delete. The reaper's `frame-bucket` kind takes `sagemaker-gpubox-test-hp-<run>` only when its name and tag agree. It finds it by exact name with `--run`, and every `sagemaker-gpubox-test-hp-*` for the sweep. It empties and deletes it before the stack. The S3-mode bundles stay in the harness bucket.
-    - The driver makes the Pod Identity role for the S3-mode app. It runs `gpubox bootstrap print --eks --json`'s three commands as printed, which proves the print. It then runs `aws iam tag-role` with `gpubox:app=test-<run>`. The role's name is the product's (`render.eks_role`), `gpubox-eks-hp-<run>-s3`. The S3-mode app's deployment ID is `hp-<run>-s3`, tagged `gpubox:app=test-<run>` like every test app. The ID doesn't start `test-`, because the role name that it would make shares its first characters with a `.env` value. `tests/unit/test_no_account_info.py` refuses that value in tracked files. If the session dies between `create-role` and `tag-role`, the role is untagged and the reaper can't see it. So `Frame.down` always deletes that exact name (its inline policy first) whatever its tags. testing.md says so (review M6).
+    - The driver makes the Pod Identity role for the S3-mode app. It runs `gpubox bootstrap print --eks --json`'s three commands as printed, which proves the print. It then runs `aws iam tag-role` with `gpubox:app=test-<run>`. The role's name is the product's (`render.eks_role`), `gpubox-eks-hp-<run>-s3`. The S3-mode app's deployment ID is `hp-<run>-s3`, tagged `gpubox:app=test-<run>` like every test app. The ID doesn't start `test-`, because the role name that it would make shares its first characters with a `.env` value. `tests/unit/test_no_account_info.py` refuses that value in tracked files. If the session dies between `create-role` and `tag-role`, the role is untagged and the reaper can't see it. So `Frame.down` always deletes that exact name (its inline policy first) whatever its tags. verification.md says so (review M6).
     - Everything reaches AWS only through the endpoints. The devbox reaches the EKS API only through `aws ssm start-session --document-name AWS-StartPortForwardingSessionToRemoteHost` on 127.0.0.1.
     - **Policies left as AWS's examples have them (Task 7 security review, M2 and M3):** the 11 interface endpoints keep their default (full-access) endpoint policy. The three trust policies (node, EKS, SSM roles) carry no `aws:SourceAccount` condition. Only `FrameSg` reaches the endpoints and there is no route out, so scoping them would be defense in depth only. The S3 gateway's `ListBucket` is limited to `bundles/eks/*` and `spike/<run>/hp/*` (M1).
 
@@ -1241,7 +1241,7 @@ def test_extended_support_names_its_cost():
 ### Task 6: The reaper and the frame's teardown order
 
 **Files:**
-- Modify `tests/reaper/reap.py` (`ORDER`, `_classify`, `find`'s sweeps, `_delete`'s two kinds, `_gone`, `reap`'s deadline, the module docstring), `tests/integration/aws/test_t2_harness.py` (its offline checks) and `docs/testing.md` ("Reaper": the frame's kinds and order).
+- Modify `tests/reaper/reap.py` (`ORDER`, `_classify`, `find`'s sweeps, `_delete`'s two kinds, `_gone`, `reap`'s deadline, the module docstring), `tests/integration/aws/test_t2_harness.py` (its offline checks) and `docs/verification.md` ("Reaper": the frame's kinds and order).
 
 **Interfaces:**
 - Consumes: the reaper's `ORDER`, `_classify(arn) -> (kind, name)`, `_wanted(app, run_id, include_fixtures)`, `matches_run(name, run_id)`, `find`, `_delete`, `_gone`, `reap`, `verdict`.
@@ -1293,7 +1293,7 @@ def test_only_available_enis_go():
   - `reap`: `while time.time() - t0 < deadline_of(item) and ...`.
   - `find`: the log-group loop adds prefix `/aws/sagemaker/Clusters/gpubox-test-hp-` through `hyperpod_log_groups` (the cluster name segment is `gpubox-test-hp-<run>`, ruling 46). `_role_sweep` uses `ROLE_PREFIXES` (the stack-parameters hold applies to both).
   - Module docstring: the frame's paragraph (what each kind is, its order, AWS's "delete HyperPod first, then EKS", and that the stack takes the EKS cluster, its add-ons and access entries, the SSM instance, the endpoints, the VPC, the security group and the frame's roles).
-  - `docs/testing.md` "Reaper": the frame's order as built, that `--verify` fails on each, and the one thing it can't see. A Pod Identity role `gpubox-eks-hp-<run>-s3` whose session died between `create-role` and `tag-role` is untagged, so `Frame.down` deletes it by its exact name (review M6).
+  - `docs/verification.md` "Reaper": the frame's order as built, that `--verify` fails on each, and the one thing it can't see. A Pod Identity role `gpubox-eks-hp-<run>-s3` whose session died between `create-role` and `tag-role` is untagged, so `Frame.down` deletes it by its exact name (review M6).
 - [x] **Step 4: Run them to verify they pass.** `make test-tooling 2>&1 | tail -15`.
 - [x] **Step 5: Gate and commit.** `make lint`, `make test 2>&1 | tail -20`. Commit: `test(reaper): the HyperPod cluster and the private frame, in teardown order`.
 
@@ -1307,7 +1307,7 @@ Required (human, 2026-10-22: "i want you to test in real eks hyperpod cluster la
 
 **Files:**
 - Create: `tests/hyperpod_frame.py`, `tests/integration/hyperpod/{__init__,conftest}.py`, `frame.yaml`, `test_hp_cpu.py`, `test_hp_gpu.py`, `tests/unit/test_hyperpod_frame.py`, `tests/fixtures/hyperpod/real-*.json` (scrubbed), `docs/spikes/hp/frame.json` and `docs/spikes/hp/results.md`.
-- Modify `tests/conftest.py:28-29` for `TIERS["hyperpod"]`. The switches `GPUBOX_TEST_HYPERPOD` and `GPUBOX_TEST_HYPERPOD_GPU` already pass the offline guard by their `GPUBOX_TEST_` prefix (conftest.py:32), so they need no code. Modify `Makefile` (`test-hyperpod`, `test-hyperpod-gpu`, `COV_HP`, and `coverage-finish`'s `$(wildcard ...)` lists gain `$(COV_HP)`), `.env.example` (the two switches, no values that identify anything) and `tests/kube_harness.py` (`frame_cluster(work, kubeconfig, context) -> Cluster` with `owned=True`). Modify `docs/testing.md` (a "HyperPod tier" section), `docs/research/2026-10-22-hyperpod-eks.md` (section 6's answered items), the design spec (sections 12 and 13) and `skills/gpubox-deploy/references/eks.md` (HyperPod as tested).
+- Modify `tests/conftest.py:28-29` for `TIERS["hyperpod"]`. The switches `GPUBOX_TEST_HYPERPOD` and `GPUBOX_TEST_HYPERPOD_GPU` already pass the offline guard by their `GPUBOX_TEST_` prefix (conftest.py:32), so they need no code. Modify `Makefile` (`test-hyperpod`, `test-hyperpod-gpu`, `COV_HP`, and `coverage-finish`'s `$(wildcard ...)` lists gain `$(COV_HP)`), `.env.example` (the two switches, no values that identify anything) and `tests/kube_harness.py` (`frame_cluster(work, kubeconfig, context) -> Cluster` with `owned=True`). Modify `docs/verification.md` (a "HyperPod tier" section), `docs/research/2026-10-22-hyperpod-eks.md` (section 6's answered items), the design spec (sections 12 and 13) and `skills/gpubox-deploy/references/eks.md` (HyperPod as tested).
 
 **Interfaces:**
 - Consumes: Tasks 1-6, `kube_harness.confine`, `confined_kubeconfig`, `create_namespace`, `delete_namespace` and `install_kuberay`, the reaper's CLI, `gpubox bootstrap print --eks --json` (M4b), `tests/spike/conftest.py:198`'s `aws_stack` (the kept `gpubox` stack, `stack-users.lock` shared), `t2.locks_for`/`t2.hold` for `gpu.lock`, and `tests/integration/eks/conftest.record`.
@@ -1444,7 +1444,7 @@ test-hyperpod-gpu:
   - **On any abnormal exit of a real session** (the driver or pytest killed, the terminal closed, the devbox session lost), the main session's first action, before anything else, is `python -m tests.reaper.reap --run <run> --apply`. Then `--verify` (ruling 48, review M1). The driver's own limits die with its process.
   - Before step 2, check that `test_eks_e2e.py` and `test_eks_m4b.py` assert plan warnings by code rather than comparing the whole list, since the shared cluster's plans now carry `amd64-pool-unseen` (review M15). Fix any that compare the whole list.
   - After each real session (main session, read-only): `python -m tests.reaper.reap --verify` exits 0. `aws sagemaker list-clusters` and `aws eks list-clusters` show no `gpubox-test-hp-*`. There is no stack `gpubox-test-hp-*` other than `DELETE_COMPLETE`. No VPC, network interface or ECR repository carries the tag `gpubox:app=test-<run>` (the tagging API and a Describe of each).
-- [x] **Step 10: Docs.** `docs/testing.md` (the HyperPod tier: switches, locks, order, costs, caps, the teardown, the evidence), the research doc's section 6, the design spec's section 12 M4c exit:
+- [x] **Step 10: Docs.** `docs/verification.md` (the HyperPod tier: switches, locks, order, costs, caps, the teardown, the evidence), the research doc's section 6, the design spec's section 12 M4c exit:
 
   > "the HyperPod layer (read-only lookup, group sizing from the catalog with the person's own tolerations, the health affinity, the Kueue warning, the money lines, status and doctor) is unit-tested on API-shaped data and on recorded real shapes, the affinity on k3d, and runs for real on a per-session, fully private HyperPod EKS frame in the SageMaker test account: the echo app and an S3-mode CPU model on ml.m5.xlarge, then Ray CUDA (and a small LLM when the driver allows) on one ml.g5.xlarge, each torn down and verified"
 
@@ -1491,8 +1491,8 @@ test-hyperpod-gpu:
 | 3 | interfaces (`kueue-not-used`, `queue-unread`), `eks.md` (HyperPod: Schedulable nodes only, the person's own tolerations for a group's taints, the Kueue note, the optional `get localqueues` right), design 4 ("gpubox doesn't submit through Kueue in this build") |
 | 4 | interfaces (the receipt's `gpu_hours`, the card's three lines), `eks.md` (what HyperPod costs) |
 | 5 | SKILL.md (Never list), `eks.md` (status, doctor, Never), interfaces (doctor's checks, status's `hyperpod`) |
-| 6 | `docs/testing.md` (Reaper) |
-| 7 | `docs/testing.md` (HyperPod tier), research section 6, design 12 and 13, `eks.md`, `docs/spikes/hp/`. Main session: `progress.md`, `product-decisions.md` (rulings 40-48) |
+| 6 | `docs/verification.md` (Reaper) |
+| 7 | `docs/verification.md` (HyperPod tier), research section 6, design 12 and 13, `eks.md`, `docs/spikes/hp/`. Main session: `progress.md`, `product-decisions.md` (rulings 40-48) |
 
 ## Execution
 
@@ -1543,7 +1543,7 @@ Recommended: subagent-driven, one fresh implementer and one fresh reviewer per t
 | 7. GPU rung: 1 x ml.g5.xlarge at the end. Ray CUDA or small LLM with the health affinity. Torn down and verified | Task 7 Step 8 |
 | 7. Cost lines and the Pricing read | Task 7 Steps 6 and 8 (rates from Task 4's table, read the day of the run) |
 | 7. Quotas re-checked before each session (VPC, endpoints, EKS) | Task 7 Step 2 |
-| Docs: research 6, `docs/spikes/hp/`, testing.md's reaper, product-decisions | "Docs each task updates" |
+| Docs: research 6, `docs/spikes/hp/`, verification.md's reaper, product-decisions | "Docs each task updates" |
 
 Placeholder scan: no TBD or "implement later". The plan measures the one thing it can't name in advance, and gives the rule for using it: the HyperPod chart's image value keys (read from its `values.yaml` in Task 7 Step 5.2). These names are consistent across tasks: `hyperpod.lookup`, `pin`, `moved`, `tolerated`, `pools`, `pick_worker` and `pick_head` (each returning a type and its running count), `placed(cfg, itype)`, `money_lines(..., worker_running, head_running, kueue)`, `health`, `health_of(hp, itype, nodes)`, `READ_CONFIG` and `PIN_CONFIG`. Also `hardware.cpu_amd64`, `render.Placement(head_type)` and `HEALTH_AFFINITY`, `preflight.kueue_of`, `kueue_lines` and `kueue_note`, `target.PINNED`, `allowlist.cluster_rate`, `teardown.receipt(..., gpus, hyperpod)`, `reap.deadline_of`, `ROLE_PREFIXES` and `FRAME_PREFIX`, and `tests/hyperpod_shapes.py`.
 

@@ -50,7 +50,7 @@ the person to the repo's page in their browser and then to `hf auth login`. The 
 - The tests: `tests/integration/hub/` (marked `network`), `tests/testenv.py`, `tests/conftest.py` (`offline_tier`,
   `gpubox_home`), `tests/stand_in.py` (`RecordsTarget`, `LocalCloud`), `tests/integration/local/records_child.py`,
   `tests/integration/local/test_approve.py` (`_approve_on_pty`, `YES`).
-- `docs/working-rules.md` and `docs/testing.md`. Their testing and safety rules are mandatory.
+- `docs/working-rules.md` and `docs/verification.md`. Their testing and safety rules are mandatory.
 
 ## The human's decisions (2026-10-20, `docs/product-decisions.md` "M2b")
 
@@ -302,7 +302,7 @@ Each line is an input the spec implies and no happy-path test meets. The named t
 | `tests/unit/test_detect_hub.py`, `tests/unit/test_init_choice.py` | modify | 1, 2 |
 | `tests/unit/test_plan_binding.py`, `tests/unit/test_consent_view.py` | modify | 2 |
 | `tests/unit/test_ship_errors.py` | modify | 3 |
-| `skills/gpubox-deploy/SKILL.md`, `README.md`, `docs/specs/2026-10-11-gpubox-interfaces.md`, `docs/specs/2026-10-11-gpubox-design.md`, `docs/product-decisions.md`, `docs/testing.md` | modify | 5 |
+| `skills/gpubox-deploy/SKILL.md`, `README.md`, `docs/specs/2026-10-11-gpubox-interfaces.md`, `docs/specs/2026-10-11-gpubox-design.md`, `docs/product-decisions.md`, `docs/verification.md` | modify | 5 |
 
 ---
 
@@ -340,7 +340,7 @@ send the person to their browser and to `hf auth login` (Q5, W10).
 ```
 # Optional (M2b): a read token of your own Hugging Face account, for the gated and private repo tests (integration/hub). The account has accepted pyannote/segmentation-3.0's terms (automatic approval). A classic Read token, or a fine-grained one with read access to public gated repos you can access and to the private repo below. gpubox never reads this variable: the tests hand it to the Hub client as HF_TOKEN in a child process. Those tests skip without it.
 GPUBOX_TEST_HF_TOKEN=
-# Optional (M2b): <your HF username>/<name>, a tiny private model repo of that account holding six small files of hf-internal-testing/tiny-random-bert (docs/testing.md says how). The private repo tests skip without it.
+# Optional (M2b): <your HF username>/<name>, a tiny private model repo of that account holding six small files of hf-internal-testing/tiny-random-bert (docs/verification.md says how). The private repo tests skip without it.
 GPUBOX_TEST_HF_PRIVATE_REPO=
 ```
 
@@ -1150,7 +1150,7 @@ in plain English. No model name in `skills/` or `README.md`.
 
 **Files:**
 - Modify: `skills/gpubox-deploy/SKILL.md`, `README.md`, `docs/specs/2026-10-11-gpubox-interfaces.md`,
-  `docs/specs/2026-10-11-gpubox-design.md`, `docs/product-decisions.md`, `docs/testing.md`
+  `docs/specs/2026-10-11-gpubox-design.md`, `docs/product-decisions.md`, `docs/verification.md`
 
 **Interfaces:**
 - Consumes: Tasks 1-4's codes, fixes and the `access:` line.
@@ -1211,7 +1211,7 @@ in plain English. No model name in `skills/` or `README.md`.
     get a token); the card shows no staged size for the default selection (the scoping doc's Q10 assumed it did; a
     follow-up); EKS's gated rule is M4's; `HF_TOKEN` must be set where `gpubox approve` or `gpubox ui` runs too, which
     `hf auth login` avoids."
-- [ ] **Step 6: testing.md.**
+- [ ] **Step 6: verification.md.**
   - Under Variables: "`GPUBOX_TEST_HF_TOKEN` and `GPUBOX_TEST_HF_PRIVATE_REPO` (optional, M2b): the human's own
     Hugging Face read token, and their tiny private repo (`<user>/<name>`), for the gated and private repo tests in
     integration/hub. Personal data: `.env` only, which the guard checks. Without them those tests skip."

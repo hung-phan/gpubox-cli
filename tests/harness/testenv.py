@@ -185,7 +185,7 @@ def instance_slots(locks: Path, count: int, cap: int | None = None, wait: dict |
     """Hold `count` of the `cap` (max_instances) instance slots in `locks` for the block, all of them or none: the
     taker holds the slot turnstile while it gathers them, so a later one waits its turn. Each flock lives as long as its
     open file, so a holder that dies (a crashed xdist worker) frees its slots with its process; the endpoint it leaves
-    is the cleanup sweep's (docs/testing.md). The wait polls every Delay seconds for MaxAttempts (SLOT_WAIT), then
+    is the cleanup sweep's (docs/verification.md). The wait polls every Delay seconds for MaxAttempts (SLOT_WAIT), then
     raises TimeoutError; a count past the cap can never be met, so it's refused at once."""
     cap = max_instances() if cap is None else cap
     wait = SLOT_WAIT if wait is None else wait

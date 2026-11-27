@@ -212,7 +212,7 @@ beyond today's pass-through. EKS. vLLM-Omni. A build-and-push image path (the fa
 | `src/gpubox/targets/sagemaker/render.py:115`, `:313-319` | `ENGINE_FAMILIES = ("tei", "vllm")` | + "sglang". A `_container` sglang branch before the `ENGINE_FAMILIES` one: bundle primary, weights channel (4, I1) |
 | `target.py:1506` `engine_doc`, `src/gpubox/consent.py:1134` `engine_lines` | | `layout`/`jobs` doc and the layout, placement and jobs lines (5) |
 | `src/gpubox/invoke/sagemaker.py`, `src/gpubox/cli.py:1713` `invoke` | | `run_job`, `--job` and `--image` (5) |
-| docs and skills | | `skills/gpubox-deploy/references/diffusion.md` (NEW), `SKILL.md`, `engines.md`, `own-images.md:44-48`, `calling.md`, `docs/specs/2026-10-11-gpubox-interfaces.md`, `docs/testing.md` (5, 6) |
+| docs and skills | | `skills/gpubox-deploy/references/diffusion.md` (NEW), `SKILL.md`, `engines.md`, `own-images.md:44-48`, `calling.md`, `docs/specs/2026-10-11-gpubox-interfaces.md`, `docs/verification.md` (5, 6) |
 | NEW `tests/integration/aws/test_t2_sglang.py`, and `src/gpubox/targets/sagemaker/instances.json` p4d `tested` | | the T2 (both legs). "sglang" in p4d's `tested` after it passes (6, M16) |
 
 **Unchanged on purpose:** the vLLM, TEI, Ray and own-image paths. `render.per_instance` (k = 1 falls out of an IC
@@ -882,7 +882,7 @@ Coverage of `consent.py`, `invoke/sagemaker.py`, `cli.py` ≥ 95 %.
 `test_t2_fill_node.py` does), `tests/integration/aws/conftest.py` (`LONG`), `tests/fixtures/models.json`
 (`Wan-AI/Wan2.2-TI2V-5B-Diffusers` at `b8fff7315c768468a5333511427288870b2e9635`, task "text-to-video", use ["t2"],
 and `Tongyi-MAI/Z-Image-Turbo` at `f332072aa78be7aecdf3ee76d5c247082da564a6`, task "text-to-image", use ["t2"]. Both
-are Apache-2.0, not gated, read 2026-10-23), `docs/testing.md` (the T2 and its cost), and NEW evidence
+are Apache-2.0, not gated, read 2026-10-23), `docs/verification.md` (the T2 and its cost), and NEW evidence
 `docs/spikes/te/sglang.json` (with `GPUBOX_SPIKE_RECORD=1`). After a pass, `instances.json` p4d `tested` gains
 "sglang" (else `engine-not-run` warns forever, M16).
 
@@ -966,7 +966,7 @@ Also the plan-assert helper on a plan built offline (as Task 4's render test bui
 - Offline: lint and unit green. `pytest --collect-only` collects both legs. `pytest
   tests/integration/aws/test_t2_sglang.py -k offline` runs both legs' step 1 (a network test, by path).
 - The main session runs both legs in us-east-1 and checks that nothing is left: the receipts, a read-only
-  DescribeEndpoint, the standing check and the reaper. Then `docs/progress.md`, `docs/testing.md`'s cost line,
+  DescribeEndpoint, the standing check and the reaper. Then `docs/progress.md`, `docs/verification.md`'s cost line,
   `instances.json`'s `tested` and the decision's result line land with the evidence.
 
 ---

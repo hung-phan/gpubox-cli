@@ -16,7 +16,7 @@ Paths are relative to this folder.
 | Understand how the pieces fit | [`specs/2026-10-11-gpubox-design.md`](specs/2026-10-11-gpubox-design.md) |
 | See every shape on one page, per target and per option | [`architecture.html`](architecture.html) (open it in a browser) |
 | Change the code | `code-review.md` first (layers, where code goes), then `development.md` (the dev kit and the make targets) |
-| Run the tests, or find what a real-AWS run costs | `testing.md` |
+| Prove a change works, or find what a real-AWS run costs | `verification.md` |
 | Know the rules you must not break | `working-rules.md` |
 | Know **why** gpubox behaves this way | `product-decisions.md` |
 | Know what happened, and when | `progress.md` (newest first) |
@@ -25,7 +25,7 @@ Paths are relative to this folder.
 
 ## Two kinds of doc
 
-**The rules** are `working-rules.md`, `testing.md`, `development.md` and `code-review.md`. They say how the project
+**The rules** are `working-rules.md`, `verification.md`, `development.md` and `code-review.md`. They say how the project
 works today, in the present tense. They hold no history, so what they say is current.
 
 **The record** is everything else: `product-decisions.md`, `progress.md`, `plans/`, `research/`, `spikes/`, and the

@@ -21,7 +21,7 @@ to add by hand. It refuses an entry that is unresolved, missing in a region, wit
 move. --write writes the lock and freezes to the working tree (never git), then prints the files that still name the old
 pins, the T2s the change needs (tests.harness.t2_select), for vllm, vllm-cpu and sglang the probe_engines.py run, and for an
 entry with a `cc` whose tag or version moves, a reminder to re-read the image's CUDA arch list. A bump lands only after
-the T2 template tests (docs/testing.md) pass for its digest; an sglang bump also after the container tests of gpubox's
+the T2 template tests (docs/verification.md) pass for its digest; an sglang bump also after the container tests of gpubox's
 SGLang plugin hand-over (tests/integration/containers/test_t1_sglang.py) pass on the new image.
 """
 
@@ -75,7 +75,7 @@ AMIS = {"12": "al2-ami-sagemaker-inference-gpu-3-1", "13": "al2023-ami-sagemaker
 # Records of what was true then, not pins: `--write` doesn't list them as still naming the old image
 RECORDS = ("docs/spikes", "docs/plans", "docs/research", "docs/progress.md", "tests/spike")
 NUM = re.compile(r"\d+(?:\.\d+)*")
-LAST = "A bump lands after the T2 template tests (docs/testing.md) pass for its digest; nothing was written."
+LAST = "A bump lands after the T2 template tests (docs/verification.md) pass for its digest; nothing was written."
 
 
 def series(tag: str) -> tuple[str, tuple[tuple[int, ...], ...]]:

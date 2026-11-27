@@ -1,4 +1,4 @@
-"""The coverage gate (docs/testing.md, Coverage): every file's line coverage, the total line coverage and the total
+"""The coverage gate (docs/verification.md, Coverage): every file's line coverage, the total line coverage and the total
 function coverage must reach the floor. Reads `coverage json` output; a function counts as covered when any of its
 lines ran. Usage: python -m tests.harness.covgate build/coverage.json [--floor 95].
 

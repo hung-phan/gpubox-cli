@@ -40,8 +40,8 @@ _WORKERS = pytest.StashKey[list]()
 
 _XDIST_CPU_FRACTION = 0.8
 TESTS = Path(__file__).resolve().parent
-SUITES = {"unit": TESTS / "unit", "integration": TESTS / "integration"}  # docs/testing.md, Suites
-# docs/testing.md: T1 engine containers, the k3d tier, the HyperPod tier and the stack tier
+SUITES = {"unit": TESTS / "unit", "integration": TESTS / "integration"}  # docs/verification.md
+# docs/verification.md: T1 engine containers, the k3d tier, the HyperPod tier and the stack tier
 TIERS = {
     "container": TESTS / "integration" / "containers",
     "k3d": TESTS / "integration" / "k3d",

@@ -634,5 +634,5 @@ The 2026-10-13 review's findings are all applied. This doc deviates from the rev
 - [spec] `docs/research/2026-10-12-deployment-spec.md` (v2 schema, `[invoke]`, `network`, `[env]`, sections 6.1–6.2, spike E, prices)
 - [pd] `docs/product-decisions.md` (the template-breadth gate, Task 15 skipped, P6, perf presets, pending engines, the market note)
 - [rules] `docs/working-rules.md`
-- [testing] `docs/testing.md` (unit, integration/hub and integration/aws, plus parallel T2 and the verify sweep)
+- [testing] `docs/verification.md` (unit, integration/hub and integration/aws, plus parallel T2 and the verify sweep)
 - Code on the `generic` worktree: `src/gpubox/config.py` (`task`, `[invoke]`), `src/gpubox/detect/rules.py`, `src/gpubox/ui/server.py` (the Guard and the routes), `src/gpubox/invoke/sagemaker.py` (`route_attributes`), `src/gpubox/snippets.py`, `src/gpubox/engines.lock.json`, `tests/fixtures/apps/gliner2/deployment.py` (`_route`)

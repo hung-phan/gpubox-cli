@@ -14,7 +14,7 @@ Behind that check, these parts are us-east-1 only (B has to change them):
 - **Bootstrap:** the runtime role can pull only from 763104351884 and 683313688378 (`bootstrap/gpubox.yaml:85`), so TEI would fail to pull in any other region. The three role names are fixed: `gpubox-runtime`, `gpubox-train` and `gpubox` (`:61`, `:103`, `:157`). IAM names are account-wide, so creating a second region's stack in the same account fails (already noted in `specs/2026-10-11-sagemaker-build-vs-reuse.md:105`). The code hard-codes those names too (`session_policy.py:17`, `:68`, `:85` and `bootstrap.py:133`).
 - **Rates:** `instances.json` holds us-east-1 rates only (`:3`). Two constants are us-east-1 prices: S3 (`target.py:811`) and the training volume (`receipt.py:102`).
 - **Bedrock IDs:** only the `us.` prefix is accepted (`ids.py:19-22`). `us.` is also hard-coded in `bedrock/target.py:71`, `:131`, `:227`, `:292` and `:326`, and in `bootstrap.py:178`, `cli.py:720` and `config.py:760`.
-- **Tests:** `.env` names one region (`GPUBOX_AWS_REGION`, `testing.md:115`), and the reaper sweeps only that region (`tests/reaper/reap.py:63`).
+- **Tests:** `.env` names one region (`GPUBOX_AWS_REGION`, `verification.md:115`), and the reaper sweeps only that region (`tests/reaper/reap.py:63`).
 - **Already per region:** the quota links (`preflight.py:21-22`), the bucket name (`gpubox.yaml:22`), `AllowedRegions` as `bootstrap print` writes it (`bootstrap.py:105`), and Bedrock's token prices (`bedrock/target.py:176-187`). Quota codes are the same in every region.
 
 ## 2. Today, prices
@@ -121,7 +121,7 @@ Proposed: **eu-west-1 (Ireland).**
 - [hf-faq] https://huggingface.co/docs/inference-endpoints/support/faq ("available on AWS in us-east-1 (N. Virginia) & eu-west-1 (Ireland)")
 - Mirror: https://cloudprice.net/aws/sagemaker?region=us-east-1 (also `eu-west-1` and `eu-central-1`), updated 2026-10-19. It's third-party and "may not be accurate", so A1's script checks every number above.
 - Price List API endpoints: https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-price-list-query-api.html; `research/2026-10-12-aws-ai-ml-lessons.md:372` (the API lives in us-east-1, eu-central-1 and ap-south-1).
-- Repo: the files cited inline. Also `research/2026-10-12-gpubox-market-fit.md` (F21, F23, :255, :332), `product-decisions.md` (:244, :265, :286, B6, B8), `working-rules.md` (test account) and `testing.md` (:115, :245).
+- Repo: the files cited inline. Also `research/2026-10-12-gpubox-market-fit.md` (F21, F23, :255, :332), `product-decisions.md` (:244, :265, :286, B6, B8), `working-rules.md` (test account) and `verification.md` (:115, :245).
 
 ## Update: the human picked us-west-2 (2026-10-20)
 

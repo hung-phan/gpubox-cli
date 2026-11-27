@@ -151,7 +151,7 @@ New modules, one responsibility each:
 | `src/gpubox/targets/sagemaker/session_policy.py` | pure: the per-deployment operator session policy |
 | `src/gpubox/targets/sagemaker/names_lint.py` | pure: the exact-name lint for `down` plans |
 
-Changed: `state.py`, `config.py`, `consent.py`, `plan.py`, `events.py`, `cli.py`, `ndjson.py`, `ship/bundle.py`, `ship/weights.py`, `detect/hub.py`, `templates/playground.py`, `snippets.py`, `ui/server.py`, `ui/static/consent.html`, `ui/static/playground.html`, `invoke/sagemaker.py`, `targets/__init__.py`, `targets/base.py`, `targets/sagemaker/{aws,target,render,apply,lifecycle,teardown,status,preflight,resources,logs,bootstrap}.py`, `bootstrap/gpubox.yaml`, `pyproject.toml`, `skills/gpubox-deploy/SKILL.md`, `README.md`, `docs/specs/*`, `docs/testing.md`, `docs/product-decisions.md`, `docs/research/2026-10-12-gpubox-market-fit.md`.
+Changed: `state.py`, `config.py`, `consent.py`, `plan.py`, `events.py`, `cli.py`, `ndjson.py`, `ship/bundle.py`, `ship/weights.py`, `detect/hub.py`, `templates/playground.py`, `snippets.py`, `ui/server.py`, `ui/static/consent.html`, `ui/static/playground.html`, `invoke/sagemaker.py`, `targets/__init__.py`, `targets/base.py`, `targets/sagemaker/{aws,target,render,apply,lifecycle,teardown,status,preflight,resources,logs,bootstrap}.py`, `bootstrap/gpubox.yaml`, `pyproject.toml`, `skills/gpubox-deploy/SKILL.md`, `README.md`, `docs/specs/*`, `docs/verification.md`, `docs/product-decisions.md`, `docs/research/2026-10-12-gpubox-market-fit.md`.
 
 The layout every task uses (design 5.1, plus G2's paths):
 
@@ -7216,7 +7216,7 @@ The real check for Tasks 8 and 9, at $0: it creates no billable resource. Three 
 
 **Files:**
 - Create: `tests/aws/test_t2_p6_iam.py`, `tests/aws/test_t2_p6_instance_cap.py`, `tests/aws/test_t2_p6_session_policy.py`
-- Modify (as built, G3 — `tests/aws/` is `tests/integration/aws/`): `tests/integration/aws/conftest.py` (`stack_parameters`, `StackNotRestored`), `tests/integration/aws/t2.py` (`HELD`, `require_exclusive`, `session_from`, `SIMULATOR`), `tests/reaper/reap.py` (the `gpubox-test-*` IAM role sweep), `tests/spike/test_reaper.py` (its T0 cases), `tests/integration/aws/test_t2_harness.py`, `tests/integration/aws/test_t2_bootstrap.py`, `tests/integration/aws/test_t2_scaling_iam.py`, `docs/testing.md`, `tests/data/allowed_account_ids.txt`. Not `tests/spike/conftest.py`: `stack_parameters` claims no `stack-users.lock` (Task 10 ruling)
+- Modify (as built, G3 — `tests/aws/` is `tests/integration/aws/`): `tests/integration/aws/conftest.py` (`stack_parameters`, `StackNotRestored`), `tests/integration/aws/t2.py` (`HELD`, `require_exclusive`, `session_from`, `SIMULATOR`), `tests/reaper/reap.py` (the `gpubox-test-*` IAM role sweep), `tests/spike/test_reaper.py` (its T0 cases), `tests/integration/aws/test_t2_harness.py`, `tests/integration/aws/test_t2_bootstrap.py`, `tests/integration/aws/test_t2_scaling_iam.py`, `docs/verification.md`, `tests/data/allowed_account_ids.txt`. Not `tests/spike/conftest.py`: `stack_parameters` claims no `stack-users.lock` (Task 10 ruling)
 - Test: the three new files (T2, serial), `tests/spike/test_reaper.py` (T0)
 
 **Interfaces:**
@@ -7869,7 +7869,7 @@ Run: `make lint`
 Expected: no errors (the account-info guard covers `s8-rerun.json`).
 
 ```bash
-git add tests/integration/aws tests/reaper/reap.py tests/spike/test_reaper.py docs/spikes/p6/s8-rerun.json docs/testing.md tests/data/allowed_account_ids.txt
+git add tests/integration/aws tests/reaper/reap.py tests/spike/test_reaper.py docs/spikes/p6/s8-rerun.json docs/verification.md tests/data/allowed_account_ids.txt
 git commit -m "test(p6): T2 IAM proofs: agent role, trust Deny on PrincipalArn, instance cap, session policy"
 ```
 
@@ -10261,7 +10261,7 @@ Then come the real-box T0 tests 10.1-1, 10.1-2, 10.1-8 and the real-box half of 
   - `BoxRecord.hidden: tuple[Path, ...] = ()`, `BoxRecord.extra_env: tuple[str, ...] = ()`, `BoxRecord.bedrock: bool = False`, `BoxRecord.agent: str = ""` (the agent executable the last launch ran — doctor's probe box builds the same policy from it, Task 18)
   - `creds.write_ui_port(lay, port: int) -> None` (`exchange/<id>/agent/ui-port`: the in-box doctor's UI-port probe, design 2.7 — a port isn't a secret)
   - CLI `gpubox agent [--fresh] [--box srt|none] [--allowlist] [--allow-domain H]... [--port N] [--no-aws] -- <command...>`
-  - Host knobs (docs/testing.md and `doctor` name them): `GPUBOX_SRT` (an absolute sandbox-runtime package dir), `GPUBOX_RIPGREP` (an absolute `rg`, or Claude Code's native build, run as `rg`)
+  - Host knobs (docs/verification.md and `doctor` name them): `GPUBOX_SRT` (an absolute sandbox-runtime package dir), `GPUBOX_RIPGREP` (an absolute `rg`, or Claude Code's native build, run as `rg`)
 
 - [ ] **Step 1: Write the failing pure tests**
 
@@ -11604,7 +11604,7 @@ Expected: PASS.
 
 ```python
 # tests/local/box_runtime.py
-"""What the real-box tests need, found on this host or skipped with the reason (docs/testing.md): never faked.
+"""What the real-box tests need, found on this host or skipped with the reason (docs/verification.md): never faked.
 srt is the sandbox-runtime package (srt_launch.mjs imports its dist/), looked for in GPUBOX_TEST_SRT, the pinned
 install gpubox agent setup makes, and the git-excluded .tools/srt S1 installed in this checkout."""
 
@@ -16811,7 +16811,7 @@ Design 8.2, 8.3 and 11.4. The README makes section 8.2's claim word for word, an
 - Create: `tests/unit/test_claims.py`, `tests/unit/test_spec_codes.py`
 - Modify: `tests/unit/test_no_account_info.py` (one case: the plans and research are scanned), `docs/research/2026-10-12-p6-consent-design.md` (section 2.6's CI sentence, Task 6's decision)
 - Modify: `docs/specs/2026-10-11-gpubox-design.md` (sections 4, 6, 7 `:254-313`, 9, 10), `docs/specs/2026-10-11-gpubox-interfaces.md` (sections 1, 2, 3, 5.3, 5.4, 5.5, 5.7, 6.3, 7), `docs/specs/2026-10-11-sagemaker-build-vs-reuse.md:21` (S4)
-- Modify: `docs/testing.md` (a "P6 in practice" section), `docs/product-decisions.md:28-33`, `docs/research/2026-10-12-gpubox-market-fit.md:293,318,358`
+- Modify: `docs/verification.md` (a "P6 in practice" section), `docs/product-decisions.md:28-33`, `docs/research/2026-10-12-gpubox-market-fit.md:293,318,358`
 - Modify (the page's and the prompt's own words): `src/gpubox/ui/static/consent.html` (the N19 line, the header's box line), `src/gpubox/ui/server.py` (`list_consent` adds `box`), `src/gpubox/box/broker.py` (`box_summary`), `src/gpubox/cli.py` (`approve` prints the N19 line), `tests/unit/test_consent_view.py`
 
 **Interfaces:**
@@ -16881,7 +16881,7 @@ NEVER = [
 # Where a user reads gpubox's words: the README, the skill, the specs, the testing guide, product decisions and the
 # CLI's and UI's own text. The research notes and the P6 design discuss the never-claims, so they aren't scanned.
 SCANNED = sorted(
-    [README, REPO / "docs/product-decisions.md", REPO / "docs/testing.md", *(REPO / "skills").rglob("*.md"),
+    [README, REPO / "docs/product-decisions.md", REPO / "docs/verification.md", *(REPO / "skills").rglob("*.md"),
      *(REPO / "docs/specs").glob("*.md")]
     + [p for p in (REPO / "src/gpubox").rglob("*") if p.suffix in {".py", ".html", ".js"}]
 )
@@ -17335,7 +17335,7 @@ Section 4's `scaling-armed` step: "a wake alarm" becomes "with `wake = "traffic"
 
 - [ ] **Step 7: Testing guide, product decisions, market note**
 
-Add to `docs/testing.md` after "T2 in practice":
+Add to `docs/verification.md` after "T2 in practice":
 
 ```markdown
 ## P6 in practice
@@ -17441,7 +17441,7 @@ Expected: PASS. If `test_no_never_claim_anywhere_a_user_reads` names a source fi
 ```bash
 git add README.md skills/gpubox-deploy/SKILL.md tests/unit/test_skill.py tests/unit/test_claims.py \
   tests/unit/test_spec_codes.py tests/unit/test_consent_view.py src/gpubox/box/broker.py src/gpubox/ui/server.py \
-  src/gpubox/ui/static/consent.html src/gpubox/cli.py docs/specs docs/testing.md docs/product-decisions.md \
+  src/gpubox/ui/static/consent.html src/gpubox/cli.py docs/specs docs/verification.md docs/product-decisions.md \
   docs/research/2026-10-12-gpubox-market-fit.md docs/research/2026-10-12-p6-consent-design.md \
   tests/unit/test_no_account_info.py
 git commit -m "docs(p6): the 8.2 claim word for word, the skill's P6 flow, never-claims and spec codes pinned"
@@ -17473,7 +17473,7 @@ Every requirement R1 to R376 of the P6 task list, the task that builds it, and t
 | R16 | Egress is open public egress by default, with every local and sign-in deny... | 1, 15 | test_egress_is_open_by_default_and_the_allowlist_is_opt_in; test_denied_domains_never_shrink_under_allow_domain; test_the_box_reaches_no_local_listener |
 | R17 | README and marketing use the §8.2 claim word for word, and only after S4 and... | 0, 6, 9, 16, 20, 21, 23, 24 | test_the_readme_makes_the_claim_word_for_word_only_when_s4_and_s5_allow_it; test_the_gates_match_the_committed_evidence; test_missing_evidence_removes_the_claim |
 | R18 | Until S2 and S3 pass, add the macOS sentence ("On macOS, until gpubox's macOS... | 23 | test_the_macos_sentence_stays_until_s2_and_s3_pass |
-| R19 | Never make any §8.3 claim: - an unqualified "can't spend without you"; -... | 23 | test_no_never_claim_anywhere_a_user_reads; test_the_never_patterns_catch_their_variants; test_the_never_patterns_leave_the_true_claims_alone (the scan covers docs/specs and docs/testing.md) |
+| R19 | Never make any §8.3 claim: - an unqualified "can't spend without you"; -... | 23 | test_no_never_claim_anywhere_a_user_reads; test_the_never_patterns_catch_their_variants; test_the_never_patterns_leave_the_true_claims_alone (the scan covers docs/specs and docs/verification.md) |
 | R20 | Once P6 is built, update market-fit lines 293, 318 and 358, and... | 23 | Step 7 (product decisions, market note) |
 | R21 | Write the policy to `~/.gpubox/box/<box-id>/srt.json`, with absolute paths... | 1 | test_every_path_is_absolute_and_there_is_no_tilde; test_relative_or_tilde_paths_are_refused |
 | R22 | `denyRead: ["/"]`, plus each credential-shaped project file the human chose... | 1, 15 | test_reads_are_deny_all_with_exactly_the_carve_outs; test_the_box_reads_no_canary (the hidden `.env`) |
@@ -17772,7 +17772,7 @@ Every requirement R1 to R376 of the P6 task list, the task that builds it, and t
 | R315 | `docs/specs/2026-10-11-gpubox-interfaces.md`: stack parameters and outputs... | 23 | Step 6; test_every_error_code_is_in_interfaces_section_2 |
 | R316 | `docs/specs/2026-10-11-sagemaker-build-vs-reuse.md`, its S4 | 23 | Step 6 |
 | R317 | `skills/gpubox-deploy/SKILL.md`: run `doctor` first; ask for approval only... | 23 | test_the_skill_follows_the_p6_flow; test_the_skill_relays_consent_and_never_approves; test_the_skill_follows_the_p6_flow (the agent proposes `gpubox start`; the human approves) |
-| R318 | `docs/testing.md` and `README.md`: the claim, the honest limits, the SSH... | 23 | README sections; `docs/testing.md` "P6 in practice" |
+| R318 | `docs/verification.md` and `README.md`: the claim, the honest limits, the SSH... | 23 | README sections; `docs/verification.md` "P6 in practice" |
 | R319 | On main: product-decisions lines 28–33, and market-fit 293, 318 and 358 (=... | 23 | Step 7 |
 | R320 | Critic item 1, IAM: `DescribeLogGroups` and `ListInferenceProfiles` on "*"... | 8 | R110, R117, R120, R122, R124, R154 |
 | R321 | Critic item 2, the session policy: exact names; no claimed narrowing of... | 7, 9, 23 | R133, R134, R176 |

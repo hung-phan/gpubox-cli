@@ -54,15 +54,15 @@ It prints `ready`, or the one variable to set next.
 
 The rest of `.env` is optional, and each test that needs one of them skips with the reason:
 
-- `GPUBOX_TEST_HF_TOKEN` and `GPUBOX_TEST_HF_PRIVATE_REPO`: the gated and private Hub tests (`docs/testing.md` says
+- `GPUBOX_TEST_HF_TOKEN` and `GPUBOX_TEST_HF_PRIVATE_REPO`: the gated and private Hub tests (`.env.example` says
   what the private repo holds).
 - `GPUBOX_AWS_RO_PROFILE`: the read-only profile of the same account, for the tests and spikes that need one.
 - `GPUBOX_TEST_PROTECTED_K3D`: every local k3d cluster the tests must never touch.
 - `GPUBOX_AWS_MAX_INSTANCES`, `GPUBOX_AWS_LLM_INSTANCE`, `GPUBOX_AWS_LAYOUT_BUDGET_USD`: what the paid tiers may
   hold and spend.
 
-`docs/testing.md` (Test configuration) says how the tests load the file and where their local files live. Never
-commit `.env`, and never print it.
+`docs/verification.md` (What verification needs configured) says how the tests load the file and where their local
+files live. Never commit `.env`, and never print it.
 
 ## Make targets
 
@@ -80,7 +80,7 @@ commit `.env`, and never print it.
 | `make test-tooling` | The offline self-tests of the T2 harness, the reaper and the spike helpers (`tests/integration/aws`, `tests/spike`), without coverage, after `make test-infra`. Part of `make test`. |
 | `make test-infra` | `infra/`'s tests: `tsc`, then jest (each template's invariants, and that the committed `src/gpubox/cfn/*.yaml` are what `infra/` synthesizes). Skipped without `infra/node_modules`. |
 | `make synth` | `tsc` and the invariant tests, then `infra/` (AWS CDK) into `src/gpubox/cfn/bootstrap.yaml`. |
-| `make test-stack` | The cluster stack alone: synthesized, deployed with CloudFormation, checked read-only, deleted, then the verify sweep (`docs/testing.md`, Stack tier). **Costs money.** |
+| `make test-stack` | The cluster stack alone: synthesized, deployed with CloudFormation, checked read-only, deleted, then the verify sweep (`docs/verification.md`, What each cloud tier proves). **Costs money.** |
 | `make coverage` | All four suites, each into its own coverage file, then a summary line, then `make covgate`. **Costs money.** |
 | `make covgate` | The 95% gate on the combined coverage data already in `build/.coverage`. |
 | `make hooks` | Sets `core.hooksPath` to `hooks/`, so `git commit` runs `make lint`. |
@@ -156,7 +156,7 @@ test-aws`, whose shared stack is the bootstrap stack, when a change needs AWS's 
 - **Integration/hub** runs serially, so parallel workers cannot rate-limit the real Hub.
 - **Integration/aws** runs in parallel on `GPUBOX_AWS_WORKERS` workers (`0` for serial). Each test tags its own
   resources. A readers-writer lock (`t2.lock`) lets ordinary tests share the account, tests marked `aws_exclusive`
-  run alone at the end, and `aws_gpu` tests run one at a time (`docs/testing.md`, Parallel runs). The spikes stay serial.
+  run alone at the end, and `aws_gpu` tests run one at a time (`docs/verification.md`, The locks that serialize paid runs). The spikes stay serial.
 
 ## Install, as a person gets it
 

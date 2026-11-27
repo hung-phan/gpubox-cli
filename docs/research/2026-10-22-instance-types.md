@@ -240,7 +240,7 @@ What this means:
 ### 3.5 Inference-component (IC) support
 - **No AWS doc, API model or price list says which types take IC endpoints** (all lenses agree).
 - **The one known fact:** SageMaker refused ml.c7i.xlarge at CreateEndpointConfig: "The instance type ml.c7i.xlarge is not supported for an inference component supported endpoint" (`docs/progress.md:114`).
-- **The refusal is harmless:** it comes at CreateEndpointConfig, before any delete (`docs/testing.md:342`). It does come after the weights are staged (lens ops-publish).
+- **The refusal is harmless:** it comes at CreateEndpointConfig, before any delete (`docs/verification.md:342`). It does come after the weights are staged (lens ops-publish).
 - **So:** an open catalog will hold some types that fail at apply. Section 5 handles that. Decision E offers a $0 probe that finds them.
 
 ### 3.6 Regions and on-demand availability (lens aws-catalog and ops-publish, from the public bulk files read 2026-10-22)
@@ -495,7 +495,7 @@ Each task lists its files and its acceptance test. T1 to T6 change no behaviour 
   - Files: `apply.py`, at the CreateEndpointConfig error handling.
   - Acceptance: a unit test turns the c7i ValidationException text into a refusal that names the plan's next alternative.
 - **T11. Docs and skill text, in the same change as the code they describe.**
-  - Files: `skills/gpubox-deploy/references/deploy-details.md:48-58`, `skills/gpubox-deploy/references/setup.md:26`, `docs/specs/2026-10-11-gpubox-interfaces.md:343` (5.8), `README.md`, `docs/testing.md`.
+  - Files: `skills/gpubox-deploy/references/deploy-details.md:48-58`, `skills/gpubox-deploy/references/setup.md:26`, `docs/specs/2026-10-11-gpubox-interfaces.md:343` (5.8), `README.md`, `docs/verification.md`.
   - The new skill steps, plain:
     1. Let plan pick, or name any `ml.*` type.
     2. Relay plan's fit, rate, quota and "not run by gpubox" lines.
@@ -568,7 +568,7 @@ Each task lists its files and its acceptance test. T1 to T6 change no behaviour 
 - **Quota codes:** whether they are the same in every region (6.2). Whether a quota exists only where the type is offered.
 - **The IAM key and pools:** whether `sagemaker:InstanceTypes` covers InstancePools, InstancePreferences and InstanceGroups (6.3).
 - **Disks:** whether CreateEndpointConfig refuses `VolumeSizeInGB` on types with local NVMe, and the default EBS size on EBS-only types. The frozen CPU limit (step 4) keeps CPU models small, so this matters only for a named large CPU type.
-- **The CPU copy limit:** whether the IC's 4096 MB reservation caps the container's memory (`docs/testing.md:343`). And how to size a CPU copy on bigger CPU types (item 15).
+- **The CPU copy limit:** whether the IC's 4096 MB reservation caps the container's memory (`docs/verification.md:343`). And how to size a CPU copy on bigger CPU types (item 15).
 - **The cheapest CPU type:** whether another x86 xlarge type is cheaper than ml.c6i.xlarge in us-east-1 or us-west-2 (section 5).
 - **Inferentia:** whether `NumberOfAcceleratorDevicesRequired` counts chips or NeuronCores on inf2, and trn2's real accelerator memory. These matter only if decision C becomes (c).
 - **How lens disagreements were settled:**

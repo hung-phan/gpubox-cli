@@ -310,7 +310,7 @@ Each line is an input this plan's tests must pin, with the task that owns the te
 | `tests/unit/test_skill.py` | modify | Task 5 |
 | `skills/gpubox-deploy/SKILL.md` | modify | the Benchmark section (Task 5) |
 | `docs/specs/2026-10-11-gpubox-interfaces.md`, `docs/product-decisions.md` | modify | Task 5 |
-| `tests/integration/aws/test_t2_tei.py`, `docs/testing.md` | modify | Task 6 |
+| `tests/integration/aws/test_t2_tei.py`, `docs/verification.md` | modify | Task 6 |
 
 ---
 
@@ -1792,7 +1792,7 @@ only its own `gpubox-<id>` resources, tagged `gpubox:app=test-<id>`, which `down
 **Files:**
 - Modify: `tests/integration/aws/test_t2_tei.py` (the rate T2 and its docstring). Its imports gain `import time`,
   `bench` in `from gpubox import bench, targets`, and `from gpubox.events import validate_doc`
-- Modify: `docs/testing.md`: the engine T2 table's CPU TEI row, `:222` (the second test's time and the pair's cost),
+- Modify: `docs/verification.md`: the engine T2 table's CPU TEI row, `:222` (the second test's time and the pair's cost),
   and the "The TEI T2" paragraph, `:247`
 
 **Interfaces:**
@@ -1851,7 +1851,7 @@ its caps (bench.MAX_CALLS a step, bench.MAX_S in all) and shown by plain recomme
 then --benchmark refused not-serving with the IC still at 0 desired copies." Its "re-run -k rate_and_overload,
 about $0.07" becomes "about $0.09".
 
-In `docs/testing.md`:
+In `docs/verification.md`:
 - The engine T2 table's CPU TEI row (`:222`): the second test's "about 20 min (the second, estimate)" becomes "about
   25 min (the second, with the benchmark plan's legs; estimate)", and "about $0.11 together" becomes "about $0.13
   together".
@@ -1870,7 +1870,7 @@ Expected: pytest lists the rate test. Then `make lint 2>&1 | tail -5` and `make 
 Check them without printing anything secret:
 
 Run: `uv run --group dev python -c "import dotenv,os; dotenv.load_dotenv(); print(all(os.environ.get(k) for k in ('GPUBOX_AWS_ACCOUNT','GPUBOX_AWS_PROFILE','GPUBOX_AWS_RO_PROFILE')))"`
-Expected: `True`. No other spike may be running in the account (`docs/testing.md`, Spikes stay serial).
+Expected: `True`. No other spike may be running in the account (`docs/verification.md`, Spikes stay serial).
 
 - [ ] **Step 4: Run the T2 alone, with coverage, then the verify sweep** (whatever the test did):
 

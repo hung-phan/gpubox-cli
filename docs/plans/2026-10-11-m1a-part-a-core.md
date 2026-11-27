@@ -154,7 +154,7 @@ gpubox/
   tests/unit/__init__.py, tests/local/__init__.py
   tests/unit/test_*.py, tests/unit/events_child.py, tests/unit/ledger_child.py
   tests/local/test_*.py, tests/local/consent_child.py
-  docs/testing.md                        # Part A tiers and consent-in-tests section
+  docs/verification.md                        # Part A tiers and consent-in-tests section
 ```
 
 ---
@@ -4726,7 +4726,7 @@ git commit -m "M1a-A: gpubox ui loopback security shell, consent page and consen
 ### Task 14: Docs, then the full Part A run
 
 **Files:**
-- Modify: `docs/testing.md` (append the Part A sections), `docs/README.md` (plans list), `docs/progress.md` (log entry)
+- Modify: `docs/verification.md` (append the Part A sections), `docs/README.md` (plans list), `docs/progress.md` (log entry)
 
 **Interfaces:**
 - Consumes: everything above
@@ -4740,7 +4740,7 @@ Expected: every test passes (T0, including the real local processes, pty and uvi
 Run: `uv run --group dev pytest -m network -q`
 Expected: 16 passed (14 detection tests and 2 CLI tests against the real Hub).
 
-- [ ] **Step 2: Append to `docs/testing.md`**
+- [ ] **Step 2: Append to `docs/verification.md`**
 
 ```markdown
 ## Part A tiers in practice (M1a)
@@ -4768,7 +4768,7 @@ Expected: 16 passed (14 detection tests and 2 CLI tests against the real Hub).
 - [ ] **Step 4: Commit**
 
 ```bash
-git add docs/testing.md docs/README.md docs/progress.md
+git add docs/verification.md docs/README.md docs/progress.md
 git commit -m "M1a-A: testing docs for Part A, plans index, progress log"
 ```
 
@@ -4793,7 +4793,7 @@ git commit -m "M1a-A: testing docs for Part A, plans index, progress log"
   | Every CLI command and the global flags (interfaces 1). Consent-gated commands never guess. No `--yes` | 11 |
   | `init`, `plan`, `ls`, `events` wired | 11, 12 |
   | UI loopback shell, token cookie, Host and Origin checks, CSP nonce, no remote assets, consent endpoint (spec 6, interfaces 6.3) | 13 |
-  | `docs/testing.md` | 14 |
+  | `docs/verification.md` | 14 |
 
 - **Deferred to Part B or later, by design:**
   - the SageMaker target and its `plan`, `apply`, `status` and `teardown`

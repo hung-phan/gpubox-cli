@@ -552,7 +552,7 @@ This is an engineering default, not a question for the human: it narrows what on
 - **What it can't narrow:**
   - the AutoScalingCallerCheck actions, which AWS checks on `*` (verified, M0 (h), `docs/spikes/2026-10-11-m0-results.md:53`). So an operator session can still change any alarm, any IC's copy count (`UpdateInferenceComponentRuntimeConfig`), and, through `application-autoscaling:*`, any scalable target, scaling policy or scheduled action. Scalable-target ARNs carry random IDs, so names can't scope them, and the role's `gpubox:app` tag condition stays the only guard there.
   - S3. Weights (`weights/<org>--<name>/<sha>/`) and bundles (`bundles/<sha>.tar.gz`) are content-addressed and shared across deployments (verified, `render.py:67-68`, `:142`, working tree `ship/leases.py:1-11`). So the policy can narrow S3 only to gpubox's three prefixes, not to one deployment.
-- **Unchecked:** that an ARN wildcard matches across `/` (inferred), and whether RegisterScalableTarget's caller check still passes under it. Spike S8 checks both, plus the 2,048-character fit for the longest deployment ID and a long model ID. The S3 prefixes match the code: `weights/`, `bundles/` and `leases/` (verified, working tree `ship/leases.py:22`, `docs/testing.md`).
+- **Unchecked:** that an ARN wildcard matches across `/` (inferred), and whether RegisterScalableTarget's caller check still passes under it. Spike S8 checks both, plus the 2,048-character fit for the longest deployment ID and a long model ID. The S3 prefixes match the code: `weights/`, `bundles/` and `leases/` (verified, working tree `ship/leases.py:22`, `docs/verification.md`).
 
 ### 3.5 What leaves the operator role
 | Capability | Today (verified) | After P6 |
@@ -919,7 +919,7 @@ On macOS, until S2 and S3 pass, add: "On macOS, until gpubox's macOS checks pass
 ---
 
 ## 10. Tests that prove it for real
-Per `docs/testing.md`: no mocks, Stubber, moto or fake responses. Real processes, a real sandbox, and real AWS in <test-account> only. Every T2 test reaps in `finally`, and fails if anything is left.
+Per `docs/verification.md`: no mocks, Stubber, moto or fake responses. Real processes, a real sandbox, and real AWS in <test-account> only. Every T2 test reaps in `finally`, and fails if anything is left.
 
 **Prerequisites** (human approval, question 12):
 - `sudo dnf install bubblewrap socat nodejs22` and a pinned `npm i -g @anthropic-ai/sandbox-runtime@<version>` on the T2 devbox (the clone read here is 0.0.79, `package.json:3`, and needs Node.js 22.12 or later). AL2023's repositories have no `ripgrep` (observed). Therefore ripgrep comes from a pinned release binary, or from the agent's bundled copy through srt's `ripgrep.command`.
@@ -1039,7 +1039,7 @@ Sizes are rough (opinion): S under about 300 lines, M about 300–800, L over 80
 | B10 | The `down` name lint | `target.py`, `teardown.py` | S |
 | B11 | `gpubox doctor` on both sides | `cli.py`, new `box/probes.py` | M |
 | B12 | Devcontainer recipe: read-only binds, config hash | new `box/devcontainer.py` | S |
-| B13 | Skill, specs and docs (11.4) | `skills/gpubox-deploy/SKILL.md`, `docs/specs/*`, `docs/testing.md`, `README.md` | S |
+| B13 | Skill, specs and docs (11.4) | `skills/gpubox-deploy/SKILL.md`, `docs/specs/*`, `docs/verification.md`, `README.md` | S |
 | B14 | T0 and T2 tests (section 10) | `tests/local`, `tests/unit`, `tests/aws`, `tests/aws/t2.py`, `tests/conftest.py` | L |
 
 The total is roughly 4,000 to 6,000 lines including tests (opinion). B1, B2 and B10 can land first: they make the IAM split real even before the box exists. They don't make it a boundary.
@@ -1059,7 +1059,7 @@ Rule 6 of 5.3 (vendoring in a credential-free box) is a requirement on M1b's ven
 - `docs/specs/2026-10-11-gpubox-interfaces.md`: stack parameters and outputs, the CLI (`agent`, `approve`, `ui --open`, `doctor`), state paths, events.
 - `docs/specs/2026-10-11-sagemaker-build-vs-reuse.md` S4.
 - `skills/gpubox-deploy/SKILL.md`: run `doctor` first. Never ask for approval outside the relayed `needs-approval`. Never ask the human to run commands in their terminal. The wake and window rules.
-- `docs/testing.md`, `README.md`.
+- `docs/verification.md`, `README.md`.
 - On main: `docs/product-decisions.md` (Safety and Bootstrap bullets, lines 28–33) and `docs/research/2026-10-12-gpubox-market-fit.md` (lines 293, 318, 358).
 
 ---
@@ -1109,7 +1109,7 @@ Rule 6 of 5.3 (vendoring in a credential-free box) is a requirement on M1b's ven
 **gpubox docs:**
 - `docs/specs/2026-10-11-gpubox-design.md:255-313` (section 7 today)
 - `docs/spikes/2026-10-11-m0-results.md:20-24` (wake), `:34` (scheduled action on a Creating IC), `:48` (MFA with a role session), `:53` (the caller check on `*`)
-- `docs/testing.md` (T2 identity, harness, reaper) and `docs/working-rules.md` (test account)
+- `docs/verification.md` (T2 identity, harness, reaper) and `docs/working-rules.md` (test account)
 - `docs/product-decisions.md:28-33`, `:58`, `:73`, `:78`
 - `docs/research/2026-10-12-gpubox-market-fit.md:293`, `:318`, `:358`
 - `docs/research/2026-10-12-deployment-spec.md` (v2 `[code]`, `image`, vendoring)

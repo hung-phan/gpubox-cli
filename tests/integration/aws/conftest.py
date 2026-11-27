@@ -1,6 +1,6 @@
-"""T2: the real SageMaker test account (docs/testing.md). Gated by GPUBOX_T2=1, account pinned. `make test-aws` runs it
+"""T2: the real SageMaker test account (docs/verification.md). Gated by GPUBOX_T2=1, account pinned. `make test-aws` runs it
 in parallel (pytest-xdist): an ordinary test runs beside others, an aws_exclusive one alone, aws_gpu ones one at a time
-(docs/testing.md, Parallel runs)."""
+(docs/verification.md, The locks that serialize paid runs)."""
 
 from __future__ import annotations
 
@@ -18,13 +18,13 @@ from coverage.config import CoverageConfig
 
 from tests.harness import testenv
 from tests.integration.aws import t2 as harness
-from tests.spike.conftest import aws_stack, crash_check, require_test_stack  # noqa: F401  aws_stack: the shared session stack (docs/testing.md, Fixtures)
+from tests.spike.conftest import aws_stack, crash_check, require_test_stack  # noqa: F401  aws_stack: the shared session stack (docs/verification.md, Verifying in the real cloud)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator
 
 HERE = Path(__file__).resolve().parent
-# The tests that hold an endpoint for 10 minutes or more (docs/testing.md, the cost table): started first, each on its
+# The tests that hold an endpoint for 10 minutes or more (docs/verification.md, Cost): started first, each on its
 # own worker, so they overlap, rather than one queued on a worker behind another.
 LONG = (
     # test_t2_vllm_layout.py: two ml.p4d.24xlarge at once, one a fixture (aws_instances(4): each endpoint's ceiling
@@ -213,8 +213,8 @@ def pytest_collection_modifyitems(config, items):
 @pytest.fixture(autouse=True)
 def coverage_context(request, monkeypatch):
     """In a run with coverage, every child this test starts (t2.env reads the environment at call time) records its
-    lines under the test's node id, as --cov-context=test labels the test process (docs/testing.md, Which T2s a change
-    needs): coverage's patch = ["subprocess"] hands each child the config serialized in COVERAGE_PROCESS_CONFIG, read
+    lines under the test's node id, as --cov-context=test labels the test process (docs/verification.md, Where the
+    detail lives): coverage's patch = ["subprocess"] hands each child the config serialized in COVERAGE_PROCESS_CONFIG, read
     once, so its [run] context is set here. Without coverage, nothing."""
     if serialized := os.environ.get("COVERAGE_PROCESS_CONFIG"):
         config = CoverageConfig.deserialize(serialized)

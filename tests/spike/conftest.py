@@ -19,7 +19,7 @@ SERIAL = (
 
 def serial(env=os.environ) -> str | None:
     """The skip reason for a spike under more than one xdist worker (pure, from the environment xdist gives each
-    worker). `make test-aws` runs T2 in parallel; the spikes stay serial (docs/testing.md, Parallel runs)."""
+    worker). `make test-aws` runs T2 in parallel; the spikes stay serial (docs/verification.md, The locks that serialize paid runs)."""
     count = env.get("PYTEST_XDIST_WORKER_COUNT", "")
     return SERIAL if count.isdigit() and int(count) > 1 else None
 

@@ -330,7 +330,7 @@ proven lossless on untouched input.
 the agent that drops a heading, a fenced code block, a code span, a number, a date, a URL or a link target. Every one
 of the 85 files passes. Commit hashes were checked separately, because a bare hash is neither a number nor a span.
 The four tests that read a doc (`test_offline_tier`, `test_skill`, `test_explicit_wake`, `test_phase_detail_schema`)
-all pass, so the lines they pin in `docs/testing.md` and the two specs came through unchanged.
+all pass, so the lines they pin in `docs/verification.md` and the two specs came through unchanged.
 
 **Three faults in the gate itself**, each found against real docs, each fixed: a number that ends a sentence read as
 dropped; a fence indented inside a list item hid its own code block; and pairing backticks across the whole file let
@@ -372,7 +372,7 @@ Three real findings, all fixed:
 |---|---|---|
 | The maintainer's employer project, named with its file layout | 60 sites, 17 in shipped code | "the maintainer's production setup", and the build-system reference becomes "a full release build" |
 | The maintainer's own local tooling, written as commands a reader would run | 422 sites | the command alone, and the scratch path becomes `.scratch/` in code and docs |
-| This machine's user name | `docs/testing.md`, twice | `pytest-of-<user>`, and the doc now finds the directory with a glob through pytest's own `pytest-current` link |
+| This machine's user name | `docs/verification.md`, twice | `pytest-of-<user>`, and the doc now finds the directory with a glob through pytest's own `pytest-current` link |
 
 The user name survived because the guard looked for `/<name>`, and the leak read `pytest-of-<name>`. The guard now
 matches the name anywhere.
@@ -400,7 +400,7 @@ taking an app that was initialized with a deploy awaiting approval.
 ### The reference docs hold rules, and nothing else
 
 The human, on `working-rules.md`: "it is not a place to track decision", then "don't include days as well". So the
-four docs a contributor reads to work on gpubox — `working-rules.md`, `testing.md`, `development.md` and
+four docs a contributor reads to work on gpubox — `working-rules.md`, `verification.md`, `development.md` and
 `code-review.md` — now state rules in the present tense, with no date, no attribution, no quote of anyone, and no
 story of how a rule came to be. `docs/README.md` is a navigation page: a table of "you want to, read this", then the
 line between the rules and the record. The record keeps every date and reason, as it always did.
@@ -408,11 +408,11 @@ line between the rules and the record. The record keeps every date and reason, a
 | Doc | What changed |
 |---|---|
 | `working-rules.md` | 13 attributions and every date gone; the anecdotes and the retired-account history gone; the dated quota snapshot became a live check |
-| `testing.md` | 99 dates to 3 (all file names), 28 attributions to 0, 67 milestone labels to 2, and 34 `###` groups where there was 1, so 92 bullets over 400 characters became 5 |
+| `verification.md` | 99 dates to 3 (all file names), 28 attributions to 0, 67 milestone labels to 2, and 34 `###` groups where there was 1, so 92 bullets over 400 characters became 5 |
 | `development.md` | 1745 to 1614 words, and both walls of prose became sections |
 | `code-review.md` | clean already; 3 lines changed |
 
-`testing.md` is still 164 KB. The fact-check is why: it forbids dropping a code span, a heading or a number, and in a
+`verification.md` is still 164 KB. The fact-check is why: it forbids dropping a code span, a heading or a number, and in a
 doc whose bulk is commands and identifiers that leaves almost nothing to remove. Prose fell by two words. Making it
 materially smaller means deleting the "in practice" narratives, which are a record and belong in this log.
 
@@ -1069,7 +1069,7 @@ The GPU chain's first failure is mine, not the product's. `test_t2_sglang`'s vid
 > set TMPDIR (pytest's basetemp, which holds the test's HOME) to a disk path
 
 That refusal is `scratch_refusal` working exactly as built. This devbox's `/tmp` is 62 GB of RAM, and a 5.2 GB
-file staged into memory is not a thing to discover halfway through. `docs/testing.md` warned about it **twice**, and I
+file staged into memory is not a thing to discover halfway through. `docs/verification.md` warned about it **twice**, and I
 launched the chain by hand anyway.
 
 **So the target owns it now, and not the person who launches it.** `AWS_TMP := $(CURDIR)/.integration/tmp`, `TMPDIR=`
@@ -1078,7 +1078,7 @@ order-only because `tests/unit/test_offline_tier.py` pins that `test-aws`'s reci
 command. So no step can ever run the suite without the sweep after it. That guard caught both halves of this change:
 the docs quote the recipe verbatim, and the recipe shape is pinned. That is the test doing its job on its author.
 
-**The hand-launch checklist in `docs/testing.md` now names `TMPDIR` too**, beside the coverage contexts. The two
+**The hand-launch checklist in `docs/verification.md` now names `TMPDIR` too**, beside the coverage contexts. The two
 earlier warnings sat in the places you read *while* you write a test, not in the place you read *before you pay for*
 a run.
 
@@ -1125,7 +1125,7 @@ case and now gets the same treatment. The conftest sets it from `GPUBOX_AWS_REGI
 generalises what `make test-sglang-gpu` already did by hand for its own run. I verified it: I forced
 `AWS_REGION=us-west-2` on the command line and watched it resolve to the test region anyway.
 
-**The fourth is the refresh `docs/testing.md` predicts.** `test_t2_p6_session_policy`'s record moves when the plans
+**The fourth is the refresh `docs/verification.md` predicts.** `test_t2_p6_session_policy`'s record moves when the plans
 lengthen, and the instance pin lengthened it on 2026-11-17. It took a documented `GPUBOX_SPIKE_RECORD=1` rerun, $0.
 
 **The fifth is real and narrow, and it will not get a guessed constant.** An inference-component log group was
@@ -1221,7 +1221,7 @@ reseed it, and a reseed needs a full one. To finish uninstrumented meant another
 
 I stopped it at 7 of 106 after 1h19m. The sweep was clean (`left: []`, 33 resources deleted, 4 weight-cache prefixes
 kept by design). Then I relaunched under the Makefile's instrumented form, so the same money also reseeds the
-archive. It is written into `docs/testing.md` beside the reseed procedure, because the trap is invisible. A bare run
+archive. It is written into `docs/verification.md` beside the reseed procedure, because the trap is invisible. A bare run
 looks identical while it runs.
 
 I merged prefix-aware and the reaper fix to main first, on purpose. The long run's own verify sweep then uses the
@@ -2304,7 +2304,7 @@ proven: the 6 s breakdown on a real cluster.
 The human: "test gpubox on someone else's EKS cluster by creating one outside gpubox". `tests/harness/foreign_eks.py`
 (`make foreign-eks-create|status|tunnel|delete`) makes a private EKS cluster as a person's own admin would. It builds
 from a small CDK app beside infra's (`infra/test-foreign/`, not shipped, jest `infra/test/foreign.test.ts`). See
-docs/testing.md, Foreign EKS cluster.
+docs/verification.md, Foreign EKS cluster.
 
 - **Choices:** Auto Mode 1.36 (standard support). Pod Identity is built in, with no agent add-on, because AWS says
   Auto Mode has it. ec2.Vpc defaults in 2 AZs with ONE NAT, and the Elastic IPs are shared with the cluster tiers.
@@ -3389,7 +3389,7 @@ it. lint, make test and that k3d test passed. No AWS cost.
 - S19 SageMaker names and writer. `render.names()` (a dict) is now frozen `render.ResourceNames(endpoint, ic, resource_id, tt_policy, guard_policy, wake_policy, alarm, idle_policy, idle_alarm, warm_until, warm_until_2, idle_from, log_groups)` with `of(dep, slot)` and `policy_of(placeholder)`, which replaces `POLICY_OF`. `apply.fill_alarm_actions(req, n, arn_of)` and `policy_arns(aws)` take the policy name. Every `n["x"]` is now `n.x`, and own_names' loops are explicit attribute tuples. `slot_of`, `live_slots` and `is_multi` stay module functions (per critique). The T2 fill-node helpers that take a field name use `dataclasses.asdict`. New `targets/sagemaker/writer.py` holds frozen `LedgeredWriter(aws, ledger)` with `create`, `create_fresh`, `delete`, `adopt`, `adopt_reused`, `record_plan`, `record_images` and `session_record`. These were apply module functions taking `aws, ledger`, and `aws` is None for a ledger-only record_plan or adopt. The module also holds the shared functions `call`, `busy`, `retry_busy`, `denied`, `created_ago`, `new_denial`, `retry_new_denied`, `same_identity`, `check_identity`, `already_exists`, `adopts`, `refused`, `never_made`, `sends_delete` and `settling`, and `POLL_S`, `DELETE_DEADLINE_S`, `ARN_KEYS`, `LOOKED_UP`, `NEW_DENIED_S` and `STUCK_IC`. apply, lifecycle, idle, teardown, train and bedrock use it. The ledger record order and retries do not change, and deploy() keeps its signature. `test_sagemaker_apply_paths.py` is now `test_sagemaker_writer.py`, with the adopts, refused, busy-retry, new-denial and adopted-age tests from test_sagemaker_apply.py (its smoke-body test moved to test_sagemaker_apply.py).
 - S18 ui split. `build_app`'s closures are now route classes on one frozen `UiContext(launch, sessions, limits, forwards, renders, pages)`. New `ui/context.py` holds it, with `Launch`, `Sessions`, `Forwards`, the cookie names, `ASSET_TYPES` and a frozen `Pages.load()`. They left server.py because pyrefly reads server.py as `src.gpubox.ui.server`, so a route class typed on a server type fails when server passes it. The route classes are `PageRoutes` (server.py), `ConsentRoutes` (`ui/consent_routes.py`, with Renders, render_key, CONSENT_ITEM_KEYS, ERROR_STATUS, APPLIES and _run_apply), `DeploymentRoutes` (`ui/deployment_routes.py`: /d/ pages and the dashboard reads) and `PlaygroundInvoke` (`ui/playground.py`: invoke and snippets, plus `invoke_target` (was `_invoke_target`), `page_reply`, ATTRS_HEADER and ACCEPT_HEADER), each with `routes()`. build_app keeps its signature and the same route and middleware order. proxy.py is split too. `ui/proxy_key.py` holds frozen `ProxyKey(path)` (`home()`, `read`, `get(rotate)`, were key_path/_read_key/_write_key/proxy_key). `ui/access_log.py` holds frozen `AccessLog(root)` (`handler` and `find`, were access_handler/find_call) and frozen `CallRecord` (`from_line` was `_call`, `window` was `call_window`), plus log_call, logged, new_request_id and REQUEST_ID_RE, which `gpubox logs --request-id` reads there. `ui/translate.py` holds Translation, TRANSLATIONS, engine_body, translation, translated and the TEI request/reply functions. `ui/limits.py` holds Limits. Two more small modules break the server<->proxy and proxy<->translate cycles: `ui/web.py` (the shared deny, csp, page, host_allowed, log_internal, browser_error, invoke_error, internal, read_capped, json_or_none, read_or_error, PROXIED_CSP, SMALL_BODY) and `ui/answers.py` (ProxyError, error, answer, passthrough, NO_RETRY, CUSTOM_ATTRIBUTES). The function-local `gpubox.ui.proxy` imports in server are top-level now. Translation tests moved to `tests/unit/test_ui_translate.py`. The wake-pin AST test reads playground.py, and the operator-session one reads every `ui/` file.
 - S17 cli package. `cli.py` is now `gpubox/cli/`. `__init__.py` holds the app, the sub-Typers, root, main, and one explicit ordered registration list, so the --help order is the same. tests/unit/baseline/help.json pins that order. `base.py` holds Globals, with_globals, GLOBAL_PARAMS, Run, handle, _report, print_json, On and MUTATING, plus `_app_dir`, `NOT_FOR_HYPERPOD` and `_config`, which Run needs. The other modules are `init.py`, `lifecycle.py` (plan, deploy, stop, start, down, approve, idle, train plan|run, _gated, _make_plan, _done), `invoke.py`, `observe.py` (ls, events, status, logs), `cluster.py`, `ui.py` and `setup.py` (config, bootstrap, doctor, recommend, request, help, where request imports the app at run time). The command functions carry no decorators. recommend and invoke test `SERVING_TARGETS` instead of a literal set. Tests import the names from their new modules.
-- S17 fix (coverage). New offline tests for the split's cli files: EKS invoke and --job through to kubectl, a stopped EKS benchmark refused (test_cli_eks.py), bootstrap print --eks outside EKS and doctor beside a broken gpubox.toml (test_cli_eks.py), cluster create of a new name and tunnel to its identity read (test_cluster_cli.py), and init --upgrade with no gpubox.toml (test_cli_upgrade.py). The lines left uncovered offline are AWS- or cluster-only (tunnel start, SageMaker and Bedrock calls and streams, bootstrap print|status, logs output). The T2, k3d and HyperPod tiers cover them, and those tiers count in the per-file gate (docs/testing.md).
+- S17 fix (coverage). New offline tests for the split's cli files: EKS invoke and --job through to kubectl, a stopped EKS benchmark refused (test_cli_eks.py), bootstrap print --eks outside EKS and doctor beside a broken gpubox.toml (test_cli_eks.py), cluster create of a new name and tunnel to its identity read (test_cluster_cli.py), and init --upgrade with no gpubox.toml (test_cli_upgrade.py). The lines left uncovered offline are AWS- or cluster-only (tunnel start, SageMaker and Bedrock calls and streams, bootstrap print|status, logs output). The T2, k3d and HyperPod tiers cover them, and those tiers count in the per-file gate (docs/verification.md).
 - S16 invoke callers. New `invoke/deployed.py` holds frozen `InvokeTarget(deployment, cfg, account, app_dir, slot, chosen)`: `resolve(dep)` (unknown-deployment then config_for), `at(model)` (the [models] slot), `contract()`, `defaults()` and `pinned(message, fix)` (unpinned unless EKS, each surface's own text). It replaces proxy `_deployed`'s 5-tuple, server `Deployed`/`_deployed` and cli's account check. Per critique, `Deployed`/`_deployed` are deleted, and server keeps `_invoke_target` for its text. New `invoke/caller.py` holds the `DeploymentCaller` Protocol (`check`, `streams`, `call`, `stream`) and `CALLERS` keyed on `TargetName`. `SageMakerCaller` gains `check`/`streams` (was `proxy.streams`). New `invoke.eks.EksCaller(forwards, dep)` replaces `invoke.eks.invoke_deployment`: `call(req, raw=)` takes the page's and cli's classify against /r/'s passthrough as a flag, `stream` gives an Upstream or reads the whole reply, and `streams` was `proxy.eks_streams`. New `invoke.bedrock.BedrockCaller(runtime, dep, model)` holds `check` (converse_request), `converse`, `open`, `call` and `stream`. /r/ asks `CALLERS[target]` for check and streams before the stream slot, then connects per target (sessions, Wake.of last, as before). `cli._run_job` and `_job_invoke`'s EKS/SageMaker sends moved to new `invoke/jobs.py` `JobInvoker(send)`, with the `connect(t, profile=)` context manager and `run(doc, out)`. cli keeps the body checks and `_print_job`. The JOB_CHILD tests moved to `tests/integration/local/test_invoke_jobs.py`. Not done: the surfaces' connect steps stay per target, because the page never streams EKS or Bedrock, /r/'s Bedrock reply is a JSONResponse, and the wake-pin AST test needs `Wake.of` at each call_endpoint. bench is untouched.
 - S15 invoke request and caller. New frozen `invoke.request.InvokeRequest(body, content_type, custom_attributes, accept, inference_id, route)` has `to_kwargs(ep, raw=False)` and `of_smoke(req)`. `to_kwargs` merges `invoke_request` and `raw_request`, and a small `EndpointNames` Protocol types it, so request.py stays free of botocore. `of_smoke(req)` gives the smoke's and bench's request. `route_attributes` moved to request.py. In `invoke/sagemaker.py`, frozen `CopyCount(clients, ep)` holds `at_zero`, `counted`, `ready`, `recount` and `recounted`, which were module functions. Frozen `SageMakerCaller(clients, ep)` holds `connect(dep, ..., wake: Wake, slot)` (the connect, pin and names block of `invoke_deployment`/`stream_deployment` and the --job path), `call` (was `invoke_with`), `call_raw` (was `invoke_raw` plus the old `call_raw`), `stream` (was `open_stream`) and `copies`. `invoke_deployment`/`stream_deployment` are gone. `call(rt, ep, req, *, limit)` stays for status. cli, ui/server, ui/proxy, bench, status and the unit and T2 tests are repointed.
 - S14 SseStream: dropped, per critique (no ABC with three subclasses). Nothing moved in S14. S13 already moved `Stream` as it was to `invoke/stream.py` (parts and time_limit kept), `eks.Upstream` still subclasses it, and Bedrock still builds a `Stream(parts=, time_limit=False)`.
@@ -4580,7 +4580,7 @@ The SageMaker tier's `test_every_shipped_catalog_value_is_awss` found 370 differ
 
 ## 2026-10-31 — A stopped tier's late create, reaped
 
-The SageMaker tier I stopped at 13 of 106 left `gpubox-warm-06f326` (one ml.c6i.xlarge). A worker created it a minute after the stop, after the verify sweep had already passed. A read-only look during the rerun found it, and `reap --run warm-06f326 --apply` reaped it. `docs/testing.md` now says to verify again after stopping a tier, and not to run GPU tiers in parallel.
+The SageMaker tier I stopped at 13 of 106 left `gpubox-warm-06f326` (one ml.c6i.xlarge). A worker created it a minute after the stop, after the verify sweep had already passed. A read-only look during the rerun found it, and `reap --run warm-06f326 --apply` reaped it. `docs/verification.md` now says to verify again after stopping a tier, and not to run GPU tiers in parallel.
 
 ## 2026-10-31 — Fresh paid tiers for the coverage gate
 
@@ -4799,7 +4799,7 @@ The LLM head's dashboard exited 30.1 s after it started its 9 module processes. 
 ## 2026-10-28 — no GPU cap; two models on one cluster (branch gpu-pool; offline gates only)
 
 - **Human:** "don't do gpu cap. it is up to the account to do that". The human likes that each `gpubox deploy --on eks` is its own RayService, so test two at once (product-decisions, "No GPU cap").
-- **Done:** the GPU pools have no `limits`. `--gpu` is removed, and it raises a UsageError if given. The pools are on by default, and `--no-gpu` is kept. Old cluster.json `gpu` dicts read as on. Removed: the card's ceiling, `pool_ceiling`, `GPU_MAX`, `GPU_DEFAULT`, status `gpu_pool` and the excludes warning's cap branch. The EC2 quota checks stay as warnings. `cluster delete` refuses `cluster-in-use` at its plan too. The skill's `references/eks.md`, `docs/testing.md` and the Makefile comment are updated. `test_auto.py` keeps echo and the spot echo up together, in test_2c: both RayServices, both invoke, and delete refused with both named. The frame creates with no GPU flag.
+- **Done:** the GPU pools have no `limits`. `--gpu` is removed, and it raises a UsageError if given. The pools are on by default, and `--no-gpu` is kept. Old cluster.json `gpu` dicts read as on. Removed: the card's ceiling, `pool_ceiling`, `GPU_MAX`, `GPU_DEFAULT`, status `gpu_pool` and the excludes warning's cap branch. The EC2 quota checks stay as warnings. `cluster delete` refuses `cluster-in-use` at its plan too. The skill's `references/eks.md`, `docs/verification.md` and the Makefile comment are updated. `test_auto.py` keeps echo and the spot echo up together, in test_2c: both RayServices, both invoke, and delete refused with both named. The frame creates with no GPU flag.
 - **Next:** `make test-cluster` proves the uncapped pools launch the g4dn and test_2c on a real cluster.
 
 ## 2026-10-28 — GPU pools take any NVIDIA GPU; `--gpu MAXGPUS` (branch gpu-pool; offline gates only)
@@ -5394,7 +5394,7 @@ The LLM head's dashboard exited 30.1 s after it started its 9 module processes. 
   - It is now off the allowlist, the stack template's default list and the docs (a0f995d, and one quick review approved it). ml.c6i.xlarge is the one CPU serving type.
   - The kept test stack still allows c7i in IAM, which is harmless because gpubox never offers it.
 - **The T2, second run:** `test_t2_endpoint_replace.py` now replaces via `network = "open"` on ml.c6i.xlarge. It passed in 22:47, at about $0.10.
-  - Measured: the deletes took about 191 s, the new endpoint was up at 330 s, and the new copy served at 555 s (docs/testing.md).
+  - Measured: the deletes took about 191 s, the new endpoint was up at 330 s, and the new copy served at 555 s (docs/verification.md).
   - After both runs, the verify sweep found nothing left. A count of `gpubox-` endpoints, endpoint configs, ICs and models in us-east-1 and us-west-2 found 0 of each. That check ran with the `GPUBOX_AWS_RO_PROFILE` session, which is admin, not read-only.
 - **Coverage gate:** passes at dadef56. Unit+integration line 98.38%, function 99.84%, 0 of 97 files below 95%. It used M2c's archived AWS data, carried by line diff, plus d1's T2 runs. Archive: `.scratch/archive/d1-sdd`.
 
@@ -5597,7 +5597,7 @@ The LLM head's dashboard exited 30.1 s after it started its 9 module processes. 
     - the runtime-cap fix names `[train] max_runtime`.
     - the skill's logs step passes `--since`.
   - 4 narrow ones are product-decisions' "M1c known limits".
-- **Coverage gate:** passes. Unit+integration line 98.54%, function 99.94%, 0 of 94 files below 95% (docs/testing.md).
+- **Coverage gate:** passes. Unit+integration line 98.54%, function 99.94%, 0 of 94 files below 95% (docs/verification.md).
 - **Next:** merge `m1c-train` into main.
 
 ## 2026-10-19 (M1c Task 12a: the skill's fine-tuning guidance, the docs and the reaper)
@@ -5659,7 +5659,7 @@ The LLM head's dashboard exited 30.1 s after it started its 9 module processes. 
 - **Merged** `m1b-own-code` into main at 341921b (Tasks 1-20). `make test` on main: green (unit 3039, local 518, tooling 199, ray-python 3037).
 - **Final review:** 5 area reviewers, each checked by an adversarial verifier. 28 findings confirmed (9 Important, none Critical) and fixed in 1028264 and 0f5751e. 13 parked items were accepted as known limits (product-decisions, "M1b known limits").
 - **Last AWS runs:** only the CPU T2 files whose paths changed (human: "why don't you only run test for related file"): 18 of 19 passed. The vendored failure was an older receipt bug: a down that deletes nothing re-reported the previous holders. It was fixed in 2e9da41, and vendored and teardown were rerun (3 passed). Cleanup was verified after every run.
-- **Coverage:** line 98.56%, function 99.94%, no file below 95% (docs/testing.md, "The gate at merge").
+- **Coverage:** line 98.56%, function 99.94%, no file below 95% (docs/verification.md, "The gate at merge").
 - **Next:** the whole-repo `/quality audit`, read-only. Then one cleanup branch. Then M1c `gpubox train` and `gpubox recommend --benchmark` in parallel. The audit's cleanup should look at two test-time savings: tagging T2s by the code paths they cover, and one shared deployment for read-only T2s.
 
 ## 2026-10-18 (M1b own code: Task 20's end run so far on `m1b-own-code`)
@@ -5759,7 +5759,7 @@ The LLM head's dashboard exited 30.1 s after it started its 9 module processes. 
 - **Spike results and their decisions:** spike V ran vLLM and TEI on a GPU IC. Every IC served network-isolated. Through `route=` the dev-gated routes answer 404 and `/metrics` answers 200, so `/metrics` is documented and never proxied (R60). ModelError carries `OriginalStatusCode` and `OriginalMessage`, which gpubox restores. gpubox never restores `LogStreamArn` or `Message`. Server-sent events split across PayloadParts, so streams are joined. TEI's CUDA image serves on the L4. D2 passed: 6 of 7 always-on routes measured, with `/v2/embed` on the source evidence (R59). D7 is off. Spikes R1 and R2 ran Ray on a CPU IC. Multipart reaches the app unchanged, so transcription ships on Ray. SageMaker answers at 60 s, so the Ray adapter times out at 58 s and cancels the abandoned work. 26 MB replies passed, but gpubox keeps AWS's documented 6 MB as its promise. A copy's `/ping` is healthy about 85 s before its app loads: 1 of 24 calls failed at IC start, and 0 of 173 at scale-out. So every Ray deployment warns `copy-start-errors`.
 - **The run:** the drift checks came first. `probe_engines.py check` and `bump_schemas.py check` both found no drift. unit 2281, local 474, hub 216 and containers 15 passed. Real AWS: 50 passed, 9 failed and 1 skipped in 1:58:25 with 3 workers. After two fix rounds, three reruns passed the rest (3, then 5, then 1). Every T2 has now passed across the full run and the three reruns. The vLLM and TEI GPU ones ran on ml.p4d.24xlarge in the GPU test account. Every verify sweep was clean.
 - **Product bugs only the real run found** (each now has an offline test). The engines' bundle phase sent a `skipped` field the event schema rejected, so no vLLM or TEI deploy got past it: 5 of the 9 failures. `down` refused the engines' `<sha>-nocode/` weights as foreign, so no vLLM or TEI deployment could be removed. TEI's CPU rate was re-pinned from T1's provisional 1.39 to the measured 1.89 inputs/s. The other failures were test expectations: stale ones, the hero e2e and warm-window tests that now run alone, and a rerank query neither document answered.
-- **Measured cost:** $45.42 of endpoint time, from CloudTrail's endpoint pairs x instances.json. ml.c6i.xlarge: 19 endpoints, 259 min, $0.88. ml.p4d.24xlarge: 4 endpoints, 106 min, $44.53. p4d is billed whole, eight A100s for a one-GPU copy, at $25.25 an endpoint hour. The same minutes on ml.g6.xlarge would be about $2. Details in `docs/testing.md`.
+- **Measured cost:** $45.42 of endpoint time, from CloudTrail's endpoint pairs x instances.json. ml.c6i.xlarge: 19 endpoints, 259 min, $0.88. ml.p4d.24xlarge: 4 endpoints, 106 min, $44.53. p4d is billed whole, eight A100s for a one-GPU copy, at $25.25 an endpoint hour. The same minutes on ml.g6.xlarge would be about $2. Details in `docs/verification.md`.
 - **Coverage:** line 98.98%, function 99.93% (1 of 1382 uncovered), 0 of 83 files below 95%. `lifecycle.py` reached 95.2% with a test of a refused hold. The hub, containers and AWS data come from 8173ba3..9319a3f. The src lines changed since then are small.
 - **Guard entries added** (`tests/unit/test_no_model_specific_code.py`). `ALLOWED` gains `config_sentence_transformers.json` (2) and `sentence_bert_config.json` (1) in `detect/configs.py`, `LIBRARY = "transformers"` in `serve_runtime/stubs.py`, and the ASR pipeline's `seq2seq_whisper`/`seq2seq` kinds in `serve_runtime/stub_speech.py`. `VENDORED` holds `engines/vllm.json`, `engines/tei.json` and `contracts/schemas/SOURCES.json`, and `VENDORED_DIRS` holds the vendored schemas. `dino` joins the scanned names, and `.tmpl` and `.multipart` files are scanned.
 - **For the human:** D1 to D7 were the worker's rulings. They are built as the defaults and wait under "Pending" in `docs/product-decisions.md`. The run raised one question: the consent hash binds create-vs-reuse of a shared blob, so two pending plans of one model invalidate each other.
@@ -5768,7 +5768,7 @@ The LLM head's dashboard exited 30.1 s after it started its 9 module processes. 
 - **Next:** `task-endpoints` merges into main (local, no push) after the final review of its last commits. That review found 0 Critical or Important items, and its 7 Minor and 4 Nit are fixed. The human reviews main and the Pending decisions. The consent-hash fix and staging weights outside a RAM tmpfs come next.
 
 ## 2026-10-15 (production plan, task-endpoints: Task 18)
-- **The skill and docs say what ships.** The task picks the API. The task and goal pick the engine: vLLM, TEI, the Ray contract runtime, or your own app. The docs also cover the `/r/` surface for scripts and SDKs, streaming, `[engine_args]`, and each refusal with its fix. The interfaces and design specs, the deployment spec and `docs/testing.md` follow.
+- **The skill and docs say what ships.** The task picks the API. The task and goal pick the engine: vLLM, TEI, the Ray contract runtime, or your own app. The docs also cover the `/r/` surface for scripts and SDKs, streaming, `[engine_args]`, and each refusal with its fix. The interfaces and design specs, the deployment spec and `docs/verification.md` follow.
 - **Guide the agent (human, 2026-10-15):** a "Write and speed up the app" section and seven generic playbooks in `skills/gpubox-deploy/references/`: text encoders, token tasks, generation, speech in, speech out, vision, and vision-language. They are written with the ml-review wiki. The Ray default app is a starting point. The safety rail stays: `app/gpubox_serve/`, the head check, and the per-call deadline. The agent may apply steps that keep outputs identical, after it checks them. Steps that change outputs (precision, beams, resampling, quantization) go to the human with a measured before/after comparison, as `eval-gate-required` does for vLLM and TEI.
 - **Measuring that holds:** `gpubox invoke --json` reports `ms`, which covers the InvokeEndpoint call and its read, without the CLI's start-up. Batching is measured with 16 concurrent calls: the slowest and the median, with every reply checked against the one sent alone.
 - **A bug found on the way:** the skeleton app for a model the defaults refuse let one bad call fail its whole batch. Each call's error is now its own item.
@@ -6004,8 +6004,8 @@ The LLM head's dashboard exited 30.1 s after it started its 9 module processes. 
 - **Opt-in: `--host <addr>`** (`0.0.0.0`, `::` or an interface IP. Loopback values keep the default). It binds, prints a loud warning (your AWS credentials, the token link, plain HTTP, `ssh -L` instead), then listens. The Host allowlist adds the machine's FQDN, hostname and interface addresses, plus `--allow-host <name>` (repeatable, on either bind). It never adds an arbitrary Host. The token, cookie, Origin, Sec-Fetch-Site and CSRF checks are unchanged. New refusals: `bad-address`, `bad-allow-host`, `address-not-local`. `gpubox ui --json` prints `{v, port, listening, exposed, allowed_hosts, links}`, with no token in its links.
 - **Review fix:** on `--host 0.0.0.0` or `::` the first link named this machine's FQDN from `getfqdn` without checking where it resolves. That link was the one gpubox ui's browser opened with the token, the playground links' base and the `ssh -L` hint's host. So a hostile resolver, PTR record or mDNS answer could send the token to another machine. Now gpubox answers and links a machine name only where every address it resolves to is one of this machine's, and one of them is an address the bind serves that another machine can open. gpubox ui's own browser opens 127.0.0.1 on a wildcard and the bound address otherwise, never a name. Off Linux, an address counts as this machine's only if a socket can be bound to it. Tested in the namespace with a private `/etc/hosts` pointing the hostname at 203.0.113.9.
 - **Also fixed:** the UI's sockets now name IPPROTO_TCP, so asyncio sets TCP_NODELAY on each connection. Before, every keep-alive reply waited about 40 ms on Nagle and the client's delayed ACK (52 ms per request, now 0.6 ms).
-- **Tests (real, no mocks):** real HTTP to 127.0.0.1 and ::1 with every allowed Host and foreign ones, the CLI on a pty, and headless Chromium opening the localhost and `[::1]` links. The opt-in binds run only inside `unshare -rnmu`, a namespace whose one interface is lo (`docs/testing.md`), and skip where user namespaces are unavailable. `make lint` and `make test` pass: 514 unit, 196 local, 51 tooling. The gate's total is 82.67% (from 81.94%). Line coverage of the touched files: `cli.py` 94.3% (from 93.9%), `ui/server.py` 94.7% (from 94.6%), `events.py` 98.1% (same), the new `ui/listen.py` 99.4%. None of their functions is uncovered.
-- Code: `src/gpubox/ui/listen.py` (new), `ui/server.py`, `cli.py` (`ui`), `events.py` (the `ui` schema). Specs: interfaces doc sections 1, 2, 3 and 6.3. Design spec section 6. `product-decisions.md`. `testing.md`. README.
+- **Tests (real, no mocks):** real HTTP to 127.0.0.1 and ::1 with every allowed Host and foreign ones, the CLI on a pty, and headless Chromium opening the localhost and `[::1]` links. The opt-in binds run only inside `unshare -rnmu`, a namespace whose one interface is lo (`docs/verification.md`), and skip where user namespaces are unavailable. `make lint` and `make test` pass: 514 unit, 196 local, 51 tooling. The gate's total is 82.67% (from 81.94%). Line coverage of the touched files: `cli.py` 94.3% (from 93.9%), `ui/server.py` 94.7% (from 94.6%), `events.py` 98.1% (same), the new `ui/listen.py` 99.4%. None of their functions is uncovered.
+- Code: `src/gpubox/ui/listen.py` (new), `ui/server.py`, `cli.py` (`ui`), `events.py` (the `ui` schema). Specs: interfaces doc sections 1, 2, 3 and 6.3. Design spec section 6. `product-decisions.md`. `verification.md`. README.
 
 ## 2026-10-13 (a the maintainer's production setup-style dev setup)
 - **Human:** "i want sth like the maintainer's production setup so i can test and build the project easily".
@@ -6042,7 +6042,7 @@ The LLM head's dashboard exited 30.1 s after it started its 9 module processes. 
   - `test_t2_teardown.py`'s kept-blob check now tolerates a holder that comes or goes during `down`, and `T2.standing` ignores a shared blob that another test stages again.
 - **Verify sweep:** after every run, passed, failed or interrupted, `make test-aws` runs `python -m tests.reaper.reap --verify`. It sweeps every `test-*` resource and fails loudly, naming each, if the run left any. It never deletes the stack, the caches or the fixtures, and it never runs under a live session.
 - **Spikes stay serial:** under more than one xdist worker they skip with the reason. The perf spikes' numbers would be skewed.
-- **Any profile kind works in the CLI children** (`docs/testing.md` step 1 is now true).
+- **Any profile kind works in the CLI children** (`docs/verification.md` step 1 is now true).
   - The harness renders your AWS config for the temp HOME. Each `credential_process` still runs under the real HOME. A role profile is copied as is. Any other profile (SSO, `aws login`, keys) gets a `credential_process` that runs `aws configure export-credentials` under the real HOME against your own files.
   - No SSO line or key reaches the copy. Without an AWS CLI on PATH, such a profile skips the AWS suite with the reason.
 - **Flaky local test fixed** (`test_sigterm_and_sighup_back_to_back_still_end_with_one_event_that_has_the_billing_note`, which timed out under load).
@@ -6071,7 +6071,7 @@ The LLM head's dashboard exited 30.1 s after it started its 9 module processes. 
 - **Lines no real test reaches on demand stay recorded** in `.scratch/archive/coverage-95/`: the GPU placement retry, the 35-minute IC deadline, and a preflight race.
 
 ## 2026-10-13 (integration tests: your AWS profile, account and region in .env)
-- **Any contributor can run the integration tests** (the human: "you need sth to make it easy for everyone", then "it is better to let user control AWS profile and account, region"). `.env` names your own AWS profile, made any way you like, plus the account and region. `docs/testing.md` opens with a three-step "Running the integration tests".
+- **Any contributor can run the integration tests** (the human: "you need sth to make it easy for everyone", then "it is better to let user control AWS profile and account, region"). `.env` names your own AWS profile, made any way you like, plus the account and region. `docs/verification.md` opens with a three-step "Running the integration tests".
 - **Where the profiles live:** the standard AWS SDK chain, nothing generated. `tests/testenv.py` `aws_config()` is `GPUBOX_AWS_CONFIG_FILE`, else `AWS_CONFIG_FILE`, else the real home's `~/.aws/config`, and `aws_credentials_file()` is the same for credentials. A relative path is from the main checkout. To keep test profiles out of `~/.aws/config` (the human: "i don't want to polute .aws/config"), name any file, such as `.integration/aws-config`. Nothing writes to `~/.aws`. `GPUBOX_TEST_AWS_CONFIG` and the hand-kept-file default are gone.
 - **The harness, the spikes and the reaper** give both files to botocore, and the CLI children get them as `AWS_CONFIG_FILE` and `AWS_SHARED_CREDENTIALS_FILE`. The harness still copies the config and runs each `credential_process` under the real HOME.
 - **Clear skips:** a profile that isn't in your AWS files skips the AWS suite with "profile '<name>' isn't in <path>; create it (any method, e.g. `aws configure sso`) or set GPUBOX_AWS_CONFIG_FILE in .env". The read-only profile is optional for T2.
@@ -6144,7 +6144,7 @@ The LLM head's dashboard exited 30.1 s after it started its 9 module processes. 
   - `init`'s next-step commands work from the parent directory.
   - `plan` lists the files the bundle excluded, such as `id_utils.py` (build junk is not listed).
   - weight selection is case-insensitive.
-  - testing.md's T0 command matches `make test`.
+  - verification.md's T0 command matches `make test`.
   - **Tests:** T0 495 passed, coverage 76.92%.
   - **Still open:** `stop` and `start` hitting AccessDenied still say "deploy again". A browser's `JSON.parse` may refuse very deep input before `pretty()` runs.
 
@@ -6212,7 +6212,7 @@ The LLM head's dashboard exited 30.1 s after it started its 9 module processes. 
   - **vLLM:** Part B's Task 15 is skipped (human: "Apply all three gates"). The skill sends LLMs to Bedrock where the model is there, else to Hugging Face or the user's EKS, and the human picks.
   - **Bootstrap 0.6-draft:** Task 8 Step 20's fallback wasn't needed (the operator's DeleteInferenceComponent is allowed under `ChangeOnlyOwnNamedTagged`). Step 24 kept no scaling action on `*`. A standalone TagResource is denied even with `gpubox:app`, so the scaling residual is a tagged RegisterScalableTarget only.
   - **`DataCacheConfig` didn't hold on CPU:** AWS refuses it next to `AdditionalModelDataSources`, so gpubox sets it only on Models without them, and no Ray template caches.
-  - **Docs:** `skills/gpubox-deploy/SKILL.md`. The interfaces doc's sections 1 to 7 at the code. The design spec's sections 4 to 13 with Part B's rulings. `testing.md`'s T2 section with the cost of each test. The plans list.
+  - **Docs:** `skills/gpubox-deploy/SKILL.md`. The interfaces doc's sections 1 to 7 at the code. The design spec's sections 4 to 13 with Part B's rulings. `verification.md`'s T2 section with the cost of each test. The plans list.
   - **Account after the run:** the reaper (`--all-test`, read-only) found nothing, lineage included, and a read-only check (`<read-only test profile>`) found no `gpubox-*` endpoint, config, model, IC, scalable target, scaling policy, alarm or log group, and an empty bucket. The `gpubox` stack (0.6-draft) stays, per the keep-the-stack rule. The fine-tuning spike's resources and its `gpubox-ft-spike` stack weren't touched (that session removed its own).
 - **Open questions for the human** (Part B rulings, written into the spec and the interfaces doc, and each runs as described until you say otherwise):
   1. `down` removes the wake path first and keeps target tracking until the IC is gone, with no max-copies-0 step (spec section 4, Teardown).
@@ -6751,7 +6751,7 @@ direction where a wrong value is unsafe:
 - `sizing.DECODE_CALIBRATION` must not exceed the measured ratio (never claim more throughput than measured).
 - `engine_env.REF_IPS` must not exceed the measured rate by more than 10% (an overestimate queues past
   SageMaker's 60 s reply cap). Both copies: the unit guard `rate_problems` and `test_t2_tei`'s finding,
-  which `docs/testing.md` already described as "only an overestimate is a finding".
+  which `docs/verification.md` already described as "only an overestimate is a finding".
 - `SURGE_MIN` must not be fewer minutes than the run measured (under-quoting the cost is the hazard).
 
 **Kept, with the reason.** A bound the code itself sets is the logic, not a measurement: `waited <=

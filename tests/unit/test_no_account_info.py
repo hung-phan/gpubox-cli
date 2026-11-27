@@ -136,7 +136,7 @@ def _user_paths() -> list[re.Pattern[str]]:
     /workplace/<user>/ is outside home and no home prefix catches it (2026-11-23).
 
     The name is matched on its own, not only after a slash. Looking for `/<name>` missed `pytest-of-<name>`, a
-    pytest temp directory, in two lines of docs/testing.md, which is how this check found its own gap
+    pytest temp directory, in two lines of docs/verification.md, which is how this check found its own gap
     (2026-11-23)."""
     from tests.conftest import REAL_HOME
 
@@ -175,7 +175,7 @@ def test_no_env_value_or_home_path_in_the_repo(texts):
         for home in homes
         for m in home.finditer(text)
     ]
-    assert bad == [], "account info in the repo: use the placeholders in docs/testing.md (Test configuration)"
+    assert bad == [], "account info in the repo: use the placeholders in docs/verification.md (Test configuration)"
 
 
 def _ignored(rel: str) -> bool:

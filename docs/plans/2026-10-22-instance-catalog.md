@@ -168,13 +168,13 @@ Files: `apply.py` (the CreateEndpointConfig error handling, and where a copy fai
 - Map two errors to a refusal that names the plan's next alternative (Task 5):
   - the ValidationException "The instance type <t> is not supported for an inference component supported endpoint"
   - InsufficientCapacity.
-- gpubox deletes nothing at that point (`docs/testing.md:342`).
+- gpubox deletes nothing at that point (`docs/verification.md:342`).
 - **Test.** A pure mapper turns the c7i text from `docs/progress.md:114` into a refusal whose fix names the alternative. It leaves other errors as they are.
 - **Acceptance.** Lint and unit tests pass.
 
 ## Task 8: the generated catalog, and decision B (report T7; items 1, 6, 13, 20; sections 3.3, 5 step 1, 6.1, 6.2, 7.1, 7.2)
 
-Files: `scripts/sagemaker_rates.py` (grown into the catalog script: `write` and `check`), `src/gpubox/targets/sagemaker/instances.json`, `allowlist.py` (docstring, `cores`, `named_only` and `defaults`), `target.py:138-151` (`named_only_warning` goes, `admin_step` stays), a test-only constant, `tests/spike/conftest.py:76`, `tests/integration/aws/t2.py:97-108`, the unit-test pins (below), `skills/gpubox-deploy/references/deploy-details.md:48-58`, interfaces 5.8 (`:343`, `:353`, `:642`), `README.md`, `docs/testing.md`.
+Files: `scripts/sagemaker_rates.py` (grown into the catalog script: `write` and `check`), `src/gpubox/targets/sagemaker/instances.json`, `allowlist.py` (docstring, `cores`, `named_only` and `defaults`), `target.py:138-151` (`named_only_warning` goes, `admin_step` stays), a test-only constant, `tests/spike/conftest.py:76`, `tests/integration/aws/t2.py:97-108`, the unit-test pins (below), `skills/gpubox-deploy/references/deploy-details.md:48-58`, interfaces 5.8 (`:343`, `:353`, `:642`), `README.md`, `docs/verification.md`.
 - **Inputs.** All reads are read-only, run by the maintainer, never by a test:
   - The Price List, in bulk: one GetProducts query per region and kind (`TERM_MATCH` on `regionCode`, `CONTAINS` on `usagetype` "Host:ml." or "Train:ml."), for `REGIONS` only (`aws.py:51`). Pick rows by usagetype, not `instanceType` (3.3).
   - EC2 DescribeInstanceTypes on the name without `ml.`, in both regions: arch, `DefaultCores`, GPU name, count and memory, `NeuronInfo`.
@@ -229,7 +229,7 @@ Files: `target.py:154-172` (`RECOMMENDED_OFF_LIST` goes), `:532-552` (`cores_war
 
 ## Task 10: the stack's caps and the session pin (report T9; decision A; section 6.3)
 
-Files: `bootstrap/gpubox.yaml:9, :12, :204, :213, :364` and its version, `target.py:275-294`, `train.py:162-163`, `session_policy.py:79-117`, `bootstrap.py:129` and `--instance-type`, `cli.py:2606-2624`, `tests/unit/test_template.py` (its evaluator, `:446-463`, `:602-604`), `tests/unit/test_session_policy.py`, `tests/spike/conftest.py:76`, setup.md, README (security), the interfaces bootstrap section, `docs/testing.md`.
+Files: `bootstrap/gpubox.yaml:9, :12, :204, :213, :364` and its version, `target.py:275-294`, `train.py:162-163`, `session_policy.py:79-117`, `bootstrap.py:129` and `--instance-type`, `cli.py:2606-2624`, `tests/unit/test_template.py` (its evaluator, `:446-463`, `:602-604`), `tests/unit/test_session_policy.py`, `tests/spike/conftest.py:76`, setup.md, README (security), the interfaces bootstrap section, `docs/verification.md`.
 - **Template.**
   - AllowedInstanceTypes and TrainInstanceTypes default to `ml.*`.
   - `:204` becomes `ForAllValues:StringLike`, and `:213` `ForAnyValue:StringNotLike`. `:364` (training) becomes `ForAllValues:StringLike`.
@@ -297,7 +297,7 @@ Files: `select.py` (the vLLM CPU refusal at `:696` and the goal branch beside it
 - **Fit and memory.**
   - The copy reserves half the vCPUs and half the memory. That is `CPU_IC`'s ratio on ml.c6i.xlarge (2 of 4 cores, 4096 of 8192 MB), which M0 placed. It is carried over and labelled untested.
   - The weights x `FIT_HEADROOM` plus 2 GiB must fit in that half.
-  - Render sets `VLLM_CPU_KVCACHE_SPACE` (GiB) to what is left: at least 2, the image's own floor. Then the KV cache stays inside the reservation whether or not SageMaker caps the container at it (an open question, `docs/testing.md:343`).
+  - Render sets `VLLM_CPU_KVCACHE_SPACE` (GiB) to what is left: at least 2, the image's own floor. Then the KV cache stays inside the reservation whether or not SageMaker caps the container at it (an open question, `docs/verification.md:343`).
   - `size_vllm` sizes the max length against that KV space (a new keyword, the KV bytes).
 - **Render.**
   - No `InferenceAmiVersion`. Leave out `SM_VLLM_GPU_MEMORY_UTILIZATION` (no effect on CPU) and tensor parallel.
@@ -319,7 +319,7 @@ Files: `select.py` (the vLLM CPU refusal at `:696` and the goal branch beside it
   - `tests/integration/aws/test_t2_p6_instance_cap.py`: the operator's real CreateEndpointConfig. Off-list, mixed and typeless configs are denied. The test creates one on-list config and deletes it at once. Endpoint configs don't bill. Add one case: a stack pattern still denies a type outside it.
   - `tests/spike/ds/test_d_iam_guards.py` (spike D's deny): the simulator, then the same requests for real. Denied creates make nothing, and an allowed one is deleted in `finally`.
   - `tests/integration/aws/test_t2_train_iam.py`: IAM refuses every create, so nothing is made.
-  - `tests/integration/aws/test_t2_p6_session_policy.py`: simulator calls and probes that leave nothing. Add the pin case: under an apply's session policy, a CreateEndpointConfig and a CreateTrainingJob of a second type that the test stack allows are denied. If its record check fails because the policy moved, re-run it once with `GPUBOX_SPIKE_RECORD=1` (`docs/testing.md:10`), then review and keep the record.
+  - `tests/integration/aws/test_t2_p6_session_policy.py`: simulator calls and probes that leave nothing. Add the pin case: under an apply's session policy, a CreateEndpointConfig and a CreateTrainingJob of a second type that the test stack allows are denied. If its record check fails because the policy moved, re-run it once with `GPUBOX_SPIKE_RECORD=1` (`docs/verification.md:10`), then review and keep the record.
   - `tests/integration/aws/test_t2_m1b_iam.py` and `test_t2_p6_iam.py`: simulator only. They read the same operator policy.
   - Also $0: `test_t2_preflight_paths.py`'s quota-read test (Task 3).
   - Run: `GPUBOX_T2=1 uv run --group dev --group spike pytest -n 2 --dist loadgroup -m aws <those files>`, then `uv run --group dev --group spike python -m tests.reaper.reap --verify`. The sweep must show nothing left.

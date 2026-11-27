@@ -51,7 +51,7 @@ command, flag, exit code, code and key the skill names against the real CLI and 
 - `docs/product-decisions.md`: "Decided in the P6 salvage" and "The skill's precedence, and the second region".
 - `src/gpubox/cli.py`: `ACCEPT_HELP` (:427), `invoke` (:1606-1630), `ls_doc` (:342), `_init_bedrock` (:713),
   `_plan_lines`. `src/gpubox/consent.py` `engine_lines` (:1084). `src/gpubox/targets/sagemaker/bootstrap.py` (:140).
-- `docs/working-rules.md` and `docs/testing.md`. Their testing and safety rules are mandatory.
+- `docs/working-rules.md` and `docs/verification.md`. Their testing and safety rules are mandatory.
 
 ## The human's decisions
 
@@ -145,7 +145,7 @@ command, flag, exit code, code and key the skill names against the real CLI and 
 **Cut (named):**
 - Finding 9's agent runs (W9). `gpubox help --json` (M3 later, W11). The quick start (W13).
 - Rewording any moved text beyond Task 3's table and Task 4's sentences.
-- The by-hand installer check of `docs/testing.md` ("after a change to the skill's layout"). The layout's shape is
+- The by-hand installer check of `docs/verification.md` ("after a change to the skill's layout"). The layout's shape is
   unchanged (`SKILL.md` and `references/*.md`, which already held 8 files), so it isn't rerun.
 - `docs/progress.md` (the main session's, at merge).
 
@@ -218,7 +218,7 @@ Each line is an input the spec implies and no happy-path test meets. The named t
 | `skills/gpubox-deploy/references/{setup,engines,deploy-details,calling,lifecycle,bedrock,own-images,benchmark,write-the-app}.md` | create: moved text (3). `bedrock`, `write-the-app` and `setup` gain Task 4's sentences | 3, 4 |
 | `skills/gpubox-deploy/references/fine-tuning.md` | modify: the train steps moved in (3). The poll, the maintainers' line (4) | 3, 4 |
 | `skills/gpubox-deploy/references/{text-encoders,token-tasks,generation,speech-in,speech-out,vision,vision-language}.md` | modify: the pointer to the rail (3). The maintainers' line (4) | 3, 4 |
-| `docs/testing.md`, `docs/specs/2026-10-11-gpubox-design.md` | modify | 5 |
+| `docs/verification.md`, `docs/specs/2026-10-11-gpubox-design.md` | modify | 5 |
 
 ---
 
@@ -868,13 +868,13 @@ Skipped: the playbooks' inline "(ml-review: ...)" notes stay as written (the lab
 **Brief:** make the smallest complete change.
 
 **Files:**
-- Modify: `docs/testing.md`, `docs/specs/2026-10-11-gpubox-design.md`
+- Modify: `docs/verification.md`, `docs/specs/2026-10-11-gpubox-design.md`
 
 **Interfaces:**
 - Consumes: Tasks 1-4's tests and layout.
 - Produces: docs only.
 
-- [ ] **Step 1: `docs/testing.md`, "The skill".**
+- [ ] **Step 1: `docs/verification.md`, "The skill".**
   - The first bullet changes. The old bullet: "SKILL.md and the README each name gpubox commands, and every
     `gpubox <command>` and flag they name exists in the CLI, from Typer's own command tree;". The new bullet:
     "SKILL.md, every reference and the README: every

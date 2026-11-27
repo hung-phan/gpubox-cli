@@ -151,7 +151,7 @@ Review 1's rulings (264ff58): a log line is cut at 2,000 characters with `...`. 
 **Docs**
 - Interfaces doc 6.3: line 460's consent page is `GET /approve` (with `#<id>` picking its card). Line 464's exchange moves to `/`, the home. Line 465's `/d/<id>` is the Overview, and the playground is `/d/<id>/playground`. Add `/assets/<name>` and the app's CSP (the consent page's). README line 103: `gpubox ui` opens the dashboard, which lists waiting plans first, each linking to its card.
 - `docs/product-decisions.md`, publish checklist: the frontend's dependency licences (the table and dev tree above), for the human's review at publish.
-- `docs/testing.md`: Node >= 22.12, `make frontend`, the T2 and its cost, and `tests/browser.py` beside the line-183 Chromium note.
+- `docs/verification.md`: Node >= 22.12, `make frontend`, the T2 and its cost, and `tests/browser.py` beside the line-183 Chromium note.
 - Design spec line 64: the home and Overview are the app, and the other two pages come later. Also lines 261 and 267: what the dashboard shows, shipped in M2.
 
 **Acceptance.** `make lint`, `make test` and `make covgate` (with the T2 data) are green, and one T2 pass leaves nothing in the account.

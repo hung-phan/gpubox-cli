@@ -24,7 +24,7 @@ Written 2026-10-27 on branch `m4e-cluster-create`, from main `e4e4117` (M4d merg
 **Spec:**
 - `docs/product-decisions.md`: "One `gpubox cluster create`, EKS Auto Mode by default (human, 2026-10-27)" (binding). Also "HyperPod: create a cluster or use an existing one", "Privacy on EKS is no ingress", "EKS: no NetworkPolicy" and M4c rulings 40-48.
 - `docs/plans/2026-10-27-m4d-hyperpod-create.md` rulings 49-58 and its Results, and `docs/spikes/hp/results.md`.
-- `docs/testing.md` "EKS tier", "HyperPod tier" and "Reaper", and `docs/working-rules.md`.
+- `docs/verification.md` "EKS tier", "HyperPod tier" and "Reaper", and `docs/working-rules.md`.
 - The AWS documentation read for this plan (2026-10-27, through the AWS documentation tool), cited where used below as [A1]-[A12]:
   - [A1] SageMaker HyperPod EKS prerequisites, https://docs.aws.amazon.com/sagemaker/latest/dg/sagemaker-hyperpod-eks-prerequisites.html
   - [A2] EKS add-ons, "Considerations for Amazon EKS Auto Mode", https://docs.aws.amazon.com/eks/latest/userguide/eks-add-ons.html
@@ -86,7 +86,7 @@ Written 2026-10-27 on branch `m4e-cluster-create`, from main `e4e4117` (M4d merg
       - The Ray head (2 CPU, 5 GiB) and CPU workers fit `general-purpose` (amd64, C/M/R, gen 5+ [A3]). gpubox adds no CPU pool of its own.
       - With `--hyperpod`, no HyperPod CPU group by default: the head goes to `general-purpose` (ruling 66), so HyperPod groups hold GPU workers only. M4d's measured `ml.m5.xlarge:2` group was there only for the head and a CPU worker.
 60. **The target is `cluster`.** Run `git mv src/gpubox/targets/hyperpod src/gpubox/targets/cluster`. The index entry is `{"target": "cluster", "app": name}`. The other keys are `HEADER_TARGET_FIELDS["cluster"]`, `BUILTIN["cluster"]` and `MILESTONE["cluster"] = "M4e"`. Rename the error codes about the cluster: `hyperpod-region` to `cluster-region`, `not-for-hyperpod` to `not-for-cluster`, `hyperpod-failed` to `cluster-failed`, `hyperpod-in-use` to `cluster-in-use`. HyperPod-only codes keep their names (`hyperpod-groups-changed`). The test tier's directory stays `tests/integration/hyperpod` (renaming it buys nothing).
-61. **Remove `gpubox hyperpod`, with no alias** (we have no users). `gpubox hyperpod ...` then fails as any unknown command does. The skill, the interfaces spec and `docs/testing.md` say `gpubox cluster`.
+61. **Remove `gpubox hyperpod`, with no alias** (we have no users). `gpubox hyperpod ...` then fails as any unknown command does. The skill, the interfaces spec and `docs/verification.md` say `gpubox cluster`.
 62. **`cluster.json` v2:** `{"v":2,"name","region","gpu":{"types":[...],"max":N}|null,"hyperpod":[[type,count],...],"task_governance":bool}` (0600). A v1 file (M4d's) is refused `bad-config` with the fix "gpubox cluster delete -d <id>, then create again" (no users: no migration code).
 63. **The template.** `cluster.yaml`'s `Eks` gets `ComputeConfig: {Enabled: true, NodePools: [general-purpose], NodeRoleArn: <AutoNodeRole>}`, `StorageConfig: {BlockStorage: {Enabled: true}}` and `KubernetesNetworkConfig: {ElasticLoadBalancing: {Enabled: true}}` [A12]. `BootstrapSelfManagedAddons` stays false. `EksRole` trusts `sts:AssumeRole` and `sts:TagSession`. It carries `AmazonEKSClusterPolicy`, `AmazonEKSComputePolicy`, `AmazonEKSBlockStoragePolicyV2`, `AmazonEKSLoadBalancingPolicy` and `AmazonEKSNetworkingPolicy` [A9]. A new `AutoNodeRole` (`gpubox-<id>-auto`) trusts `ec2.amazonaws.com` with `AmazonEKSWorkerNodeMinimalPolicy` and `AmazonEC2ContainerRegistryPullOnly`. EKS makes its access entry itself [A10]. Version stays 1.35 (HyperPod's ceiling [A1]), so a later change can add `--hyperpod`. Everything else is unchanged: the VPC, the subnets, the 11 endpoints, the SSM instance, the HyperPod node role and the lifecycle bucket. There is one template and no Conditions. The unused HyperPod role and empty bucket cost nothing.
 64. **Create order.** M4d ruling 53 with the HyperPod steps only when `doc["hyperpod"]`:
@@ -136,7 +136,7 @@ Written 2026-10-27 on branch `m4e-cluster-create`, from main `e4e4117` (M4d merg
 | `tests/unit/test_cluster_spec.py`, `test_cluster_target.py`, `test_cluster_cli.py`, `test_cluster_tunnel.py` | `git mv` from `test_hyperpod_*`, then add | unit |
 | `tests/spike/m4e_probe.py` | create | the spike's read-only probes and two probe pods (Task 2) |
 | `tests/hyperpod_frame.py`, `tests/integration/hyperpod/conftest.py`, `test_auto.py` (new), `test_hp_cpu.py`, `test_hp_gpu.py`, `tests/reaper/reap.py`, `Makefile` | modify | the tier calls `gpubox cluster`, the Auto Mode rungs, `auto-node` |
-| `skills/gpubox-deploy/references/eks.md`, `SKILL.md`, `docs/specs/2026-10-11-gpubox-interfaces.md`, `docs/testing.md`, `docs/spikes/hp/results.md` | modify | docs |
+| `skills/gpubox-deploy/references/eks.md`, `SKILL.md`, `docs/specs/2026-10-11-gpubox-interfaces.md`, `docs/verification.md`, `docs/spikes/hp/results.md` | modify | docs |
 
 ---
 
@@ -612,7 +612,7 @@ def test_auto_node_found_only_for_an_owned_frame():
 ### Task 11: The test tier: one Auto Mode cluster per run ($0 code)
 
 **Files:**
-- Modify: `tests/hyperpod_frame.py` (`create_args`, `inventory`, `stops`), `tests/integration/hyperpod/conftest.py`, `test_hp_cpu.py`, `test_hp_gpu.py` (only run with `--hyperpod`), `Makefile`, `docs/testing.md`
+- Modify: `tests/hyperpod_frame.py` (`create_args`, `inventory`, `stops`), `tests/integration/hyperpod/conftest.py`, `test_hp_cpu.py`, `test_hp_gpu.py` (only run with `--hyperpod`), `Makefile`, `docs/verification.md`
 - Create: `tests/integration/hyperpod/test_auto.py`
 - Test: `tests/unit/test_hyperpod_frame.py` (renamed with the spec tests in M4d, for the frame's own pure tests)
 
@@ -652,14 +652,14 @@ def test_inventory_stops_on_the_ec2_gpu_quota():
     6. the plan's `gpu-pool-excludes` warning for a `g5.xlarge` selector (plan only, no deploy).
   - The HyperPod session runs `test_hp_cpu.py` and `test_hp_gpu.py` after `test_auto.py`. Change their asserts only where ruling 66 changes facts: the head's node is `auto` (not `ml.m5.xlarge`), and the worker sits on group `ml-g5-xlarge`. M4d's CPU-group checks (`hyperpod-static` on 2 x `ml.m5.xlarge`, the CPU S3 model on HyperPod) move to the Auto Mode nodes. Drop a check that tested only the CPU group. The implementer lists each dropped check in the diff's summary.
   - `Makefile`: `test-cluster` (`test_auto.py`, CPU and GPU rungs) and `test-cluster-hyperpod` (all three modules with `GPUBOX_TEST_HYPERPOD_GPU=1`), both through `verified`. Add the cap comment lines from this plan's cost section.
-  - `docs/testing.md`: the HyperPod tier becomes "Cluster tier" (the commands, the cluster, the checks, the caps). The Reaper section gains `auto-node`.
+  - `docs/verification.md`: the HyperPod tier becomes "Cluster tier" (the commands, the cluster, the checks, the caps). The Reaper section gains `auto-node`.
 - [ ] **Step 4: Run them to see them pass, then the gate.** `python -m tests.hyperpod_frame --inventory --gpu` runs only in Task 12, under the main session.
 - [ ] **Step 5: Hand the diff to the main session.**
 
 ### Task 12: Skill and docs, then the real run (main session, after the human's approval)
 
 **Files:**
-- Modify: `skills/gpubox-deploy/references/eks.md` (the section "Create a private cluster", one entry per option). Also `skills/gpubox-deploy/SKILL.md`: the commands list, and in Never "never run `gpubox cluster create` without the person asking for a new cluster: it bills until delete". Also `docs/specs/2026-10-11-gpubox-interfaces.md` (the `gpubox cluster` commands, ruling 60's codes, `gpu-pool-excludes`, the status variant), `docs/testing.md` and `docs/spikes/hp/results.md`
+- Modify: `skills/gpubox-deploy/references/eks.md` (the section "Create a private cluster", one entry per option). Also `skills/gpubox-deploy/SKILL.md`: the commands list, and in Never "never run `gpubox cluster create` without the person asking for a new cluster: it bills until delete". Also `docs/specs/2026-10-11-gpubox-interfaces.md` (the `gpubox cluster` commands, ruling 60's codes, `gpu-pool-excludes`, the status variant), `docs/verification.md` and `docs/spikes/hp/results.md`
 - Test: the skill lints (`tests/unit/test_skill_*`)
 
 The skill entries (each: what it does, what it bills, an example):
@@ -681,7 +681,7 @@ The skill entries (each: what it does, what it bills, an example):
 
 ## Cost estimate and caps
 
-Rates, us-east-1: EKS $0.10/h, interface endpoint $0.01/h each (11), `t3.nano` $0.0052/h (M4d's `FIXED_RATES`, 2026-10-26). `g6.xlarge` EC2 On-Demand is $0.8048/h (`docs/testing.md`, M4b), and the Auto Mode fee is 12% [A8]. HyperPod costs $0.23/h for `ml.m5.xlarge` and $1.408/h for `ml.g5.xlarge` (`instances.json` `Cluster:`). Task 5 re-reads the EC2 rates through the Pricing API.
+Rates, us-east-1: EKS $0.10/h, interface endpoint $0.01/h each (11), `t3.nano` $0.0052/h (M4d's `FIXED_RATES`, 2026-10-26). `g6.xlarge` EC2 On-Demand is $0.8048/h (`docs/verification.md`, M4b), and the Auto Mode fee is 12% [A8]. HyperPod costs $0.23/h for `ml.m5.xlarge` and $1.408/h for `ml.g5.xlarge` (`instances.json` `Cluster:`). Task 5 re-reads the EC2 rates through the Pricing API.
 
 **The always-on part of a default cluster:** $0.10 + $0.11 + $0.0052 + about $0.10 (the operator's node, an amd64 C/M/R large plus 12%) = **about $0.32/h**. M4d's cluster cost $2.08/h. A GPU node bills only while a worker runs.
 

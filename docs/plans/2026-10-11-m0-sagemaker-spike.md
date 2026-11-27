@@ -89,7 +89,7 @@ gpubox/
   tests/spike/test_e_sd15_cuda.py           # Task 13
   tests/reaper/reap.py                      # standalone reaper (Task 5)
   src/gpubox/bootstrap/gpubox.yaml          # one draft stack: bucket, gpubox operator role, gpubox-runtime role (Task 4)
-  docs/testing.md                           # tiers, credentials, account pin, reaper
+  docs/verification.md                           # tiers, credentials, account pin, reaper
   docs/spikes/m0/*.json, docs/spikes/2026-10-11-m0-results.md
 ```
 
@@ -98,7 +98,7 @@ gpubox/
 ### Task 1: Spike harness, test-account profiles and the identity pin
 
 **Files:**
-- Create: `pyproject.toml`, `tests/__init__.py`, `tests/spike/__init__.py`, `tests/spike/conftest.py`, `tests/spike/sm.py`, `tests/spike/test_pin.py`, `docs/testing.md`
+- Create: `pyproject.toml`, `tests/__init__.py`, `tests/spike/__init__.py`, `tests/spike/conftest.py`, `tests/spike/sm.py`, `tests/spike/test_pin.py`, `docs/verification.md`
 - Modify: `~/.aws/config` (outside the repo), `.gitignore`. The human approved per-account profiles on 2026-10-11.
 
 **Interfaces:**
@@ -282,7 +282,7 @@ def new_run(item: str, read_only: bool = False) -> Run:
 Run: `GPUBOX_SPIKE=1 uv run --group spike pytest tests/spike/test_pin.py -v`
 Expected: 4 passed.
 
-- [ ] **Step 7: Write `docs/testing.md` (tiers, credentials, account pin)**
+- [ ] **Step 7: Write `docs/verification.md` (tiers, credentials, account pin)**
 
 ```markdown
 # Testing
@@ -307,7 +307,7 @@ Real systems only: no mocks, no moto, no botocore Stubber (working-rules, 2026-1
 - [ ] **Step 8: Commit**
 
 ```bash
-git add pyproject.toml uv.lock .gitignore tests/__init__.py tests/spike/__init__.py tests/spike/conftest.py tests/spike/sm.py tests/spike/test_pin.py docs/testing.md
+git add pyproject.toml uv.lock .gitignore tests/__init__.py tests/spike/__init__.py tests/spike/conftest.py tests/spike/sm.py tests/spike/test_pin.py docs/verification.md
 git commit -m "M0: spike harness, test-account profiles and identity pin"
 ```
 
@@ -504,7 +504,7 @@ git commit -m "M0: one draft bootstrap stack (bucket + single gpubox role) as a 
 
 **Files:**
 - Create: `tests/reaper/__init__.py` (empty), `tests/reaper/reap.py`, `tests/spike/test_reaper.py`
-- Modify: `tests/spike/sm.py` (create, wait, invoke, staging, logs and teardown helpers), `docs/testing.md` (reaper section)
+- Modify: `tests/spike/sm.py` (create, wait, invoke, staging, logs and teardown helpers), `docs/verification.md` (reaper section)
 
 **Interfaces:**
 - Consumes: `sm.session()`, `sm.Run`, `sm.stack_outputs()`
@@ -993,7 +993,7 @@ Expected: 4 passed.
 
 If `CreateModel` without `ModelDataSource` is rejected for this image, pass the first test's `data=` in the other two as well (upload an `x.txt` first), and re-run.
 
-- [ ] **Step 5: Add the reaper section to `docs/testing.md`**
+- [ ] **Step 5: Add the reaper section to `docs/verification.md`**
 
 ```markdown
 ## Reaper
@@ -1021,7 +1021,7 @@ If `CreateModel` without `ModelDataSource` is rejected for this image, pass the 
 - [ ] **Step 6: Commit**
 
 ```bash
-git add tests/reaper tests/spike/sm.py tests/spike/test_reaper.py docs/testing.md
+git add tests/reaper tests/spike/sm.py tests/spike/test_reaper.py docs/verification.md
 git commit -m "M0: standalone reaper and spike create/wait/teardown helpers"
 ```
 
@@ -2076,7 +2076,7 @@ git commit -m "M0: results, hero decision and measured values"
   | (f) | 10 |
   | (g) | 11 |
   | (h), with stop/start as deploy, the in-container deny and the RequireMfa check | 12 |
-  | Reaper and the reaper section of `docs/testing.md` | 5 |
+  | Reaper and the reaper section of `docs/verification.md` | 5 |
   | Draft IAM and bucket stacks | 4 |
   | `tests/spike/` | 1 to 13 |
   | Human answers: profiles | 1 |

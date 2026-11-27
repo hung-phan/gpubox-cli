@@ -1,4 +1,4 @@
-"""Offline self-tests of the T2 selection (docs/testing.md, Which T2s a change needs): the per-test coverage contexts an
+"""Offline self-tests of the T2 selection (docs/verification.md, Where the detail lives): the per-test coverage contexts an
 aws run records, and tests/harness/t2_select.py, which reads them. Real pytest, coverage and git; nothing reaches AWS."""
 
 import ast
@@ -164,7 +164,7 @@ def test_a_path_in_neither_the_data_nor_the_rules_selects_every_test(data):
 
 
 def test_docs_and_the_offline_suites_select_none(data):
-    changed: dict[str, set[int] | None] = {"docs/testing.md": {1}, "tests/unit/test_cli.py": None}
+    changed: dict[str, set[int] | None] = {"docs/verification.md": {1}, "tests/unit/test_cli.py": None}
     for path in (
         "tests/integration/local/test_ui.py",
         "docs/spikes/te/r.json",

@@ -358,7 +358,7 @@ make help       # every target, including the real-AWS ones
 `make setup` creates `.venv` with every dependency group. It turns on the pre-commit hook, which runs `make lint`. It
 copies `.env.example` to a git-ignored `.env`. With [mise](https://mise.jdx.dev), `.mise.toml` activates `.venv`
 whenever you enter the repo. Run `mise trust` once to allow that. The real-AWS and Hub tests need a filled-in `.env`:
-read [`docs/testing.md`](docs/testing.md).
+read [`docs/verification.md`](docs/verification.md).
 
 ## Docs
 

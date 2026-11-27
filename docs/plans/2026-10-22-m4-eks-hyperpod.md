@@ -49,7 +49,7 @@ The 2026-10-22 revision applies the human's no-ingress decision (product-decisio
   - section 4: phases and classes
   - 5.2 to 5.7: files, ledger, names, labels
   - 5.9: EKS deadlines
-- `docs/working-rules.md` (the EKS test cluster rules) and `docs/testing.md` (tiers, `.env`, protected namespaces and k3d clusters).
+- `docs/working-rules.md` (the EKS test cluster rules) and `docs/verification.md` (tiers, `.env`, protected namespaces and k3d clusters).
 
 ---
 
@@ -433,7 +433,7 @@ The design asks for a k3d check before any M4 code (section 4: "Before M4, a k3d
   - `tests/conftest.py`: `TIERS` gains `k3d` and `eks`.
   - `pyproject.toml`: markers `k3d` and `eks`.
   - `Makefile`: `test-k3d` and `test-eks`. `coverage-offline` adds k3d. `coverage-finish` combines `COV_K3D` and `COV_EKS` and skips a missing data file.
-  - `docs/testing.md`: a "k3d tier" section.
+  - `docs/verification.md`: a "k3d tier" section.
 
 **Interfaces:**
 - Consumes: `tests/engines_local.py` `_read_only(region)` and its identity pin (the read-only ECR token). It also consumes `tests/testenv.py` (the `.env` reads, and the protected-names tuple reader at `testenv.py:57`).
@@ -563,7 +563,7 @@ test-eks:
 
 - [ ] **Step 7: Record the results.** In `docs/spikes/m4/k3d-results.md`, one line per question with the measured value, then either "rulings confirmed" or the amendment the main session makes (by ruling number). The JSON holds no account ID and no token (the guard test checks).
 
-- [ ] **Step 8: Docs.** A new "k3d tier" section in `docs/testing.md`. It covers what it runs and the tools it needs. It covers the guards: protected clusters, one namespace, and the operator namespace only on our own cluster. It also covers the per-session cluster and its ECR token, `make test-k3d`, and that nothing listens beyond 127.0.0.1.
+- [ ] **Step 8: Docs.** A new "k3d tier" section in `docs/verification.md`. It covers what it runs and the tools it needs. It covers the guards: protected clusters, one namespace, and the operator namespace only on our own cluster. It also covers the per-session cluster and its ECR token, `make test-k3d`, and that nothing listens beyond 127.0.0.1.
 
 - [ ] **Step 9: Gate.** `make lint` and `make test 2>&1 | tail -20` pass. The main session commits (`test(m4): the k3d tier, its guards and the pre-M4 spike`).
 
@@ -1229,7 +1229,7 @@ def test_a_pod_from_another_bundle_is_not_the_plan():
 - Create: `tests/integration/eks/__init__.py`, `tests/integration/eks/conftest.py`, `tests/integration/eks/test_eks_e2e.py`, `skills/gpubox-deploy/references/eks.md`
 - Modify:
   - `tests/kube_harness.py`: `confined_kubeconfig`.
-  - `docs/testing.md`: the EKS part, covering the namespace lifecycle of design 9.4 as built, the confinement (ruling 23), the NetworkPolicy, and what each check proves.
+  - `docs/verification.md`: the EKS part, covering the namespace lifecycle of design 9.4 as built, the confinement (ruling 23), the NetworkPolicy, and what each check proves.
   - `docs/specs/2026-10-11-gpubox-design.md`:
     - section 3: `gpubox_runtime`'s "and the EKS Serve gate" goes.
     - section 4: the Serve gate bullet, the runtime ConfigMap and `authOptions` go. The flow follows ruling 6. The smoke follows ruling 10.
@@ -1452,14 +1452,14 @@ Research section 3 option 1 and section 4 are the requirements, and product-deci
 ## Docs each slice updates
 
 - **M4a:**
-  - `docs/testing.md`: the k3d tier and the EKS part.
+  - `docs/verification.md`: the k3d tier and the EKS part.
   - The interfaces doc: flows, codes, the receipt, the cluster fields. `key rotate` and the `gate-key` file go.
   - The design spec: sections 3, 4, 5, 7, 9.4, 12 and 13, per Task 8.
   - Part 2 S7: its RBAC lines go.
   - `skills/gpubox-deploy/references/eks.md`.
   - The main session: `docs/progress.md`, and `docs/product-decisions.md` (rulings 1-8 and 10-25, and ruling 9 is removed).
 - **M4b:** the same docs, for lifecycle, idle, S3 mode, GPU and LLM. Also `docs/spikes/m4/` for the idle and wake measurements.
-- **M4c:** `docs/research/2026-10-22-hyperpod-eks.md` (section 6's answered items), `docs/spikes/hp/`, the reaper section of `docs/testing.md`, and `docs/product-decisions.md` (rulings 19-20 as built).
+- **M4c:** `docs/research/2026-10-22-hyperpod-eks.md` (section 6's answered items), `docs/spikes/hp/`, the reaper section of `docs/verification.md`, and `docs/product-decisions.md` (rulings 19-20 as built).
 
 ## Execution
 

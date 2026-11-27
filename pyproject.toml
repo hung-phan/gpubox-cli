@@ -114,12 +114,12 @@ explicit = true
 [tool.pytest.ini_options]
 markers = [
   "aws: T2 and the M0 spikes: run against the real AWS test account (need GPUBOX_T2=1, or GPUBOX_SPIKE=1 for the spikes)",
-  "aws_exclusive(reason): a T2 test that runs alone: it holds t2.lock exclusive, so no other T2 test runs beside it (docs/testing.md, Parallel runs)",
+  "aws_exclusive(reason): a T2 test that runs alone: it holds t2.lock exclusive, so no other T2 test runs beside it (docs/verification.md, The locks that serialize paid runs)",
   "aws_gpu(reason): a T2 test or spike on a GPU endpoint: it also holds gpu.lock exclusive, one at a time anywhere (some GPU quotas are 1)",
   "aws_gpu_shared: with aws_gpu, holds gpu.lock shared, not exclusive: only another shared holder runs beside it, and every other GPU test (exclusive) waits for it and it for them; it counts every live GPU instance against the account's cap itself before any create (the layout benchmark)",
-  "aws_instances(n): a T2 test or spike that can hold n SageMaker instances at once takes n of the GPUBOX_AWS_MAX_INSTANCES slots (default 1; docs/testing.md, Parallel runs)",
+  "aws_instances(n): a T2 test or spike that can hold n SageMaker instances at once takes n of the GPUBOX_AWS_MAX_INSTANCES slots (default 1; docs/verification.md, The locks that serialize paid runs)",
   "network: calls the real Hugging Face Hub (T1)",
-  "parity: opt-in, never in make test-hub: downloads about 1.3 GB of model weights and loads them in-process; run serially at the end run (docs/testing.md)",
+  "parity: opt-in, never in make test-hub: downloads about 1.3 GB of model weights and loads them in-process; run serially at the end run (docs/verification.md)",
   "unit: under tests/unit: in-process, offline, never the network (set from the path by tests/conftest.py)",
   "integration: under tests/integration: real local processes (local), the real Hugging Face Hub (hub) or the real AWS test account (aws) (set from the path by tests/conftest.py)",
   "container: under tests/integration/containers: T1 engine containers: the pinned engine image in local Docker, the Hub and one read-only ECR login, $0 (set from the path by tests/conftest.py)",

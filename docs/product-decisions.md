@@ -1496,7 +1496,7 @@ Ray's dashboard gives its module processes 30 s to start, then exits, and KubeRa
 ## ml.p4d.24xlarge for the LLM and embedding tests, named only (human, 2026-10-15)
 - **The instruction:** "on that account, use this instance type p4d.24xlarge" and "i meant the embedding model or llm, in case you are doing testing. for smaller model, it is up to you".
 - **Built:** ml.p4d.24xlarge (8 x A100 40 GB, $25.2513/h, billed whole) is in `instances.json` as `named_only`. Plan never picks it on its own: `instance_type` or `--instance-type` must name it. The stack template's `AllowedInstanceTypes` default stays ml.c6i.xlarge and ml.g6.xlarge, so an admin adds it first. The LLM and embedding T2s run on it in the GPU test account (`GPUBOX_AWS_LLM_INSTANCE`), at most two at once (one at a time under `gpu.lock` in practice). Smaller models keep ml.g6.xlarge and ml.c6i.xlarge. It answers no D below: D4 is about ml.g6.2xlarge for users.
-- **Measured (2026-10-16):** the vLLM and TEI GPU T2s passed on it; four endpoints, 106 min, $44.53 (`docs/testing.md`).
+- **Measured (2026-10-16):** the vLLM and TEI GPU T2s passed on it; four endpoints, 106 min, $44.53 (`docs/verification.md`).
 
 ## Decided from the market-fit review (human, 2026-10-12)
 From [`research/2026-10-12-gpubox-market-fit.md`](research/2026-10-12-gpubox-market-fit.md):

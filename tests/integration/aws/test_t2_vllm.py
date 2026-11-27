@@ -13,7 +13,7 @@ proxy, plan and status) fails at once. What it doesn't (vLLM's and SageMaker's b
 finding: printed as a FINDING line when it happens and asserted empty at the very end, after down and the reaper, so
 one surprise doesn't throw away the rest of a paid run (Task 12 fix round 1, I2).
 
-Prints (-s) the measured update downtime (recreate) or wall time (rolling) and the throughput at concurrency 8, which docs/testing.md,
+Prints (-s) the measured update downtime (recreate) or wall time (rolling) and the throughput at concurrency 8, which docs/verification.md,
 update.UPDATE_DOWN_MIN[("vllm", "gpu")] and the vllm-cpu-cores warning's figure (plan_warnings.V_DECODE) record from Task 19's
 run, the hang-up's quiet window and what vLLM generated for streams whose clients left. Written with Task 12 and run
 at the end with the rest of T2 (the human's "e2e at the end"). Cost on ml.g6.xlarge, before the account

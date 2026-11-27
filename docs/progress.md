@@ -2,6 +2,22 @@
 
 Newest first. Each entry gives the work, the decisions and what is next.
 
+## 2026-11-27 — One home for the code rules
+
+`AGENTS.md` restated `docs/code-review.md` in five bullets, so the two could drift apart and a reader could not tell
+which one was the rule. `docs/code-review.md` is now the only home for the code rules, and `AGENTS.md` names it in
+"Start here" and points at it. `AGENTS.md` keeps the rules that are not about code, and its git rule now states the
+flow in use: a branch, a pull request, green CI, then the merge.
+
+The maintainer added a rule while this ran: **a comment and a doc are a liability**, because somebody has to keep
+them true while the code moves. So `docs/code-review.md` asks for a justification before a comment is written, and
+it says what a good reason looks like: a fact about the outside world, not a description of how the code works. A
+comment that restates the code goes out. A module docstring is wanted, and it states the module's design, which is
+its pieces, how they fit and who calls it, at a level a line of code can change without making it wrong. The review
+checklist now checks comments and docs together, and asks the reviewer to delete what the change made untrue.
+
+Next: the comment sweep over `src/` with these rules, then the same sweep over `tests/`.
+
 ## 2026-11-26 — One commit on main, and a CI workflow
 
 The maintainer asked for the whole history as one commit, and it is: `main` holds a single commit whose tree is

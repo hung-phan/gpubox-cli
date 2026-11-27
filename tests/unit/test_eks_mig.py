@@ -54,24 +54,20 @@ def refused(fn, *args, **kw) -> GpuboxError:
 
 # --- unset: today's renders, byte for byte ------------------------------------------------------------------------
 
-# unset_renders' hashes, measured on main (274be776) with that tree's src on the path; an engine bump keeps them (the
-# images are normalized), a sizing or manifest change on main means measuring again there
+# unset_renders' hashes. An engine bump keeps them, because _hash normalises the image URI out. A change to the
+# bundle, the sizing or a manifest moves them, and then they are measured again on main, with that tree's src on the
+# path, and the move is explained below.
 GOLDEN = {
-    # 2026-11-18, the ray-cpu bump to serve-ml-sagemaker-cpu-v1.5.9: the image URI is normalised out of these
-    # digests (_hash), but the bundle's own gpubox.lock records the freeze it resolved against, and configmap ship
-    # embeds the bundle in the manifest. The new image's freeze moved 8 library versions, so this digest moves with
-    # it while `llm` (no user bundle) does not. An engine bump is not a render change; a freeze change is.
-    # 2026-11-22: the app skeleton's first line stopped saying "the SageMaker Ray image" (it is wrong on every
-    # EKS app). The bundle is in the manifest, so this digest moves with the text; `llm` has no bundle and did
-    # not move, which is how you can tell nothing else changed.
-    "ray": "4bbb957eec52458461932afa5725ade854e6fa84d8303df1056d54c150541503",
-    "llm": "b8f992b72af803d5682e86ee7e9ea082f63b5e6dba90843a4f7cbebff82e99af",  # + the probe, ingress 1:1 (2026-11-10)
+    # `ray` ships a bundle, and configmap ship embeds that bundle in the manifest, so this digest moves with every
+    # byte of the bundle: the app skeleton's text, the runtime's own source, and the gpubox.lock a new engine image
+    # resolves against. `llm` carries no bundle, so it holds still. A move in `ray` alone, with `llm` unchanged, is
+    # how a reader tells that nothing but the bundle changed. The image URI itself is normalised out (_hash).
+    "ray": "c2345d71ccf32f2ab706fe2be3b0ce7ed5905f22f72e742c9db90b454a08ffee",
+    "llm": "b8f992b72af803d5682e86ee7e9ea082f63b5e6dba90843a4f7cbebff82e99af",
     "doc": "4f0ffe7287683f25e5797030a0506edd4e1b38c753d0573e7d47cf4ed2051f4f",
-    # 2026-11-18: the coredns add-on request carries configurationValues now, so CoreDNS tolerates the CPU pool and
-    # spreads by hostname instead of sharing one node (measured on a live cluster)
-    # 2026-11-26: the pinned CloudWatch add-on moved with the cluster to EKS 1.37, and with HyperPod its Neuron
-    # exporter stays on, because HyperPod observability runs none of its own. Later the same day the pin went to
-    # v8.0.0-eksbuild.1, one below the default, whose dcgm-exporter crash-loops on an NVSwitch GPU node
+    # `requests` covers the add-on requests, so it moves when an add-on's pinned version or its configurationValues
+    # move: CoreDNS carries configurationValues so it tolerates the CPU pool and spreads by hostname, and the
+    # CloudWatch add-on is pinned one below the EKS default, whose dcgm-exporter crash-loops on an NVSwitch GPU node
     "requests": "0f24c57929991ba7de93c1079f6b1d80f5a58bcafa66a20eb10438f876488a93",
     "create": "79ffd9dbf9f0603d7625691fb8df06c712da9d419a0c632159ddf8a9abe30e80",
     "values": "df5d6dde1537ea6eb51a597dc6608866df3d497a2e0b3e0c13e86e6b14950a23",

@@ -49,12 +49,12 @@
    },
    {
     "kind": "bundle",
-    "name": "s3://gpubox-123456789012-us-east-1/bundles/16636dd77c80490ccb2a070e8fe604e5a970f681c8b023d1c53871aec5a0ac4d.tar.gz",
+    "name": "s3://gpubox-123456789012-us-east-1/bundles/82b2347a949ff0717309e553600894fde1ac64aa294bdc0d676f7c714b96f1e5.tar.gz",
     "action": "create"
    },
    {
     "kind": "model",
-    "name": "gpubox-gliner2-base-v1-3fa9c2-6eca8d78",
+    "name": "gpubox-gliner2-base-v1-3fa9c2-ea41de01",
     "action": "create"
    },
    {
@@ -159,13 +159,13 @@
    },
    {
     "kind": "bundle",
-    "name": "s3://gpubox-123456789012-us-east-1/bundles/16636dd77c80490ccb2a070e8fe604e5a970f681c8b023d1c53871aec5a0ac4d.tar.gz",
+    "name": "s3://gpubox-123456789012-us-east-1/bundles/82b2347a949ff0717309e553600894fde1ac64aa294bdc0d676f7c714b96f1e5.tar.gz",
     "action": "create",
     "api": "s3:PutObject",
     "request": {
      "Bucket": "gpubox-123456789012-us-east-1",
-     "Key": "bundles/16636dd77c80490ccb2a070e8fe604e5a970f681c8b023d1c53871aec5a0ac4d.tar.gz",
-     "Sha256": "16636dd77c80490ccb2a070e8fe604e5a970f681c8b023d1c53871aec5a0ac4d",
+     "Key": "bundles/82b2347a949ff0717309e553600894fde1ac64aa294bdc0d676f7c714b96f1e5.tar.gz",
+     "Sha256": "82b2347a949ff0717309e553600894fde1ac64aa294bdc0d676f7c714b96f1e5",
      "Files": [
       "gpubox_sglang/__init__.py",
       "gpubox_sglang/adapter.py",
@@ -174,16 +174,16 @@
       "gpubox_sglang-1.dist-info/entry_points.txt"
      ],
      "FileSha256": {},
-     "Lease": "leases/bundles/16636dd77c80490ccb2a070e8fe604e5a970f681c8b023d1c53871aec5a0ac4d.tar.gz/gliner2-base-v1-3fa9c2"
+     "Lease": "leases/bundles/82b2347a949ff0717309e553600894fde1ac64aa294bdc0d676f7c714b96f1e5.tar.gz/gliner2-base-v1-3fa9c2"
     }
    },
    {
     "kind": "model",
-    "name": "gpubox-gliner2-base-v1-3fa9c2-6eca8d78",
+    "name": "gpubox-gliner2-base-v1-3fa9c2-ea41de01",
     "action": "create",
     "api": "sagemaker:CreateModel",
     "request": {
-     "ModelName": "gpubox-gliner2-base-v1-3fa9c2-6eca8d78",
+     "ModelName": "gpubox-gliner2-base-v1-3fa9c2-ea41de01",
      "ExecutionRoleArn": "arn:aws:iam::123456789012:role/gpubox-runtime",
      "PrimaryContainer": {
       "Image": "763104351884.dkr.ecr.us-east-1.amazonaws.com/sglang@sha256:a06e65cab2acbc14fbede521a8b2939a3504849ae7fe2c6e6526810d6967daad",
@@ -201,7 +201,7 @@
       },
       "ModelDataSource": {
        "S3DataSource": {
-        "S3Uri": "s3://gpubox-123456789012-us-east-1/bundles/16636dd77c80490ccb2a070e8fe604e5a970f681c8b023d1c53871aec5a0ac4d.tar.gz",
+        "S3Uri": "s3://gpubox-123456789012-us-east-1/bundles/82b2347a949ff0717309e553600894fde1ac64aa294bdc0d676f7c714b96f1e5.tar.gz",
         "S3DataType": "S3Object",
         "CompressionType": "Gzip"
        }
@@ -317,7 +317,7 @@
      "EndpointName": "gpubox-gliner2-base-v1-3fa9c2",
      "VariantName": "AllTraffic",
      "Specification": {
-      "ModelName": "gpubox-gliner2-base-v1-3fa9c2-6eca8d78",
+      "ModelName": "gpubox-gliner2-base-v1-3fa9c2-ea41de01",
       "ComputeResourceRequirements": {
        "NumberOfCpuCoresRequired": 24,
        "MinMemoryRequiredInMb": 36864,
@@ -517,7 +517,7 @@
    "notes": []
   },
   "recommendation_note": "an sglang deployment's sizing is plan's own (gpubox plan); the recommender ranks non-generative tasks",
-  "plan_hash": "7a918fac37a27f8d1a99136dc8048d015efb855ee5750a8be7948a3487bae390"
+  "plan_hash": "00f4da8fa190e250c2875020a64573d2b9f778aaecf3c8a9e4a48077bef798cc"
  },
  "card": [
   "Your coding agent runs as you. Consent is a check it agrees to respect, not a lock.",
@@ -528,7 +528,7 @@
   "  wake: start: a call at 0 copies gets 400 and wakes nothing; only an approved gpubox start brings a copy back; warm window 4h, from the end of its smoke request: then it scales in to 0 copies and stays there until an approved gpubox start",
   "  hold: min copies stays 1 from this deploy's smoke request until 15 min after the deploy is done (the idle tail), when a scheduled action sets it back to 0, so the copy never scales to zero before then; a deploy that fails sets it back at once",
   "  smoke request: application/json, custom attributes route=/jobs; body 15 bytes, sha256 f3ddc55fcacd",
-  "  code:      bundle 16636dd77c80, 0 files; against gpubox's record on this machine, nothing deployed yet: +0 ~0 -0",
+  "  code:      bundle 82b2347a949f, 0 files; against gpubox's record on this machine, nothing deployed yet: +0 ~0 -0",
   "  runs:      org/m@f9634218e53580c56edf0de97ca1a7d3f1c2354e on 763104351884.dkr.ecr.us-east-1.amazonaws.com/sglang@sha256:a06e65cab2acbc14fbede521a8b2939a3504849ae7fe2c6e6526810d6967daad (network isolated (no egress))",
   "    env GPUBOX_MODEL_ID=Wan-AI/Wan2.2-TI2V-5B-Diffusers",
   "    env GPUBOX_REVISION=b8fff73",
@@ -576,8 +576,8 @@
   "  where:     account 123456789012, region us-east-1, app /w/app",
   "  resources:",
   "    create  weights                  s3://gpubox-123456789012-us-east-1/weights/fastino--gliner2-base-v1/f9634218e53580c56edf0de97ca1a7d3f1c2354e-nocode/",
-  "    create  bundle                   s3://gpubox-123456789012-us-east-1/bundles/16636dd77c80490ccb2a070e8fe604e5a970f681c8b023d1c53871aec5a0ac4d.tar.gz",
-  "    create  model                    gpubox-gliner2-base-v1-3fa9c2-6eca8d78",
+  "    create  bundle                   s3://gpubox-123456789012-us-east-1/bundles/82b2347a949ff0717309e553600894fde1ac64aa294bdc0d676f7c714b96f1e5.tar.gz",
+  "    create  model                    gpubox-gliner2-base-v1-3fa9c2-ea41de01",
   "    create  endpoint-config          gpubox-gliner2-base-v1-3fa9c2-ed13c309",
   "    create  endpoint                 gpubox-gliner2-base-v1-3fa9c2",
   "    create  inference-component      gpubox-gliner2-base-v1-3fa9c2",
@@ -586,10 +586,10 @@
   "    update  scalable-target          inference-component/gpubox-gliner2-base-v1-3fa9c2 (the hold: keeps a copy up while the apply runs)",
   "    update  scalable-target          inference-component/gpubox-gliner2-base-v1-3fa9c2 (ends the hold)",
   "    update  scheduled-action         gpubox-gliner2-base-v1-3fa9c2-idle-from (ends the hold after the idle tail; made if missing)",
-  "  plan:      7a918fac37a27f8d1a99136dc8048d015efb855ee5750a8be7948a3487bae390"
+  "  plan:      00f4da8fa190e250c2875020a64573d2b9f778aaecf3c8a9e4a48077bef798cc"
  ],
  "plan_text": [
-  "plan 7a918fac37a2 for gliner2-base-v1-3fa9c2 (sagemaker, deploy): ml.p4d.24xlarge, $25.2513/h",
+  "plan 00f4da8fa190 for gliner2-base-v1-3fa9c2 (sagemaker, deploy): ml.p4d.24xlarge, $25.2513/h",
   "  task:     text-to-video (t)",
   "  engine:   sglang 0.5.22 on GPU (8 of the instance's 8 GPUs), network isolated (no egress); r",
   "  layout:   1 copy x 8 GPUs (NVLink): video: each job over every GPU of its replica; the weights fit on the GPUs (SGLang picks CFG parallel and Ulysses)",
@@ -602,8 +602,8 @@
   "  run cost: about $18.94 if left to scale to zero (15 min to deploy, then billing stops 30 min after it is done); gpubox down right after use stops it sooner",
   "  timeout:  a copy not started in 30 min has failed; at worst it bills 65 min before gpubox reports it",
   "  create  weights                  s3://gpubox-123456789012-us-east-1/weights/fastino--gliner2-base-v1/f9634218e53580c56edf0de97ca1a7d3f1c2354e-nocode/",
-  "  create  bundle                   s3://gpubox-123456789012-us-east-1/bundles/16636dd77c80490ccb2a070e8fe604e5a970f681c8b023d1c53871aec5a0ac4d.tar.gz",
-  "  create  model                    gpubox-gliner2-base-v1-3fa9c2-6eca8d78",
+  "  create  bundle                   s3://gpubox-123456789012-us-east-1/bundles/82b2347a949ff0717309e553600894fde1ac64aa294bdc0d676f7c714b96f1e5.tar.gz",
+  "  create  model                    gpubox-gliner2-base-v1-3fa9c2-ea41de01",
   "  create  endpoint-config          gpubox-gliner2-base-v1-3fa9c2-ed13c309",
   "  create  endpoint                 gpubox-gliner2-base-v1-3fa9c2",
   "  create  inference-component      gpubox-gliner2-base-v1-3fa9c2",
@@ -616,5 +616,5 @@
   "hold: min copies stays 1 from this deploy's smoke request until 15 min after the deploy is done (the idle tail), when a scheduled action sets it back to 0, so the copy never scales to zero before then; a deploy that fails sets it back at once",
   "smoke request: application/json, custom attributes route=/jobs; body 15 bytes, sha256 f3ddc55fcacd"
  ],
- "recap": "  approve:   ml.p4d.24xlarge at $25.2513/h, about $113.63; 0 deletes; plan 7a918fac37a2"
+ "recap": "  approve:   ml.p4d.24xlarge at $25.2513/h, about $113.63; 0 deletes; plan 00f4da8fa190"
 }

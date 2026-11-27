@@ -1,0 +1,1318 @@
+{
+ "status": "passed",
+ "run": "m1bk-b469ef",
+ "started": "2026-10-16T11:06:52+00:00",
+ "instance": "ml.c6i.xlarge",
+ "rate_usd_h": 0.204,
+ "image": {
+  "key": "tei-cpu",
+  "digest": "sha256:0c2a795db4354fe80f7bb42a50a43c2c9acc3d9d27d6f98315009261368afd54"
+ },
+ "model": "BAAI/bge-small-en-v1.5",
+ "max_instances": 2,
+ "ic": {
+  "cpus": 2,
+  "memory_mb": 4096,
+  "copies": 1,
+  "startup_s": 900,
+  "bad_startup_s": 300
+ },
+ "models_env": {
+  "v1": {
+   "HF_MODEL_ID": "/opt/ml/model"
+  },
+  "v2": {
+   "HF_MODEL_ID": "/opt/ml/model",
+   "POOLING": "mean"
+  },
+  "bad": {
+   "HF_MODEL_ID": "/opt/ml/model/does-not-exist"
+  }
+ },
+ "rolling": {
+  "RollingUpdatePolicy": {
+   "MaximumBatchSize": {
+    "Type": "COPY_COUNT",
+    "Value": 1
+   },
+   "WaitIntervalInSeconds": 120,
+   "MaximumExecutionTimeoutInSeconds": 1920,
+   "RollbackMaximumBatchSize": {
+    "Type": "COPY_COUNT",
+    "Value": 1
+   }
+  }
+ },
+ "phases": {
+  "A_rolling": {
+   "t_call": 245.5,
+   "deployment_config": {
+    "RollingUpdatePolicy": {
+     "MaximumBatchSize": {
+      "Type": "COPY_COUNT",
+      "Value": 1
+     },
+     "WaitIntervalInSeconds": 120,
+     "MaximumExecutionTimeoutInSeconds": 1920,
+     "RollbackMaximumBatchSize": {
+      "Type": "COPY_COUNT",
+      "Value": 1
+     }
+    }
+   },
+   "spec": {
+    "ModelName": "gpubox-m1bk-b469ef-v2",
+    "ComputeResourceRequirements": {
+     "NumberOfCpuCoresRequired": 2,
+     "MinMemoryRequiredInMb": 4096
+    },
+    "StartupParameters": {
+     "ModelDataDownloadTimeoutInSeconds": 900,
+     "ContainerStartupHealthCheckTimeoutInSeconds": 900
+    }
+   },
+   "accepted": false,
+   "error": {
+    "http": 400,
+    "code": "ValidationException",
+    "message": "Maximum batch size should be greater than or equal to 5% and less than or equal to 50% of the desired copy count 1, when using RollingUpdatePolicy in DeploymentConfig."
+   },
+   "call_s": 0.74,
+   "t_to": 246.5
+  },
+  "B_default": {
+   "t_call": 246.3,
+   "deployment_config": null,
+   "spec": {
+    "ModelName": "gpubox-m1bk-b469ef-v2",
+    "ComputeResourceRequirements": {
+     "NumberOfCpuCoresRequired": 2,
+     "MinMemoryRequiredInMb": 4096
+    },
+    "StartupParameters": {
+     "ModelDataDownloadTimeoutInSeconds": 900,
+     "ContainerStartupHealthCheckTimeoutInSeconds": 900
+    }
+   },
+   "accepted": true,
+   "call_s": 1.77,
+   "t_end": 723.0,
+   "busy_seen": true,
+   "how": "settled",
+   "state_at_end": {
+    "ep_status": "InService",
+    "inst": 2,
+    "inst_desired": 2,
+    "variant_status": [],
+    "ic_status": "InService",
+    "model": "gpubox-m1bk-b469ef-v2",
+    "copies": 1,
+    "copies_desired": 1,
+    "placement": [
+     [
+      "ml.c6i.xlarge",
+      1
+     ]
+    ],
+    "failure": null
+   },
+   "release": {
+    "released": true,
+    "t": 1323.5,
+    "waited_s": 599.4
+   },
+   "t_to": 1323.5,
+   "events": {
+    "ic_busy_s": 1.7,
+    "endpoint_busy_s": 18.1,
+    "two_instances_desired_s": 18.1,
+    "two_instances_s": 115.3,
+    "two_copies_desired_s": null,
+    "two_copies_s": null,
+    "failure_reason_s": null,
+    "ic_in_service_again_s": 476.7,
+    "back_to_one_instance_s": 1077.2,
+    "models_seen": [
+     "gpubox-m1bk-b469ef-v1",
+     "gpubox-m1bk-b469ef-v2"
+    ],
+    "ic_statuses_seen": [
+     "Updating",
+     "InService"
+    ],
+    "endpoint_statuses_seen": [
+     "InService",
+     "Updating"
+    ],
+    "variant_statuses_seen": []
+   },
+   "traffic": {
+    "window_s": 1077.2,
+    "calls": 1077,
+    "ok": 1077,
+    "non_2xx": 0,
+    "client_errors": 0,
+    "versions": {
+     "v1": {
+      "n": 232,
+      "first_s": 0.2,
+      "last_s": 231.2
+     },
+     "v2": {
+      "n": 845,
+      "first_s": 232.2,
+      "last_s": 1076.2
+     }
+    },
+    "errors": [],
+    "longest_without_200_s": 1.0,
+    "fewest_200_in_30s": 30,
+    "latency_s": {
+     "p50": 0.089,
+     "p99": 0.117,
+     "max": 0.348
+    }
+   },
+   "instance_minutes": {
+    "observed": 33.96,
+    "upper": 34.07,
+    "beyond_one_instance": 16.01
+   }
+  },
+  "C_bad": {
+   "t_call": 1324.1,
+   "deployment_config": null,
+   "spec": {
+    "ModelName": "gpubox-m1bk-b469ef-bad",
+    "ComputeResourceRequirements": {
+     "NumberOfCpuCoresRequired": 2,
+     "MinMemoryRequiredInMb": 4096
+    },
+    "StartupParameters": {
+     "ModelDataDownloadTimeoutInSeconds": 300,
+     "ContainerStartupHealthCheckTimeoutInSeconds": 300
+    }
+   },
+   "accepted": true,
+   "call_s": 0.39,
+   "t_end": 1924.1,
+   "busy_seen": true,
+   "how": "settled",
+   "state_at_end": {
+    "ep_status": "InService",
+    "inst": 2,
+    "inst_desired": 2,
+    "variant_status": [],
+    "ic_status": "InService",
+    "model": "gpubox-m1bk-b469ef-v2",
+    "copies": 1,
+    "copies_desired": 1,
+    "placement": [
+     [
+      "ml.c6i.xlarge",
+      1
+     ]
+    ],
+    "failure": "The model did not pass the ping health check. Please check CloudWatch logs for this Inference Component."
+   },
+   "t_to": 1954.6,
+   "events": {
+    "ic_busy_s": 4.8,
+    "endpoint_busy_s": 4.8,
+    "two_instances_desired_s": 91.6,
+    "two_instances_s": 199.8,
+    "two_copies_desired_s": null,
+    "two_copies_s": null,
+    "failure_reason_s": 600.0,
+    "ic_in_service_again_s": 600.0,
+    "back_to_one_instance_s": null,
+    "models_seen": [
+     "gpubox-m1bk-b469ef-v2"
+    ],
+    "ic_statuses_seen": [
+     "Updating",
+     "InService"
+    ],
+    "endpoint_statuses_seen": [
+     "Updating",
+     "InService"
+    ],
+    "variant_statuses_seen": []
+   },
+   "traffic": {
+    "window_s": 630.5,
+    "calls": 631,
+    "ok": 631,
+    "non_2xx": 0,
+    "client_errors": 0,
+    "versions": {
+     "v2": {
+      "n": 631,
+      "first_s": 0.4,
+      "last_s": 630.4
+     }
+    },
+    "errors": [],
+    "longest_without_200_s": 1.0,
+    "fewest_200_in_30s": 30,
+    "latency_s": {
+     "p50": 0.087,
+     "p99": 0.098,
+     "max": 0.331
+    }
+   },
+   "instance_minutes": {
+    "observed": 17.61,
+    "upper": 17.78,
+    "beyond_one_instance": 7.1
+   }
+  }
+ },
+ "endpoint_s": 136.6,
+ "ic_s": 46.2,
+ "first_200_after_in_service_s": 1.0,
+ "t_ic_create": 137.3,
+ "t_baseline_end": 245.5,
+ "t_last_phase_end": 1954.6,
+ "final_ic": {
+  "InferenceComponentName": "gpubox-m1bk-b469ef-ic",
+  "EndpointName": "gpubox-m1bk-b469ef",
+  "VariantName": "AllTraffic",
+  "FailureReason": "The model did not pass the ping health check. Please check CloudWatch logs for this Inference Component.",
+  "Specification": {
+   "ModelName": "gpubox-m1bk-b469ef-v2",
+   "StartupParameters": {
+    "ModelDataDownloadTimeoutInSeconds": 900,
+    "ContainerStartupHealthCheckTimeoutInSeconds": 900
+   },
+   "ComputeResourceRequirements": {
+    "NumberOfCpuCoresRequired": 2.0,
+    "MinMemoryRequiredInMb": 4096
+   }
+  },
+  "RuntimeConfig": {
+   "DesiredCopyCount": 1,
+   "CurrentCopyCount": 1,
+   "PlacementStatus": [
+    {
+     "InstanceType": "ml.c6i.xlarge",
+     "CurrentCopyCount": 1
+    }
+   ]
+  },
+  "CreationTime": "2026-10-16 11:09:20.253000+00:00",
+  "LastModifiedTime": "2026-10-16 11:39:06.174000+00:00",
+  "InferenceComponentStatus": "InService"
+ },
+ "final_ic_model_label": "v2",
+ "log_streams": [
+  {
+   "stream": "TelMIINVSBHQeve6P5gk5W1o51ks85w3gcuk",
+   "first_s": 203.9,
+   "last_s": 204.6
+  },
+  {
+   "stream": "kmlobCuo4ZysMt1C7TkG9koMuqGEJzcZNWbn",
+   "first_s": 462.1,
+   "last_s": 462.1
+  },
+  {
+   "stream": "Hq9gSJICUQYN4fgdZ7M1lk10t09IRYMFPCA5",
+   "first_s": 1625.0,
+   "last_s": 1625.0
+  }
+ ],
+ "bad_copy_lines": {
+  "Hq9gSJICUQYN4fgdZ7M1lk10t09IRYMFPCA5": [
+   "{\"timestamp\":\"2026-10-16T11:33:16.571732Z\",\"level\":\"WARN\",\"message\":\"Download failed: request error: HTTP status client error (404 Not Found) for url (https://huggingface.co//opt/ml/model/does-not-exist/resolve/main/1_Pooling/config.json)\",\"target\":\"text_embeddings_core::download\",\"filename\":\"core/s",
+   "{\"timestamp\":\"2026-10-16T11:33:16.727047Z\",\"level\":\"WARN\",\"message\":\"Download failed: request error: HTTP status client error (404 Not Found) for url (https://huggingface.co//opt/ml/model/does-not-exist/resolve/main/config_sentence_transformers.json)\",\"target\":\"text_embeddings_core::download\",\"filen",
+   "Error: Could not download model artifacts",
+   "Caused by:",
+   "0: request error: HTTP status client error (404 Not Found) for url (https://huggingface.co//opt/ml/model/does-not-exist/resolve/main/config.json)",
+   "1: HTTP status client error (404 Not Found) for url (https://huggingface.co//opt/ml/model/does-not-exist/resolve/main/config.json)",
+   "{\"timestamp\":\"2026-10-16T11:33:17.128844Z\",\"level\":\"WARN\",\"message\":\"Download failed: request error: HTTP status client error (404 Not Found) for url (https://huggingface.co//opt/ml/model/does-not-exist/resolve/main/1_Pooling/config.json)\",\"target\":\"text_embeddings_core::download\",\"filename\":\"core/s",
+   "{\"timestamp\":\"2026-10-16T11:33:17.297644Z\",\"level\":\"WARN\",\"message\":\"Download failed: request error: HTTP status client error (404 Not Found) for url (https://huggingface.co//opt/ml/model/does-not-exist/resolve/main/config_sentence_transformers.json)\",\"target\":\"text_embeddings_core::download\",\"filen",
+   "Error: Could not download model artifacts",
+   "Caused by:",
+   "0: request error: HTTP status client error (404 Not Found) for url (https://huggingface.co//opt/ml/model/does-not-exist/resolve/main/config.json)",
+   "1: HTTP status client error (404 Not Found) for url (https://huggingface.co//opt/ml/model/does-not-exist/resolve/main/config.json)"
+  ]
+ },
+ "leftovers": [],
+ "teardown_s": 215.1,
+ "fingerprints": {
+  "-0.057,-0.010": "v1",
+  "-0.057,-0.007": "v2"
+ },
+ "baseline": {
+  "window_s": 108.2,
+  "calls": 61,
+  "ok": 61,
+  "non_2xx": 0,
+  "client_errors": 0,
+  "versions": {
+   "v1": {
+    "n": 61,
+    "first_s": 47.2,
+    "last_s": 107.2
+   }
+  },
+  "errors": [],
+  "longest_without_200_s": 47.2,
+  "fewest_200_in_30s": 0,
+  "latency_s": {
+   "p50": 0.086,
+   "p99": 0.352,
+   "max": 0.352
+  }
+ },
+ "traffic_all": {
+  "window_s": 1772.0,
+  "calls": 1772,
+  "ok": 1772,
+  "non_2xx": 0,
+  "client_errors": 0,
+  "versions": {
+   "v1": {
+    "n": 294,
+    "first_s": 0.0,
+    "last_s": 293.0
+   },
+   "v2": {
+    "n": 1478,
+    "first_s": 294.0,
+    "last_s": 1771.0
+   }
+  },
+  "errors": [],
+  "longest_without_200_s": 1.0,
+  "fewest_200_in_30s": 29,
+  "latency_s": {
+   "p50": 0.088,
+   "p99": 0.113,
+   "max": 0.352
+  }
+ },
+ "timeline": [
+  {
+   "from": 184.52,
+   "to": 477.52,
+   "n": 294,
+   "status": 200,
+   "what": "-0.057,-0.010"
+  },
+  {
+   "from": 478.52,
+   "to": 1955.52,
+   "n": 1478,
+   "status": 200,
+   "what": "-0.057,-0.007"
+  }
+ ],
+ "states": [
+  {
+   "t": 0.7,
+   "ep_status": "Creating",
+   "inst": null,
+   "inst_desired": null,
+   "variant_status": []
+  },
+  {
+   "t": 129.4,
+   "ep_status": "InService",
+   "inst": 1,
+   "inst_desired": 1,
+   "variant_status": []
+  },
+  {
+   "t": 139.7,
+   "ep_status": "InService",
+   "inst": 1,
+   "inst_desired": 1,
+   "variant_status": [],
+   "ic_status": "Creating",
+   "model": null,
+   "copies": 0,
+   "copies_desired": 1,
+   "placement": [],
+   "failure": null
+  },
+  {
+   "t": 166.8,
+   "ep_status": "InService",
+   "inst": 1,
+   "inst_desired": 1,
+   "variant_status": [],
+   "ic_status": "Creating",
+   "model": null,
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 182.9,
+   "ep_status": "InService",
+   "inst": 1,
+   "inst_desired": 1,
+   "variant_status": [],
+   "ic_status": "InService",
+   "model": "gpubox-m1bk-b469ef-v1",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 248.0,
+   "ep_status": "InService",
+   "inst": 1,
+   "inst_desired": 1,
+   "variant_status": [],
+   "ic_status": "Updating",
+   "model": "gpubox-m1bk-b469ef-v1",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 264.4,
+   "ep_status": "Updating",
+   "inst": 1,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "Updating",
+   "model": "gpubox-m1bk-b469ef-v1",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 361.6,
+   "ep_status": "Updating",
+   "inst": 2,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "Updating",
+   "model": "gpubox-m1bk-b469ef-v1",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 377.8,
+   "ep_status": "InService",
+   "inst": 2,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "Updating",
+   "model": "gpubox-m1bk-b469ef-v1",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 723.0,
+   "ep_status": "InService",
+   "inst": 2,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "InService",
+   "model": "gpubox-m1bk-b469ef-v2",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 1318.0,
+   "ep_status": "Updating",
+   "inst": 2,
+   "inst_desired": 1,
+   "variant_status": [],
+   "ic_status": "InService",
+   "model": "gpubox-m1bk-b469ef-v2",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 1323.5,
+   "ep_status": "Updating",
+   "inst": 1,
+   "inst_desired": 1,
+   "variant_status": [],
+   "ic_status": "InService",
+   "model": "gpubox-m1bk-b469ef-v2",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 1328.9,
+   "ep_status": "Updating",
+   "inst": 1,
+   "inst_desired": 1,
+   "variant_status": [],
+   "ic_status": "Updating",
+   "model": "gpubox-m1bk-b469ef-v2",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 1393.9,
+   "ep_status": "InService",
+   "inst": 1,
+   "inst_desired": 1,
+   "variant_status": [],
+   "ic_status": "Updating",
+   "model": "gpubox-m1bk-b469ef-v2",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 1415.7,
+   "ep_status": "Updating",
+   "inst": 1,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "Updating",
+   "model": "gpubox-m1bk-b469ef-v2",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 1523.9,
+   "ep_status": "Updating",
+   "inst": 2,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "Updating",
+   "model": "gpubox-m1bk-b469ef-v2",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 1540.2,
+   "ep_status": "InService",
+   "inst": 2,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "Updating",
+   "model": "gpubox-m1bk-b469ef-v2",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 1924.1,
+   "ep_status": "InService",
+   "inst": 2,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "InService",
+   "model": "gpubox-m1bk-b469ef-v2",
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": "The model did not pass the ping health check. Please check CloudWatch logs for this Inference Component."
+  },
+  {
+   "t": 1972.7,
+   "ep_status": "InService",
+   "inst": 2,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "Deleting",
+   "model": null,
+   "copies": 1,
+   "copies_desired": 1,
+   "placement": [
+    [
+     "ml.c6i.xlarge",
+     1
+    ]
+   ],
+   "failure": null
+  },
+  {
+   "t": 1978.1,
+   "ep_status": "InService",
+   "inst": 2,
+   "inst_desired": 2,
+   "variant_status": [],
+   "ic_status": "Deleting",
+   "model": null,
+   "copies": 0,
+   "copies_desired": 1,
+   "placement": [],
+   "failure": null
+  }
+ ],
+ "documents": [
+  {
+   "t": 0.7,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk-b469ef",
+    "EndpointConfigName": "gpubox-m1bk-b469ef-cfg",
+    "EndpointStatus": "Creating",
+    "CreationTime": "2026-10-16 11:07:03.001000+00:00",
+    "LastModifiedTime": "2026-10-16 11:07:03.420000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": true
+    }
+   }
+  },
+  {
+   "t": 129.4,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk-b469ef",
+    "EndpointConfigName": "gpubox-m1bk-b469ef-cfg",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "CurrentInstanceCount": 1,
+      "DesiredInstanceCount": 1,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EndpointStatus": "InService",
+    "CreationTime": "2026-10-16 11:07:03.001000+00:00",
+    "LastModifiedTime": "2026-10-16 11:09:11.202000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": true
+    }
+   }
+  },
+  {
+   "t": 139.7,
+   "ic": {
+    "InferenceComponentName": "gpubox-m1bk-b469ef-ic",
+    "EndpointName": "gpubox-m1bk-b469ef",
+    "VariantName": "AllTraffic",
+    "RuntimeConfig": {
+     "DesiredCopyCount": 1,
+     "CurrentCopyCount": 0
+    },
+    "CreationTime": "2026-10-16 11:09:20.253000+00:00",
+    "LastModifiedTime": "2026-10-16 11:09:21.888000+00:00",
+    "InferenceComponentStatus": "Creating"
+   }
+  },
+  {
+   "t": 166.8,
+   "ic": {
+    "InferenceComponentName": "gpubox-m1bk-b469ef-ic",
+    "EndpointName": "gpubox-m1bk-b469ef",
+    "VariantName": "AllTraffic",
+    "RuntimeConfig": {
+     "DesiredCopyCount": 1,
+     "CurrentCopyCount": 1,
+     "PlacementStatus": [
+      {
+       "InstanceType": "ml.c6i.xlarge",
+       "CurrentCopyCount": 1
+      }
+     ]
+    },
+    "CreationTime": "2026-10-16 11:09:20.253000+00:00",
+    "LastModifiedTime": "2026-10-16 11:09:21.888000+00:00",
+    "InferenceComponentStatus": "Creating"
+   }
+  },
+  {
+   "t": 182.9,
+   "ic": {
+    "InferenceComponentName": "gpubox-m1bk-b469ef-ic",
+    "EndpointName": "gpubox-m1bk-b469ef",
+    "VariantName": "AllTraffic",
+    "Specification": {
+     "ModelName": "gpubox-m1bk-b469ef-v1",
+     "StartupParameters": {
+      "ModelDataDownloadTimeoutInSeconds": 900,
+      "ContainerStartupHealthCheckTimeoutInSeconds": 900
+     },
+     "ComputeResourceRequirements": {
+      "NumberOfCpuCoresRequired": 2.0,
+      "MinMemoryRequiredInMb": 4096
+     }
+    },
+    "RuntimeConfig": {
+     "DesiredCopyCount": 1,
+     "CurrentCopyCount": 1,
+     "PlacementStatus": [
+      {
+       "InstanceType": "ml.c6i.xlarge",
+       "CurrentCopyCount": 1
+      }
+     ]
+    },
+    "CreationTime": "2026-10-16 11:09:20.253000+00:00",
+    "LastModifiedTime": "2026-10-16 11:10:02.854000+00:00",
+    "InferenceComponentStatus": "InService"
+   }
+  },
+  {
+   "t": 248.0,
+   "ic": {
+    "InferenceComponentName": "gpubox-m1bk-b469ef-ic",
+    "EndpointName": "gpubox-m1bk-b469ef",
+    "VariantName": "AllTraffic",
+    "Specification": {
+     "ModelName": "gpubox-m1bk-b469ef-v1",
+     "StartupParameters": {
+      "ModelDataDownloadTimeoutInSeconds": 900,
+      "ContainerStartupHealthCheckTimeoutInSeconds": 900
+     },
+     "ComputeResourceRequirements": {
+      "NumberOfCpuCoresRequired": 2.0,
+      "MinMemoryRequiredInMb": 4096
+     }
+    },
+    "RuntimeConfig": {
+     "DesiredCopyCount": 1,
+     "CurrentCopyCount": 1,
+     "PlacementStatus": [
+      {
+       "InstanceType": "ml.c6i.xlarge",
+       "CurrentCopyCount": 1
+      }
+     ]
+    },
+    "CreationTime": "2026-10-16 11:09:20.253000+00:00",
+    "LastModifiedTime": "2026-10-16 11:11:10.247000+00:00",
+    "InferenceComponentStatus": "Updating"
+   }
+  },
+  {
+   "t": 264.4,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk-b469ef",
+    "EndpointConfigName": "gpubox-m1bk-b469ef-cfg",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "CurrentInstanceCount": 1,
+      "DesiredInstanceCount": 2,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EndpointStatus": "Updating",
+    "CreationTime": "2026-10-16 11:07:03.001000+00:00",
+    "LastModifiedTime": "2026-10-16 11:11:22.404000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": true
+    }
+   }
+  },
+  {
+   "t": 361.6,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk-b469ef",
+    "EndpointConfigName": "gpubox-m1bk-b469ef-cfg",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "CurrentInstanceCount": 2,
+      "DesiredInstanceCount": 2,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EndpointStatus": "Updating",
+    "CreationTime": "2026-10-16 11:07:03.001000+00:00",
+    "LastModifiedTime": "2026-10-16 11:11:22.404000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": true
+    }
+   }
+  },
+  {
+   "t": 377.8,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk-b469ef",
+    "EndpointConfigName": "gpubox-m1bk-b469ef-cfg",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "CurrentInstanceCount": 2,
+      "DesiredInstanceCount": 2,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EndpointStatus": "InService",
+    "CreationTime": "2026-10-16 11:07:03.001000+00:00",
+    "LastModifiedTime": "2026-10-16 11:13:19.657000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": true
+    }
+   }
+  },
+  {
+   "t": 723.0,
+   "ic": {
+    "InferenceComponentName": "gpubox-m1bk-b469ef-ic",
+    "EndpointName": "gpubox-m1bk-b469ef",
+    "VariantName": "AllTraffic",
+    "Specification": {
+     "ModelName": "gpubox-m1bk-b469ef-v2",
+     "StartupParameters": {
+      "ModelDataDownloadTimeoutInSeconds": 900,
+      "ContainerStartupHealthCheckTimeoutInSeconds": 900
+     },
+     "ComputeResourceRequirements": {
+      "NumberOfCpuCoresRequired": 2.0,
+      "MinMemoryRequiredInMb": 4096
+     }
+    },
+    "RuntimeConfig": {
+     "DesiredCopyCount": 1,
+     "CurrentCopyCount": 1,
+     "PlacementStatus": [
+      {
+       "InstanceType": "ml.c6i.xlarge",
+       "CurrentCopyCount": 1
+      }
+     ]
+    },
+    "CreationTime": "2026-10-16 11:09:20.253000+00:00",
+    "LastModifiedTime": "2026-10-16 11:19:05.207000+00:00",
+    "InferenceComponentStatus": "InService"
+   }
+  },
+  {
+   "t": 1318.0,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk-b469ef",
+    "EndpointConfigName": "gpubox-m1bk-b469ef-cfg",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "CurrentInstanceCount": 2,
+      "DesiredInstanceCount": 1,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EndpointStatus": "Updating",
+    "CreationTime": "2026-10-16 11:07:03.001000+00:00",
+    "LastModifiedTime": "2026-10-16 11:28:57.076000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": true
+    }
+   }
+  },
+  {
+   "t": 1323.5,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk-b469ef",
+    "EndpointConfigName": "gpubox-m1bk-b469ef-cfg",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "CurrentInstanceCount": 1,
+      "DesiredInstanceCount": 1,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EndpointStatus": "Updating",
+    "CreationTime": "2026-10-16 11:07:03.001000+00:00",
+    "LastModifiedTime": "2026-10-16 11:28:57.076000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": true
+    }
+   }
+  },
+  {
+   "t": 1328.9,
+   "ic": {
+    "InferenceComponentName": "gpubox-m1bk-b469ef-ic",
+    "EndpointName": "gpubox-m1bk-b469ef",
+    "VariantName": "AllTraffic",
+    "Specification": {
+     "ModelName": "gpubox-m1bk-b469ef-v2",
+     "StartupParameters": {
+      "ModelDataDownloadTimeoutInSeconds": 900,
+      "ContainerStartupHealthCheckTimeoutInSeconds": 900
+     },
+     "ComputeResourceRequirements": {
+      "NumberOfCpuCoresRequired": 2.0,
+      "MinMemoryRequiredInMb": 4096
+     }
+    },
+    "RuntimeConfig": {
+     "DesiredCopyCount": 1,
+     "CurrentCopyCount": 1,
+     "PlacementStatus": [
+      {
+       "InstanceType": "ml.c6i.xlarge",
+       "CurrentCopyCount": 1
+      }
+     ]
+    },
+    "CreationTime": "2026-10-16 11:09:20.253000+00:00",
+    "LastModifiedTime": "2026-10-16 11:29:07.408000+00:00",
+    "InferenceComponentStatus": "Updating"
+   }
+  },
+  {
+   "t": 1393.9,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk-b469ef",
+    "EndpointConfigName": "gpubox-m1bk-b469ef-cfg",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "CurrentInstanceCount": 1,
+      "DesiredInstanceCount": 1,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EndpointStatus": "InService",
+    "CreationTime": "2026-10-16 11:07:03.001000+00:00",
+    "LastModifiedTime": "2026-10-16 11:30:13.040000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": true
+    }
+   }
+  },
+  {
+   "t": 1415.7,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk-b469ef",
+    "EndpointConfigName": "gpubox-m1bk-b469ef-cfg",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "CurrentInstanceCount": 1,
+      "DesiredInstanceCount": 2,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EndpointStatus": "Updating",
+    "CreationTime": "2026-10-16 11:07:03.001000+00:00",
+    "LastModifiedTime": "2026-10-16 11:30:33.284000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": true
+    }
+   }
+  },
+  {
+   "t": 1523.9,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk-b469ef",
+    "EndpointConfigName": "gpubox-m1bk-b469ef-cfg",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "CurrentInstanceCount": 2,
+      "DesiredInstanceCount": 2,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EndpointStatus": "Updating",
+    "CreationTime": "2026-10-16 11:07:03.001000+00:00",
+    "LastModifiedTime": "2026-10-16 11:30:33.284000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": true
+    }
+   }
+  },
+  {
+   "t": 1540.2,
+   "endpoint": {
+    "EndpointName": "gpubox-m1bk-b469ef",
+    "EndpointConfigName": "gpubox-m1bk-b469ef-cfg",
+    "ProductionVariants": [
+     {
+      "VariantName": "AllTraffic",
+      "CurrentInstanceCount": 2,
+      "DesiredInstanceCount": 2,
+      "ManagedInstanceScaling": {
+       "Status": "ENABLED",
+       "MinInstanceCount": 0,
+       "MaxInstanceCount": 2,
+       "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+       }
+      },
+      "RoutingConfig": {
+       "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+      }
+     }
+    ],
+    "EndpointStatus": "InService",
+    "CreationTime": "2026-10-16 11:07:03.001000+00:00",
+    "LastModifiedTime": "2026-10-16 11:32:41.116000+00:00",
+    "MetricsConfig": {
+     "EnableDetailedObservability": true
+    }
+   }
+  },
+  {
+   "t": 1924.1,
+   "ic": {
+    "InferenceComponentName": "gpubox-m1bk-b469ef-ic",
+    "EndpointName": "gpubox-m1bk-b469ef",
+    "VariantName": "AllTraffic",
+    "FailureReason": "The model did not pass the ping health check. Please check CloudWatch logs for this Inference Component.",
+    "Specification": {
+     "ModelName": "gpubox-m1bk-b469ef-v2",
+     "StartupParameters": {
+      "ModelDataDownloadTimeoutInSeconds": 900,
+      "ContainerStartupHealthCheckTimeoutInSeconds": 900
+     },
+     "ComputeResourceRequirements": {
+      "NumberOfCpuCoresRequired": 2.0,
+      "MinMemoryRequiredInMb": 4096
+     }
+    },
+    "RuntimeConfig": {
+     "DesiredCopyCount": 1,
+     "CurrentCopyCount": 1,
+     "PlacementStatus": [
+      {
+       "InstanceType": "ml.c6i.xlarge",
+       "CurrentCopyCount": 1
+      }
+     ]
+    },
+    "CreationTime": "2026-10-16 11:09:20.253000+00:00",
+    "LastModifiedTime": "2026-10-16 11:39:06.174000+00:00",
+    "InferenceComponentStatus": "InService"
+   }
+  },
+  {
+   "t": 1972.7,
+   "ic": {
+    "InferenceComponentName": "gpubox-m1bk-b469ef-ic",
+    "EndpointName": "gpubox-m1bk-b469ef",
+    "VariantName": "AllTraffic",
+    "RuntimeConfig": {
+     "DesiredCopyCount": 1,
+     "CurrentCopyCount": 1,
+     "PlacementStatus": [
+      {
+       "InstanceType": "ml.c6i.xlarge",
+       "CurrentCopyCount": 1
+      }
+     ]
+    },
+    "CreationTime": "2026-10-16 11:09:20.253000+00:00",
+    "LastModifiedTime": "2026-10-16 11:39:06.174000+00:00",
+    "InferenceComponentStatus": "Deleting"
+   }
+  },
+  {
+   "t": 1978.1,
+   "ic": {
+    "InferenceComponentName": "gpubox-m1bk-b469ef-ic",
+    "EndpointName": "gpubox-m1bk-b469ef",
+    "VariantName": "AllTraffic",
+    "RuntimeConfig": {
+     "DesiredCopyCount": 1,
+     "CurrentCopyCount": 0
+    },
+    "CreationTime": "2026-10-16 11:09:20.253000+00:00",
+    "LastModifiedTime": "2026-10-16 11:39:55.667000+00:00",
+    "InferenceComponentStatus": "Deleting"
+   }
+  }
+ ],
+ "watch_errors": [
+  "2129.9: An error occurred (ValidationException) when calling the DescribeInferenceComponent operation: Could not find inference component \"<arn><account-id>:inference-component/gpubox-m1bk-b469ef-ic\".",
+  "2135.6: An error occurred (ValidationException) when calling the DescribeInferenceComponent operation: Could not find inference component \"<arn><account-id>:inference-component/gpubox-m1bk-b469ef-ic\".",
+  "2141.0: An error occurred (ValidationException) when calling the DescribeEndpoint operation: Could not find endpoint \"gpubox-m1bk-b469ef\".",
+  "2146.3: An error occurred (ValidationException) when calling the DescribeEndpoint operation: Could not find endpoint \"gpubox-m1bk-b469ef\".",
+  "2151.6: An error occurred (ValidationException) when calling the DescribeEndpoint operation: Could not find endpoint \"gpubox-m1bk-b469ef\".",
+  "2157.0: An error occurred (ValidationException) when calling the DescribeEndpoint operation: Could not find endpoint \"gpubox-m1bk-b469ef\".",
+  "2162.3: An error occurred (ValidationException) when calling the DescribeEndpoint operation: Could not find endpoint \"gpubox-m1bk-b469ef\".",
+  "2167.6: An error occurred (ValidationException) when calling the DescribeEndpoint operation: Could not find endpoint \"gpubox-m1bk-b469ef\"."
+ ],
+ "cost": {
+  "endpoint_minutes": 36.2,
+  "instance_minutes_observed": 60.84,
+  "instance_minutes_upper": 63.18,
+  "usd_observed": 0.207,
+  "usd_upper": 0.215,
+  "note": "upper: every interval billed at max(1, its end counts) from CreateEndpoint to the teardown's end"
+ }
+}

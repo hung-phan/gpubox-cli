@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "run_id": "m0a-1db2ec",
+  "endpoint_s": 136.5,
+  "ic_s": 198.5,
+  "first_ok_s": 1.8,
+  "loading_503_seen": false,
+  "custom_attributes_forwarded": true,
+  "sample": [
+    {
+      "label": "person",
+      "text": "Ada Lovelace",
+      "start": 0,
+      "end": 12,
+      "score": 1.0
+    },
+    {
+      "label": "company",
+      "text": "Acme",
+      "start": 20,
+      "end": 24,
+      "score": 1.0
+    },
+    {
+      "label": "location",
+      "text": "London",
+      "start": 28,
+      "end": 34,
+      "score": 1.0
+    }
+  ],
+  "leftovers": []
+}

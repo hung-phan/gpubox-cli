@@ -1,0 +1,41 @@
+{
+  "cpu": {
+    "code_redeploy_s": 154.1,
+    "deploy_s": 137.8,
+    "doctor": {
+      "access": "warn",
+      "autoscaling": "skip",
+      "cluster-tools": "ok",
+      "config": "ok",
+      "context": "ok",
+      "hyperpod": "warn",
+      "inference-addon": "warn",
+      "kubectl": "ok",
+      "kuberay": "ok",
+      "kubernetes-version": "skip",
+      "private-quota": "ok",
+      "ui-port": "ok",
+      "vendoring": "ok"
+    },
+    "namespace_delete_s": 14.6,
+    "no_worker_pod_to_node_gone_s": 405.5,
+    "node_wait_s": 1800,
+    "scaled_to_zero_to_no_worker_pod_s": 0.2,
+    "ship_mode": "configmap",
+    "smoke_to_scaled_to_zero_s": 1246.1,
+    "start_s": 119.9,
+    "start_smoke_s": 0.2,
+    "stop_s": 33.7,
+    "wake_approval_to_smoke_2xx_s": 241.2
+  },
+  "gpu": {
+    "driver": "580.178.04",
+    "gpu_name": "NVIDIA L4",
+    "instance": "g6.xlarge",
+    "llm_deploy_s": 528.1,
+    "pool": "gpu-mixed-node-pool",
+    "probe_s": 534.2,
+    "ray_cuda_deploy_s": 243.1,
+    "ray_cuda_device": "NVIDIA L4"
+  }
+}

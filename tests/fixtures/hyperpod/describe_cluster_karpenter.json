@@ -1,0 +1,86 @@
+{
+  "ClusterArn": "arn:aws:sagemaker:us-east-1:123456789012:cluster/mnopqrstuvwx",
+  "ClusterName": "team-flex",
+  "ClusterStatus": "InService",
+  "CreationTime": "2026-10-01T12:00:00Z",
+  "InstanceGroups": [
+    {
+      "InstanceGroupName": "flex",
+      "CurrentCount": 1,
+      "TargetCount": 1,
+      "MinCount": 0,
+      "Status": "InService",
+      "ExecutionRole": "arn:aws:iam::123456789012:role/hyperpod-node",
+      "ThreadsPerCore": 1,
+      "InstanceStorageConfigs": [
+        {
+          "EbsVolumeConfig": {
+            "VolumeSizeInGB": 500
+          }
+        }
+      ],
+      "KubernetesConfig": {
+        "CurrentLabels": {},
+        "CurrentTaints": []
+      },
+      "InstanceRequirements": {
+        "CurrentInstanceTypes": [
+          "ml.g6.xlarge",
+          "ml.g5.xlarge"
+        ],
+        "DesiredInstanceTypes": [
+          "ml.g6.xlarge",
+          "ml.g5.xlarge"
+        ]
+      },
+      "InstanceTypeDetails": [
+        {
+          "CurrentCount": 1,
+          "InstanceType": "ml.g5.xlarge",
+          "ThreadsPerCore": 1
+        }
+      ]
+    },
+    {
+      "InstanceGroupName": "cpu",
+      "InstanceType": "ml.m5.xlarge",
+      "CurrentCount": 0,
+      "TargetCount": 0,
+      "MinCount": 0,
+      "Status": "InService",
+      "ExecutionRole": "arn:aws:iam::123456789012:role/hyperpod-node",
+      "ThreadsPerCore": 1,
+      "InstanceStorageConfigs": [
+        {
+          "EbsVolumeConfig": {
+            "VolumeSizeInGB": 500
+          }
+        }
+      ],
+      "KubernetesConfig": {
+        "CurrentLabels": {},
+        "CurrentTaints": []
+      }
+    }
+  ],
+  "NodeRecovery": "Automatic",
+  "NodeProvisioningMode": "Continuous",
+  "Orchestrator": {
+    "Eks": {
+      "ClusterArn": "arn:aws:eks:us-east-1:123456789012:cluster/team-eks"
+    }
+  },
+  "VpcConfig": {
+    "SecurityGroupIds": [
+      "sg-0a1b2c3d4e5f60718"
+    ],
+    "Subnets": [
+      "subnet-0a1b2c3d4e5f60718"
+    ]
+  },
+  "AutoScaling": {
+    "Mode": "Enable",
+    "Status": "InService",
+    "AutoScalerType": "Karpenter"
+  }
+}

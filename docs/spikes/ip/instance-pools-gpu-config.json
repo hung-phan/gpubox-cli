@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "pools": [
+    "ml.p4d.24xlarge",
+    "ml.p4de.24xlarge"
+  ],
+  "image": "vllm",
+  "ami": "al2023-ami-sagemaker-inference-gpu-4-1",
+  "one_pool": "ValidationException: InstancePools must contain at least 2 entries in ProductionVariant \"AllTraffic\". Use InstanceType for single instance type endpoints.",
+  "config_readback": {
+    "InitialInstanceCount": 1,
+    "InstancePools": [
+      {
+        "InstanceType": "ml.p4d.24xlarge",
+        "Priority": 1
+      },
+      {
+        "InstanceType": "ml.p4de.24xlarge",
+        "Priority": 2
+      }
+    ],
+    "ManagedInstanceScaling": {
+      "Status": "ENABLED",
+      "MinInstanceCount": 0,
+      "MaxInstanceCount": 2,
+      "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+      }
+    },
+    "RoutingConfig": {
+      "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+    },
+    "InferenceAmiVersion": "al2023-ami-sagemaker-inference-gpu-4-1"
+  },
+  "leftovers": []
+}

@@ -1,0 +1,1142 @@
+{
+  "auto": {
+    "facts": {
+      "after_delete": {
+        "context": false,
+        "delete_again": 0,
+        "status": "deleted"
+      },
+      "kubernetes": "v1.37.1-eks-91f89a9",
+      "nat_after_delete": {
+        "elastic_ips": 0,
+        "nat_gateways": 0
+      }
+    },
+    "times": {
+      "create": 1411.3,
+      "delete": 684.4,
+      "drop_namespace": 0.9,
+      "drop_s3_role": 0.8,
+      "nat_gone": 0.5,
+      "reap": 21.2,
+      "stop_tunnel": 0.4,
+      "tunnel": 5.1
+    }
+  },
+  "auto_checks": {
+    "addons": [
+      "amazon-cloudwatch-observability",
+      "aws-guardduty-agent"
+    ],
+    "auto_pull_s": 173.9,
+    "cloudwatch": {
+      "issues": [],
+      "pods": [
+        [
+          "amazon-cloudwatch-observability-controller-manager",
+          "Running",
+          "gpubox-cpu",
+          true,
+          0
+        ],
+        [
+          "cloudwatch-agent",
+          "Running",
+          "gpubox-cpu",
+          true,
+          0
+        ],
+        [
+          "fluent-bit",
+          "Running",
+          "gpubox-cpu",
+          true,
+          0
+        ]
+      ],
+      "retention": {
+        "application": 30,
+        "dataplane": 30,
+        "host": 30,
+        "performance": 30
+      },
+      "status": "ACTIVE",
+      "streams": {
+        "application": 4,
+        "dataplane": 2,
+        "host": 0,
+        "performance": 2
+      },
+      "version": "v8.0.0-eksbuild.1"
+    },
+    "cloudwatch_gpu": {
+      "issues": [],
+      "pods": [
+        [
+          "amazon-cloudwatch-observability-controller-manager",
+          "Running",
+          "gpubox-cpu",
+          true,
+          0
+        ],
+        [
+          "cloudwatch-agent",
+          "Running",
+          "gpubox-cpu",
+          true,
+          0
+        ],
+        [
+          "cloudwatch-agent",
+          "Running",
+          "gpubox-cpu",
+          true,
+          1
+        ],
+        [
+          "cloudwatch-agent",
+          "Running",
+          "gpubox-gpu",
+          true,
+          1
+        ],
+        [
+          "dcgm-exporter",
+          "Running",
+          "gpubox-gpu",
+          true,
+          0
+        ],
+        [
+          "fluent-bit",
+          "Running",
+          "gpubox-cpu",
+          true,
+          0
+        ],
+        [
+          "fluent-bit",
+          "Running",
+          "gpubox-gpu",
+          true,
+          0
+        ]
+      ],
+      "retention": {
+        "application": 30,
+        "dataplane": 30,
+        "host": 30,
+        "performance": 30
+      },
+      "status": "ACTIVE",
+      "streams": {
+        "application": 5,
+        "dataplane": 5,
+        "host": 0,
+        "performance": 5
+      },
+      "version": "v8.0.0-eksbuild.1"
+    },
+    "dns": {
+      "kubernetes": true,
+      "own_service": true
+    },
+    "driver": "580.178.04",
+    "echo_nodes": [
+      {
+        "arch": "amd64",
+        "capacity": "on-demand",
+        "compute_type": "auto",
+        "pool": "gpubox-cpu",
+        "role": "worker"
+      },
+      {
+        "arch": "amd64",
+        "capacity": "on-demand",
+        "compute_type": "auto",
+        "pool": "gpubox-cpu",
+        "role": "head"
+      }
+    ],
+    "gpu_name": "NVIDIA A100-SXM4-40GB",
+    "head_restart": {
+      "calls": 105,
+      "during": 44,
+      "failures": []
+    },
+    "kuberay_operator_on": [
+      {
+        "eks.amazonaws.com/compute-type": "auto",
+        "karpenter.sh/capacity-type": "on-demand",
+        "karpenter.sh/nodepool": "gpubox-cpu"
+      }
+    ],
+    "ner_nodes": [
+      {
+        "arch": "amd64",
+        "capacity": "on-demand",
+        "compute_type": "auto",
+        "pool": "gpubox-cpu",
+        "role": "worker"
+      },
+      {
+        "arch": "amd64",
+        "capacity": "on-demand",
+        "compute_type": "auto",
+        "pool": "gpubox-cpu",
+        "role": "head"
+      }
+    ],
+    "nothing_public": {
+      "auto_instances": 4,
+      "eks_no_private_endpoint": false,
+      "enis_beside_a_nat": 0,
+      "internet_gateways": 1,
+      "load_balancers": 0,
+      "nat_gateways": 2,
+      "nat_only_subnets": 2,
+      "nat_zones": 2,
+      "nats_off_their_subnet": 0,
+      "network_interfaces": 11,
+      "open_ingress_rules": 0,
+      "public_ip_subnets": 0,
+      "public_ips_off_nat": 0,
+      "subnets": 4,
+      "target_groups": 0
+    },
+    "policy_endpoints": [
+      {
+        "egress": 0,
+        "ingress": 1,
+        "name": "gpubox-test-ingress-d2n6p",
+        "namespace": "gpubox-test",
+        "pods": 0,
+        "selector_size": 0
+      }
+    ],
+    "probe_s": 123.3,
+    "product": {
+      "auto_instances": {
+        "c6a.large": 1
+      },
+      "doctor": {
+        "cluster-tools": "ok",
+        "tunnel": "ok"
+      },
+      "status": "ready"
+    },
+    "spot_echo_nodes": [
+      {
+        "arch": "amd64",
+        "capacity": "spot",
+        "compute_type": "auto",
+        "pool": "gpubox-cpu-mixed",
+        "role": "worker"
+      },
+      {
+        "arch": "amd64",
+        "capacity": "on-demand",
+        "compute_type": "auto",
+        "pool": "gpubox-cpu",
+        "role": "head"
+      }
+    ],
+    "token_pair": [
+      [
+        "api",
+        201,
+        true
+      ],
+      [
+        "pi",
+        401,
+        null
+      ]
+    ],
+    "tracing": {
+      "injected": {
+        "head": true,
+        "worker": true
+      },
+      "seconds": 33,
+      "services": 1,
+      "trace_summaries": 0
+    },
+    "two_at_once": {
+      "delete_refused": "cluster-in-use",
+      "rayservices": 2
+    }
+  },
+  "edges": {
+    "described": [
+      "cloudformation/stack",
+      "ec2/elastic-ip",
+      "ec2/instance",
+      "ec2/internet-gateway",
+      "ec2/natgateway",
+      "ec2/route-table",
+      "ec2/security-group",
+      "ec2/subnet",
+      "ec2/vpc",
+      "ec2/vpc-endpoint",
+      "eks/access-entry",
+      "eks/addon",
+      "eks/cluster",
+      "eks/podidentityassociation",
+      "elasticache/serverlesscache",
+      "logs/log-group",
+      "s3/bucket",
+      "ssm/parameter"
+    ],
+    "phantom_tagged": [],
+    "resume": {
+      "status": "ready"
+    },
+    "second_tunnel": "port-in-use",
+    "unknown_reservation": "refused",
+    "vpc_plan": "filed"
+  },
+  "run1": {
+    "facts": {
+      "forward_bound": [
+        "127.0.0.1"
+      ],
+      "kubernetes": "v1.35.8-eks-b9510e3",
+      "mirrored": [
+        "nvcr.io/nvidia/k8s-device-plugin:v0.16.1",
+        "quay.io/kuberay/operator:v1.7.0"
+      ],
+      "zones": [
+        "us-east-1a",
+        "us-east-1b"
+      ]
+    },
+    "times": {
+      "addons": 1.8,
+      "forward": 5.0,
+      "hyperpod_chart": 8.4,
+      "lifecycle": 0.4,
+      "mirror": 26.0,
+      "reap": 237.2,
+      "ssm": 0.3,
+      "stack": 668.6
+    }
+  },
+  "run1+2": {
+    "facts": {
+      "after_delete": {
+        "context": false,
+        "delete_again": 0,
+        "status": "deleted"
+      },
+      "kubernetes": "v1.37.1-eks-91f89a9",
+      "nat_after_delete": {
+        "elastic_ips": 0,
+        "nat_gateways": 0
+      },
+      "room": [
+        {
+          "left": {
+            "cpu": 5.85,
+            "gpus": 0,
+            "memory_gib": 25.401,
+            "pods": 4
+          },
+          "type": "ml.m5.2xlarge"
+        },
+        {
+          "left": {
+            "cpu": 6.36,
+            "gpus": 0,
+            "memory_gib": 26.464,
+            "pods": 6
+          },
+          "type": "ml.m5.2xlarge"
+        },
+        {
+          "left": {
+            "cpu": 0.88,
+            "gpus": 0,
+            "memory_gib": 1.645,
+            "pods": 23
+          },
+          "type": "c6a.large"
+        },
+        {
+          "left": {
+            "cpu": 0.98,
+            "gpus": 0,
+            "memory_gib": 2.145,
+            "pods": 24
+          },
+          "type": "c6a.large"
+        }
+      ]
+    },
+    "times": {
+      "create": 1591.9,
+      "delete": 931.4,
+      "drop_namespace": 0.9,
+      "drop_s3_role": 1.1,
+      "nat_gone": 0.5,
+      "reap": 26.1,
+      "stop_tunnel": 0.4,
+      "task_governance": 52.9,
+      "tunnel": 5.0
+    }
+  },
+  "run1_checks": {
+    "api_reach": {
+      "cni": {
+        "addon_version": "v1.22.4-eksbuild.14",
+        "configmap_keys": [
+          "branch-<id>",
+          "enable-network-policy-controller",
+          "enable-windows-ipam",
+          "enable-windows-prefix-delegation",
+          "minimum-ip-target",
+          "warm-ip-target",
+          "warm-prefix-target"
+        ],
+        "configuration_values": {
+          "enableNetworkPolicy": "true"
+        },
+        "enable_network_policy_controller": "true"
+      },
+      "counts": {
+        "off": {
+          "auto": {
+            "ok": 120,
+            "other": {},
+            "ssl": {}
+          },
+          "hyperpod": {
+            "ok": 120,
+            "other": {},
+            "ssl": {}
+          }
+        },
+        "on": {
+          "auto": {
+            "ok": 120,
+            "other": {},
+            "ssl": {}
+          },
+          "hyperpod": {
+            "ok": 120,
+            "other": {},
+            "ssl": {}
+          }
+        }
+      },
+      "policy_endpoints_off": [],
+      "policy_endpoints_on": [
+        {
+          "egress": 0,
+          "ingress": 3,
+          "name": "gpubox-test-ingress-5slm9",
+          "namespace": "gpubox-test",
+          "pods": 2,
+          "selector_size": 0
+        }
+      ]
+    },
+    "doctor": {
+      "access": "ok",
+      "autoscaling": "ok",
+      "cluster-tools": "ok",
+      "config": "ok",
+      "context": "ok",
+      "credentials": "ok",
+      "hyperpod": "ok",
+      "inference-addon": "warn",
+      "kubectl": "ok",
+      "kuberay": "ok",
+      "kubernetes-version": "ok",
+      "namespace": "ok",
+      "private-quota": "ok",
+      "role": "ok",
+      "stack": "ok",
+      "ui-port": "ok",
+      "vendoring": "ok"
+    },
+    "echo_room": {
+      "asks": {
+        "worker": {
+          "cpu": 2.0,
+          "gpus": 0,
+          "memory_gib": 8.0,
+          "pods": 1
+        }
+      },
+      "types": {
+        "worker": "ml.m5.2xlarge"
+      }
+    },
+    "echo_warnings": [
+      "eks-idle",
+      "eks-one-worker",
+      "eks-in-cluster-callers",
+      "eks-tracing",
+      "hyperpod-static",
+      "kueue-not-used",
+      "hyperpod-quota"
+    ],
+    "head_start": {
+      "a": {
+        "container": [
+          {
+            "terminated": {
+              "containerID": "containerd://ef13724ad78b35dfa8673f3328cd647d8ee9704191de50057cdfbf5401927fc8",
+              "exitCode": 0,
+              "finishedAt": "2026-11-26T10:27:44Z",
+              "reason": "Completed",
+              "startedAt": "2026-11-26T10:23:59Z"
+            }
+          }
+        ],
+        "cpu": "2",
+        "events": [
+          [
+            "FailedScheduling",
+            "0/4 nodes are available: 2 Insufficient cpu, 2 Insufficient memory, 2 node(s) didn't match Pod's node affinity/selector. preemption: 0/4 nodes are available: 1 No preemption victims found for incoming pod, 3 Preemption is not helpful for scheduling."
+          ],
+          [
+            "Nominated",
+            "Pod should schedule on: nodeclaim/gpubox-cpu-pmmwn"
+          ],
+          [
+            "FailedScheduling",
+            "0/5 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient cpu, 2 Insufficient memory, 2 node(s) didn't match Pod's node affinity/selector. preemption: 0/5 nodes are available: 1 No preemption victims found for incoming pod, 4 Preemption is not helpful for scheduling."
+          ],
+          [
+            "Scheduled",
+            "Successfully assigned gpubox-test/head-start-a-c2168e00 to <id>"
+          ],
+          [
+            "FailedCreatePodSandBox",
+            "Failed to create pod sandbox: rpc error: code = Unknown desc = failed to setup network for sandbox \"d1d8e181b1d87eae7116e199ef7efe5cb504ab21c14474a3c9ab0460a46f1a77\": plugin type=\"aws-cni\" name=\"aws-cni\" failed (add): add cmd: failed to setup network policy"
+          ],
+          [
+            "TaintManagerEviction",
+            "Cancelling deletion of Pod gpubox-test/head-start-a-c2168e00"
+          ],
+          [
+            "Pulling",
+            "Pulling image \"<account>.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:a594ccb027b36d9096a25deb99b61468ad6b177c789b83ca2b8db6f9e6797628\""
+          ],
+          [
+            "Pulled",
+            "Successfully pulled image \"<account>.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:a594ccb027b36d9096a25deb99b61468ad6b177c789b83ca2b8db6f9e6797628\" in 3m31.225s (3m31.225s including waiting). Image size: 6959496023 bytes."
+          ],
+          [
+            "Created",
+            "Container created"
+          ],
+          [
+            "Started",
+            "Container started"
+          ]
+        ],
+        "image_present": false,
+        "lines": [
+          {
+            "cpu_count": 4,
+            "cpu_max": "max 100000",
+            "memory_max": "4294967296",
+            "nproc": "4",
+            "phase": "box"
+          },
+          {
+            "ok": true,
+            "phase": "import ray",
+            "round": 1,
+            "s": 3.57,
+            "since_start": 3.7
+          },
+          {
+            "ok": true,
+            "phase": "import ray.serve",
+            "round": 1,
+            "s": 3.82,
+            "since_start": 7.5
+          },
+          {
+            "ok": true,
+            "phase": "import ray.serve.llm",
+            "round": 1,
+            "s": 29.13,
+            "since_start": 36.6
+          },
+          {
+            "ok": true,
+            "phase": "import vllm",
+            "round": 1,
+            "s": 7.94,
+            "since_start": 44.6
+          },
+          {
+            "ok": true,
+            "phase": "ray start",
+            "round": 1,
+            "s": 14.49,
+            "since_start": 59.0
+          },
+          {
+            "ok": true,
+            "phase": "ray stop",
+            "round": 1,
+            "s": 25.76,
+            "since_start": 84.8
+          },
+          {
+            "ok": true,
+            "phase": "import ray",
+            "round": 2,
+            "s": 0.92,
+            "since_start": 85.7
+          },
+          {
+            "ok": true,
+            "phase": "import ray.serve",
+            "round": 2,
+            "s": 3.03,
+            "since_start": 88.8
+          },
+          {
+            "ok": true,
+            "phase": "import ray.serve.llm",
+            "round": 2,
+            "s": 18.41,
+            "since_start": 107.2
+          },
+          {
+            "ok": true,
+            "phase": "import vllm",
+            "round": 2,
+            "s": 7.83,
+            "since_start": 115.0
+          },
+          {
+            "ok": true,
+            "phase": "ray start",
+            "round": 2,
+            "s": 14.24,
+            "since_start": 129.2
+          },
+          {
+            "ok": true,
+            "phase": "ray stop",
+            "round": 2,
+            "s": 25.76,
+            "since_start": 155.0
+          },
+          {
+            "ok": true,
+            "phase": "import ray",
+            "round": 3,
+            "s": 0.92,
+            "since_start": 155.9
+          },
+          {
+            "ok": true,
+            "phase": "import ray.serve",
+            "round": 3,
+            "s": 3.07,
+            "since_start": 159.0
+          },
+          {
+            "ok": true,
+            "phase": "import ray.serve.llm",
+            "round": 3,
+            "s": 17.81,
+            "since_start": 176.8
+          },
+          {
+            "ok": true,
+            "phase": "import vllm",
+            "round": 3,
+            "s": 7.73,
+            "since_start": 184.5
+          },
+          {
+            "ok": true,
+            "phase": "ray start",
+            "round": 3,
+            "s": 14.33,
+            "since_start": 198.9
+          },
+          {
+            "ok": true,
+            "phase": "ray stop",
+            "round": 3,
+            "s": 25.71,
+            "since_start": 224.6
+          },
+          {
+            "import ray": 0.1,
+            "import ray.serve": 3.7,
+            "import ray.serve.llm": 7.5,
+            "import vllm": 36.6,
+            "phase": "first",
+            "ray start": 44.6,
+            "ray stop": 59.0
+          }
+        ],
+        "memory": "4Gi",
+        "node": {
+          "karpenter.sh/nodepool": "gpubox-cpu",
+          "node.kubernetes.io/instance-type": "c6a.xlarge"
+        },
+        "phase": "Succeeded",
+        "wall_s": 481.8
+      },
+      "b": {
+        "container": [
+          {
+            "terminated": {
+              "containerID": "containerd://faef0b235e00d9c4ccfbb6f5844e566fffa940a2cabf600d35c89296257b02dd",
+              "exitCode": 0,
+              "finishedAt": "2026-11-26T10:34:13Z",
+              "reason": "Completed",
+              "startedAt": "2026-11-26T10:30:55Z"
+            }
+          }
+        ],
+        "cpu": "4",
+        "events": [
+          [
+            "FailedScheduling",
+            "0/5 nodes are available: 2 node(s) didn't match Pod's node affinity/selector, 3 Insufficient cpu, 3 Insufficient memory. preemption: 0/5 nodes are available: 5 Preemption is not helpful for scheduling."
+          ],
+          [
+            "Nominated",
+            "Pod should schedule on: nodeclaim/gpubox-cpu-nc7pz"
+          ],
+          [
+            "FailedScheduling",
+            "0/6 nodes are available: 1 node(s) had untolerated taint(s), 2 node(s) didn't match Pod's node affinity/selector, 3 Insufficient cpu, 3 Insufficient memory. preemption: 0/6 nodes are available: 6 Preemption is not helpful for scheduling."
+          ],
+          [
+            "Scheduled",
+            "Successfully assigned gpubox-test/head-start-b-c2168e00 to <id>"
+          ],
+          [
+            "Pulling",
+            "Pulling image \"<account>.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:a594ccb027b36d9096a25deb99b61468ad6b177c789b83ca2b8db6f9e6797628\""
+          ],
+          [
+            "TaintManagerEviction",
+            "Cancelling deletion of Pod gpubox-test/head-start-b-c2168e00"
+          ],
+          [
+            "Pulled",
+            "Successfully pulled image \"<account>.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:a594ccb027b36d9096a25deb99b61468ad6b177c789b83ca2b8db6f9e6797628\" in 2m43.562s (2m43.562s including waiting). Image size: 6959496023 bytes."
+          ],
+          [
+            "Created",
+            "Container created"
+          ],
+          [
+            "Started",
+            "Container started"
+          ]
+        ],
+        "image_present": false,
+        "lines": [
+          {
+            "cpu_count": 8,
+            "cpu_max": "max 100000",
+            "memory_max": "8589934592",
+            "nproc": "8",
+            "phase": "box"
+          },
+          {
+            "ok": true,
+            "phase": "import ray",
+            "round": 1,
+            "s": 1.62,
+            "since_start": 1.7
+          },
+          {
+            "ok": true,
+            "phase": "import ray.serve",
+            "round": 1,
+            "s": 3.57,
+            "since_start": 5.2
+          },
+          {
+            "ok": true,
+            "phase": "import ray.serve.llm",
+            "round": 1,
+            "s": 18.26,
+            "since_start": 23.5
+          },
+          {
+            "ok": true,
+            "phase": "import vllm",
+            "round": 1,
+            "s": 7.73,
+            "since_start": 31.2
+          },
+          {
+            "ok": true,
+            "phase": "ray start",
+            "round": 1,
+            "s": 10.27,
+            "since_start": 41.5
+          },
+          {
+            "ok": true,
+            "phase": "ray stop",
+            "round": 1,
+            "s": 25.66,
+            "since_start": 67.1
+          },
+          {
+            "ok": true,
+            "phase": "import ray",
+            "round": 2,
+            "s": 0.92,
+            "since_start": 68.1
+          },
+          {
+            "ok": true,
+            "phase": "import ray.serve",
+            "round": 2,
+            "s": 3.02,
+            "since_start": 71.1
+          },
+          {
+            "ok": true,
+            "phase": "import ray.serve.llm",
+            "round": 2,
+            "s": 17.56,
+            "since_start": 88.6
+          },
+          {
+            "ok": true,
+            "phase": "import vllm",
+            "round": 2,
+            "s": 7.73,
+            "since_start": 96.4
+          },
+          {
+            "ok": true,
+            "phase": "ray start",
+            "round": 2,
+            "s": 10.25,
+            "since_start": 106.6
+          },
+          {
+            "ok": true,
+            "phase": "ray stop",
+            "round": 2,
+            "s": 25.66,
+            "since_start": 132.3
+          },
+          {
+            "ok": true,
+            "phase": "import ray",
+            "round": 3,
+            "s": 0.92,
+            "since_start": 133.2
+          },
+          {
+            "ok": true,
+            "phase": "import ray.serve",
+            "round": 3,
+            "s": 3.02,
+            "since_start": 136.2
+          },
+          {
+            "ok": true,
+            "phase": "import ray.serve.llm",
+            "round": 3,
+            "s": 17.49,
+            "since_start": 153.7
+          },
+          {
+            "ok": true,
+            "phase": "import vllm",
+            "round": 3,
+            "s": 7.73,
+            "since_start": 161.4
+          },
+          {
+            "ok": true,
+            "phase": "ray start",
+            "round": 3,
+            "s": 10.29,
+            "since_start": 171.7
+          },
+          {
+            "ok": true,
+            "phase": "ray stop",
+            "round": 3,
+            "s": 25.62,
+            "since_start": 197.4
+          },
+          {
+            "import ray": 0.0,
+            "import ray.serve": 1.7,
+            "import ray.serve.llm": 5.2,
+            "import vllm": 23.5,
+            "phase": "first",
+            "ray start": 31.2,
+            "ray stop": 41.5
+          }
+        ],
+        "memory": "8Gi",
+        "node": {
+          "karpenter.sh/nodepool": "gpubox-cpu",
+          "node.kubernetes.io/instance-type": "c6a.2xlarge"
+        },
+        "phase": "Succeeded",
+        "wall_s": 389.7
+      },
+      "phases": [
+        [
+          "import ray",
+          [
+            "python",
+            "-c",
+            "import ray"
+          ]
+        ],
+        [
+          "import ray.serve",
+          [
+            "python",
+            "-c",
+            "import ray.serve"
+          ]
+        ],
+        [
+          "import ray.serve.llm",
+          [
+            "python",
+            "-c",
+            "import ray.serve.llm"
+          ]
+        ],
+        [
+          "import vllm",
+          [
+            "python",
+            "-c",
+            "import vllm"
+          ]
+        ],
+        [
+          "ray start",
+          [
+            "ray",
+            "start",
+            "--head",
+            "--disable-usage-stats",
+            "--num-cpus=0",
+            "--num-gpus=0",
+            "--runtime-env-agent-port=52367"
+          ]
+        ],
+        [
+          "ray stop",
+          [
+            "ray",
+            "stop",
+            "--force"
+          ]
+        ]
+      ]
+    },
+    "invoke_listeners": [
+      "127.0.0.1"
+    ],
+    "kueue_echo": {
+      "admitted": 0,
+      "suspended": [
+        false
+      ],
+      "verdict": "ignored",
+      "workloads": 0
+    },
+    "kueue_ner": {
+      "admitted": 0,
+      "suspended": [
+        false
+      ],
+      "verdict": "ignored",
+      "workloads": 0
+    },
+    "namespace_delete_s": 20.2,
+    "ner_room": {
+      "asks": {
+        "worker": {
+          "cpu": 2.0,
+          "gpus": 0,
+          "memory_gib": 8.0,
+          "pods": 1
+        }
+      },
+      "types": {
+        "worker": "ml.m5.2xlarge"
+      }
+    },
+    "node_sagemaker_labels": [
+      "sagemaker.amazonaws.com/cluster-name",
+      "sagemaker.amazonaws.com/compute-type",
+      "sagemaker.amazonaws.com/instance-group-name",
+      "sagemaker.amazonaws.com/node-health-status",
+      "sagemaker.amazonaws.com/num-block-device-mappings",
+      "sagemaker.amazonaws.com/num-eni-attachments"
+    ],
+    "node_taint_keys": [
+      "gpubox/pool"
+    ],
+    "nothing_public": {
+      "eks_no_private_endpoint": false,
+      "enis_beside_a_nat": 0,
+      "internet_gateways": 1,
+      "load_balancers": 0,
+      "nat_gateways": 2,
+      "nat_only_subnets": 2,
+      "nat_zones": 2,
+      "nats_off_their_subnet": 0,
+      "network_interfaces": 13,
+      "open_ingress_rules": 0,
+      "public_ip_subnets": 0,
+      "public_ips_off_nat": 0,
+      "subnets": 4,
+      "target_groups": 0
+    },
+    "observability": {
+      "issues": [],
+      "status": "ACTIVE",
+      "up_series": 23,
+      "version": "v1.5.0-eksbuild.1"
+    },
+    "product": {
+      "card_rates": [
+        1.3195,
+        1.32,
+        0.922,
+        0.1,
+        0.1,
+        0.0052,
+        0.0923,
+        0.1,
+        0.0923,
+        1.3195
+      ],
+      "doctor": {
+        "cluster-tools": "ok",
+        "inference-addon": "ok",
+        "tunnel": "ok"
+      },
+      "status": "ready",
+      "tunnel": "up"
+    },
+    "reaper": {
+      "log_group_is_expected": true,
+      "log_groups": [
+        "/aws/sagemaker/Clusters/<name>/<id>"
+      ],
+      "s3_role_tagged": true,
+      "tagging_lists_cluster": true
+    },
+    "s3_role_tagged": true,
+    "token_pair": [
+      [
+        "api",
+        201,
+        true
+      ],
+      [
+        "pi",
+        401,
+        null
+      ]
+    ]
+  },
+  "run2_checks": {
+    "cuda_gpu_hours": 0.18,
+    "cuda_room": {
+      "asks": {
+        "worker": {
+          "cpu": 2.0,
+          "gpus": 1,
+          "memory_gib": 11.0,
+          "pods": 1
+        }
+      },
+      "types": {
+        "worker": "ml.g5.xlarge"
+      }
+    },
+    "cuda_warnings": [
+      "eks-idle",
+      "eks-one-worker",
+      "eks-in-cluster-callers",
+      "configmap-mode",
+      "eks-tracing",
+      "hyperpod-static",
+      "kueue-not-used",
+      "hyperpod-quota"
+    ],
+    "driver": "595.91.07",
+    "gpu_group_taints": [],
+    "gpu_name": "NVIDIA A10G",
+    "gpu_node_taints": [
+      []
+    ],
+    "kueue_cuda": {
+      "admitted": 0,
+      "suspended": [
+        false
+      ],
+      "verdict": "ignored",
+      "workloads": 0
+    },
+    "kueue_llm": {
+      "admitted": 0,
+      "suspended": [
+        false
+      ],
+      "verdict": "ignored",
+      "workloads": 0
+    },
+    "llm_max_model_len": 8192,
+    "llm_room": {
+      "asks": {
+        "worker": {
+          "cpu": 2.0,
+          "gpus": 1,
+          "memory_gib": 11.0,
+          "pods": 1
+        }
+      },
+      "types": {
+        "worker": "ml.g5.xlarge"
+      }
+    },
+    "nothing_public": {
+      "eks_no_private_endpoint": false,
+      "enis_beside_a_nat": 0,
+      "internet_gateways": 1,
+      "load_balancers": 0,
+      "nat_gateways": 2,
+      "nat_only_subnets": 2,
+      "nat_zones": 2,
+      "nats_off_their_subnet": 0,
+      "network_interfaces": 14,
+      "open_ingress_rules": 0,
+      "public_ip_subnets": 0,
+      "public_ips_off_nat": 0,
+      "subnets": 4,
+      "target_groups": 0
+    },
+    "probe_s": 176.5,
+    "ray_cuda_device": "NVIDIA A10G"
+  }
+}

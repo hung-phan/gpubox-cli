@@ -1,0 +1,34 @@
+{
+  "cpu": {
+    "input": "maximum length (truncated at 512 tokens)",
+    "inputs_per_s": 1.959,
+    "measured": "2026-11-23",
+    "model": "BAAI/bge-small-en-v1.5",
+    "weights_bytes": 133442048,
+    "where": "ml.c6i.xlarge IC through gpubox ui's /r/ and SageMaker"
+  },
+  "cpu_local": {
+    "input": "maximum length (truncated at 512 tokens)",
+    "inputs_per_s": 1.532,
+    "measured": "2026-10-15",
+    "model": "BAAI/bge-small-en-v1.5",
+    "weights_bytes": 134411157,
+    "where": "local Docker on AMD EPYC 9R14: --cpus 2 (a CFS quota, as an IC), 32 CPUs visible"
+  },
+  "gpu": {
+    "input": "maximum length (truncated at 512 tokens)",
+    "inputs_per_s": 223.65,
+    "measured": "2026-11-01",
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "weights_bytes": 91607178,
+    "where": "ml.g6.xlarge IC through gpubox ui's /r/ and SageMaker"
+  },
+  "gpu ml.p4d.24xlarge": {
+    "input": "maximum length (truncated at 512 tokens)",
+    "inputs_per_s": 968.28,
+    "measured": "2026-11-23",
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "weights_bytes": 91607178,
+    "where": "ml.p4d.24xlarge IC through gpubox ui's /r/ and SageMaker"
+  }
+}

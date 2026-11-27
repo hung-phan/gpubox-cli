@@ -1,0 +1,28 @@
+{
+  "ClusterNodeSummaries": [
+    {
+      "InstanceGroupName": "ml-m5-2xlarge",
+      "InstanceId": "i-0123456789abcdef0",
+      "InstanceStatus": {
+        "Message": "",
+        "Status": "Running"
+      },
+      "InstanceType": "ml.m5.2xlarge",
+      "LastSoftwareUpdateTime": "2026-11-26 09:27:22+00:00",
+      "LaunchTime": "2026-11-26 09:27:22+00:00",
+      "NodeLogicalId": "8bf996bd-a67b-491b-9c79-22b64c4f6ae4"
+    },
+    {
+      "InstanceGroupName": "ml-m5-2xlarge",
+      "InstanceId": "i-0123456789abcdef0",
+      "InstanceStatus": {
+        "Message": "",
+        "Status": "Running"
+      },
+      "InstanceType": "ml.m5.2xlarge",
+      "LastSoftwareUpdateTime": "2026-11-26 09:27:22+00:00",
+      "LaunchTime": "2026-11-26 09:27:22+00:00",
+      "NodeLogicalId": "5866f5f1-cc0a-48fa-97b9-0c5555c3005e"
+    }
+  ]
+}

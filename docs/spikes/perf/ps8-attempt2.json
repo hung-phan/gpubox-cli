@@ -1,0 +1,288 @@
+{
+  "auto": {
+    "status": "error",
+    "run": "perf-ps8-fb01b1",
+    "account": "<account-id>",
+    "instance": "ml.c6i.xlarge",
+    "target": 2.0,
+    "load_concurrency": 3,
+    "guard_per_min": 600.0,
+    "max_instance_count": 3,
+    "endpoint_s": 121.4,
+    "ic_s": 213.8,
+    "p0_spend_guard": {
+      "policy": {
+        "policy": "gpubox-perf-ps8-fb01b1-tt",
+        "arn": "arn:aws:autoscaling:us-east-1:<account-id>:scalingPolicy:c5ecaadf-ecea-415f-9002-fd04a9e632b7:resource/sagemaker/inference-component/gpubox-perf-ps8-fb01b1:policyName/gpubox-perf-ps8-fb01b1-tt",
+        "alarms": [
+          {
+            "AlarmName": "TargetTracking-inference-component/gpubox-perf-ps8-fb01b1-AlarmHigh-c4205132-e8f7-424c-948e-e8e596f86567",
+            "MetricName": "ConcurrentRequestsPerCopy",
+            "Statistic": "Maximum",
+            "ExtendedStatistic": null,
+            "Period": 10,
+            "EvaluationPeriods": 3,
+            "DatapointsToAlarm": null,
+            "Threshold": 2.0,
+            "ComparisonOperator": "GreaterThanThreshold",
+            "metrics": null
+          },
+          {
+            "AlarmName": "TargetTracking-inference-component/gpubox-perf-ps8-fb01b1-AlarmLow-db40a63a-d7d9-45ab-b0c8-7f77c7de3a40",
+            "MetricName": "ConcurrentRequestsPerCopy",
+            "Statistic": "Maximum",
+            "ExtendedStatistic": null,
+            "Period": 10,
+            "EvaluationPeriods": 90,
+            "DatapointsToAlarm": null,
+            "Threshold": 1.8,
+            "ComparisonOperator": "LessThanThreshold",
+            "metrics": null
+          }
+        ]
+      },
+      "load": {
+        "replies": 1420,
+        "codes": {
+          "200": 1420
+        },
+        "rps": 4.57
+      },
+      "max_desired": 1,
+      "max_instances": 1,
+      "activities": [],
+      "metrics": {
+        "concurrent_per_copy_max_10s": [
+          [
+            -0.2,
+            0.0
+          ],
+          [
+            9.8,
+            0.0
+          ],
+          [
+            19.8,
+            0.0
+          ],
+          [
+            29.8,
+            1.0
+          ],
+          [
+            39.8,
+            3.0
+          ],
+          [
+            49.8,
+            3.0
+          ],
+          [
+            59.8,
+            3.0
+          ],
+          [
+            69.8,
+            3.0
+          ],
+          [
+            79.8,
+            3.0
+          ],
+          [
+            89.8,
+            3.0
+          ],
+          [
+            99.8,
+            3.0
+          ],
+          [
+            109.8,
+            3.0
+          ],
+          [
+            119.8,
+            3.0
+          ],
+          [
+            129.8,
+            3.0
+          ],
+          [
+            139.8,
+            3.0
+          ],
+          [
+            149.8,
+            3.0
+          ],
+          [
+            159.8,
+            3.0
+          ],
+          [
+            169.8,
+            3.0
+          ],
+          [
+            179.8,
+            3.0
+          ],
+          [
+            189.8,
+            3.0
+          ],
+          [
+            199.8,
+            3.0
+          ],
+          [
+            209.8,
+            3.0
+          ],
+          [
+            219.8,
+            3.0
+          ],
+          [
+            229.8,
+            3.0
+          ],
+          [
+            239.8,
+            3.0
+          ],
+          [
+            249.8,
+            3.0
+          ],
+          [
+            259.8,
+            3.0
+          ],
+          [
+            269.8,
+            3.0
+          ],
+          [
+            279.8,
+            3.0
+          ],
+          [
+            289.8,
+            3.0
+          ],
+          [
+            299.8,
+            3.0
+          ],
+          [
+            309.8,
+            3.0
+          ],
+          [
+            319.8,
+            3.0
+          ],
+          [
+            329.8,
+            3.0
+          ]
+        ],
+        "invocations_per_copy_60s": [
+          [
+            -0.2,
+            134.0
+          ],
+          [
+            59.8,
+            274.0
+          ],
+          [
+            119.8,
+            273.0
+          ],
+          [
+            179.8,
+            275.0
+          ],
+          [
+            239.8,
+            255.0
+          ],
+          [
+            299.8,
+            67.0
+          ]
+        ]
+      }
+    },
+    "one_copy_rps_at_c3": 4.57,
+    "error": "ValidationException: An error occurred (ValidationException) when calling the RegisterScalableTarget operation: The scalable target that you tried to tag already exists. To update tags on an existing scalable target, use the TagResource API.",
+    "events": [
+      {
+        "t": 3.6,
+        "wall": 1791827251.7,
+        "ic": "InService",
+        "current": 1,
+        "desired": 1,
+        "instances": 1,
+        "alarms": {
+          "tt:High": "INSUFFICIENT_DATA",
+          "tt:Low": "INSUFFICIENT_DATA"
+        }
+      },
+      {
+        "t": 38.2,
+        "wall": 1791827286.3,
+        "ic": "InService",
+        "current": 1,
+        "desired": 1,
+        "instances": 1,
+        "alarms": {
+          "tt:High": "INSUFFICIENT_DATA",
+          "tt:Low": "OK"
+        }
+      },
+      {
+        "t": 61.2,
+        "wall": 1791827309.3,
+        "ic": "InService",
+        "current": 1,
+        "desired": 1,
+        "instances": 1,
+        "alarms": {
+          "tt:High": "ALARM",
+          "tt:Low": "OK"
+        }
+      },
+      {
+        "t": 362.1,
+        "wall": 1791827610.2,
+        "ic": "InService",
+        "current": 1,
+        "desired": 1,
+        "instances": 1,
+        "alarms": {
+          "tt:High": "OK",
+          "tt:Low": "OK"
+        }
+      }
+    ],
+    "teardown_left": [],
+    "leftovers": [],
+    "cost": {
+      "upper_usd": 0.0542,
+      "estimate_usd": 0.0542,
+      "endpoints": {
+        "gpubox-perf-ps8-fb01b1": {
+          "type": "ml.c6i.xlarge",
+          "minutes": 15.9,
+          "upper_usd": 0.0542,
+          "estimate_usd": 0.0542
+        }
+      }
+    }
+  }
+}

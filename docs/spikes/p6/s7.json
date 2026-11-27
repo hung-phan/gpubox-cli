@@ -1,0 +1,94 @@
+{
+  "passed": true,
+  "run_id": "p6-s7-eec766",
+  "simulated": {
+    "c6i": {
+      "decision": "allowed",
+      "statements": [
+        "role_gpubox-p6-operator_gpubox"
+      ]
+    },
+    "g6": {
+      "decision": "allowed",
+      "statements": [
+        "role_gpubox-p6-operator_gpubox"
+      ]
+    },
+    "off-list": {
+      "decision": "implicitDeny",
+      "statements": []
+    },
+    "mixed": {
+      "decision": "implicitDeny",
+      "statements": []
+    },
+    "omitted": {
+      "decision": "implicitDeny",
+      "statements": []
+    }
+  },
+  "real": {
+    "c6i (IC-style)": {
+      "result": "allowed",
+      "seconds": 0.51,
+      "variants": [
+        {
+          "InstanceType": "ml.c6i.xlarge",
+          "has_ModelName": false
+        }
+      ],
+      "deleted_after_s": 0.22
+    },
+    "g6 (IC-style)": {
+      "result": "allowed",
+      "seconds": 0.81,
+      "variants": [
+        {
+          "InstanceType": "ml.g6.xlarge",
+          "has_ModelName": false
+        }
+      ],
+      "deleted_after_s": 0.22
+    },
+    "p4d.24xlarge (off the list)": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-operator/<session> is not authorized to perform: sagemaker:CreateEndpointConfig on resource: arn:aws:sagemaker:us-east-1:<account-id>:endpoint-config/gpubox-p6-s7-eec766-p4d because no identity-based policy allows the sagemaker:CreateEndpointConfig action",
+      "explicit_deny": false,
+      "seconds": 1.39
+    },
+    "c6i + p4d (two variants)": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-operator/<session> is not authorized to perform: sagemaker:CreateEndpointConfig on resource: arn:aws:sagemaker:us-east-1:<account-id>:endpoint-config/gpubox-p6-s7-eec766-mixed because no identity-based policy allows the sagemaker:CreateEndpointConfig action",
+      "explicit_deny": false,
+      "seconds": 0.3
+    },
+    "serverless (no instance type)": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-p6-operator/<session> is not authorized to perform: sagemaker:CreateEndpointConfig on resource: arn:aws:sagemaker:us-east-1:<account-id>:endpoint-config/gpubox-p6-s7-eec766-srvless because no identity-based policy allows the sagemaker:CreateEndpointConfig action",
+      "explicit_deny": false,
+      "seconds": 0.3
+    }
+  },
+  "checks": {
+    "sim: c6i and g6 allowed": true,
+    "sim: off-list, mixed and omitted refused": true,
+    "real: an IC-style c6i config is created (so the key is present)": true,
+    "real: an IC-style g6 config is created": true,
+    "real: the variant has no ModelName (IC style)": true,
+    "real: p4d.24xlarge (off the list) is AccessDenied before validation": true,
+    "real: c6i + p4d (two variants) is AccessDenied before validation": true,
+    "real: serverless (no instance type) is AccessDenied before validation": true
+  },
+  "operator_session": {
+    "result": "allowed",
+    "caller": "arn:aws:sts::<account-id>:assumed-role/<admin-role>/<session>",
+    "as": "arn:aws:sts::<account-id>:assumed-role/gpubox-p6-operator/<session>",
+    "tries": 1
+  },
+  "instance_types_key_present_on_ic_style_create": true,
+  "failed_checks": [],
+  "leftovers": []
+}

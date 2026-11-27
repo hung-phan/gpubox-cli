@@ -1,0 +1,652 @@
+{
+ "sagemaker-deploy": [
+  "my-app-0a1b2c is serving on ml.c6i.xlarge. Try: gpubox invoke -d my-app-0a1b2c --data '<json>', or open gpubox ui. It scales to zero when idle; gpubox down removes it."
+ ],
+ "sagemaker-deploy --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "deploy",
+   "instance_type": "ml.c6i.xlarge",
+   "via": "approve"
+  }
+ },
+ "sagemaker-deploy-warm": [
+  "my-app-0a1b2c is serving on ml.g6.xlarge. Try: gpubox invoke -d my-app-0a1b2c --data '<json>', or open gpubox ui. Always on (min copies 2): 2 copies stay up and bill around the clock until `gpubox idle on` (scale to zero again) or `gpubox stop`; gpubox down removes it.",
+  "warning: a model prefix kept"
+ ],
+ "sagemaker-deploy-warm --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "deploy",
+   "instance_type": "ml.g6.xlarge",
+   "min_copies": 2,
+   "max_copies": 2,
+   "per_instance": 2,
+   "warnings": [
+    {
+     "code": "c",
+     "message": "a model prefix kept"
+    }
+   ],
+   "via": "approve"
+  }
+ },
+ "sagemaker-down": [
+  "my-app-0a1b2c is down: 2 removed, 1 kept (shared), 0 left. Cost: $1.2346 (upper bound, 2.5 endpoint hours priced at most 3 instances (a ceiling)).",
+  "kept: its outputs stay",
+  "warning lineage: 3 lineage entities"
+ ],
+ "sagemaker-down --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "down",
+   "receipt": {
+    "deleted": [
+     "a",
+     "b"
+    ],
+    "kept": [
+     {
+      "kind": "runs",
+      "reason": "its outputs stay"
+     }
+    ],
+    "leftovers": [],
+    "warnings": [
+     {
+      "code": "lineage",
+      "message": "3 lineage entities"
+     }
+    ],
+    "usd_upper_bound": 1.23456,
+    "endpoint_hours": 2.5,
+    "instances": 3
+   },
+   "via": "approve"
+  }
+ },
+ "sagemaker-down-one": [
+  "my-app-0a1b2c is down: 1 removed, 0 kept (shared), 0 left. Cost: $0.5000 (upper bound, 1 endpoint hours)."
+ ],
+ "sagemaker-down-one --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "down",
+   "receipt": {
+    "deleted": [
+     "a"
+    ],
+    "kept": [],
+    "leftovers": [],
+    "warnings": [],
+    "usd_upper_bound": 0.5,
+    "endpoint_hours": 1,
+    "instances": 1
+   },
+   "via": "approve"
+  }
+ },
+ "sagemaker-down-old": [
+  "my-app-0a1b2c is down: 0 removed, 0 kept (shared), 0 left. Cost: unknown (upper bound, 0 endpoint hours)."
+ ],
+ "sagemaker-down-old --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "down",
+   "receipt": {
+    "deleted": [],
+    "kept": [],
+    "leftovers": [],
+    "warnings": [],
+    "usd_upper_bound": null,
+    "endpoint_hours": 0
+   },
+   "via": "approve"
+  }
+ },
+ "sagemaker-training-down": [
+  "my-app-0a1b2c is down: 1 removed, 0 kept, 1 left. Cost: at least $0.5000 (120 s billed by 2 training job(s)); 1 training job(s) not priced, so this is not an upper bound."
+ ],
+ "sagemaker-training-down --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "down",
+   "receipt": {
+    "deleted": [
+     "a"
+    ],
+    "kept": [],
+    "leftovers": [
+     "x"
+    ],
+    "warnings": [],
+    "usd_upper_bound": null,
+    "endpoint_hours": 0,
+    "training_jobs": [
+     {
+      "billable_s": 120
+     },
+     {
+      "billable_s": null
+     }
+    ],
+    "jobs_not_priced": 1,
+    "usd_priced": 0.5
+   },
+   "via": "approve"
+  }
+ },
+ "sagemaker-idle-off": [
+  "my-app-0a1b2c: idle off done; min copies 1, max copies 1. One copy stays up around the clock and bills until gpubox idle on, gpubox stop or gpubox down."
+ ],
+ "sagemaker-idle-off --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "idle",
+   "idle": "off",
+   "min_copies": 1,
+   "max_copies": 1,
+   "via": "approve"
+  }
+ },
+ "sagemaker-idle-on": [
+  "my-app-0a1b2c: idle on done; min copies 0, max copies 2. It scales to zero when idle with a fresh warm window.",
+  "idle tail: with no calls, billing stops within about 20 min (the copy goes within about 15 min, then its instance)"
+ ],
+ "sagemaker-idle-on --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "idle",
+   "idle": "on",
+   "min_copies": 0,
+   "max_copies": 2,
+   "idle_tail": {
+    "to_zero_copies_s": 900,
+    "to_zero_instances_s": 1200
+   },
+   "warm_s": 3600,
+   "via": "approve"
+  }
+ },
+ "sagemaker-idle-on-held": [
+  "my-app-0a1b2c: idle on done; min copies 0, max copies 1. It scales to zero when idle.",
+  "idle tail: with no calls, billing stops 20 min after `gpubox idle on` is done (the copy goes at 15 min, then its instance)"
+ ],
+ "sagemaker-idle-on-held --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "idle",
+   "idle": "on",
+   "min_copies": 0,
+   "max_copies": 1,
+   "idle_tail": {
+    "to_zero_copies_s": 900,
+    "to_zero_instances_s": 1200
+   },
+   "idle_from": "always-warm",
+   "via": "approve"
+  }
+ },
+ "sagemaker-stop": [
+  "my-app-0a1b2c: stop done; 0 copies now.",
+  "billing stops: its instance goes in about 10 min (managed instance scaling)"
+ ],
+ "sagemaker-stop --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "stop",
+   "copies": 0,
+   "instance_release_s": 600,
+   "via": "approve"
+  }
+ },
+ "sagemaker-stop-late-wake": [
+  "my-app-0a1b2c: stop done; 0 copies now.",
+  "billing stops: its instance goes in about 10 min (managed instance scaling)",
+  "a call woke the deployment just as the stop capped it; gpubox set that copy back to 0"
+ ],
+ "sagemaker-stop-late-wake --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "stop",
+   "copies": 0,
+   "instance_release_s": 600,
+   "late_wake_undone": true,
+   "via": "approve"
+  }
+ },
+ "sagemaker-start": [
+  "my-app-0a1b2c: start done; 1 copy now.",
+  "idle tail: with no calls, billing stops 20 min after the start is done (the copy goes at 15 min, then its instance)",
+  "warning: the copy is not held"
+ ],
+ "sagemaker-start --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "start",
+   "copies": 1,
+   "idle_tail": {
+    "to_zero_copies_s": 900,
+    "to_zero_instances_s": 1200
+   },
+   "warnings": [
+    {
+     "code": "c",
+     "message": "the copy is not held"
+    }
+   ],
+   "via": "approve"
+  }
+ },
+ "sagemaker-start-off": [
+  "my-app-0a1b2c: start done; 2 copies now."
+ ],
+ "sagemaker-start-off --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "start",
+   "copies": 2,
+   "idle": "off",
+   "via": "approve"
+  }
+ },
+ "sagemaker-training-stop": [
+  "my-app-0a1b2c: stop done; its training job is Stopped and bills no more."
+ ],
+ "sagemaker-training-stop --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "stop",
+   "job": "j",
+   "status": "Stopped",
+   "via": "approve"
+  }
+ },
+ "sagemaker-training-train": [
+  "my-app-0a1b2c: training job started on ml.c5.xlarge (spot); it bills at most $1.20. Follow it: gpubox status -d my-app-0a1b2c, gpubox logs -d my-app-0a1b2c --follow; gpubox stop -d my-app-0a1b2c stops it."
+ ],
+ "sagemaker-training-train --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "train",
+   "instance_type": "ml.c5.xlarge",
+   "spot": true,
+   "max_usd": "1.20",
+   "via": "approve"
+  }
+ },
+ "bedrock-deploy": [
+  "my-app-0a1b2c serves vendor.model-a-v1:0 on Bedrock (per-token spend, no cap). Try: gpubox invoke -d my-app-0a1b2c --data '<openai chat json>', or open gpubox ui; gpubox down removes it."
+ ],
+ "bedrock-deploy --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "deploy",
+   "target": "bedrock",
+   "model": "vendor.model-a-v1:0",
+   "via": "approve"
+  }
+ },
+ "bedrock-down": [
+  "my-app-0a1b2c is down: 1 removed; 12 input and 34 output tokens, at most $0.0012 at the plan's rates, rounded up, the deploy's test call included (CloudWatch's count; calls in the last minutes may be missing)."
+ ],
+ "bedrock-down --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "down",
+   "target": "bedrock",
+   "receipt": {
+    "deleted": [
+     "p"
+    ],
+    "input_tokens": 12,
+    "output_tokens": 34,
+    "usd": 0.00123,
+    "warnings": []
+   },
+   "via": "approve"
+  }
+ },
+ "bedrock-down-unknown": [
+  "my-app-0a1b2c is down: 0 removed; tokens unknown, cost unknown (CloudWatch's count; calls in the last minutes may be missing)."
+ ],
+ "bedrock-down-unknown --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "down",
+   "target": "bedrock",
+   "receipt": {
+    "deleted": [],
+    "input_tokens": null,
+    "output_tokens": null,
+    "usd": null,
+    "warnings": []
+   },
+   "via": "approve"
+  }
+ },
+ "eks-deploy": [
+  "my-app-0a1b2c serves in team-a on ctx (workers scale to zero after 20 idle minutes (Serve's 900 s plus the autoscaler's 300 s, then your node pool's consolidateAfter), if app/config.yaml lists every Serve deployment: one it doesn't list keeps a replica, and its worker never idles; the head (2 CPU, 4Gi, plus the autoscaler's 500m, 512Mi) stays up until gpubox stop or down; at zero, a call from any pod in the cluster brings one worker back, and its node bills: Serve wakes on every call its proxy gets; other pods in the cluster can call it). Try: gpubox invoke -d my-app-0a1b2c --data '<json>'; gpubox down removes it."
+ ],
+ "eks-deploy --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "deploy",
+   "target": "eks",
+   "namespace": "team-a",
+   "context": "ctx",
+   "idle": "on",
+   "via": "approve"
+  }
+ },
+ "eks-idle": [
+  "my-app-0a1b2c: idle off done; one worker and the head stay up until gpubox idle on, stop or down."
+ ],
+ "eks-idle --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "idle",
+   "target": "eks",
+   "idle": "off",
+   "via": "approve"
+  }
+ },
+ "eks-stop": [
+  "my-app-0a1b2c: stop done; the head and every worker are gone (the node pool may then release their nodes); the code ConfigMap stays. gpubox start brings it back, a cold start of minutes."
+ ],
+ "eks-stop --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "stop",
+   "target": "eks",
+   "deleted": true,
+   "via": "approve"
+  }
+ },
+ "eks-stop-sglang": [
+  "my-app-0a1b2c: stop done; the SGLang pod is gone (replicas 0; the node pool may then release its node). gpubox start brings it back, a cold start of minutes."
+ ],
+ "eks-stop-sglang --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "stop",
+   "target": "eks",
+   "deleted": true,
+   "engine": "sglang",
+   "via": "approve"
+  }
+ },
+ "eks-stop-again": [
+  "my-app-0a1b2c: stop done; it was stopped already. gpubox start brings it back, a cold start of minutes."
+ ],
+ "eks-stop-again --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "stop",
+   "target": "eks",
+   "deleted": false,
+   "via": "approve"
+  }
+ },
+ "eks-stop-stranger": [
+  "my-app-0a1b2c: stop done; gpubox's own RayService is gone, but one of its name that gpubox didn't make is still there.",
+  "warning c: a stranger"
+ ],
+ "eks-stop-stranger --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "stop",
+   "target": "eks",
+   "deleted": true,
+   "warnings": [
+    {
+     "code": "c",
+     "message": "a stranger"
+    }
+   ],
+   "via": "approve"
+  }
+ },
+ "eks-start": [
+  "my-app-0a1b2c: start done; it serves (workers scale to zero after 20 idle minutes (Serve's 900 s plus the autoscaler's 300 s, then your node pool's consolidateAfter), if app/config.yaml lists every Serve deployment: one it doesn't list keeps a replica, and its worker never idles; the head (2 CPU, 4Gi, plus the autoscaler's 500m, 512Mi) stays up until gpubox stop or down; at zero, a call from any pod in the cluster brings one worker back, and its node bills: Serve wakes on every call its proxy gets). Try: gpubox invoke -d my-app-0a1b2c --data '<json>'."
+ ],
+ "eks-start --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "start",
+   "target": "eks",
+   "idle": "on",
+   "via": "approve"
+  }
+ },
+ "eks-down": [
+  "my-app-0a1b2c is down: 1 removed, 1 left. Cost: unknown (its pods ran on the cluster's nodes, which bill with the cluster).",
+  "left: ConfigMap x"
+ ],
+ "eks-down --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "down",
+   "target": "eks",
+   "receipt": {
+    "deleted": [
+     "a"
+    ],
+    "leftovers": [
+     {
+      "kind": "ConfigMap",
+      "name": "x"
+     }
+    ],
+    "warnings": []
+   },
+   "via": "approve"
+  }
+ },
+ "cluster-deploy": [
+  "my-app-0a1b2c: the cluster is ready; it bills until gpubox cluster delete -d my-app-0a1b2c. Next: gpubox init --on eks --context ctx-arn -n <namespace> (the deploy makes it if it is missing; `default` if they name none)."
+ ],
+ "cluster-deploy --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "deploy",
+   "target": "cluster",
+   "context": "ctx-arn",
+   "via": "approve"
+  }
+ },
+ "cluster-down": [
+  "my-app-0a1b2c: deleted 1, kept 1 not gpubox's, 0 left; billing stopped. About $1.50 for the cluster's own parts over 2 h; its nodes bill on top.",
+  "kept ecr y",
+  "warning e"
+ ],
+ "cluster-down --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "down",
+   "target": "cluster",
+   "receipt": {
+    "deleted": [
+     "stack x"
+    ],
+    "kept": [
+     "ecr y"
+    ],
+    "leftovers": [],
+    "billable": 0,
+    "errors": [
+     "e"
+    ],
+    "usd_fixed": 1.5,
+    "hours": 2
+   },
+   "via": "approve"
+  }
+ },
+ "cluster-down-unpriced": [
+  "my-app-0a1b2c: deleted 0, kept 0 not gpubox's, 0 left; billing stopped."
+ ],
+ "cluster-down-unpriced --json": {
+  "v": 1,
+  "ts": "<ts>",
+  "deployment": "my-app-0a1b2c",
+  "phase": "result",
+  "status": "succeeded",
+  "detail": {
+   "deployment": "my-app-0a1b2c",
+   "command": "down",
+   "target": "cluster",
+   "receipt": {
+    "deleted": [],
+    "kept": [],
+    "leftovers": [],
+    "billable": 0,
+    "errors": []
+   },
+   "via": "approve"
+  }
+ },
+ "benchmark": [
+  "measured on ml.c6i.xlarge as deployed (tei, 1 copy) at 2026-10-19T12:00:00.000Z [measured: closed loop]:"
+ ]
+}

@@ -1,0 +1,28 @@
+{
+  "checked_at": "2026-10-11T07:47:45Z",
+  "account": "<retired-account>",
+  "region": "us-east-1",
+  "quotas": {
+    "ml.c7i.xlarge": {
+      "quota_code": "L-9A5FC4CF",
+      "name": "ml.c7i.xlarge for endpoint usage",
+      "value": 0.0,
+      "source": "applied",
+      "in_use": 0
+    },
+    "ml.c6i.xlarge": {
+      "quota_code": "L-28FF72CA",
+      "name": "ml.c6i.xlarge for endpoint usage",
+      "value": 8.0,
+      "source": "applied",
+      "in_use": 0
+    },
+    "ml.g6.xlarge": {
+      "quota_code": "L-D470D954",
+      "name": "ml.g6.xlarge for endpoint usage",
+      "value": 1.0,
+      "source": "applied",
+      "in_use": 0
+    }
+  }
+}

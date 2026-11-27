@@ -1,0 +1,35 @@
+# Every gpubox.toml setting for target "sagemaker-training" (gpubox train), at its default or with an example value.
+# A line that starts with "# key =" is off: the comment after it says why. A run on EKS (target "eks-training",
+# gpubox train init --on eks) takes the same keys plus [eks] (see eks-all-settings: no partition or
+# ingress_per_copy; spot goes in [eks], not [train]). This file loads as it is.
+v = 3                                   # the file version; init writes 3
+deployment = "training-all-000000"      # the run's ID; gpubox train init makes yours
+app = "distilbert-base-uncased"         # a name for people; shown on the card
+model = "distilbert/distilbert-base-uncased"  # the base model ("" to train from scratch)
+revision = "12040accade4e8a0f71eabdb258fecc2e7e948be"  # the pinned commit; init pins the newest
+target = "sagemaker-training"
+instance_type = "ml.c5.xlarge"          # a training type ($0.20/h on demand, less on spot); init's --instance-type
+# region = "us-east-1"                  # unset: the region of gpubox config
+# model_files = ["*.json", "*.safetensors", "*.txt"]  # stage only these files of the base; unset: every file
+# startup_timeout = "20m"               # deployments only: a training job has no copy to start
+# template = ""                         # v 2 provenance only; nothing reads it
+# from_run = "<run id>"                 # refused: it goes on the serving app (gpubox deploy --from-run)
+# gpus = 1                              # refused: a run uses every GPU of its instances
+# logs = { retention_days = 30 }        # refused: training logs go to the account's shared group
+# metrics = { detailed = true }         # refused: SageMaker endpoints only
+# env = { MY_SETTING = "1" }            # plain-text environment for the job: never secrets
+# code_repos = { "org/name" = "<40-character commit sha>" }  # the repos the base's auto_map names, each pinned
+
+[code]
+dir = "train"                           # the folder with train.py, beside gpubox.toml
+# requirements = "requirements.txt"     # the packages to vendor; unset: requirements.txt beside gpubox.toml
+# entrypoint = "deployment:app"         # deployments only: a run always runs <dir>/train.py
+# system_packages = []                  # reserved: refused (bring an image)
+
+[train]
+data = "data"                           # the data folder beside gpubox.toml; fit() gets every file but the test file
+test = "test.jsonl"                     # the held-out test file in it; only score() reads it
+spot = true                             # spot capacity (cheaper; an interruption restarts train.py); false on EKS
+max_runtime = "2h"                      # 1m to 10h: the job stops here and bills no longer
+max_cost_usd = 25.0                     # the most the run may bill; plan refuses a run that could cost more
+nodes = 1                               # instances, 1 to 8; more than 1 needs a GPU type with EFA

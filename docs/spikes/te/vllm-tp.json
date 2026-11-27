@@ -1,0 +1,31 @@
+{
+  "decode_tokens": 256,
+  "decode_tokens_per_s": 78.1,
+  "deploy_to_in_service_s": 1069.0,
+  "deploy_wall_s": 1080.3,
+  "engine": "vllm 0.30.0 (server-sagemaker-cuda-v2.6)",
+  "findings": [],
+  "finish_reason": "length",
+  "first_token_s": 0.569,
+  "gpus": {
+    "instance": 8,
+    "reserved": 2
+  },
+  "ic_compute": {
+    "MinMemoryRequiredInMb": 9216,
+    "NumberOfAcceleratorDevicesRequired": 2.0,
+    "NumberOfCpuCoresRequired": 6.0
+  },
+  "ic_create_to_in_service_s": 442.8,
+  "instance_type": "ml.p4d.24xlarge",
+  "invoke_s": 3.5,
+  "kv_tokens": 240865,
+  "max_model_len": 8192,
+  "max_new_tokens": 1960,
+  "measured": "2026-10-16",
+  "model": "Qwen/Qwen3-14B",
+  "revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+  "stage_weights_s": 362.4,
+  "stream_parts": 256,
+  "where": "ml.p4d.24xlarge IC through gpubox ui's /r/ (the chat and the stream) and gpubox invoke"
+}

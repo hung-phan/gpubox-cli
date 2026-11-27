@@ -1,0 +1,10972 @@
+{
+ "WARM_S_SCHEMA": {
+  "oneOf": [
+   {
+    "type": "null"
+   },
+   {
+    "type": "integer",
+    "minimum": 900,
+    "maximum": 86400,
+    "multipleOf": 60
+   }
+  ]
+ },
+ "ERROR_SCHEMA": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "class",
+   "code",
+   "cause",
+   "fix",
+   "logs_tail"
+  ],
+  "properties": {
+   "class": {
+    "enum": [
+     "preflight",
+     "ship",
+     "capacity",
+     "container",
+     "health",
+     "model-load",
+     "invoke",
+     "teardown",
+     "internal",
+     "usage"
+    ]
+   },
+   "code": {
+    "type": "string",
+    "minLength": 1
+   },
+   "cause": {
+    "type": "string"
+   },
+   "fix": {
+    "type": "string"
+   },
+   "logs_tail": {
+    "type": "string"
+   }
+  }
+ },
+ "DETAIL_SCHEMAS": {
+  "plan": {
+   "type": "object",
+   "required": [
+    "command"
+   ],
+   "properties": {
+    "command": {
+     "type": "string"
+    },
+    "plan_hash": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}\\Z"
+    },
+    "resources": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "consent": {
+   "type": "object",
+   "required": [
+    "plan_hash"
+   ],
+   "properties": {
+    "plan_hash": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}\\Z"
+    },
+    "via": {
+     "enum": [
+      "approve",
+      "ui",
+      "fixture"
+     ]
+    },
+    "expires_at": {
+     "type": "string"
+    },
+    "approve_at": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "gpubox ui",
+       "gpubox approve"
+      ]
+     }
+    }
+   }
+  },
+  "state": {
+   "type": "object",
+   "required": [
+    "state"
+   ],
+   "properties": {
+    "state": {
+     "enum": [
+      "scaled-to-zero",
+      "waking",
+      "serving",
+      "updating"
+     ]
+    }
+   }
+  },
+  "result": {
+   "type": "object"
+  },
+  "stage-weights": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "bundle": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "create-model": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "create-endpoint-config": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "create-endpoint": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "create-ic": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "container-start": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "model-load": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "ic-in-service": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "smoke": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "scaling-armed": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "ready": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "down-stop-billing": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "down-delete": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "down-sweep": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "receipt": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "stop": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "start": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "idle": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "benchmark": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "update-ic": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "rollback-ic": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "late-wake": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "stage-dataset": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "create-training-job": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "validate-access": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "create-inference-profile": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "apply-check": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "apply": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "operator-reconcile": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "pods-scheduled": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "image-pull": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  },
+  "serve-deploy": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "reused": {
+     "type": "boolean"
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "http_status": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "recreated": {
+     "type": "boolean"
+    },
+    "stuck_ic": {
+     "type": "boolean"
+    },
+    "log_groups_again": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "min_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_copies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "held": {
+     "type": "boolean"
+    },
+    "instances": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rolling": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": "string"
+    },
+    "idle_from": {
+     "type": "string"
+    },
+    "legacy_wake_left": {
+     "type": "boolean"
+    },
+    "deleted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "kept": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "released": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "left": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "leftovers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mount_sync_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "pod_identity_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "efa_pool_writes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billable": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "instance_type": {
+     "type": "string"
+    },
+    "traceback_id": {
+     "type": "string"
+    },
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "skipped": {
+     "enum": [
+      "the engine serves the model with no app code",
+      "no model: nothing to stage",
+      "ConfigMap mode: the worker fetches the weights itself"
+     ]
+    },
+    "step": {
+     "enum": [
+      "app_signals",
+      "stack",
+      "lifecycle",
+      "ssm",
+      "forward",
+      "addons",
+      "namespace",
+      "hyperpod_chart",
+      "hyperpod",
+      "kuberay",
+      "observability",
+      "priority_classes",
+      "nodepool",
+      "cloudwatch",
+      "task_governance",
+      "kubeconfig",
+      "quotas",
+      "cluster",
+      "bucket",
+      "logs",
+      "verify"
+     ]
+    },
+    "stack": {
+     "type": "string"
+    },
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "elapsed_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usual_s": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "network": {
+     "enum": [
+      "efa"
+     ]
+    }
+   }
+  }
+ },
+ "EVENT_SCHEMA": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+   "v",
+   "ts",
+   "deployment",
+   "phase",
+   "status",
+   "detail"
+  ],
+  "properties": {
+   "v": {
+    "const": 1
+   },
+   "ts": {
+    "type": "string",
+    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z\\Z"
+   },
+   "deployment": {
+    "type": "string",
+    "pattern": "^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?-[0-9a-f]{6}\\Z"
+   },
+   "phase": {
+    "enum": [
+     "apply",
+     "apply-check",
+     "benchmark",
+     "bundle",
+     "consent",
+     "container-start",
+     "create-endpoint",
+     "create-endpoint-config",
+     "create-ic",
+     "create-inference-profile",
+     "create-model",
+     "create-training-job",
+     "down-delete",
+     "down-stop-billing",
+     "down-sweep",
+     "drain",
+     "ic-in-service",
+     "idle",
+     "image-pull",
+     "late-wake",
+     "model-load",
+     "operator-reconcile",
+     "plan",
+     "pods-scheduled",
+     "ready",
+     "receipt",
+     "result",
+     "rollback-ic",
+     "scaling-armed",
+     "scaling-resumed",
+     "scaling-suspended",
+     "serve-deploy",
+     "smoke",
+     "stage-dataset",
+     "stage-weights",
+     "start",
+     "state",
+     "stop",
+     "swap",
+     "update-ic",
+     "validate-access",
+     "validate-key",
+     "wake"
+    ]
+   },
+   "status": {
+    "enum": [
+     "started",
+     "succeeded",
+     "failed",
+     "needs-approval"
+    ]
+   },
+   "detail": {
+    "type": "object"
+   },
+   "error": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "class",
+     "code",
+     "cause",
+     "fix",
+     "logs_tail"
+    ],
+    "properties": {
+     "class": {
+      "enum": [
+       "preflight",
+       "ship",
+       "capacity",
+       "container",
+       "health",
+       "model-load",
+       "invoke",
+       "teardown",
+       "internal",
+       "usage"
+      ]
+     },
+     "code": {
+      "type": "string",
+      "minLength": 1
+     },
+     "cause": {
+      "type": "string"
+     },
+     "fix": {
+      "type": "string"
+     },
+     "logs_tail": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "allOf": [
+   {
+    "if": {
+     "properties": {
+      "status": {
+       "const": "failed"
+      }
+     }
+    },
+    "then": {
+     "required": [
+      "error"
+     ]
+    },
+    "else": {
+     "not": {
+      "required": [
+       "error"
+      ]
+     }
+    }
+   },
+   {
+    "if": {
+     "properties": {
+      "phase": {
+       "const": "state"
+      }
+     }
+    },
+    "then": {
+     "properties": {
+      "status": {
+       "const": "succeeded"
+      }
+     }
+    }
+   }
+  ]
+ },
+ "PRICE_SCHEMA": {
+  "oneOf": [
+   {
+    "const": "unknown"
+   },
+   {
+    "type": "object",
+    "required": [
+     "usd",
+     "source",
+     "as_of"
+    ],
+    "properties": {
+     "usd": {
+      "type": "number"
+     },
+     "source": {
+      "type": "string"
+     },
+     "as_of": {
+      "type": "string"
+     },
+     "parts": {
+      "type": "string"
+     }
+    }
+   }
+  ]
+ },
+ "TOKEN_PRICE_SCHEMA": {
+  "oneOf": [
+   {
+    "const": "unknown"
+   },
+   {
+    "type": "object",
+    "required": [
+     "input_per_1k",
+     "output_per_1k",
+     "source",
+     "as_of"
+    ],
+    "properties": {
+     "input_per_1k": {
+      "type": "number",
+      "exclusiveMinimum": 0
+     },
+     "output_per_1k": {
+      "type": "number",
+      "exclusiveMinimum": 0
+     },
+     "source": {
+      "type": "string"
+     },
+     "as_of": {
+      "type": "string"
+     }
+    }
+   }
+  ]
+ },
+ "SPAN_SCHEMA": {
+  "type": "integer",
+  "minimum": 900,
+  "maximum": 86400,
+  "multipleOf": 60
+ },
+ "IDLE_TAIL_SCHEMA": {
+  "oneOf": [
+   {
+    "const": "unknown"
+   },
+   {
+    "type": "object",
+    "required": [
+     "to_zero_copies_s",
+     "to_zero_instances_s"
+    ],
+    "properties": {
+     "to_zero_copies_s": {
+      "type": "number"
+     },
+     "to_zero_instances_s": {
+      "type": [
+       "number",
+       "null"
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "ROW_SCHEMA": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "instance_type",
+   "accelerator",
+   "preset",
+   "usd_per_hour",
+   "fits",
+   "reason",
+   "first_200_s",
+   "price_evidence",
+   "fit_evidence",
+   "start_evidence",
+   "feasible",
+   "quota",
+   "idle_usd_per_hour",
+   "idle_usd_per_month",
+   "idle_hour_evidence",
+   "idle_month_evidence",
+   "idle_basis",
+   "start_basis",
+   "price_source",
+   "price_as_of"
+  ],
+  "properties": {
+   "instance_type": {
+    "type": "string"
+   },
+   "accelerator": {
+    "enum": [
+     "cpu",
+     "gpu"
+    ]
+   },
+   "preset": {
+    "enum": [
+     "demo",
+     "warm"
+    ]
+   },
+   "usd_per_hour": {
+    "type": "number",
+    "minimum": 0
+   },
+   "fits": {
+    "type": "boolean"
+   },
+   "reason": {
+    "type": "string"
+   },
+   "first_200_s": {
+    "type": [
+     "integer",
+     "null"
+    ],
+    "minimum": 0
+   },
+   "price_evidence": {
+    "enum": [
+     "measured",
+     "AWS-published",
+     "estimate",
+     "unknown"
+    ]
+   },
+   "fit_evidence": {
+    "enum": [
+     "measured",
+     "AWS-published",
+     "estimate",
+     "unknown"
+    ]
+   },
+   "start_evidence": {
+    "enum": [
+     "measured",
+     "AWS-published",
+     "estimate",
+     "unknown",
+     null
+    ]
+   },
+   "feasible": {
+    "type": "boolean"
+   },
+   "quota": {
+    "enum": [
+     "ok",
+     "fail",
+     "unknown"
+    ]
+   },
+   "idle_usd_per_hour": {
+    "type": "number",
+    "minimum": 0
+   },
+   "idle_usd_per_month": {
+    "type": "number",
+    "minimum": 0
+   },
+   "idle_hour_evidence": {
+    "enum": [
+     "measured",
+     "AWS-published",
+     "estimate",
+     "unknown"
+    ]
+   },
+   "idle_month_evidence": {
+    "enum": [
+     "measured",
+     "AWS-published",
+     "estimate",
+     "unknown"
+    ]
+   },
+   "idle_basis": {
+    "type": "string"
+   },
+   "start_basis": {
+    "type": "string"
+   },
+   "price_source": {
+    "type": "string"
+   },
+   "price_as_of": {
+    "type": "string"
+   }
+  }
+ },
+ "BENCH_STEP_SCHEMA": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "concurrency",
+   "calls",
+   "ok",
+   "failed",
+   "seconds",
+   "rps",
+   "p50_ms",
+   "p95_ms"
+  ],
+  "properties": {
+   "concurrency": {
+    "type": "integer",
+    "minimum": 1
+   },
+   "calls": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "ok": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "failed": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "seconds": {
+    "type": "number",
+    "minimum": 0
+   },
+   "rps": {
+    "type": "number",
+    "minimum": 0
+   },
+   "p50_ms": {
+    "type": [
+     "integer",
+     "null"
+    ],
+    "minimum": 0
+   },
+   "p95_ms": {
+    "type": [
+     "integer",
+     "null"
+    ],
+    "minimum": 0
+   },
+   "in_flight": {
+    "type": "number",
+    "minimum": 0
+   },
+   "tokens_per_s": {
+    "type": "number",
+    "minimum": 0
+   },
+   "ttft_p50_ms": {
+    "type": [
+     "integer",
+     "null"
+    ],
+    "minimum": 0
+   },
+   "ttft_p95_ms": {
+    "type": [
+     "integer",
+     "null"
+    ],
+    "minimum": 0
+   },
+   "itl_p50_ms": {
+    "type": [
+     "number",
+     "null"
+    ],
+    "minimum": 0
+   },
+   "itl_gap_p95_ms": {
+    "type": [
+     "number",
+     "null"
+    ],
+    "minimum": 0
+   },
+   "ingress_replicas": {
+    "type": [
+     "integer",
+     "null"
+    ],
+    "minimum": 0
+   },
+   "ingress_max": {
+    "type": "integer",
+    "minimum": 1
+   }
+  },
+  "dependentRequired": {
+   "tokens_per_s": [
+    "ttft_p50_ms",
+    "ttft_p95_ms",
+    "itl_p50_ms"
+   ],
+   "ingress_max": [
+    "ingress_replicas"
+   ]
+  }
+ },
+ "BENCH_SCHEMA": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "instance_type",
+   "max_s",
+   "usd_up_to",
+   "cost_evidence",
+   "cost_basis"
+  ],
+  "properties": {
+   "instance_type": {
+    "type": "string"
+   },
+   "max_s": {
+    "type": "integer",
+    "minimum": 1
+   },
+   "usd_up_to": {
+    "type": [
+     "number",
+     "null"
+    ],
+    "minimum": 0
+   },
+   "cost_evidence": {
+    "enum": [
+     "measured",
+     "AWS-published",
+     "estimate",
+     "unknown"
+    ]
+   },
+   "cost_basis": {
+    "type": "string"
+   },
+   "at": {
+    "type": "string",
+    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z\\Z"
+   },
+   "engine": {
+    "type": "string"
+   },
+   "copies": {
+    "type": "integer",
+    "minimum": 1
+   },
+   "evidence": {
+    "const": "measured"
+   },
+   "basis": {
+    "type": "string"
+   },
+   "steps": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "concurrency",
+      "calls",
+      "ok",
+      "failed",
+      "seconds",
+      "rps",
+      "p50_ms",
+      "p95_ms"
+     ],
+     "properties": {
+      "concurrency": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "calls": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "ok": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "failed": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "integer",
+        "minimum": 1
+       }
+      },
+      "seconds": {
+       "type": "number",
+       "minimum": 0
+      },
+      "rps": {
+       "type": "number",
+       "minimum": 0
+      },
+      "p50_ms": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "minimum": 0
+      },
+      "p95_ms": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "minimum": 0
+      },
+      "in_flight": {
+       "type": "number",
+       "minimum": 0
+      },
+      "tokens_per_s": {
+       "type": "number",
+       "minimum": 0
+      },
+      "ttft_p50_ms": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "minimum": 0
+      },
+      "ttft_p95_ms": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "minimum": 0
+      },
+      "itl_p50_ms": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": 0
+      },
+      "itl_gap_p95_ms": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": 0
+      },
+      "ingress_replicas": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "minimum": 0
+      },
+      "ingress_max": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     "dependentRequired": {
+      "tokens_per_s": [
+       "ttft_p50_ms",
+       "ttft_p95_ms",
+       "itl_p50_ms"
+      ],
+      "ingress_max": [
+       "ingress_replicas"
+      ]
+     }
+    }
+   }
+  },
+  "dependentRequired": {
+   "steps": [
+    "at",
+    "engine",
+    "copies",
+    "evidence",
+    "basis"
+   ]
+  }
+ },
+ "RECOMMEND_DOC_SCHEMA": {
+  "type": "object",
+  "required": [
+   "v",
+   "deployment",
+   "goal",
+   "rows"
+  ],
+  "properties": {
+   "v": {
+    "const": 1
+   },
+   "deployment": {
+    "type": "string",
+    "pattern": "^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?-[0-9a-f]{6}\\Z"
+   },
+   "goal": {
+    "enum": [
+     "balanced",
+     "latency",
+     "throughput",
+     "cost"
+    ]
+   },
+   "rows": {
+    "type": "array",
+    "maxItems": 4,
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "instance_type",
+      "accelerator",
+      "preset",
+      "usd_per_hour",
+      "fits",
+      "reason",
+      "first_200_s",
+      "price_evidence",
+      "fit_evidence",
+      "start_evidence",
+      "feasible",
+      "quota",
+      "idle_usd_per_hour",
+      "idle_usd_per_month",
+      "idle_hour_evidence",
+      "idle_month_evidence",
+      "idle_basis",
+      "start_basis",
+      "price_source",
+      "price_as_of"
+     ],
+     "properties": {
+      "instance_type": {
+       "type": "string"
+      },
+      "accelerator": {
+       "enum": [
+        "cpu",
+        "gpu"
+       ]
+      },
+      "preset": {
+       "enum": [
+        "demo",
+        "warm"
+       ]
+      },
+      "usd_per_hour": {
+       "type": "number",
+       "minimum": 0
+      },
+      "fits": {
+       "type": "boolean"
+      },
+      "reason": {
+       "type": "string"
+      },
+      "first_200_s": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "minimum": 0
+      },
+      "price_evidence": {
+       "enum": [
+        "measured",
+        "AWS-published",
+        "estimate",
+        "unknown"
+       ]
+      },
+      "fit_evidence": {
+       "enum": [
+        "measured",
+        "AWS-published",
+        "estimate",
+        "unknown"
+       ]
+      },
+      "start_evidence": {
+       "enum": [
+        "measured",
+        "AWS-published",
+        "estimate",
+        "unknown",
+        null
+       ]
+      },
+      "feasible": {
+       "type": "boolean"
+      },
+      "quota": {
+       "enum": [
+        "ok",
+        "fail",
+        "unknown"
+       ]
+      },
+      "idle_usd_per_hour": {
+       "type": "number",
+       "minimum": 0
+      },
+      "idle_usd_per_month": {
+       "type": "number",
+       "minimum": 0
+      },
+      "idle_hour_evidence": {
+       "enum": [
+        "measured",
+        "AWS-published",
+        "estimate",
+        "unknown"
+       ]
+      },
+      "idle_month_evidence": {
+       "enum": [
+        "measured",
+        "AWS-published",
+        "estimate",
+        "unknown"
+       ]
+      },
+      "idle_basis": {
+       "type": "string"
+      },
+      "start_basis": {
+       "type": "string"
+      },
+      "price_source": {
+       "type": "string"
+      },
+      "price_as_of": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "note": {
+    "type": "string"
+   },
+   "benchmark": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "instance_type",
+     "max_s",
+     "usd_up_to",
+     "cost_evidence",
+     "cost_basis"
+    ],
+    "properties": {
+     "instance_type": {
+      "type": "string"
+     },
+     "max_s": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "usd_up_to": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": 0
+     },
+     "cost_evidence": {
+      "enum": [
+       "measured",
+       "AWS-published",
+       "estimate",
+       "unknown"
+      ]
+     },
+     "cost_basis": {
+      "type": "string"
+     },
+     "at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z\\Z"
+     },
+     "engine": {
+      "type": "string"
+     },
+     "copies": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "evidence": {
+      "const": "measured"
+     },
+     "basis": {
+      "type": "string"
+     },
+     "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "concurrency",
+        "calls",
+        "ok",
+        "failed",
+        "seconds",
+        "rps",
+        "p50_ms",
+        "p95_ms"
+       ],
+       "properties": {
+        "concurrency": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "calls": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "ok": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "failed": {
+         "type": "object",
+         "additionalProperties": {
+          "type": "integer",
+          "minimum": 1
+         }
+        },
+        "seconds": {
+         "type": "number",
+         "minimum": 0
+        },
+        "rps": {
+         "type": "number",
+         "minimum": 0
+        },
+        "p50_ms": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "minimum": 0
+        },
+        "p95_ms": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "minimum": 0
+        },
+        "in_flight": {
+         "type": "number",
+         "minimum": 0
+        },
+        "tokens_per_s": {
+         "type": "number",
+         "minimum": 0
+        },
+        "ttft_p50_ms": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "minimum": 0
+        },
+        "ttft_p95_ms": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "minimum": 0
+        },
+        "itl_p50_ms": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "minimum": 0
+        },
+        "itl_gap_p95_ms": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "minimum": 0
+        },
+        "ingress_replicas": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "minimum": 0
+        },
+        "ingress_max": {
+         "type": "integer",
+         "minimum": 1
+        }
+       },
+       "dependentRequired": {
+        "tokens_per_s": [
+         "ttft_p50_ms",
+         "ttft_p95_ms",
+         "itl_p50_ms"
+        ],
+        "ingress_max": [
+         "ingress_replicas"
+        ]
+       }
+      }
+     }
+    },
+    "dependentRequired": {
+     "steps": [
+      "at",
+      "engine",
+      "copies",
+      "evidence",
+      "basis"
+     ]
+    }
+   },
+   "error": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "class",
+     "code",
+     "cause",
+     "fix",
+     "logs_tail"
+    ],
+    "properties": {
+     "class": {
+      "enum": [
+       "preflight",
+       "ship",
+       "capacity",
+       "container",
+       "health",
+       "model-load",
+       "invoke",
+       "teardown",
+       "internal",
+       "usage"
+      ]
+     },
+     "code": {
+      "type": "string",
+      "minLength": 1
+     },
+     "cause": {
+      "type": "string"
+     },
+     "fix": {
+      "type": "string"
+     },
+     "logs_tail": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ },
+ "PLAN_RESOURCE_SCHEMA": {
+  "type": "object",
+  "required": [
+   "kind",
+   "name",
+   "action"
+  ],
+  "properties": {
+   "kind": {
+    "type": "string"
+   },
+   "name": {
+    "type": "string"
+   },
+   "action": {
+    "enum": [
+     "create",
+     "update",
+     "delete",
+     "none"
+    ]
+   },
+   "step": {
+    "enum": [
+     "hold",
+     "release",
+     "release-at",
+     "release-prefix",
+     "rollback"
+    ]
+   },
+   "wakes": {
+    "type": "boolean"
+   },
+   "retention_days": {
+    "type": "integer"
+   }
+  }
+ },
+ "PLAN_DOC_SCHEMA": {
+  "type": "object",
+  "required": [
+   "v",
+   "deployment",
+   "command",
+   "target"
+  ],
+  "properties": {
+   "v": {
+    "const": 1
+   },
+   "deployment": {
+    "type": "string",
+    "pattern": "^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?-[0-9a-f]{6}\\Z"
+   },
+   "command": {
+    "type": "string"
+   },
+   "plan_hash": {
+    "type": "string",
+    "pattern": "^[0-9a-f]{64}\\Z"
+   },
+   "target": {
+    "enum": [
+     "sagemaker",
+     "sagemaker-training",
+     "eks",
+     "eks-training",
+     "bedrock",
+     "cluster"
+    ]
+   },
+   "account": {
+    "type": "string"
+   },
+   "region": {
+    "type": "string"
+   },
+   "context": {
+    "type": "string"
+   },
+   "cluster_arn": {
+    "type": "string"
+   },
+   "cluster_server": {
+    "type": "string"
+   },
+   "cluster_ca_sha256": {
+    "type": "string"
+   },
+   "namespace": {
+    "type": "string"
+   },
+   "hyperpod_arn": {
+    "type": "string"
+   },
+   "ship_mode": {
+    "enum": [
+     "s3",
+     "configmap"
+    ]
+   },
+   "model": {
+    "type": "string"
+   },
+   "revision": {
+    "type": "string"
+   },
+   "template": {
+    "type": "string"
+   },
+   "task": {
+    "type": "string"
+   },
+   "contract": {
+    "type": "object",
+    "required": [
+     "task",
+     "engine",
+     "routes"
+    ]
+   },
+   "engine": {
+    "type": "object",
+    "required": [
+     "family",
+     "version",
+     "accelerator",
+     "network"
+    ]
+   },
+   "selection": {
+    "type": "object",
+    "required": [
+     "task",
+     "task_reason",
+     "engine_reason",
+     "goal"
+    ]
+   },
+   "quality_risk": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "gate": {
+    "type": "object",
+    "required": [
+     "verdict"
+    ]
+   },
+   "recommendation": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "instance_type",
+     "accelerator",
+     "preset",
+     "usd_per_hour",
+     "fits",
+     "reason",
+     "first_200_s",
+     "price_evidence",
+     "fit_evidence",
+     "start_evidence",
+     "feasible",
+     "quota",
+     "idle_usd_per_hour",
+     "idle_usd_per_month",
+     "idle_hour_evidence",
+     "idle_month_evidence",
+     "idle_basis",
+     "start_basis",
+     "price_source",
+     "price_as_of"
+    ],
+    "properties": {
+     "instance_type": {
+      "type": "string"
+     },
+     "accelerator": {
+      "enum": [
+       "cpu",
+       "gpu"
+      ]
+     },
+     "preset": {
+      "enum": [
+       "demo",
+       "warm"
+      ]
+     },
+     "usd_per_hour": {
+      "type": "number",
+      "minimum": 0
+     },
+     "fits": {
+      "type": "boolean"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "first_200_s": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "minimum": 0
+     },
+     "price_evidence": {
+      "enum": [
+       "measured",
+       "AWS-published",
+       "estimate",
+       "unknown"
+      ]
+     },
+     "fit_evidence": {
+      "enum": [
+       "measured",
+       "AWS-published",
+       "estimate",
+       "unknown"
+      ]
+     },
+     "start_evidence": {
+      "enum": [
+       "measured",
+       "AWS-published",
+       "estimate",
+       "unknown",
+       null
+      ]
+     },
+     "feasible": {
+      "type": "boolean"
+     },
+     "quota": {
+      "enum": [
+       "ok",
+       "fail",
+       "unknown"
+      ]
+     },
+     "idle_usd_per_hour": {
+      "type": "number",
+      "minimum": 0
+     },
+     "idle_usd_per_month": {
+      "type": "number",
+      "minimum": 0
+     },
+     "idle_hour_evidence": {
+      "enum": [
+       "measured",
+       "AWS-published",
+       "estimate",
+       "unknown"
+      ]
+     },
+     "idle_month_evidence": {
+      "enum": [
+       "measured",
+       "AWS-published",
+       "estimate",
+       "unknown"
+      ]
+     },
+     "idle_basis": {
+      "type": "string"
+     },
+     "start_basis": {
+      "type": "string"
+     },
+     "price_source": {
+      "type": "string"
+     },
+     "price_as_of": {
+      "type": "string"
+     }
+    }
+   },
+   "recommendation_note": {
+    "type": "string"
+   },
+   "alternatives": {
+    "type": "array",
+    "maxItems": 2,
+    "items": {
+     "type": "string"
+    }
+   },
+   "smoke": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "content_type",
+     "bytes",
+     "sha256"
+    ],
+    "properties": {
+     "content_type": {
+      "type": "string"
+     },
+     "accept": {
+      "type": "string"
+     },
+     "custom_attributes": {
+      "type": "string"
+     },
+     "bytes": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}\\Z"
+     }
+    }
+   },
+   "resources": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "kind",
+      "name",
+      "action"
+     ],
+     "properties": {
+      "kind": {
+       "type": "string"
+      },
+      "name": {
+       "type": "string"
+      },
+      "action": {
+       "enum": [
+        "create",
+        "update",
+        "delete",
+        "none"
+       ]
+      },
+      "step": {
+       "enum": [
+        "hold",
+        "release",
+        "release-at",
+        "release-prefix",
+        "rollback"
+       ]
+      },
+      "wakes": {
+       "type": "boolean"
+      },
+      "retention_days": {
+       "type": "integer"
+      }
+     }
+    }
+   },
+   "instance_type": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "price_per_hour": {
+    "oneOf": [
+     {
+      "const": "unknown"
+     },
+     {
+      "type": "object",
+      "required": [
+       "usd",
+       "source",
+       "as_of"
+      ],
+      "properties": {
+       "usd": {
+        "type": "number"
+       },
+       "source": {
+        "type": "string"
+       },
+       "as_of": {
+        "type": "string"
+       },
+       "parts": {
+        "type": "string"
+       }
+      }
+     }
+    ]
+   },
+   "token_price": {
+    "oneOf": [
+     {
+      "const": "unknown"
+     },
+     {
+      "type": "object",
+      "required": [
+       "input_per_1k",
+       "output_per_1k",
+       "source",
+       "as_of"
+      ],
+      "properties": {
+       "input_per_1k": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       },
+       "output_per_1k": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       },
+       "source": {
+        "type": "string"
+       },
+       "as_of": {
+        "type": "string"
+       }
+      }
+     }
+    ]
+   },
+   "per_instance": {
+    "type": "integer",
+    "minimum": 2
+   },
+   "hold_s": {
+    "type": "integer",
+    "minimum": 900,
+    "maximum": 86400,
+    "multipleOf": 60
+   },
+   "idle_after_s": {
+    "type": "integer",
+    "minimum": 900,
+    "maximum": 86400,
+    "multipleOf": 60
+   },
+   "models": {
+    "type": "array",
+    "maxItems": 3,
+    "items": {
+     "type": "object",
+     "required": [
+      "name",
+      "slot",
+      "model",
+      "revision",
+      "engine",
+      "gpus",
+      "ic"
+     ]
+    }
+   },
+   "hub_access": {
+    "type": "object",
+    "required": [
+     "gated",
+     "private",
+     "licence"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "gated": {
+      "enum": [
+       "auto",
+       "manual",
+       null
+      ]
+     },
+     "private": {
+      "type": "boolean"
+     },
+     "licence": {
+      "type": "string",
+      "maxLength": 200
+     }
+    }
+   },
+   "weights_source": {
+    "type": "object",
+    "required": [
+     "where",
+     "bytes"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "where": {
+      "type": "string"
+     },
+     "bytes": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "region": {
+      "type": "string"
+     },
+     "keys": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "left_out": {
+      "type": "integer",
+      "minimum": 1
+     }
+    }
+   },
+   "idle_tail": {
+    "oneOf": [
+     {
+      "const": "unknown"
+     },
+     {
+      "type": "object",
+      "required": [
+       "to_zero_copies_s",
+       "to_zero_instances_s"
+      ],
+      "properties": {
+       "to_zero_copies_s": {
+        "type": "number"
+       },
+       "to_zero_instances_s": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "quota_checks": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "quota_code",
+      "name",
+      "needed",
+      "available",
+      "ok",
+      "request_url"
+     ]
+    }
+   },
+   "warnings": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "code",
+      "message"
+     ]
+    }
+   },
+   "excluded": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "path",
+      "pattern"
+     ]
+    }
+   },
+   "wake": {
+    "enum": [
+     "start",
+     "traffic",
+     null
+    ]
+   },
+   "warm_s": {
+    "oneOf": [
+     {
+      "type": "null"
+     },
+     {
+      "type": "integer",
+      "minimum": 900,
+      "maximum": 86400,
+      "multipleOf": 60
+     }
+    ]
+   },
+   "idle": {
+    "enum": [
+     "on",
+     "off"
+    ]
+   },
+   "app_dir": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "error": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "class",
+     "code",
+     "cause",
+     "fix",
+     "logs_tail"
+    ],
+    "properties": {
+     "class": {
+      "enum": [
+       "preflight",
+       "ship",
+       "capacity",
+       "container",
+       "health",
+       "model-load",
+       "invoke",
+       "teardown",
+       "internal",
+       "usage"
+      ]
+     },
+     "code": {
+      "type": "string",
+      "minLength": 1
+     },
+     "cause": {
+      "type": "string"
+     },
+     "fix": {
+      "type": "string"
+     },
+     "logs_tail": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "if": {
+   "not": {
+    "required": [
+     "error"
+    ]
+   }
+  },
+  "then": {
+   "required": [
+    "plan_hash",
+    "resources",
+    "price_per_hour",
+    "idle_tail",
+    "quota_checks",
+    "warnings"
+   ]
+  }
+ },
+ "NEEDS_APPROVAL_SCHEMA": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "v",
+   "command",
+   "deployment",
+   "plan_hash",
+   "expires_at",
+   "approve_at",
+   "approve_line"
+  ],
+  "properties": {
+   "v": {
+    "const": 1
+   },
+   "command": {
+    "type": "string"
+   },
+   "deployment": {
+    "type": "string",
+    "pattern": "^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?-[0-9a-f]{6}\\Z"
+   },
+   "plan_hash": {
+    "type": "string",
+    "pattern": "^[0-9a-f]{64}\\Z"
+   },
+   "expires_at": {
+    "type": "string",
+    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z\\Z"
+   },
+   "approve_at": {
+    "type": "array",
+    "items": {
+     "enum": [
+      "gpubox ui",
+      "gpubox approve"
+     ]
+    }
+   },
+   "approve_line": {
+    "type": "string"
+   },
+   "resources": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "kind",
+      "name",
+      "action"
+     ],
+     "properties": {
+      "kind": {
+       "type": "string"
+      },
+      "name": {
+       "type": "string"
+      },
+      "action": {
+       "enum": [
+        "create",
+        "update",
+        "delete",
+        "none"
+       ]
+      },
+      "step": {
+       "enum": [
+        "hold",
+        "release",
+        "release-at",
+        "release-prefix",
+        "rollback"
+       ]
+      },
+      "wakes": {
+       "type": "boolean"
+      },
+      "retention_days": {
+       "type": "integer"
+      }
+     }
+    }
+   }
+  }
+ },
+ "LS_DOC_SCHEMA": {
+  "type": "object",
+  "required": [
+   "v",
+   "deployments"
+  ],
+  "properties": {
+   "v": {
+    "const": 1
+   },
+   "deleted_hidden": {
+    "type": "integer",
+    "minimum": 1
+   },
+   "deployments": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "id",
+      "target",
+      "state"
+     ],
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?-[0-9a-f]{6}\\Z"
+      },
+      "target": {
+       "enum": [
+        "sagemaker",
+        "sagemaker-training",
+        "eks",
+        "eks-training",
+        "bedrock",
+        "cluster"
+       ]
+      },
+      "state": {
+       "type": "string"
+      },
+      "awaiting_approval": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "command",
+         "expires_at"
+        ],
+        "properties": {
+         "command": {
+          "type": "string"
+         },
+         "expires_at": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "INIT_DOC_SCHEMA": {
+  "type": "object",
+  "required": [
+   "v",
+   "deployment",
+   "app_dir",
+   "model",
+   "revision",
+   "task",
+   "accelerator",
+   "instance_type",
+   "target",
+   "gated",
+   "edit",
+   "files",
+   "warnings"
+  ],
+  "properties": {
+   "v": {
+    "const": 1
+   },
+   "deployment": {
+    "type": "string",
+    "pattern": "^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?-[0-9a-f]{6}\\Z"
+   },
+   "app_dir": {
+    "type": "string"
+   },
+   "model": {
+    "type": "string"
+   },
+   "revision": {
+    "type": "string"
+   },
+   "task": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "engine": {
+    "type": "string"
+   },
+   "image": {
+    "type": "string"
+   },
+   "routes": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "ui_routes": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "engine_args": {
+    "type": "object"
+   },
+   "accelerator": {
+    "enum": [
+     "cpu",
+     "gpu",
+     null
+    ]
+   },
+   "instance_type": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "target": {
+    "enum": [
+     "sagemaker",
+     "sagemaker-training",
+     "eks",
+     "eks-training",
+     "bedrock",
+     "cluster"
+    ]
+   },
+   "gated": {
+    "type": "boolean"
+   },
+   "edit": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "files": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "warnings": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "code",
+      "message"
+     ]
+    }
+   },
+   "weights": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "object",
+     "required": [
+      "model",
+      "revision",
+      "files"
+     ]
+    }
+   }
+  }
+ },
+ "ERROR_DOC_SCHEMA": {
+  "type": "object",
+  "required": [
+   "v",
+   "command",
+   "error"
+  ],
+  "properties": {
+   "v": {
+    "const": 1
+   },
+   "command": {
+    "type": "string"
+   },
+   "deployment": {
+    "type": "string",
+    "pattern": "^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?-[0-9a-f]{6}\\Z"
+   },
+   "error": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "class",
+     "code",
+     "cause",
+     "fix",
+     "logs_tail"
+    ],
+    "properties": {
+     "class": {
+      "enum": [
+       "preflight",
+       "ship",
+       "capacity",
+       "container",
+       "health",
+       "model-load",
+       "invoke",
+       "teardown",
+       "internal",
+       "usage"
+      ]
+     },
+     "code": {
+      "type": "string",
+      "minLength": 1
+     },
+     "cause": {
+      "type": "string"
+     },
+     "fix": {
+      "type": "string"
+     },
+     "logs_tail": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ },
+ "SERVING_SCHEMA": {
+  "type": "object",
+  "required": [
+   "source",
+   "since"
+  ],
+  "additionalProperties": false,
+  "properties": {
+   "source": {
+    "type": "string"
+   },
+   "since": {
+    "type": "string"
+   },
+   "ttft_s": {
+    "type": "object",
+    "required": [
+     "mean",
+     "count"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "mean": {
+      "type": "number"
+     },
+     "count": {
+      "type": "integer",
+      "minimum": 1
+     }
+    }
+   },
+   "itl_s": {
+    "type": "object",
+    "required": [
+     "mean",
+     "count"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "mean": {
+      "type": "number"
+     },
+     "count": {
+      "type": "integer",
+      "minimum": 1
+     }
+    }
+   },
+   "waiting": {
+    "type": "object",
+    "required": [
+     "now"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "now": {
+      "type": "number"
+     }
+    }
+   },
+   "kv_cache_used": {
+    "type": "object",
+    "required": [
+     "now"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "now": {
+      "type": "number"
+     }
+    }
+   }
+  }
+ },
+ "STATUS_DOC_SCHEMA": {
+  "type": "object",
+  "required": [
+   "v",
+   "deployment",
+   "target",
+   "state"
+  ],
+  "properties": {
+   "v": {
+    "const": 1
+   },
+   "deployment": {
+    "type": "string",
+    "pattern": "^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?-[0-9a-f]{6}\\Z"
+   },
+   "target": {
+    "enum": [
+     "sagemaker",
+     "sagemaker-training",
+     "eks",
+     "eks-training",
+     "bedrock",
+     "cluster"
+    ]
+   },
+   "state": {
+    "enum": [
+     "initialized",
+     "deploying",
+     "not-deployed",
+     "creating",
+     "updating",
+     "waking",
+     "serving",
+     "scaled-to-zero",
+     "failed",
+     "down-incomplete",
+     "deleted",
+     "training",
+     "trained",
+     "stopped",
+     "ready",
+     "deleting"
+    ]
+   },
+   "fix": {
+    "type": "string"
+   },
+   "account": {
+    "type": "string"
+   },
+   "region": {
+    "type": "string"
+   },
+   "instance_type": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "price_per_hour": {
+    "oneOf": [
+     {
+      "const": "unknown"
+     },
+     {
+      "type": "object",
+      "required": [
+       "usd",
+       "source",
+       "as_of"
+      ],
+      "properties": {
+       "usd": {
+        "type": "number"
+       },
+       "source": {
+        "type": "string"
+       },
+       "as_of": {
+        "type": "string"
+       },
+       "parts": {
+        "type": "string"
+       }
+      }
+     }
+    ]
+   },
+   "endpoint_status": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "ic_status": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "copies": {
+    "type": "object",
+    "required": [
+     "current",
+     "desired"
+    ],
+    "properties": {
+     "current": {
+      "type": "integer"
+     },
+     "desired": {
+      "type": "integer"
+     }
+    }
+   },
+   "instances": {
+    "type": "object",
+    "required": [
+     "current",
+     "desired"
+    ],
+    "properties": {
+     "current": {
+      "type": "integer"
+     },
+     "desired": {
+      "type": "integer"
+     }
+    }
+   },
+   "instance_pools": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "scaling_armed": {
+    "type": "boolean"
+   },
+   "warm_until": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "context": {
+    "type": "string"
+   },
+   "namespace": {
+    "type": "string"
+   },
+   "workers": {
+    "type": "object",
+    "required": [
+     "ready",
+     "desired"
+    ]
+   },
+   "hyperpod": {
+    "type": "object"
+   },
+   "stack": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "eks": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "usd_per_hour": {
+    "type": "number",
+    "minimum": 0
+   },
+   "tunnel": {
+    "enum": [
+     "up",
+     "down"
+    ]
+   },
+   "auto": {
+    "type": "object",
+    "required": [
+     "pools",
+     "instances"
+    ]
+   },
+   "cloudwatch": {
+    "type": "string"
+   },
+   "inference_addon": {
+    "type": "object",
+    "required": [
+     "present",
+     "version"
+    ]
+   },
+   "receipt": {
+    "type": "object"
+   },
+   "job": {
+    "type": "object",
+    "required": [
+     "status"
+    ]
+   },
+   "gate": {
+    "type": "object",
+    "required": [
+     "verdict"
+    ]
+   },
+   "serving": {
+    "type": "object",
+    "required": [
+     "source",
+     "since"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "source": {
+      "type": "string"
+     },
+     "since": {
+      "type": "string"
+     },
+     "ttft_s": {
+      "type": "object",
+      "required": [
+       "mean",
+       "count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "mean": {
+        "type": "number"
+       },
+       "count": {
+        "type": "integer",
+        "minimum": 1
+       }
+      }
+     },
+     "itl_s": {
+      "type": "object",
+      "required": [
+       "mean",
+       "count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "mean": {
+        "type": "number"
+       },
+       "count": {
+        "type": "integer",
+        "minimum": 1
+       }
+      }
+     },
+     "waiting": {
+      "type": "object",
+      "required": [
+       "now"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "now": {
+        "type": "number"
+       }
+      }
+     },
+     "kv_cache_used": {
+      "type": "object",
+      "required": [
+       "now"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "now": {
+        "type": "number"
+       }
+      }
+     }
+    }
+   },
+   "serving_error": {
+    "type": "string"
+   },
+   "serving_fix": {
+    "type": "string"
+   },
+   "serving_skipped": {
+    "enum": [
+     "no copy serving",
+     "not a vLLM deployment",
+     "an apply is running"
+    ]
+   },
+   "warnings": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "code",
+      "message"
+     ]
+    }
+   }
+  }
+ },
+ "INVOKE_DOC_SCHEMA": {
+  "type": "object",
+  "required": [
+   "v",
+   "deployment",
+   "content_type"
+  ],
+  "properties": {
+   "v": {
+    "const": 1
+   },
+   "deployment": {
+    "type": "string",
+    "pattern": "^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?-[0-9a-f]{6}\\Z"
+   },
+   "content_type": {
+    "type": "string"
+   },
+   "body": {},
+   "summary": {
+    "type": "object",
+    "required": [
+     "type",
+     "bytes"
+    ]
+   },
+   "body_base64": {
+    "type": "string"
+   },
+   "bytes": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "output": {
+    "type": "string"
+   },
+   "ms": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "custom_attributes": {
+    "type": "string"
+   },
+   "warnings": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "code",
+      "message"
+     ]
+    }
+   },
+   "job": {
+    "type": "object",
+    "required": [
+     "id",
+     "status",
+     "bytes",
+     "output",
+     "media_type",
+     "job_s"
+    ]
+   }
+  },
+  "oneOf": [
+   {
+    "required": [
+     "body"
+    ]
+   },
+   {
+    "required": [
+     "body_base64"
+    ]
+   },
+   {
+    "required": [
+     "bytes",
+     "output"
+    ]
+   },
+   {
+    "required": [
+     "job"
+    ]
+   }
+  ]
+ },
+ "BOOTSTRAP_PRINT_SCHEMA": {
+  "type": "object",
+  "required": [
+   "v",
+   "account",
+   "region",
+   "stack",
+   "principal",
+   "template",
+   "commands",
+   "quota_requests",
+   "aws_config_profile",
+   "warnings"
+  ],
+  "properties": {
+   "v": {
+    "const": 1
+   },
+   "account": {
+    "type": "string"
+   },
+   "region": {
+    "type": "string"
+   },
+   "stack": {
+    "type": "string"
+   },
+   "principal": {
+    "type": "string"
+   },
+   "template": {
+    "type": "string"
+   },
+   "commands": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "quota_requests": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "instance_type",
+      "quota_code",
+      "command"
+     ]
+    }
+   },
+   "aws_config_profile": {
+    "type": "string"
+   },
+   "warnings": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "code",
+      "message"
+     ]
+    }
+   }
+  }
+ },
+ "BOOTSTRAP_STATUS_SCHEMA": {
+  "type": "object",
+  "required": [
+   "v",
+   "account",
+   "region",
+   "stack",
+   "bootstrap_version",
+   "role_arn",
+   "runtime_role_arn",
+   "bucket"
+  ],
+  "properties": {
+   "v": {
+    "const": 1
+   },
+   "account": {
+    "type": "string"
+   },
+   "region": {
+    "type": "string"
+   },
+   "stack": {
+    "type": "string"
+   },
+   "bootstrap_version": {
+    "type": "string"
+   },
+   "role_arn": {
+    "type": "string"
+   },
+   "runtime_role_arn": {
+    "type": "string"
+   },
+   "bucket": {
+    "type": "string"
+   }
+  }
+ },
+ "UI_DOC_SCHEMA": {
+  "type": "object",
+  "required": [
+   "v",
+   "port",
+   "listening",
+   "exposed",
+   "allowed_hosts",
+   "links"
+  ],
+  "properties": {
+   "v": {
+    "const": 1
+   },
+   "port": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 65535
+   },
+   "listening": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": "string"
+    }
+   },
+   "exposed": {
+    "type": "boolean"
+   },
+   "allowed_hosts": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": "string"
+    }
+   },
+   "links": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": "string",
+     "pattern": "^http://[^/?#]+/\\Z"
+    }
+   }
+  }
+ },
+ "DOCTOR_DOC_SCHEMA": {
+  "type": "object",
+  "required": [
+   "v",
+   "ok",
+   "version",
+   "checks"
+  ],
+  "properties": {
+   "v": {
+    "const": 1
+   },
+   "ok": {
+    "type": "boolean"
+   },
+   "version": {
+    "type": "string"
+   },
+   "checks": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "name",
+      "status",
+      "detail",
+      "fix"
+     ],
+     "properties": {
+      "name": {
+       "enum": [
+        "config",
+        "region",
+        "credentials",
+        "stack",
+        "role",
+        "vendoring",
+        "isolation",
+        "image-pull",
+        "ui-port",
+        "kubectl",
+        "context",
+        "namespace",
+        "kuberay",
+        "kubernetes-version",
+        "hyperpod",
+        "autoscaling",
+        "access",
+        "private-quota",
+        "cluster-tools",
+        "tunnel",
+        "inference-addon"
+       ]
+      },
+      "status": {
+       "enum": [
+        "ok",
+        "fail",
+        "warn",
+        "skip"
+       ]
+      },
+      "detail": {
+       "type": "string"
+      },
+      "fix": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  }
+ },
+ "UPGRADE_DOC_SCHEMA": {
+  "type": "object",
+  "required": [
+   "v",
+   "deployment",
+   "app_dir",
+   "from_v",
+   "to_v",
+   "moved"
+  ],
+  "properties": {
+   "v": {
+    "const": 1
+   },
+   "deployment": {
+    "type": "string",
+    "pattern": "^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?-[0-9a-f]{6}\\Z"
+   },
+   "app_dir": {
+    "type": "string"
+   },
+   "from_v": {
+    "enum": [
+     1,
+     2,
+     3
+    ]
+   },
+   "to_v": {
+    "const": 3
+   },
+   "moved": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "error": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "class",
+     "code",
+     "cause",
+     "fix",
+     "logs_tail"
+    ],
+    "properties": {
+     "class": {
+      "enum": [
+       "preflight",
+       "ship",
+       "capacity",
+       "container",
+       "health",
+       "model-load",
+       "invoke",
+       "teardown",
+       "internal",
+       "usage"
+      ]
+     },
+     "code": {
+      "type": "string",
+      "minLength": 1
+     },
+     "cause": {
+      "type": "string"
+     },
+     "fix": {
+      "type": "string"
+     },
+     "logs_tail": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ },
+ "DOC_SCHEMAS": {
+  "plan": {
+   "type": "object",
+   "required": [
+    "v",
+    "deployment",
+    "command",
+    "target"
+   ],
+   "properties": {
+    "v": {
+     "const": 1
+    },
+    "deployment": {
+     "type": "string",
+     "pattern": "^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?-[0-9a-f]{6}\\Z"
+    },
+    "command": {
+     "type": "string"
+    },
+    "plan_hash": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}\\Z"
+    },
+    "target": {
+     "enum": [
+      "sagemaker",
+      "sagemaker-training",
+      "eks",
+      "eks-training",
+      "bedrock",
+      "cluster"
+     ]
+    },
+    "account": {
+     "type": "string"
+    },
+    "region": {
+     "type": "string"
+    },
+    "context": {
+     "type": "string"
+    },
+    "cluster_arn": {
+     "type": "string"
+    },
+    "cluster_server": {
+     "type": "string"
+    },
+    "cluster_ca_sha256": {
+     "type": "string"
+    },
+    "namespace": {
+     "type": "string"
+    },
+    "hyperpod_arn": {
+     "type": "string"
+    },
+    "ship_mode": {
+     "enum": [
+      "s3",
+      "configmap"
+     ]
+    },
+    "model": {
+     "type": "string"
+    },
+    "revision": {
+     "type": "string"
+    },
+    "template": {
+     "type": "string"
+    },
+    "task": {
+     "type": "string"
+    },
+    "contract": {
+     "type": "object",
+     "required": [
+      "task",
+      "engine",
+      "routes"
+     ]
+    },
+    "engine": {
+     "type": "object",
+     "required": [
+      "family",
+      "version",
+      "accelerator",
+      "network"
+     ]
+    },
+    "selection": {
+     "type": "object",
+     "required": [
+      "task",
+      "task_reason",
+      "engine_reason",
+      "goal"
+     ]
+    },
+    "quality_risk": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "gate": {
+     "type": "object",
+     "required": [
+      "verdict"
+     ]
+    },
+    "recommendation": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "instance_type",
+      "accelerator",
+      "preset",
+      "usd_per_hour",
+      "fits",
+      "reason",
+      "first_200_s",
+      "price_evidence",
+      "fit_evidence",
+      "start_evidence",
+      "feasible",
+      "quota",
+      "idle_usd_per_hour",
+      "idle_usd_per_month",
+      "idle_hour_evidence",
+      "idle_month_evidence",
+      "idle_basis",
+      "start_basis",
+      "price_source",
+      "price_as_of"
+     ],
+     "properties": {
+      "instance_type": {
+       "type": "string"
+      },
+      "accelerator": {
+       "enum": [
+        "cpu",
+        "gpu"
+       ]
+      },
+      "preset": {
+       "enum": [
+        "demo",
+        "warm"
+       ]
+      },
+      "usd_per_hour": {
+       "type": "number",
+       "minimum": 0
+      },
+      "fits": {
+       "type": "boolean"
+      },
+      "reason": {
+       "type": "string"
+      },
+      "first_200_s": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "minimum": 0
+      },
+      "price_evidence": {
+       "enum": [
+        "measured",
+        "AWS-published",
+        "estimate",
+        "unknown"
+       ]
+      },
+      "fit_evidence": {
+       "enum": [
+        "measured",
+        "AWS-published",
+        "estimate",
+        "unknown"
+       ]
+      },
+      "start_evidence": {
+       "enum": [
+        "measured",
+        "AWS-published",
+        "estimate",
+        "unknown",
+        null
+       ]
+      },
+      "feasible": {
+       "type": "boolean"
+      },
+      "quota": {
+       "enum": [
+        "ok",
+        "fail",
+        "unknown"
+       ]
+      },
+      "idle_usd_per_hour": {
+       "type": "number",
+       "minimum": 0
+      },
+      "idle_usd_per_month": {
+       "type": "number",
+       "minimum": 0
+      },
+      "idle_hour_evidence": {
+       "enum": [
+        "measured",
+        "AWS-published",
+        "estimate",
+        "unknown"
+       ]
+      },
+      "idle_month_evidence": {
+       "enum": [
+        "measured",
+        "AWS-published",
+        "estimate",
+        "unknown"
+       ]
+      },
+      "idle_basis": {
+       "type": "string"
+      },
+      "start_basis": {
+       "type": "string"
+      },
+      "price_source": {
+       "type": "string"
+      },
+      "price_as_of": {
+       "type": "string"
+      }
+     }
+    },
+    "recommendation_note": {
+     "type": "string"
+    },
+    "alternatives": {
+     "type": "array",
+     "maxItems": 2,
+     "items": {
+      "type": "string"
+     }
+    },
+    "smoke": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "content_type",
+      "bytes",
+      "sha256"
+     ],
+     "properties": {
+      "content_type": {
+       "type": "string"
+      },
+      "accept": {
+       "type": "string"
+      },
+      "custom_attributes": {
+       "type": "string"
+      },
+      "bytes": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "sha256": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}\\Z"
+      }
+     }
+    },
+    "resources": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "kind",
+       "name",
+       "action"
+      ],
+      "properties": {
+       "kind": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       },
+       "action": {
+        "enum": [
+         "create",
+         "update",
+         "delete",
+         "none"
+        ]
+       },
+       "step": {
+        "enum": [
+         "hold",
+         "release",
+         "release-at",
+         "release-prefix",
+         "rollback"
+        ]
+       },
+       "wakes": {
+        "type": "boolean"
+       },
+       "retention_days": {
+        "type": "integer"
+       }
+      }
+     }
+    },
+    "instance_type": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "price_per_hour": {
+     "oneOf": [
+      {
+       "const": "unknown"
+      },
+      {
+       "type": "object",
+       "required": [
+        "usd",
+        "source",
+        "as_of"
+       ],
+       "properties": {
+        "usd": {
+         "type": "number"
+        },
+        "source": {
+         "type": "string"
+        },
+        "as_of": {
+         "type": "string"
+        },
+        "parts": {
+         "type": "string"
+        }
+       }
+      }
+     ]
+    },
+    "token_price": {
+     "oneOf": [
+      {
+       "const": "unknown"
+      },
+      {
+       "type": "object",
+       "required": [
+        "input_per_1k",
+        "output_per_1k",
+        "source",
+        "as_of"
+       ],
+       "properties": {
+        "input_per_1k": {
+         "type": "number",
+         "exclusiveMinimum": 0
+        },
+        "output_per_1k": {
+         "type": "number",
+         "exclusiveMinimum": 0
+        },
+        "source": {
+         "type": "string"
+        },
+        "as_of": {
+         "type": "string"
+        }
+       }
+      }
+     ]
+    },
+    "per_instance": {
+     "type": "integer",
+     "minimum": 2
+    },
+    "hold_s": {
+     "type": "integer",
+     "minimum": 900,
+     "maximum": 86400,
+     "multipleOf": 60
+    },
+    "idle_after_s": {
+     "type": "integer",
+     "minimum": 900,
+     "maximum": 86400,
+     "multipleOf": 60
+    },
+    "models": {
+     "type": "array",
+     "maxItems": 3,
+     "items": {
+      "type": "object",
+      "required": [
+       "name",
+       "slot",
+       "model",
+       "revision",
+       "engine",
+       "gpus",
+       "ic"
+      ]
+     }
+    },
+    "hub_access": {
+     "type": "object",
+     "required": [
+      "gated",
+      "private",
+      "licence"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "gated": {
+       "enum": [
+        "auto",
+        "manual",
+        null
+       ]
+      },
+      "private": {
+       "type": "boolean"
+      },
+      "licence": {
+       "type": "string",
+       "maxLength": 200
+      }
+     }
+    },
+    "weights_source": {
+     "type": "object",
+     "required": [
+      "where",
+      "bytes"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "where": {
+       "type": "string"
+      },
+      "bytes": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "region": {
+       "type": "string"
+      },
+      "keys": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "left_out": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    },
+    "idle_tail": {
+     "oneOf": [
+      {
+       "const": "unknown"
+      },
+      {
+       "type": "object",
+       "required": [
+        "to_zero_copies_s",
+        "to_zero_instances_s"
+       ],
+       "properties": {
+        "to_zero_copies_s": {
+         "type": "number"
+        },
+        "to_zero_instances_s": {
+         "type": [
+          "number",
+          "null"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "quota_checks": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "quota_code",
+       "name",
+       "needed",
+       "available",
+       "ok",
+       "request_url"
+      ]
+     }
+    },
+    "warnings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "code",
+       "message"
+      ]
+     }
+    },
+    "excluded": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "path",
+       "pattern"
+      ]
+     }
+    },
+    "wake": {
+     "enum": [
+      "start",
+      "traffic",
+      null
+     ]
+    },
+    "warm_s": {
+     "oneOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "integer",
+       "minimum": 900,
+       "maximum": 86400,
+       "multipleOf": 60
+      }
+     ]
+    },
+    "idle": {
+     "enum": [
+      "on",
+      "off"
+     ]
+    },
+    "app_dir": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "error": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "class",
+      "code",
+      "cause",
+      "fix",
+      "logs_tail"
+     ],
+     "properties": {
+      "class": {
+       "enum": [
+        "preflight",
+        "ship",
+        "capacity",
+        "container",
+        "health",
+        "model-load",
+        "invoke",
+        "teardown",
+        "internal",
+        "usage"
+       ]
+      },
+      "code": {
+       "type": "string",
+       "minLength": 1
+      },
+      "cause": {
+       "type": "string"
+      },
+      "fix": {
+       "type": "string"
+      },
+      "logs_tail": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "if": {
+    "not": {
+     "required": [
+      "error"
+     ]
+    }
+   },
+   "then": {
+    "required": [
+     "plan_hash",
+     "resources",
+     "price_per_hour",
+     "idle_tail",
+     "quota_checks",
+     "warnings"
+    ]
+   }
+  },
+  "needs-approval": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "v",
+    "command",
+    "deployment",
+    "plan_hash",
+    "expires_at",
+    "approve_at",
+    "approve_line"
+   ],
+   "properties": {
+    "v": {
+     "const": 1
+    },
+    "command": {
+     "type": "string"
+    },
+    "deployment": {
+     "type": "string",
+     "pattern": "^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?-[0-9a-f]{6}\\Z"
+    },
+    "plan_hash": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}\\Z"
+    },
+    "expires_at": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z\\Z"
+    },
+    "approve_at": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "gpubox ui",
+       "gpubox approve"
+      ]
+     }
+    },
+    "approve_line": {
+     "type": "string"
+    },
+    "resources": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "kind",
+       "name",
+       "action"
+      ],
+      "properties": {
+       "kind": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       },
+       "action": {
+        "enum": [
+         "create",
+         "update",
+         "delete",
+         "none"
+        ]
+       },
+       "step": {
+        "enum": [
+         "hold",
+         "release",
+         "release-at",
+         "release-prefix",
+         "rollback"
+        ]
+       },
+       "wakes": {
+        "type": "boolean"
+       },
+       "retention_days": {
+        "type": "integer"
+       }
+      }
+     }
+    }
+   }
+  },
+  "ls": {
+   "type": "object",
+   "required": [
+    "v",
+    "deployments"
+   ],
+   "properties": {
+    "v": {
+     "const": 1
+    },
+    "deleted_hidden": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "deployments": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "target",
+       "state"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?-[0-9a-f]{6}\\Z"
+       },
+       "target": {
+        "enum": [
+         "sagemaker",
+         "sagemaker-training",
+         "eks",
+         "eks-training",
+         "bedrock",
+         "cluster"
+        ]
+       },
+       "state": {
+        "type": "string"
+       },
+       "awaiting_approval": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "command",
+          "expires_at"
+         ],
+         "properties": {
+          "command": {
+           "type": "string"
+          },
+          "expires_at": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "init": {
+   "type": "object",
+   "required": [
+    "v",
+    "deployment",
+    "app_dir",
+    "model",
+    "revision",
+    "task",
+    "accelerator",
+    "instance_type",
+    "target",
+    "gated",
+    "edit",
+    "files",
+    "warnings"
+   ],
+   "properties": {
+    "v": {
+     "const": 1
+    },
+    "deployment": {
+     "type": "string",
+     "pattern": "^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?-[0-9a-f]{6}\\Z"
+    },
+    "app_dir": {
+     "type": "string"
+    },
+    "model": {
+     "type": "string"
+    },
+    "revision": {
+     "type": "string"
+    },
+    "task": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "engine": {
+     "type": "string"
+    },
+    "image": {
+     "type": "string"
+    },
+    "routes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "ui_routes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "engine_args": {
+     "type": "object"
+    },
+    "accelerator": {
+     "enum": [
+      "cpu",
+      "gpu",
+      null
+     ]
+    },
+    "instance_type": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "target": {
+     "enum": [
+      "sagemaker",
+      "sagemaker-training",
+      "eks",
+      "eks-training",
+      "bedrock",
+      "cluster"
+     ]
+    },
+    "gated": {
+     "type": "boolean"
+    },
+    "edit": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "files": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "warnings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "code",
+       "message"
+      ]
+     }
+    },
+    "weights": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "required": [
+       "model",
+       "revision",
+       "files"
+      ]
+     }
+    }
+   }
+  },
+  "upgrade": {
+   "type": "object",
+   "required": [
+    "v",
+    "deployment",
+    "app_dir",
+    "from_v",
+    "to_v",
+    "moved"
+   ],
+   "properties": {
+    "v": {
+     "const": 1
+    },
+    "deployment": {
+     "type": "string",
+     "pattern": "^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?-[0-9a-f]{6}\\Z"
+    },
+    "app_dir": {
+     "type": "string"
+    },
+    "from_v": {
+     "enum": [
+      1,
+      2,
+      3
+     ]
+    },
+    "to_v": {
+     "const": 3
+    },
+    "moved": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "error": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "class",
+      "code",
+      "cause",
+      "fix",
+      "logs_tail"
+     ],
+     "properties": {
+      "class": {
+       "enum": [
+        "preflight",
+        "ship",
+        "capacity",
+        "container",
+        "health",
+        "model-load",
+        "invoke",
+        "teardown",
+        "internal",
+        "usage"
+       ]
+      },
+      "code": {
+       "type": "string",
+       "minLength": 1
+      },
+      "cause": {
+       "type": "string"
+      },
+      "fix": {
+       "type": "string"
+      },
+      "logs_tail": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "error": {
+   "type": "object",
+   "required": [
+    "v",
+    "command",
+    "error"
+   ],
+   "properties": {
+    "v": {
+     "const": 1
+    },
+    "command": {
+     "type": "string"
+    },
+    "deployment": {
+     "type": "string",
+     "pattern": "^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?-[0-9a-f]{6}\\Z"
+    },
+    "error": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "class",
+      "code",
+      "cause",
+      "fix",
+      "logs_tail"
+     ],
+     "properties": {
+      "class": {
+       "enum": [
+        "preflight",
+        "ship",
+        "capacity",
+        "container",
+        "health",
+        "model-load",
+        "invoke",
+        "teardown",
+        "internal",
+        "usage"
+       ]
+      },
+      "code": {
+       "type": "string",
+       "minLength": 1
+      },
+      "cause": {
+       "type": "string"
+      },
+      "fix": {
+       "type": "string"
+      },
+      "logs_tail": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "status": {
+   "type": "object",
+   "required": [
+    "v",
+    "deployment",
+    "target",
+    "state"
+   ],
+   "properties": {
+    "v": {
+     "const": 1
+    },
+    "deployment": {
+     "type": "string",
+     "pattern": "^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?-[0-9a-f]{6}\\Z"
+    },
+    "target": {
+     "enum": [
+      "sagemaker",
+      "sagemaker-training",
+      "eks",
+      "eks-training",
+      "bedrock",
+      "cluster"
+     ]
+    },
+    "state": {
+     "enum": [
+      "initialized",
+      "deploying",
+      "not-deployed",
+      "creating",
+      "updating",
+      "waking",
+      "serving",
+      "scaled-to-zero",
+      "failed",
+      "down-incomplete",
+      "deleted",
+      "training",
+      "trained",
+      "stopped",
+      "ready",
+      "deleting"
+     ]
+    },
+    "fix": {
+     "type": "string"
+    },
+    "account": {
+     "type": "string"
+    },
+    "region": {
+     "type": "string"
+    },
+    "instance_type": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "price_per_hour": {
+     "oneOf": [
+      {
+       "const": "unknown"
+      },
+      {
+       "type": "object",
+       "required": [
+        "usd",
+        "source",
+        "as_of"
+       ],
+       "properties": {
+        "usd": {
+         "type": "number"
+        },
+        "source": {
+         "type": "string"
+        },
+        "as_of": {
+         "type": "string"
+        },
+        "parts": {
+         "type": "string"
+        }
+       }
+      }
+     ]
+    },
+    "endpoint_status": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "ic_status": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "copies": {
+     "type": "object",
+     "required": [
+      "current",
+      "desired"
+     ],
+     "properties": {
+      "current": {
+       "type": "integer"
+      },
+      "desired": {
+       "type": "integer"
+      }
+     }
+    },
+    "instances": {
+     "type": "object",
+     "required": [
+      "current",
+      "desired"
+     ],
+     "properties": {
+      "current": {
+       "type": "integer"
+      },
+      "desired": {
+       "type": "integer"
+      }
+     }
+    },
+    "instance_pools": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "scaling_armed": {
+     "type": "boolean"
+    },
+    "warm_until": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "context": {
+     "type": "string"
+    },
+    "namespace": {
+     "type": "string"
+    },
+    "workers": {
+     "type": "object",
+     "required": [
+      "ready",
+      "desired"
+     ]
+    },
+    "hyperpod": {
+     "type": "object"
+    },
+    "stack": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "eks": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "usd_per_hour": {
+     "type": "number",
+     "minimum": 0
+    },
+    "tunnel": {
+     "enum": [
+      "up",
+      "down"
+     ]
+    },
+    "auto": {
+     "type": "object",
+     "required": [
+      "pools",
+      "instances"
+     ]
+    },
+    "cloudwatch": {
+     "type": "string"
+    },
+    "inference_addon": {
+     "type": "object",
+     "required": [
+      "present",
+      "version"
+     ]
+    },
+    "receipt": {
+     "type": "object"
+    },
+    "job": {
+     "type": "object",
+     "required": [
+      "status"
+     ]
+    },
+    "gate": {
+     "type": "object",
+     "required": [
+      "verdict"
+     ]
+    },
+    "serving": {
+     "type": "object",
+     "required": [
+      "source",
+      "since"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "source": {
+       "type": "string"
+      },
+      "since": {
+       "type": "string"
+      },
+      "ttft_s": {
+       "type": "object",
+       "required": [
+        "mean",
+        "count"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "mean": {
+         "type": "number"
+        },
+        "count": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "itl_s": {
+       "type": "object",
+       "required": [
+        "mean",
+        "count"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "mean": {
+         "type": "number"
+        },
+        "count": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "waiting": {
+       "type": "object",
+       "required": [
+        "now"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "now": {
+         "type": "number"
+        }
+       }
+      },
+      "kv_cache_used": {
+       "type": "object",
+       "required": [
+        "now"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "now": {
+         "type": "number"
+        }
+       }
+      }
+     }
+    },
+    "serving_error": {
+     "type": "string"
+    },
+    "serving_fix": {
+     "type": "string"
+    },
+    "serving_skipped": {
+     "enum": [
+      "no copy serving",
+      "not a vLLM deployment",
+      "an apply is running"
+     ]
+    },
+    "warnings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "code",
+       "message"
+      ]
+     }
+    }
+   }
+  },
+  "invoke": {
+   "type": "object",
+   "required": [
+    "v",
+    "deployment",
+    "content_type"
+   ],
+   "properties": {
+    "v": {
+     "const": 1
+    },
+    "deployment": {
+     "type": "string",
+     "pattern": "^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?-[0-9a-f]{6}\\Z"
+    },
+    "content_type": {
+     "type": "string"
+    },
+    "body": {},
+    "summary": {
+     "type": "object",
+     "required": [
+      "type",
+      "bytes"
+     ]
+    },
+    "body_base64": {
+     "type": "string"
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output": {
+     "type": "string"
+    },
+    "ms": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "custom_attributes": {
+     "type": "string"
+    },
+    "warnings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "code",
+       "message"
+      ]
+     }
+    },
+    "job": {
+     "type": "object",
+     "required": [
+      "id",
+      "status",
+      "bytes",
+      "output",
+      "media_type",
+      "job_s"
+     ]
+    }
+   },
+   "oneOf": [
+    {
+     "required": [
+      "body"
+     ]
+    },
+    {
+     "required": [
+      "body_base64"
+     ]
+    },
+    {
+     "required": [
+      "bytes",
+      "output"
+     ]
+    },
+    {
+     "required": [
+      "job"
+     ]
+    }
+   ]
+  },
+  "bootstrap-print": {
+   "type": "object",
+   "required": [
+    "v",
+    "account",
+    "region",
+    "stack",
+    "principal",
+    "template",
+    "commands",
+    "quota_requests",
+    "aws_config_profile",
+    "warnings"
+   ],
+   "properties": {
+    "v": {
+     "const": 1
+    },
+    "account": {
+     "type": "string"
+    },
+    "region": {
+     "type": "string"
+    },
+    "stack": {
+     "type": "string"
+    },
+    "principal": {
+     "type": "string"
+    },
+    "template": {
+     "type": "string"
+    },
+    "commands": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "quota_requests": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "instance_type",
+       "quota_code",
+       "command"
+      ]
+     }
+    },
+    "aws_config_profile": {
+     "type": "string"
+    },
+    "warnings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "code",
+       "message"
+      ]
+     }
+    }
+   }
+  },
+  "bootstrap-status": {
+   "type": "object",
+   "required": [
+    "v",
+    "account",
+    "region",
+    "stack",
+    "bootstrap_version",
+    "role_arn",
+    "runtime_role_arn",
+    "bucket"
+   ],
+   "properties": {
+    "v": {
+     "const": 1
+    },
+    "account": {
+     "type": "string"
+    },
+    "region": {
+     "type": "string"
+    },
+    "stack": {
+     "type": "string"
+    },
+    "bootstrap_version": {
+     "type": "string"
+    },
+    "role_arn": {
+     "type": "string"
+    },
+    "runtime_role_arn": {
+     "type": "string"
+    },
+    "bucket": {
+     "type": "string"
+    }
+   }
+  },
+  "ui": {
+   "type": "object",
+   "required": [
+    "v",
+    "port",
+    "listening",
+    "exposed",
+    "allowed_hosts",
+    "links"
+   ],
+   "properties": {
+    "v": {
+     "const": 1
+    },
+    "port": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 65535
+    },
+    "listening": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string"
+     }
+    },
+    "exposed": {
+     "type": "boolean"
+    },
+    "allowed_hosts": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string"
+     }
+    },
+    "links": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "pattern": "^http://[^/?#]+/\\Z"
+     }
+    }
+   }
+  },
+  "doctor": {
+   "type": "object",
+   "required": [
+    "v",
+    "ok",
+    "version",
+    "checks"
+   ],
+   "properties": {
+    "v": {
+     "const": 1
+    },
+    "ok": {
+     "type": "boolean"
+    },
+    "version": {
+     "type": "string"
+    },
+    "checks": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "name",
+       "status",
+       "detail",
+       "fix"
+      ],
+      "properties": {
+       "name": {
+        "enum": [
+         "config",
+         "region",
+         "credentials",
+         "stack",
+         "role",
+         "vendoring",
+         "isolation",
+         "image-pull",
+         "ui-port",
+         "kubectl",
+         "context",
+         "namespace",
+         "kuberay",
+         "kubernetes-version",
+         "hyperpod",
+         "autoscaling",
+         "access",
+         "private-quota",
+         "cluster-tools",
+         "tunnel",
+         "inference-addon"
+        ]
+       },
+       "status": {
+        "enum": [
+         "ok",
+         "fail",
+         "warn",
+         "skip"
+        ]
+       },
+       "detail": {
+        "type": "string"
+       },
+       "fix": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "recommend": {
+   "type": "object",
+   "required": [
+    "v",
+    "deployment",
+    "goal",
+    "rows"
+   ],
+   "properties": {
+    "v": {
+     "const": 1
+    },
+    "deployment": {
+     "type": "string",
+     "pattern": "^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?-[0-9a-f]{6}\\Z"
+    },
+    "goal": {
+     "enum": [
+      "balanced",
+      "latency",
+      "throughput",
+      "cost"
+     ]
+    },
+    "rows": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "instance_type",
+       "accelerator",
+       "preset",
+       "usd_per_hour",
+       "fits",
+       "reason",
+       "first_200_s",
+       "price_evidence",
+       "fit_evidence",
+       "start_evidence",
+       "feasible",
+       "quota",
+       "idle_usd_per_hour",
+       "idle_usd_per_month",
+       "idle_hour_evidence",
+       "idle_month_evidence",
+       "idle_basis",
+       "start_basis",
+       "price_source",
+       "price_as_of"
+      ],
+      "properties": {
+       "instance_type": {
+        "type": "string"
+       },
+       "accelerator": {
+        "enum": [
+         "cpu",
+         "gpu"
+        ]
+       },
+       "preset": {
+        "enum": [
+         "demo",
+         "warm"
+        ]
+       },
+       "usd_per_hour": {
+        "type": "number",
+        "minimum": 0
+       },
+       "fits": {
+        "type": "boolean"
+       },
+       "reason": {
+        "type": "string"
+       },
+       "first_200_s": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 0
+       },
+       "price_evidence": {
+        "enum": [
+         "measured",
+         "AWS-published",
+         "estimate",
+         "unknown"
+        ]
+       },
+       "fit_evidence": {
+        "enum": [
+         "measured",
+         "AWS-published",
+         "estimate",
+         "unknown"
+        ]
+       },
+       "start_evidence": {
+        "enum": [
+         "measured",
+         "AWS-published",
+         "estimate",
+         "unknown",
+         null
+        ]
+       },
+       "feasible": {
+        "type": "boolean"
+       },
+       "quota": {
+        "enum": [
+         "ok",
+         "fail",
+         "unknown"
+        ]
+       },
+       "idle_usd_per_hour": {
+        "type": "number",
+        "minimum": 0
+       },
+       "idle_usd_per_month": {
+        "type": "number",
+        "minimum": 0
+       },
+       "idle_hour_evidence": {
+        "enum": [
+         "measured",
+         "AWS-published",
+         "estimate",
+         "unknown"
+        ]
+       },
+       "idle_month_evidence": {
+        "enum": [
+         "measured",
+         "AWS-published",
+         "estimate",
+         "unknown"
+        ]
+       },
+       "idle_basis": {
+        "type": "string"
+       },
+       "start_basis": {
+        "type": "string"
+       },
+       "price_source": {
+        "type": "string"
+       },
+       "price_as_of": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "note": {
+     "type": "string"
+    },
+    "benchmark": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "instance_type",
+      "max_s",
+      "usd_up_to",
+      "cost_evidence",
+      "cost_basis"
+     ],
+     "properties": {
+      "instance_type": {
+       "type": "string"
+      },
+      "max_s": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "usd_up_to": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": 0
+      },
+      "cost_evidence": {
+       "enum": [
+        "measured",
+        "AWS-published",
+        "estimate",
+        "unknown"
+       ]
+      },
+      "cost_basis": {
+       "type": "string"
+      },
+      "at": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z\\Z"
+      },
+      "engine": {
+       "type": "string"
+      },
+      "copies": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "evidence": {
+       "const": "measured"
+      },
+      "basis": {
+       "type": "string"
+      },
+      "steps": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "concurrency",
+         "calls",
+         "ok",
+         "failed",
+         "seconds",
+         "rps",
+         "p50_ms",
+         "p95_ms"
+        ],
+        "properties": {
+         "concurrency": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "calls": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "ok": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "failed": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "integer",
+           "minimum": 1
+          }
+         },
+         "seconds": {
+          "type": "number",
+          "minimum": 0
+         },
+         "rps": {
+          "type": "number",
+          "minimum": 0
+         },
+         "p50_ms": {
+          "type": [
+           "integer",
+           "null"
+          ],
+          "minimum": 0
+         },
+         "p95_ms": {
+          "type": [
+           "integer",
+           "null"
+          ],
+          "minimum": 0
+         },
+         "in_flight": {
+          "type": "number",
+          "minimum": 0
+         },
+         "tokens_per_s": {
+          "type": "number",
+          "minimum": 0
+         },
+         "ttft_p50_ms": {
+          "type": [
+           "integer",
+           "null"
+          ],
+          "minimum": 0
+         },
+         "ttft_p95_ms": {
+          "type": [
+           "integer",
+           "null"
+          ],
+          "minimum": 0
+         },
+         "itl_p50_ms": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "minimum": 0
+         },
+         "itl_gap_p95_ms": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "minimum": 0
+         },
+         "ingress_replicas": {
+          "type": [
+           "integer",
+           "null"
+          ],
+          "minimum": 0
+         },
+         "ingress_max": {
+          "type": "integer",
+          "minimum": 1
+         }
+        },
+        "dependentRequired": {
+         "tokens_per_s": [
+          "ttft_p50_ms",
+          "ttft_p95_ms",
+          "itl_p50_ms"
+         ],
+         "ingress_max": [
+          "ingress_replicas"
+         ]
+        }
+       }
+      }
+     },
+     "dependentRequired": {
+      "steps": [
+       "at",
+       "engine",
+       "copies",
+       "evidence",
+       "basis"
+      ]
+     }
+    },
+    "error": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "class",
+      "code",
+      "cause",
+      "fix",
+      "logs_tail"
+     ],
+     "properties": {
+      "class": {
+       "enum": [
+        "preflight",
+        "ship",
+        "capacity",
+        "container",
+        "health",
+        "model-load",
+        "invoke",
+        "teardown",
+        "internal",
+        "usage"
+       ]
+      },
+      "code": {
+       "type": "string",
+       "minLength": 1
+      },
+      "cause": {
+       "type": "string"
+      },
+      "fix": {
+       "type": "string"
+      },
+      "logs_tail": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  }
+ }
+}

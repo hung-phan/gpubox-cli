@@ -1,0 +1,58 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # One job: the project's own gates, in the order `AGENTS.md` asks for them before a commit. The paid cloud tiers
+  # (make test-aws, test-cluster*, test-hyperpod*, test-stack) never run here, because they create real AWS
+  # resources and cost money. The local tier is left out too: it drives a real browser and a local Ray.
+  lint_and_unit:
+    name: lint and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Rich colourises where it sees CI, and it then puts escape codes inside a word, so a test that reads a
+      # usage error's text finds no "--agent-principal" in it. A person's terminal gets the colour; this runner
+      # gets what the tests read.
+      NO_COLOR: "1"
+      TERM: dumb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          lfs: false # the demo video is a Git LFS object no test reads
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            infra/package-lock.json
+      # Both TypeScript packages: `make lint` runs their prettier and eslint, and the unit tests run infra/'s real
+      # CDK synth with its node_modules.
+      - name: Install the dependencies
+        run: |
+          uv sync --all-groups
+          npm --prefix frontend ci --ignore-scripts
+          npm --prefix infra ci --ignore-scripts
+      - name: Lint, type-check and the account-info guard
+        run: make lint
+      - name: The committed dashboard bundle is frontend/'s build
+        run: make test-frontend
+      # No coverage gate here: it reads the unit and local tiers' combined data (`make test`), and the local tier
+      # does not run on this runner.
+      - name: Unit tests
+        run: make test-unit

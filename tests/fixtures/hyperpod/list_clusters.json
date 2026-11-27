@@ -1,0 +1,25 @@
+{
+  "ClusterSummaries": [
+    {
+      "ClusterArn": "arn:aws:sagemaker:us-east-1:123456789012:cluster/yzabcdefghij",
+      "ClusterName": "team-slurm",
+      "ClusterStatus": "InService",
+      "CreationTime": "2026-10-01T12:00:00Z",
+      "TrainingPlanArns": []
+    },
+    {
+      "ClusterArn": "arn:aws:sagemaker:us-east-1:123456789012:cluster/abcdefghijkl",
+      "ClusterName": "team-hp",
+      "ClusterStatus": "InService",
+      "CreationTime": "2026-10-01T12:00:00Z",
+      "TrainingPlanArns": []
+    },
+    {
+      "ClusterArn": "arn:aws:sagemaker:us-east-1:123456789012:cluster/mnopqrstuvwx",
+      "ClusterName": "team-flex",
+      "ClusterStatus": "InService",
+      "CreationTime": "2026-10-01T12:00:00Z",
+      "TrainingPlanArns": []
+    }
+  ]
+}

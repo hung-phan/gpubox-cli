@@ -1,0 +1,5 @@
+{
+    "app": "node bin/synth.ts",
+    "versionReporting": false,
+    "pathMetadata": false
+}

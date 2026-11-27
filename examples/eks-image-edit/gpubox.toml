@@ -1,0 +1,30 @@
+v = 3
+deployment = "eks-image-edit-000000"
+app = "Qwen-Image-Edit-2511"
+model = "Qwen/Qwen-Image-Edit-2511"
+revision = "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9"
+task = "custom"
+target = "eks"
+idle = "on"
+warm_window = "4h"
+# 86.6 GB of weights over 2 A100s leaves nothing for activations; 4 x 42.95 GB is the headroom. A top-level key:
+# the gpu-too-small refusal names it beside [eks] node_selector, and it does not go in [eks].
+gpus = 4
+
+[eks]
+context = "my-cluster"
+namespace = "gpubox"
+tolerations = []
+
+[eks.node_selector]
+"node.kubernetes.io/instance-type" = "p4d.24xlarge"
+
+[invoke]
+content_type = "application/json"
+accept = "image/png"
+custom_attributes = "route=/predict"
+example = "examples/request.json"
+
+[scale]
+preset = "auto"  # max alone is refused: min and max go with preset "auto" or "fixed", not the default "demo"
+max = 1          # two copies would each load 58 GB of weights onto the same node, for no gain one panel at a time

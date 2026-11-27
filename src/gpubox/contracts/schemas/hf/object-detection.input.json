@@ -1,0 +1,32 @@
+{
+ "$defs": {
+  "ObjectDetectionParameters": {
+   "properties": {
+    "threshold": {
+     "description": "The probability necessary to make a prediction.",
+     "type": "number"
+    }
+   },
+   "title": "ObjectDetectionParameters",
+   "type": "object"
+  }
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "description": "Inputs for Object Detection inference",
+ "properties": {
+  "inputs": {
+   "comment": "type=binary",
+   "description": "The input image data as a base64-encoded string. If no `parameters` are provided, you can also provide the image data as a raw bytes payload.",
+   "type": "string"
+  },
+  "parameters": {
+   "$ref": "#/$defs/ObjectDetectionParameters",
+   "description": "Additional inference parameters for Object Detection"
+  }
+ },
+ "required": [
+  "inputs"
+ ],
+ "title": "ObjectDetectionInput",
+ "type": "object"
+}

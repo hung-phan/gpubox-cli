@@ -1,0 +1,503 @@
+{
+  "passed": true,
+  "pools": [
+    "ml.c6i.xlarge",
+    "ml.c6i.2xlarge"
+  ],
+  "image": "tei-cpu",
+  "log": [
+    {
+      "t": 1794876018,
+      "endpoint": "InService",
+      "variant": {
+        "CurrentInstanceCount": 1,
+        "DesiredInstanceCount": 1,
+        "InstancePools": [
+          {
+            "InstanceType": "ml.c6i.xlarge",
+            "CurrentInstanceCount": 1
+          }
+        ]
+      }
+    },
+    {
+      "t": 1794876070,
+      "endpoint": "InService",
+      "variant": {
+        "CurrentInstanceCount": 1,
+        "DesiredInstanceCount": 1,
+        "InstancePools": [
+          {
+            "InstanceType": "ml.c6i.xlarge",
+            "CurrentInstanceCount": 1
+          }
+        ]
+      },
+      "ic": {
+        "status": "Updating",
+        "runtime": {
+          "DesiredCopyCount": 0,
+          "CurrentCopyCount": 1,
+          "PlacementStatus": [
+            {
+              "InstanceType": "ml.c6i.xlarge",
+              "CurrentCopyCount": 1
+            }
+          ]
+        },
+        "model": "gpubox-m0ip-ffcebc-model",
+        "spec_keys": [
+          "ComputeResourceRequirements",
+          "ModelName",
+          "StartupParameters"
+        ],
+        "spec_instance_type": null,
+        "specifications": []
+      }
+    },
+    {
+      "t": 1794876101,
+      "endpoint": "InService",
+      "variant": {
+        "CurrentInstanceCount": 1,
+        "DesiredInstanceCount": 1,
+        "InstancePools": [
+          {
+            "InstanceType": "ml.c6i.xlarge",
+            "CurrentInstanceCount": 1
+          }
+        ]
+      },
+      "ic": {
+        "status": "Updating",
+        "runtime": {
+          "DesiredCopyCount": 0,
+          "CurrentCopyCount": 0
+        },
+        "model": "gpubox-m0ip-ffcebc-model",
+        "spec_keys": [
+          "ComputeResourceRequirements",
+          "ModelName",
+          "StartupParameters"
+        ],
+        "spec_instance_type": null,
+        "specifications": []
+      }
+    },
+    {
+      "t": 1794876254,
+      "endpoint": "InService",
+      "variant": {
+        "CurrentInstanceCount": 1,
+        "DesiredInstanceCount": 1,
+        "InstancePools": [
+          {
+            "InstanceType": "ml.c6i.xlarge",
+            "CurrentInstanceCount": 1
+          }
+        ]
+      },
+      "ic": {
+        "status": "InService",
+        "runtime": {
+          "DesiredCopyCount": 0,
+          "CurrentCopyCount": 0
+        },
+        "model": "gpubox-m0ip-ffcebc-model",
+        "spec_keys": [
+          "ComputeResourceRequirements",
+          "ModelName",
+          "StartupParameters"
+        ],
+        "spec_instance_type": null,
+        "specifications": []
+      }
+    },
+    {
+      "t": 1794876837,
+      "endpoint": "Updating",
+      "variant": {
+        "CurrentInstanceCount": 0,
+        "DesiredInstanceCount": 0
+      },
+      "ic": {
+        "status": "InService",
+        "runtime": {
+          "DesiredCopyCount": 0,
+          "CurrentCopyCount": 0
+        },
+        "model": "gpubox-m0ip-ffcebc-model",
+        "spec_keys": [
+          "ComputeResourceRequirements",
+          "ModelName",
+          "StartupParameters"
+        ],
+        "spec_instance_type": null,
+        "specifications": []
+      }
+    },
+    {
+      "t": 1794877255,
+      "endpoint": "Updating",
+      "variant": {
+        "CurrentInstanceCount": 1,
+        "DesiredInstanceCount": 2,
+        "InstancePools": [
+          {
+            "InstanceType": "ml.c6i.xlarge",
+            "CurrentInstanceCount": 1
+          }
+        ]
+      },
+      "ic": {
+        "status": "Updating",
+        "runtime": {
+          "DesiredCopyCount": 1,
+          "CurrentCopyCount": 1,
+          "PlacementStatus": [
+            {
+              "InstanceType": "ml.c6i.xlarge",
+              "CurrentCopyCount": 1
+            }
+          ]
+        },
+        "model": "gpubox-m0ip-ffcebc-model",
+        "spec_keys": [
+          "ComputeResourceRequirements",
+          "ModelName",
+          "StartupParameters"
+        ],
+        "spec_instance_type": null,
+        "specifications": []
+      }
+    },
+    {
+      "t": 1794877380,
+      "endpoint": "Updating",
+      "variant": {
+        "CurrentInstanceCount": 2,
+        "DesiredInstanceCount": 2,
+        "InstancePools": [
+          {
+            "InstanceType": "ml.c6i.xlarge",
+            "CurrentInstanceCount": 2
+          }
+        ]
+      },
+      "ic": {
+        "status": "Updating",
+        "runtime": {
+          "DesiredCopyCount": 1,
+          "CurrentCopyCount": 1,
+          "PlacementStatus": [
+            {
+              "InstanceType": "ml.c6i.xlarge",
+              "CurrentCopyCount": 1
+            }
+          ]
+        },
+        "model": "gpubox-m0ip-ffcebc-model",
+        "spec_keys": [
+          "ComputeResourceRequirements",
+          "ModelName",
+          "StartupParameters"
+        ],
+        "spec_instance_type": null,
+        "specifications": []
+      }
+    },
+    {
+      "t": 1794877396,
+      "endpoint": "InService",
+      "variant": {
+        "CurrentInstanceCount": 2,
+        "DesiredInstanceCount": 2,
+        "InstancePools": [
+          {
+            "InstanceType": "ml.c6i.xlarge",
+            "CurrentInstanceCount": 2
+          }
+        ]
+      },
+      "ic": {
+        "status": "Updating",
+        "runtime": {
+          "DesiredCopyCount": 1,
+          "CurrentCopyCount": 1,
+          "PlacementStatus": [
+            {
+              "InstanceType": "ml.c6i.xlarge",
+              "CurrentCopyCount": 1
+            }
+          ]
+        },
+        "model": "gpubox-m0ip-ffcebc-model",
+        "spec_keys": [
+          "ComputeResourceRequirements",
+          "ModelName",
+          "StartupParameters"
+        ],
+        "spec_instance_type": null,
+        "specifications": []
+      }
+    },
+    {
+      "t": 1794877709,
+      "endpoint": "InService",
+      "variant": {
+        "CurrentInstanceCount": 2,
+        "DesiredInstanceCount": 2,
+        "InstancePools": [
+          {
+            "InstanceType": "ml.c6i.xlarge",
+            "CurrentInstanceCount": 2
+          }
+        ]
+      },
+      "ic": {
+        "status": "InService",
+        "runtime": {
+          "DesiredCopyCount": 1,
+          "CurrentCopyCount": 1,
+          "PlacementStatus": [
+            {
+              "InstanceType": "ml.c6i.xlarge",
+              "CurrentCopyCount": 1
+            }
+          ]
+        },
+        "model": "gpubox-m0ip-ffcebc-model2",
+        "spec_keys": [
+          "ComputeResourceRequirements",
+          "ModelName",
+          "StartupParameters"
+        ],
+        "spec_instance_type": null,
+        "specifications": []
+      }
+    }
+  ],
+  "iam": {
+    "role cap, every pool allowed": "accepted",
+    "role cap, a pool left out": "AccessDeniedException (not authorized)",
+    "pin one type, pools add a second": "AccessDeniedException (not authorized)",
+    "pin the pool list": "accepted"
+  },
+  "a_config_readback": {
+    "InitialInstanceCount": 1,
+    "InstancePools": [
+      {
+        "InstanceType": "ml.c6i.xlarge",
+        "Priority": 1
+      },
+      {
+        "InstanceType": "ml.c6i.2xlarge",
+        "Priority": 2
+      }
+    ],
+    "ManagedInstanceScaling": {
+      "Status": "ENABLED",
+      "MinInstanceCount": 0,
+      "MaxInstanceCount": 2,
+      "ScaleInPolicy": {
+        "Strategy": "IDLE_RELEASE"
+      }
+    },
+    "RoutingConfig": {
+      "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+    }
+  },
+  "a_endpoint_s": 152.0,
+  "a_failure": null,
+  "b_wait": {
+    "seconds": 46.2,
+    "copies": 1
+  },
+  "b_snap": {
+    "t": 1794876066,
+    "endpoint": "InService",
+    "variant": {
+      "CurrentInstanceCount": 1,
+      "DesiredInstanceCount": 1,
+      "InstancePools": [
+        {
+          "InstanceType": "ml.c6i.xlarge",
+          "CurrentInstanceCount": 1
+        }
+      ]
+    },
+    "ic": {
+      "status": "InService",
+      "runtime": {
+        "DesiredCopyCount": 1,
+        "CurrentCopyCount": 1,
+        "PlacementStatus": [
+          {
+            "InstanceType": "ml.c6i.xlarge",
+            "CurrentCopyCount": 1
+          }
+        ]
+      },
+      "model": "gpubox-m0ip-ffcebc-model",
+      "spec_keys": [
+        "ComputeResourceRequirements",
+        "ModelName",
+        "StartupParameters"
+      ],
+      "spec_instance_type": null,
+      "specifications": []
+    }
+  },
+  "b_wait_s": 0.4,
+  "b_codes": [
+    [
+      200,
+      "[[-0.064308785,-0.06291332,0.05972882,-0.06249453,-0.013192618,0.018256145,0.06862029,0.035754267,0.04077816,0.0051053185,0.008123099,-0.07944778,0.025891947,0.049167223,0.027565207,-0.000487989,0.040"
+    ]
+  ],
+  "c_arm": [
+    "alarm",
+    "policy_step",
+    "policy_tt"
+  ],
+  "c_to_zero_copies_s": 31.3,
+  "c_to_zero_instances_s": 736.0,
+  "c_zero_snap": {
+    "t": 1794876837,
+    "endpoint": "Updating",
+    "variant": {
+      "CurrentInstanceCount": 0,
+      "DesiredInstanceCount": 0
+    },
+    "ic": {
+      "status": "InService",
+      "runtime": {
+        "DesiredCopyCount": 0,
+        "CurrentCopyCount": 0
+      },
+      "model": "gpubox-m0ip-ffcebc-model",
+      "spec_keys": [
+        "ComputeResourceRequirements",
+        "ModelName",
+        "StartupParameters"
+      ],
+      "spec_instance_type": null,
+      "specifications": []
+    }
+  },
+  "c_wake_s": 394.3,
+  "c_codes": [
+    [
+      400,
+      "Inference Component has no capacity to process this request. ApplicationAutoScaling may be in-progress (if configured) or try to increase the capacity by invoking UpdateInferenceComponentRuntimeConfig"
+    ],
+    [
+      200,
+      "[[-0.064308785,-0.06291332,0.05972882,-0.06249453,-0.013192618,0.018256145,0.06862029,0.035754267,0.04077816,0.0051053185,0.008123099,-0.07944778,0.025891947,0.049167223,0.027565207,-0.000487989,0.040"
+    ]
+  ],
+  "c_woken_snap": {
+    "t": 1794877232,
+    "endpoint": "InService",
+    "variant": {
+      "CurrentInstanceCount": 1,
+      "DesiredInstanceCount": 1,
+      "InstancePools": [
+        {
+          "InstanceType": "ml.c6i.xlarge",
+          "CurrentInstanceCount": 1
+        }
+      ]
+    },
+    "ic": {
+      "status": "InService",
+      "runtime": {
+        "DesiredCopyCount": 1,
+        "CurrentCopyCount": 1,
+        "PlacementStatus": [
+          {
+            "InstanceType": "ml.c6i.xlarge",
+            "CurrentCopyCount": 1
+          }
+        ]
+      },
+      "model": "gpubox-m0ip-ffcebc-model",
+      "spec_keys": [
+        "ComputeResourceRequirements",
+        "ModelName",
+        "StartupParameters"
+      ],
+      "spec_instance_type": null,
+      "specifications": []
+    }
+  },
+  "d_update_s": 454.5,
+  "d_failure": null,
+  "d_wait_s": 0.4,
+  "d_codes": [
+    [
+      200,
+      "[[-0.064308785,-0.06291332,0.05972882,-0.06249453,-0.013192618,0.018256145,0.06862029,0.035754267,0.04077816,0.0051053185,0.008123099,-0.07944778,0.025891947,0.049167223,0.027565207,-0.000487989,0.040"
+    ]
+  ],
+  "d_snap": {
+    "t": 1794877710,
+    "endpoint": "InService",
+    "variant": {
+      "CurrentInstanceCount": 2,
+      "DesiredInstanceCount": 2,
+      "InstancePools": [
+        {
+          "InstanceType": "ml.c6i.xlarge",
+          "CurrentInstanceCount": 2
+        }
+      ]
+    },
+    "ic": {
+      "status": "InService",
+      "runtime": {
+        "DesiredCopyCount": 1,
+        "CurrentCopyCount": 1,
+        "PlacementStatus": [
+          {
+            "InstanceType": "ml.c6i.xlarge",
+            "CurrentCopyCount": 1
+          }
+        ]
+      },
+      "model": "gpubox-m0ip-ffcebc-model2",
+      "spec_keys": [
+        "ComputeResourceRequirements",
+        "ModelName",
+        "StartupParameters"
+      ],
+      "spec_instance_type": null,
+      "specifications": []
+    }
+  },
+  "nq_s": 152.1,
+  "nq_log": [
+    {
+      "t": 1794877712,
+      "endpoint": "Creating",
+      "variant": {}
+    },
+    {
+      "t": 1794877864,
+      "endpoint": "InService",
+      "variant": {
+        "CurrentInstanceCount": 1,
+        "DesiredInstanceCount": 1,
+        "InstancePools": [
+          {
+            "InstanceType": "ml.c7i.xlarge",
+            "CurrentInstanceCount": 1
+          }
+        ]
+      }
+    }
+  ],
+  "nq_failure": null,
+  "total_s": 1997.9,
+  "leftovers": []
+}

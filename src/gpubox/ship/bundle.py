@@ -1,4 +1,4 @@
-"""Deterministic code bundles (spec section 4, `bundle`): a tar.gz of app/, scanned for secrets, named by its sha256.
+"""Deterministic code bundles (`bundle`): a tar.gz of app/, scanned for secrets, named by its sha256.
 
 The same app/ always gives the same bytes (sorted entries, zeroed times and owners), so `plan` can hash the bundle
 locally, and `apply` refuses to upload anything consent didn't cover.
@@ -35,7 +35,7 @@ if TYPE_CHECKING:
     from gpubox.events import PhaseDetail
 
 # File names only (fnmatch on the last part: excluded_by). Key files by their OpenSSH names, never `id_*` (which took
-# id_utils.py, progress.md:485). Credential files as main's `*credentials*` found them, but never Python code (which
+# id_utils.py). Credential files as a `*credentials*` glob found them, but never Python code (which
 # it took: credentials_helper.py): `credentials` itself, a name ending in it (.git-credentials, aws_credentials) or
 # with it before an extension (credentials.txt, gcp-credentials.json), unless the name ends in .py.
 CREDENTIAL_FILES = ("*credentials", "*credentials.*")
@@ -75,20 +75,20 @@ SECRET_SHAPES = (
     r"hf_[A-Za-z0-9_]{30,}",
     r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b",
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
-    r"\bsk-[A-Za-z0-9_-]{32,}",  # deployment spec 12.3 (OpenAI-style keys)
+    r"\bsk-[A-Za-z0-9_-]{32,}",  # OpenAI-style keys
     r"\bghp_[A-Za-z0-9]{36}\b",
     r"\bgithub_pat_[A-Za-z0-9_]{22,}",
     r"\bxox[bp]-[A-Za-z0-9-]{10,}",
 )
 SECRET_PATTERNS = tuple(re.compile(s.encode()) for s in SECRET_SHAPES)
 MAX_BYTES = 50 * 2**20
-# The most files a bundle holds (Task 17 review M-7): the consent card lists each one, the bundle request hashes each,
-# and gpubox approve prints them all, so a project can't fill app/ with empty files. The weights' Files take it too (Task
-# 17 re-review N3-1), and so do the folders the walk enters, counted on their own (N3-4): each costs an open and a
+# The most files a bundle holds: the consent card lists each one, the bundle request hashes each,
+# and gpubox approve prints them all, so a project can't fill app/ with empty files. The weights' Files take it too,
+# and so do the folders the walk enters, counted on their own: each costs an open and a
 # listing on every render, though none goes into the plan.
 MAX_FILES = 2000
-EXCLUDED_MAX = 2**20  # the most characters of excluded paths and patterns a plan carries (Task 17 re-review N-2)
-# Task 17 re-review N2-1: every name goes into the pending record that each poll of the consent page parses (twice
+EXCLUDED_MAX = 2**20  # the most characters of excluded paths and patterns a plan carries
+# Every name goes into the pending record that each poll of the consent page parses (twice
 # for a bundle file: Files and FileSha256), so one path holds at most MAX_PATH_BYTES bytes (UTF-8), and all of a
 # bundle's paths, the ones the excludes skip included, at most MAX_NAMES_BYTES. The weights' file list takes the same.
 MAX_PATH_BYTES = 1024
@@ -96,8 +96,8 @@ MAX_NAMES_BYTES = 256 * 1024
 
 
 def check_names(names: Iterable[str], *, code: str, what: str, fix: str | None = None) -> None:
-    """The bundle's caps on a list of names (the weights request's Files, at render): past MAX_FILES names (Task 17
-    re-review N3-1), a path past MAX_PATH_BYTES, or past MAX_NAMES_BYTES of names in all, is preflight/`code`.
+    """The bundle's caps on a list of names (the weights request's Files, at render): past MAX_FILES names, a path
+    past MAX_PATH_BYTES, or past MAX_NAMES_BYTES of names in all, is preflight/`code`.
     `what` is escaped already; `fix` replaces the repo advice (a run's output: train.RUN_TOO_LARGE)."""
     total = 0
     for count, name in enumerate(names, 1):
@@ -137,8 +137,8 @@ class Bundle:
     # [{"path": "app/...", "pattern": ...}]: what the default excludes left out. Each path is already escaped with
     # escape.shown (excluded_from): display it as is, never escape it again, and don't use it to find the file.
     excluded: tuple[dict, ...] = ()
-    # (path, sha256) for each file, in `files`' order: the consent view's diff against the deployed bundle (Task 17,
-    # design 5.5). In the bundle request only; the tarball's bytes hold no hash.
+    # (path, sha256) for each file, in `files`' order: the consent view's diff against the deployed bundle.
+    # In the bundle request only; the tarball's bytes hold no hash.
     file_sha256: tuple[tuple[str, str], ...] = ()
 
     @property
@@ -147,8 +147,8 @@ class Bundle:
 
 
 def included(rel: PurePosixPath, is_dir: bool) -> bool:
-    """M1a's excludes, applied to a path relative to app/. A directory is skipped whole only when it is one of
-    EXCLUDE_DIRS; M1a matched EXCLUDE_FILES against file names only, so `.env.d/x.py` is still bundled."""
+    """The default excludes, applied to a path relative to app/. A directory is skipped whole only when it is one of
+    EXCLUDE_DIRS; EXCLUDE_FILES matches file names only, so `.env.d/x.py` is still bundled."""
     if any(part in EXCLUDE_DIRS for part in rel.parts):
         return False
     return is_dir or excluded_by(rel.name) is None
@@ -165,11 +165,11 @@ QUIET_EXCLUDES = (
 
 
 def excluded_from(skipped: Iterable[tuple[PurePosixPath, bool]], *, max_chars: int = EXCLUDED_MAX) -> list[dict]:
-    """What the default excludes left out (commit 4135ac1's `excluded`, from the safe walk's skipped entries rather
+    """What the default excludes left out (the `excluded` field, from the safe walk's skipped entries rather
     than an rglob that could follow a swapped link): a file by its own path, an excluded directory once, build junk
     (QUIET_EXCLUDES) never. Names only: nothing skipped was opened, nor name-checked, so each is shown escaped (the
     plan prints them, and the project may have named them), and cut past NAME_SHOWN characters (escape.cut). The list
-    stops at `max_chars` characters of paths and patterns (Task 17 re-review N-2: a project holds as many as it likes),
+    stops at `max_chars` characters of paths and patterns (a project holds as many as it likes),
     then one entry says how many more aren't shown."""
     out: dict[str, str] = {}
     for rel, is_dir in sorted(skipped, key=lambda s: s[0].parts):
@@ -255,7 +255,7 @@ def _app_kind(root: Path, mode: int) -> None:
 
 
 def build(root: Path, *, max_bytes: int = MAX_BYTES, extra: dict[str, bytes] | None = None) -> Bundle:
-    """Bundle `root` (an app dir's app/), read under R6: from the realpath above the app dir, with no link followed
+    """Bundle `root` (an app dir's app/), read from the realpath above the app dir, with no link followed
     anywhere. A symlinked app dir, gpubox.toml or app/, any symlink or hard-linked file inside, a FIFO or a bad name
     stops it; causes name the path, never what it points at. Then `extra` (path in the bundle -> bytes), each a
     regular file (mode 0644, time 0) in sorted order after app/'s, scanned like the others: plan's contract.json,
@@ -283,7 +283,7 @@ def build(root: Path, *, max_bytes: int = MAX_BYTES, extra: dict[str, bytes] | N
             max_files=MAX_FILES,
             max_path_bytes=MAX_PATH_BYTES,
             max_names_bytes=MAX_NAMES_BYTES,
-            max_dirs=MAX_FILES,  # the folders it enters: a cap of their own, as many (Task 17 re-review N3-4)
+            max_dirs=MAX_FILES,  # the folders it enters: a cap of their own, as many
         )
     except GpuboxError as e:
         if e.code == "missing":
@@ -307,8 +307,8 @@ JOBS_FILES = ("__init__.py", "sglang_jobs.py")  # the Serve app of an SGLang dep
 
 
 def adapter_bundle(*, jobs: bool = False) -> Bundle:
-    """The code bundle an sglang deployment's copy runs (plan Task 3): gpubox.sglang_adapter as gpubox_sglang, and its
-    plugin registration; with `jobs` ([eks] nodes = 1, research 2026-11-13) also serve_runtime's Serve app as
+    """The code bundle an sglang deployment's copy runs: gpubox.sglang_adapter as gpubox_sglang, and its
+    plugin registration; with `jobs` ([eks] nodes = 1) also serve_runtime's Serve app as
     gpubox_serve/ (JOBS_FILES), which the Ray containers import from the same ConfigMap. build_files' fixed order and
     times: the same gpubox gives the same sha256."""
     package, runtime = resources.files("gpubox.sglang_adapter"), resources.files("gpubox.serve_runtime")

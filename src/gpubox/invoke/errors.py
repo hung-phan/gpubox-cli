@@ -12,18 +12,18 @@ from gpubox.targets.aws_session import scrub
 from gpubox.targets.sagemaker.aws import MIN_BOOTSTRAP
 
 LOADING = re.compile(r'"error"\s*:\s*"loading"')
-# The app's load raised, so it will never load: the skeleton's {"error": "load-failed", "detail"} (Task 2), or the
+# The app's load raised, so it will never load: the skeleton's {"error": "load-failed", "detail"}, or the
 # contract runtime's in its route family's shape, TEI's {"error", "error_type"} or OpenAI's {"error": {"message",
-# "code"}} (Task 14). Its detail is the skeleton's "detail", else the runtime's message without its own prefix.
+# "code"}}. Its detail is the skeleton's "detail", else the runtime's message without its own prefix.
 LOAD_FAILED = re.compile(r'"(?:error|code|error_type)"\s*:\s*"load-failed"')
 DETAIL = re.compile(r'"detail"\s*:\s*"((?:[^"\\]|\\.)*)"')
 MESSAGE = re.compile(r'"(?:message|error)"\s*:\s*"((?:[^"\\]|\\.)*)"')
 LOAD_PREFIX = "the model failed to load: "
-# What a Ray copy answers while its constructor still loads (Task 14; R67): a request routed to it waits in Serve's
-# queue, then SageMaker gives up after 60 s with its own container timeout (424, OriginalStatusCode 0: spike R2 (iv),
-# docs/spikes/te/r.json r2.start_errors), or, with RAYSERVE_BACKEND_TIMEOUT=58 (R68, rendered by Task 15), the Ray
+# What a Ray copy answers while its constructor still loads: a request routed to it waits in Serve's
+# queue, then SageMaker gives up after 60 s with its own container timeout (424, OriginalStatusCode 0:
+# docs/spikes/te/r.json r2.start_errors), or, with RAYSERVE_BACKEND_TIMEOUT=58 (render.RAY_ENV), the Ray
 # adapter answers its 504 {"error": "Request timeout"} first (r2.backend_58.start_errors). Both texts are those
-# records'; a request that runs past 60 s gets the same answers (r2.slow_70s; spike V's vLLM generations, v.json
+# records'; a request that runs past 60 s gets the same answers (r2.slow_70s; the vLLM generations in v.json
 # a.timeout_storm). On an endpoint whose engine is known it is the caller's `timeout` (classify), never restored as a
 # container's reply (restore); the smoke waits on it only for a Ray copy (StillStartingError). Never widened to every
 # 5xx: a crashed app would look like a loading one for the smoke's 30 minutes.
@@ -39,8 +39,8 @@ TIMEOUT_FIX = (
 
 class StillStartingError(GpuboxError):
     """STILL_STARTING on an endpoint whose engine is known: the caller's `timeout` (504 through the shared tables),
-    since SageMaker gave up after 60 s. Only a Ray copy answers SageMaker's health check before its app has loaded
-    (R67), so only there is it "still loading", and only there does the smoke wait on it (wait_served); a vLLM or TEI
+    since SageMaker gave up after 60 s. Only a Ray copy answers SageMaker's health check before its app has loaded,
+    so only there is it "still loading", and only there does the smoke wait on it (wait_served); a vLLM or TEI
     copy that runs 60 s over the smoke's small request is stuck, and bills while a smoke waits. `stream`: the
     answer to a streaming call, whose caller can't be told to stream instead."""
 
@@ -67,7 +67,7 @@ class StillStartingError(GpuboxError):
 
 def no_capacity_error(desired: int) -> GpuboxError:
     """No copy to serve: waking while copies are wanted, else zero copies (a start needs consent). Also what a
-    no-capacity answer means whatever CurrentCopyCount says (it lags: M3)."""
+    no-capacity answer means whatever CurrentCopyCount says (it lags)."""
     if desired > 0:
         return GpuboxError(
             "invoke",
@@ -100,7 +100,7 @@ BODY_REFUSED = "the app refused the request body"  # the cause a 4xx from the ap
 
 def classify(status: int, code: str, message: str, *, engine: str = "", stream: bool = False) -> GpuboxError:
     """SageMaker's answer as a gpubox error. `engine` (the endpoint's, Endpoint.engine) decides the still-starting
-    answer: StillStartingError when it is known, else the ModelError it was before Task 14."""
+    answer: StillStartingError when it is known, else a plain ModelError."""
     if LOAD_FAILED.search(message):
         # From the raw text: scrub would eat a closing quote after a URL.
         found = DETAIL.search(message) or MESSAGE.search(message)
@@ -116,7 +116,7 @@ def classify(status: int, code: str, message: str, *, engine: str = "", stream: 
             f"the model failed to load: {scrub(detail.removeprefix(LOAD_PREFIX))[:500]}",
             "gpubox logs shows why the model didn't load; fix the app or the model, then deploy again",
         )
-    message = scrub(message)  # SageMaker's messages carry ARNs, URLs, names and account IDs; causes never do (spec 6)
+    message = scrub(message)  # SageMaker's messages carry ARNs, URLs, names and account IDs; causes never do
     if LOADING.search(message):
         return GpuboxError("invoke", "model-loading", "the model is still loading", "retry in a minute")
     if engine and code == "ModelError" and STILL_STARTING.search(message):
@@ -140,7 +140,7 @@ def classify(status: int, code: str, message: str, *, engine: str = "", stream: 
         return GpuboxError(
             "invoke", "ModelError", f"the app returned an error: {message[:500]}", "check the app's logs: gpubox logs"
         )
-    if stream and code in {"AccessDeniedException", "AccessDenied"}:  # merge review IAM-2: invokes don't check (R9)
+    if stream and code in {"AccessDeniedException", "AccessDenied"}:  # a buffered invoke doesn't check this grant
         return GpuboxError(
             "invoke",
             code,

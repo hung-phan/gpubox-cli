@@ -1,6 +1,5 @@
 """Shared, content-addressed S3 blobs (weights prefixes, bundles, model prefixes, datasets) every target stages and
-`down` removes: the lease before a stage or a reuse, the shared-blob holder rule, and the deletes (spec section 4,
-Teardown; final review item 1)."""
+`down` removes: the lease before a stage or a reuse, the shared-blob holder rule, and the deletes."""
 
 from __future__ import annotations
 
@@ -61,7 +60,7 @@ def blob_step(kind: str, action: str, present: Callable[[], bool]) -> str:
 
 
 def stage_one(r: dict, plan: dict, *, s3, ledger: Ledger, target: str | None = None) -> PhaseDetail:
-    """One weights request: recorded, leased (`target`: the lease body's, M4b ruling 36), then staged or reused; the
+    """One weights request: recorded, leased (`target`: the lease body's), then staged or reused; the
     phase detail. EKS's S3 mode stages through it too (targets/eks/workload.stage)."""
     q = r["request"]
     ledger.append("blob", bucket=q["Bucket"], prefix=q["Prefix"], content_hash=q["Revision"], role="weights")
@@ -69,9 +68,9 @@ def stage_one(r: dict, plan: dict, *, s3, ledger: Ledger, target: str | None = N
     leases.LeaseStore(s3, q["Bucket"]).put(q["Lease"], plan["deployment"], plan["plan_hash"], target=target)
     # planned as reused: it must still be there; planned or not, stage() then reads the bucket's own state
     blob_step("weights", r["action"], lambda q=q: weights.staged(s3, q["Bucket"], q["Prefix"]))
-    # Each file against the Hub oid the plan pinned (G10; no `Oids` key fails closed). A staged prefix is reused
+    # Each file against the Hub oid the plan pinned (no `Oids` key fails closed). A staged prefix is reused
     # only when its manifest records those very pins, staged again when it records none (staged before
-    # pinning), and refused when one differs (M5, weights.reuse_verdict). Staged file by file under
+    # pinning), and refused when one differs (weights.reuse_verdict). Staged file by file under
     # ~/.gpubox/staging, each refused before its download when the disk can't take it (its Hub size, `Sizes`).
     return weights.stage(
         s3,
@@ -81,7 +80,7 @@ def stage_one(r: dict, plan: dict, *, s3, ledger: Ledger, target: str | None = N
         sha=q["Revision"],
         files=q["Files"],
         oids=q["Oids"],
-        sizes=q.get("Sizes"),  # every render since 2026-10-16 has them; a library caller may not
+        sizes=q.get("Sizes"),  # a current render has them, an older plan JSON or a library caller may not
         # a folder or an S3 prefix (ship.sources): uploaded from there, or copied inside S3 with the apply's own client
         source=sources.source_of(q["Source"], s3=s3, region=plan.get("region") or "") if q.get("Source") else None,
     )
@@ -260,7 +259,7 @@ def down_blobs(
     delete_stale: bool = True,
     held_reason: str = HELD_REASON,
 ) -> tuple[list[dict], list[dict]]:
-    """The S3 step of `down` (final review item 1): for each ledger blob, delete this deployment's own lease first
+    """The S3 step of `down`: for each ledger blob, delete this deployment's own lease first
     (so two concurrent downs converge), list the blob's leases, then keep it while another live lease or gpubox-*
     Model holds it (split_blobs, from one Model listing). Stale leases are deleted; a blob goes only when no holder
     is left. Returns (removed, kept)."""
@@ -272,7 +271,7 @@ def down_blobs(
         store = leases.LeaseStore(s3, bucket)
         store.delete(leases.lease_key(key, dep))
         held[b["name"]] = store.listed(key)
-        # M4b ruling 36: only a lease it would call stale has its body read, and an EKS deployment's never is
+        # only a lease it would call stale has its body read, and an EKS deployment's never is
         pinned[b["name"]] = store.eks_held(key, leases.holders(held[b["name"]], models, dep, now)[1])
     drop, keep, stale = split_blobs(blobs, models, held, dep, now, pinned)
     for b in blobs if delete_stale else []:  # a deploy's release deletes only the leases its plan rendered

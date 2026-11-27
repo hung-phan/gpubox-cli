@@ -1,9 +1,9 @@
-"""The EKS target's manifests, pure (M4 plan Task 3): in S3 mode the ServiceAccount `gpubox-<id>` (M4b ruling 36),
-the code ConfigMap `gpubox-<id>-code` and the RayService `gpubox-<id>` (rulings 2, 5, 15, 16, 21 and 22), and the
-linter that is the privacy guarantee. gpubox renders one fixed shape, so the linter is an allowlist: any key outside
+"""The EKS target's manifests, pure: in S3 mode the ServiceAccount `gpubox-<id>`, the code ConfigMap
+`gpubox-<id>-code` and the RayService `gpubox-<id>`, and the linter that is the privacy guarantee. gpubox renders
+one fixed shape, so the linter is an allowlist: any key outside
 that shape, at any level, is refused (that is how no Service, Ingress, Gateway, NetworkPolicy, host-level setting,
 RBAC object or Secret gets in), then the values it pins: the names, the namespace, the labels, NewCluster, the Ray
-version, the lock's images, the autoscaler and the scaling (rulings 27 and 28), S3 mode's copies of the one prefix,
+version, the lock's images, the autoscaler and the scaling, S3 mode's copies of the one prefix,
 and no token anywhere but the autoscaler's own mount."""
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ if TYPE_CHECKING:
 RAY_VERSION = images.engine("ray-cpu").version  # 2.59.0: KubeRay picks HTTP probes from it (2.53 and later)
 GPU = "nvidia.com/gpu"
 # Ray's autoscaler counts only resource keys ending in "gpu" (kuberay autoscaling_config._get_num_gpus), so a
-# worker on one MIG slice says its GPU in num-gpus, or the autoscaler never makes it (the 2026-11-09 k3d run)
+# worker on one MIG slice says its GPU in num-gpus, or the autoscaler never makes it
 MIG_START = {"num-gpus": "1"}
 # [eks] partition's resources: NVIDIA's device plugin (mixed strategy) names one slice nvidia.com/mig-<profile>
 SLICES = sorted({f"nvidia.com/{p}" for _, profiles in instances.EKS_PARTITIONS.values() for p in profiles})
@@ -78,21 +78,20 @@ def accelerator(resources: dict) -> str:
 
 # [eks] efa: a node's EFA devices; on Auto Mode the node gets its EFA interfaces only for a pod that asks. No hugepages
 # request (EKS's page asks one): Auto Mode found no p4d.24xlarge for it, though the node it launches for EFA has them
-# (spike 2026-10-30)
 EFA = "vpc.amazonaws.com/efa"
-# Ruling 34: every GPU node pool taints nvidia.com/gpu (the human's EKS Auto Mode clusters); a GPU worker tolerates it
+# Every GPU node pool taints nvidia.com/gpu; a GPU worker tolerates it
 GPU_TOLERATION = {"key": GPU, "operator": "Exists", "effect": "NoSchedule"}
 # The head schedules nothing; its runtime-env agent's port pinned, since Ray 2.59's Ray Client server otherwise waits a
-# fixed 30 s for the raylet to publish it and exits 1, which makes Ray kill the head (hyperpod try 4's ray-head churn)
+# fixed 30 s for the raylet to publish it and exits 1, which makes Ray kill the head (the head then churns)
 HEAD_START = {"num-cpus": "0", "num-gpus": "0", "runtime-env-agent-port": "52367"}
-AMD64 = {"kubernetes.io/arch": "amd64"}  # ruling 2: the pinned DLCs are amd64 only
-# An image's node architecture, by its URI: none listed is amd64, as every image the lock pins today is. M4g's arm64
+AMD64 = {"kubernetes.io/arch": "amd64"}  # the pinned DLCs are amd64 only
+# An image's node architecture, by its URI: none listed is amd64, as every image the lock pins today is. An arm64
 # Ray image goes here, and the node selector follows it (gpubox's pools allow both)
 IMAGE_ARCH: dict[str, str] = {}
 # On a gpubox-made cluster the head (and the KubeRay operator) is core infrastructure: gpubox-cpu, on-demand only
 HEAD_POOL = {NODEPOOL: CPU_POOL, CAPACITY: "on-demand"}
-AUTO = {"eks.amazonaws.com/compute-type": "auto"}  # an EKS Auto Mode node (M4e ruling 66)
-# M4c ruling 43: on HyperPod both templates go only to Schedulable nodes, Passed deep health preferred (the HyperPod
+AUTO = {"eks.amazonaws.com/compute-type": "auto"}  # an EKS Auto Mode node
+# On HyperPod both templates go only to Schedulable nodes, Passed deep health preferred (the HyperPod
 # CLI's own, command_constants.py:19-23)
 HEALTH, DEEP_HEALTH = "sagemaker.amazonaws.com/node-health-status", "sagemaker.amazonaws.com/deep-health-check-status"
 HEALTH_AFFINITY = {
@@ -112,12 +111,12 @@ HEALTH_AFFINITY = {
 
 @dataclass(frozen=True)
 class Placement:
-    """Where HyperPod's pick puts the pods (M4c ruling 42): the head group's `ml.` type, or (M4e ruling 66) none and
-    the head on an Auto Mode node."""
+    """Where HyperPod's pick puts the pods: the head group's `ml.` type, or none and the head on an Auto Mode
+    node."""
 
     head_type: str | None
     head_auto: bool = False
-    # the worker type's Ready nodes' free room, each (whole CPUs, whole GiB, GPUs) (hyperpod try 7); (): unmeasured
+    # the worker type's Ready nodes' free room, each (whole CPUs, whole GiB, GPUs); (): unmeasured
     room: tuple[tuple[int, int, int], ...] = ()
 
 
@@ -136,19 +135,19 @@ SERVE_PORT = 8000
 HEAD_CPU, HEAD_MEMORY = (
     "2",
     "4Gi",
-)  # S6: the head peaked at 1.4 GiB; 2 CPUs: on 1, its agents start too slowly for Ray 2.59's fixed 30 s raylet wait (hyperpod try 5)
-# M4g: the head (GCS, the Serve controller, its proxy, the autoscaler's view) grows with the workers the deploy may run,
-# (most workers, CPU, memory): today's size, twice it (hyperpod try 11's faster head start), then the 8 CPU / 32 GB
+)  # the head peaked at 1.4 GiB; 2 CPUs: on 1, its agents start too slowly for Ray 2.59's fixed 30 s raylet wait
+# The head (GCS, the Serve controller, its proxy, the autoscaler's view) grows with the workers the deploy may run,
+# (most workers, CPU, memory): today's size, twice it (a faster head start), then the 8 CPU / 32 GB
 # Ray's large-cluster guide starts a head at
 HEAD_STEPS = ((4, HEAD_CPU, HEAD_MEMORY), (16, "4", "8Gi"), (config.EKS_MAX_REPLICAS, "8", "32Gi"))
 
 
 # An LLM's head runs the 7 GB Ray LLM image: on an 8 GB node the image's page cache and the head's own files evict
-# each other (spike 2026-10-29: 110 MB/s of re-reads, IO and memory PSI 90% full, GCS timeouts, the head dead in
-# 3 min). 16 GB isn't enough either: a pipeline-parallel copy's head thrashed there (spike 2026-10-30) and so, on
-# 2026-11-02, did a one-node LLM's 2 CPU / 11 GiB head (IO PSI 93%, GCS timeouts, killed by KubeRay); an 8 CPU /
-# 28 GiB head on the same cluster started in ~4 min and used ~5% CPU under 64 streams, so every LLM head asks a 32 GB
-# node's worth (human 2026-11-02: the head needs a good CPU and memory default)
+# each other (110 MB/s of re-reads, IO and memory PSI 90% full, GCS timeouts, the head dead in 3 min). 16 GB isn't
+# enough either: a pipeline-parallel copy's head thrashed there, and so did a one-node LLM's 2 CPU / 11 GiB head
+# (IO PSI 93%, GCS timeouts, killed by KubeRay); an 8 CPU / 28 GiB head on the same cluster started in ~4 min and
+# used ~5% CPU under 64 streams, so every LLM head asks a 32 GB node's worth: the head needs a good CPU and memory
+# default
 LLM_HEAD_CPU, LLM_HEAD_GIB = 4, 28
 
 
@@ -156,7 +155,7 @@ def head_size(workers: int, *, llm: bool = False, eks: config.EksConfig | None =
     """The head container's (CPU, memory) for a deploy of at most `workers` workers (pure; HEAD_STEPS), an LLM's at
     least LLM_HEAD_CPU and LLM_HEAD_GIB; [eks] head_cpu and head_memory, each where set, replace it."""
     if workers > config.EKS_MAX_REPLICAS:
-        # audit 2026-11-17: a HyperPod plan sizes the head (worker_ceiling, which sums config.yaml's own max_replicas)
+        # a HyperPod plan sizes the head (worker_ceiling, which sums config.yaml's own max_replicas)
         # before any render refuses the count, and HEAD_STEPS stops at EKS_MAX_REPLICAS
         raise GpuboxError(
             "preflight",
@@ -171,30 +170,30 @@ def head_size(workers: int, *, llm: bool = False, eks: config.EksConfig | None =
     return (eks.head_cpu or cpu, eks.head_memory or mem) if eks else (cpu, mem)
 
 
-WORKER_CPU, WORKER_MEMORY_GIB = "2", 8  # ruling 16: instances.CPU_AUTO_BYTES is 8 GiB x CPU_USABLE, one rule
+WORKER_CPU, WORKER_MEMORY_GIB = "2", 8  # instances.CPU_AUTO_BYTES is 8 GiB x CPU_USABLE, one rule
 # A GPU worker fitted to a HyperPod node's room asks no less (CPUs, GiB): the Ray processes and the engine's own
 MIN_GPU_WORKER = (1, 4)
 APP_MOUNT, WEIGHTS_MOUNT = "/gpubox/app", "/gpubox/weights"
 RAY_TMP = "/tmp/ray"  # noqa: S108  an emptyDir mount path inside the pod, not a host temp file
 LLM_HOME = f"{RAY_TMP}/home"  # an LLM pod's HOME, in that emptyDir
-# Ruling 32: RAY_LOG_TO_STDERR puts the replicas' prints on the container streams that `gpubox logs` reads (Ray writes
+# RAY_LOG_TO_STDERR puts the replicas' prints on the container streams that `gpubox logs` reads (Ray writes
 # them to files under RAY_TMP otherwise). Its C++ processes' periodic stats dumps would then flood the streams with
 # unprefixed lines, so they print once a day (a large positive interval: -1 would loop the GCS's PeriodicalRunner).
 # Both are in the pod template, so they are part of the cluster hash (LOG_ENV in card.py)
 LOG_ENV = {"RAY_LOG_TO_STDERR": "1", "RAY_event_stats_print_interval_ms": "86400000"}
 RAY_ENV = {"PYTHONPATH": APP_MOUNT, **LOG_ENV}
 # The head's dashboard waits 30 s for its 9 module processes, then exits; on a new node, IO-bound reading a freshly pulled
-# image, they took longer (HyperPod LLM head, 2026-10-29: the dashboard failed 30.1 s after it spawned them)
+# image, they took longer (a HyperPod LLM head's dashboard failed 30.1 s after it spawned them)
 HEAD_ENV = {"RAY_DASHBOARD_SUBPROCESS_MODULE_WAIT_READY_TIMEOUT": "300"}
 # Every container of a pod with no GPU (the head, a CPU worker, their init containers, KubeRay's autoscaler): the CUDA
 # images set NVIDIA_VISIBLE_DEVICES=all, and where a node's containerd runs the NVIDIA runtime by default (HyperPod's
-# CPU nodes: M4c try 2, StartError with exit code 128) that start fails without a GPU; `void` makes it act as runc.
+# CPU nodes: StartError with exit code 128) that start fails without a GPU; `void` makes it act as runc.
 NO_GPU_ENV = {"NVIDIA_VISIBLE_DEVICES": "void"}
 CONFIGMAP_MAX = 1_000_000
 FETCH_MAX_FILES, FETCH_MAX_ARGV = 1000, 64 * 1024
 # apply order: the ServiceAccount before the pods that run as it; a deploy's RayService or a training run's RayJob last
 KINDS = ("ServiceAccount", "ConfigMap", "RayService", "RayJob", "Service", "StatefulSet")
-TOPS = ("RayService", "RayJob", "StatefulSet")  # a StatefulSet: SGLang diffusion, a pod a node (EKS step 1)
+TOPS = ("RayService", "RayJob", "StatefulSet")  # a StatefulSet: SGLang diffusion, a pod a node
 API_VERSIONS = {
     "ServiceAccount": "v1",
     "ConfigMap": "v1",
@@ -204,25 +203,25 @@ API_VERSIONS = {
     "StatefulSet": "apps/v1",
 }
 FETCHER = "gpubox-weights"  # the worker's init container (rayservice.pod_failure reads its exit)
-# Its memory limit: the Hub's xet downloader holds chunks in memory, and a 145 GB fetch OOMKilled at 4Gi (spike
-# 2026-10-30, a 72B model on a p4d); it runs before the worker's containers, so a GPU worker's node has the room
+# Its memory limit: the Hub's xet downloader holds chunks in memory, and a 145 GB fetch OOMKilled at 4Gi (a 72B
+# model on a p4d); it runs before the worker's containers, so a GPU worker's node has the room
 FETCH_LIMIT = {True: "32Gi", False: "1Gi"}
-# S3 mode (ruling 36): the init containers copy with the image's own aws CLI, as the Pod Identity role, the instance's
-# metadata never asked: the worker the weights from where they are staged (human 2026-10-30: no second copy per
-# deployment) and the deployment's own prefix's gpubox-deps/, the head that gpubox-deps/ alone
+# S3 mode: the init containers copy with the image's own aws CLI, as the Pod Identity role, the instance's
+# metadata never asked: the worker the weights from where they are staged (no second copy per deployment) and the
+# deployment's own prefix's gpubox-deps/, the head that gpubox-deps/ alone
 MODEL_MOUNT, DEPS_FETCHER = "/gpubox/model", model_dir.DEPS
 S3_WEIGHTS, S3_DEPS = f"{MODEL_MOUNT}/{model_dir.WEIGHTS}", f"{MODEL_MOUNT}/{model_dir.DEPS}"
-# A training run's (spec 2026-11-06 B): each worker's copy of the run's dataset, from the deployment's own prefix
+# A training run's: each worker's copy of the run's dataset, from the deployment's own prefix
 DATA_FETCHER, S3_DATA = "gpubox-data", f"{MODEL_MOUNT}/gpubox-data"
-# deploy --from-run (plan step 9): each worker's copy of the run's output, from the one prefix's gpubox-run/
+# deploy --from-run: each worker's copy of the run's output, from the one prefix's gpubox-run/
 RUN_FETCHER, S3_RUN = model_dir.RUN, f"{MODEL_MOUNT}/{model_dir.RUN}"
-# [weights.<name>] (part C): each repo in the worker's `extra` emptyDir at EXTRA_MOUNT/<name>, in both modes, fetched
+# [weights.<name>]: each repo in the worker's `extra` emptyDir at EXTRA_MOUNT/<name>, in both modes, fetched
 # (or copied) by its own init container, EXTRA_FETCHER<name>
 EXTRA_MOUNT, EXTRA_FETCHER = f"/gpubox/{model_dir.EXTRA.removeprefix('gpubox-')}", f"{model_dir.EXTRA}-"
 # One `aws s3 cp` per object, n at a time: one CLI process tops out near 430 MB/s whatever its request concurrency;
-# 16 processes copied 65 GB to a p4d in 22 s against 151 s (2026-11-02). An empty prefix or a failed list fails. In
-# Python, which every Ray image has: the Ray CPU and CUDA images have no xargs (2026-11-07: every S3-mode copy there
-# failed "xargs: command not found"). A failed list exits with the CLI's own error, which pod_failure reads
+# 16 processes copied 65 GB to a p4d in 22 s against 151 s. An empty prefix or a failed list fails. In Python,
+# which every Ray image has: the Ray CPU and CUDA images have no xargs (every S3-mode copy there failed "xargs:
+# command not found"). A failed list exits with the CLI's own error, which pod_failure reads
 COPY_SCRIPT = r"""import os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 n, src, dst = int(sys.argv[2]), sys.argv[3], sys.argv[4]
@@ -244,7 +243,7 @@ with ThreadPoolExecutor(n) as pool:
 """
 S3_COMMAND = ("python3", "-c", COPY_SCRIPT, "gpubox-copy")  # then the processes, the source and the target
 S3_PROCS = {True: "16", False: "4"}  # a GPU worker's copy (32Gi) and a CPU one's (1Gi): about 130 MB a process
-# Each EKS deployment's own copy (Task 9 fix round, I1): its role reads that prefix alone, never the shared
+# Each EKS deployment's own copy: its role reads that prefix alone, never the shared
 # bundles/models/ of SageMaker's deployments
 EKS_PREFIX = "bundles/eks/"
 S3_SOURCE = re.compile(r"s3://(?P<bucket>[a-z0-9.-]+)/bundles/eks/(?P<dep>[^/]+)/[0-9a-f]{64}/(?P<rest>.*)\Z")
@@ -265,7 +264,7 @@ def s3_prefix(dep: str, digest: str) -> str:
     return f"{EKS_PREFIX}{dep}/{digest}/"
 
 
-FETCH_COMMAND = ("hf", "download")  # S1: huggingface_hub's own CLI is on the image's PATH
+FETCH_COMMAND = ("hf", "download")  # huggingface_hub's own CLI is on the image's PATH
 # The fetch's env, exactly (lint): no token, no telemetry or update check, and HF_HOME in the weights emptyDir, since
 # the image's own isn't writable as root with every capability dropped (hf_xet's EACCES on k3d); xet's chunk cache off,
 # so the node's disk holds no second copy of the weights
@@ -277,13 +276,13 @@ FETCH_ENV = {
     "HF_HOME": f"{WEIGHTS_MOUNT}/.cache/hf-home",
     "HF_XET_CHUNK_CACHE_SIZE_BYTES": "0",
 }
-# Ruling 5: KubeRay's BasePythonHealthCommand for both URLs in one process (the image has no wget; S4), the raylet's
+# KubeRay's BasePythonHealthCommand for both URLs in one process (the image has no wget), the raylet's
 # URL KubeRay's own Serve worker probe asks (pod.go, RayAgentRayletHealthPath), and then the head's Serve API
 # (KubeRay's FQ_RAY_IP, its dashboard port): every deployment of every application has a RUNNING replica, or scales to
 # 0, and every replica on this pod's Ray node (node_ip: the pod IP) is RUNNING. The proxy's /-/healthz passes once any
-# HTTP backend is up, and an LLM's OpenAiIngress is up minutes before its LLMServer replicas (spike 2026-11-09: ready ~2
+# HTTP backend is up, and an LLM's OpenAiIngress is up minutes before its LLMServer replicas (ready ~2
 # min after a restart, all 40 STARTING); one restarted worker's replica was STARTING ~4 min while the other 39 RUNNING
-# made the pod Ready (spike 2026-11-10). A replica has its node_ip once placed (Ray 2.59 deployment_state
+# made the pod Ready. A replica has its node_ip once placed (Ray 2.59 deployment_state
 # check_started), so a pod with none of its own (an idle worker, or a Ray app with fewer replicas than workers) passes
 # only while no replica waits for a node: its proxy sends calls to RUNNING replicas anywhere. STOPPING replicas don't
 # count (an ingress scale-in would take its pod out). A head the probe can't reach, or one with no Serve controller yet
@@ -308,51 +307,52 @@ PROBE = (
 # start, measured on both Ray images; the probe's timeout is 5 s)
 PROBE_COMMAND = ["python", "-I", "-c", PROBE]
 # 5 s: KubeRay's head-probe timeout for a probe of several calls (here 2 + 2 + 1 s of urlopen, where 1 s timed out
-# in a head restart: spike 2026-11-10); 3 failures in a row take a worker out, 10-20 s after it stops answering at
+# in a head restart); 3 failures in a row take a worker out, 10-20 s after it stops answering at
 # period 5, where KubeRay's 1 took out 27 of 40 workers on slow answers
 PROBE_TIMEOUT_S, PROBE_FAILURES = 5, 3
-# [eks] tracing (human 2026-10-29: per workload, on by default): the CloudWatch add-on's operator injects its ADOT
+# [eks] tracing, per workload and on by default: the CloudWatch add-on's operator injects its ADOT
 # Python SDK into the pod's first container on this annotation, "true" naming its own default Instrumentation
 TRACING = ("instrumentation.opentelemetry.io/inject-python", "true")
 # With it: one service per deployment (the operator would name each pod), no ServiceEvents (every Ray process would
 # log deployment events and wait about 13 s at exit for their export), and no spans for Ray's own gRPC and dashboard
 # polling. The add-on sets the exporters, the X-Ray sampler and k8s.* attributes (Environment eks:<cluster>/<namespace>).
 # No fastapi: its wrapper can't be pickled, and serve.ingress pickles the app, so Ray Serve LLM's OpenAI app never built
-# (spike 2026-10-29: "cannot pickle '_thread._ThreadHandle'"; 2026-10-30: _InstrumentedFastAPI's WeakSet and locks, not
+# (the error is "cannot pickle '_thread._ThreadHandle'": _InstrumentedFastAPI's WeakSet and locks, not
 # threading, which stays: it carries the span into the runtime's model thread); gpubox's own server span is the
-# runtime's (ingress.py). No jinja2: vLLM's chat template renders made a lone sub-ms trace each (spike 2026-10-30)
+# runtime's (ingress.py). No jinja2: vLLM's chat template renders made a lone sub-ms trace each
 TRACING_OFF = "grpc_client,grpc_server,grpc_aio_client,grpc_aio_server,aiohttp-client,fastapi,jinja2"
-# Logs that carry the trace (human 2026-10-30: plain text, no JSON): the runtime's replicas print the app's log lines
+# Logs that carry the trace, plain text and no JSON: the runtime's replicas print the app's log lines
 # with trace_id= and span_id= (serve_runtime.ingress.trace_logs); the logging instrumentation's own OTel handler stays
-# off: with the add-on's logs exporter "none" it dropped every app `logging` line (spike 2026-10-30)
+# off: with the add-on's logs exporter "none" it dropped every app `logging` line
 LOG_CORRELATION = {"OTEL_PYTHON_LOG_AUTO_INSTRUMENTATION": "false", "GPUBOX_TRACE_LOGS": "1"}
-# Ruling 27: one cluster shape with KubeRay's in-tree autoscaler; idle lives in serveConfigV2. Serve's 15 quiet minutes
-# (SageMaker's), then the autoscaler's 300 s idle timeout (human 2026-10-29), before the worker goes; PS4's Ray target, the one the skeleton's
-# max_ongoing_requests=3 is sized for; the class both of gpubox's templates name, at the import path they bind it to
+# One cluster shape with KubeRay's in-tree autoscaler; idle lives in serveConfigV2. Serve's 15 quiet minutes
+# (SageMaker's), then the autoscaler's 300 s idle timeout, before the worker goes; the Ray target, the one the
+# skeleton's max_ongoing_requests=3 is sized for; the class both of gpubox's templates name, at the import path they
+# bind it to
 IDLE_DELAY_S, AUTOSCALER_IDLE_S, RAY_TARGET, SKELETON_DEPLOYMENT = 900, 300, 2, "App"
 UPSCALE_DELAY_S, DOWNSCALE_DELAY_S = 30, 600  # Ray Serve's defaults, unless [scale] scale_out_after / scale_in_after
 SKELETON_IMPORT = "deployment:app"
-# Ruling 28: the autoscaler's kube token, mounted into the autoscaler container only, where the kubelet would put it
+# The autoscaler's kube token, mounted into the autoscaler container only, where the kubelet would put it
 TOKEN_VOLUME, SA_PATH = "autoscaler-token", "/var/run/secrets/kubernetes.io/serviceaccount"
 AUTOSCALER = {"cpu": "500m", "memory": "512Mi"}
 # The autoscaler's start looks for the head node in GCS RAY_NUM_REDIS_GET_RETRIES times, 2 s apart (default 20: 40 s),
 # then exits, and with the head's restartPolicy Never the whole head pod goes. An LLM head's raylet registered at about
-# 40 s (spike 2026-10-29): 50 tries (human 2026-10-29), 100 s; a head that never registers still fails then. No
-# AUTOSCALER_MAX_NUM_FAILURES: only the v1 autoscaler reads it (human 2026-10-29: fail fast, don't retry forever)
+# 40 s, so 50 tries, 100 s; a head that never registers still fails then. No
+# AUTOSCALER_MAX_NUM_FAILURES: only the v1 autoscaler reads it (fail fast, don't retry forever)
 AUTOSCALER_ENV = {**NO_GPU_ENV, "RAY_NUM_REDIS_GET_RETRIES": "50"}
-# Ruling 35: an LLM is Ray Serve LLM's OpenAI app over the weights the init container fetched, its env exactly LLM_ENV,
+# An LLM is Ray Serve LLM's OpenAI app over the weights the init container fetched, its env exactly LLM_ENV,
 # its engine_kwargs on LLM_KWARGS (gpubox's vLLM allowlist and the two it sets), and vLLM's internal port off Serve's
-# 8000 (a Kubernetes service link would make VLLM_PORT a URI, which vLLM refuses: Fact L4)
+# 8000 (a Kubernetes service link would make VLLM_PORT a URI, which vLLM refuses)
 LLM_APP, LLM_IMPORT, VLLM_PORT = "llm", "ray.serve.llm:build_openai_app", "8004"
 LLM_ENV = {"HF_HUB_OFFLINE": "1", "VLLM_NO_USAGE_STATS": "1", "DO_NOT_TRACK": "1"}
-# An LLM's head and worker: Serve's HAProxy ingress and gRPC between deployments (spike 2026-11-09, 5 x p4d, 40
+# An LLM's head and worker: Serve's HAProxy ingress and gRPC between deployments (5 x p4d, 40
 # copies: +12% tok/s at 1024 concurrent, +28% at 2048, TTFT p95 up to 2.3x lower; 1 node +1.5%). LLM pods only: the
-# spike measured gpubox's own LLM app, and a Ray app's handle calls are the person's code, untested over gRPC
+# measurement covered gpubox's own LLM app, and a Ray app's handle calls are the person's code, untested over gRPC
 LLM_SERVE_ENV = {"RAY_SERVE_ENABLE_HA_PROXY": "1", "RAY_SERVE_USE_GRPC_BY_DEFAULT": "1"}
 # OpenAiIngress replicas per LLM replica, [eks] ingress_per_copy's default. Ray Serve LLM 2.58's ingress default is
 # autoscaling with max_replicas 1 and target_ongoing_requests 1e9 (ingress.py DEFAULT_INGRESS_OPTIONS, Serve's
-# AutoscalingConfig), so one replica takes every call: it capped near 90 req/s at 40 copies (spike 2026-11-09). 1:1
-# against 1:8 at 40 copies (spike 2026-11-10, 5 x p4d): +35% tok/s at 2048 concurrent, 2.3x at 4096, lower TTFT/ITL
+# AutoscalingConfig), so one replica takes every call: it capped near 90 req/s at 40 copies. 1:1
+# against 1:8 at 40 copies (5 x p4d): +35% tok/s at 2048 concurrent, 2.3x at 4096, lower TTFT/ITL
 # from 256 up; Ray's 2:1 was within noise of 1:1
 INGRESS_PER_COPY = 1
 # Each OpenAiIngress replica's Ray CPUs (Serve's default 1; Ray Serve LLM's builder sets no num_cpus for it), one
@@ -366,24 +366,24 @@ LLM_KWARGS = frozenset(engine_args.VLLM) | {
     "otlp_traces_endpoint",
 }
 # [eks] tracing on an LLM: vLLM's own span per request (gen_ai.* latencies and tokens) to the CloudWatch add-on's agent,
-# the endpoint its operator injects (spike 2026-10-30: Ray Serve LLM 2.58 makes no request span and passes no trace
+# the endpoint its operator injects (Ray Serve LLM 2.58 makes no request span and passes no trace
 # headers to vLLM, so each is a trace of its own); the linter holds the value to it
 LLM_TRACES = "http://cloudwatch-agent.amazon-cloudwatch:4316/v1/traces"
-# The most nodes one LLM copy spans by pipeline parallel (human 2026-10-30), one stage a worker
+# The most nodes one LLM copy spans by pipeline parallel, one stage a worker
 PP_MAX = 8
-LLM_KEY = "ray-llm"  # its lock entry: the head's image too (ruling 34)
+LLM_KEY = "ray-llm"  # its lock entry: the head's image too
 LLM_CONFIG_KEYS = frozenset({"model_loading_config", "engine_kwargs", "deployment_config", "runtime_env"})
 SERVE_ENV_FIX = (
     "remove it: gpubox sets its own GPUBOX_*, PYTHONPATH and HF_HUB_OFFLINE, and the Serve config, which "
     "anyone who can read the RayService reads, holds no secrets"
 )
 
-# Ruling 31: the RayService's cluster hash (what a redeploy compares), and the worker's placement hash, which carries
+# The RayService's cluster hash (what a redeploy compares), and the worker's placement hash, which carries
 # into KubeRay's own cluster hash the fields that hash mutes (tolerations, the replica bounds)
 CLUSTER, PLACEMENT = "gpubox/cluster-sha256", "gpubox/placement-sha256"
 # the copies `gpubox idle off` brings back: [scale] min, 1 at least (idle on writes min_replicas 0 over it)
 MIN_COPIES = "gpubox/min-copies"
-# F1: the replicas `gpubox idle off` brings back for each deployment with its own min_replicas, JSON by "<app>/<name>"
+# The replicas `gpubox idle off` brings back for each deployment with its own min_replicas, JSON by "<app>/<name>"
 OWN_MIN = "gpubox/own-min-copies"
 NODES = "gpubox/nodes"  # an SGLang StatefulSet's [eks] nodes a copy; its running replicas are nodes x copies
 COPIES = "gpubox/copies"  # and its [scale] max copies: what start brings back
@@ -425,7 +425,7 @@ def _namespace(cfg: AppConfig) -> str:
 
 
 def service_account(cfg: AppConfig) -> dict:
-    """S3 mode's ServiceAccount `gpubox-<id>` (ruling 36): the identity the Pod Identity association names, with no
+    """S3 mode's ServiceAccount `gpubox-<id>`: the identity the Pod Identity association names, with no
     token mounted, and its spec hash (plan.deploy.requests_for compares the live one's)."""
     meta = {"name": rayservice_name(cfg.deployment), "namespace": _namespace(cfg), "labels": labels_of(cfg)}
     meta["annotations"] = {"gpubox/spec-sha256": ids.content_hash({"metadata": meta, "automount": False})}
@@ -503,7 +503,7 @@ def _serve_env_problem(doc, *, everywhere: bool) -> str | None:
             if SECRET_ENV.search(name):
                 return f"{path[1:]}.{name} looks like a secret"
             reserved = name.startswith(config.RESERVED_ENV_PREFIXES) or name in config.RESERVED_ENV_NAMES
-            # manifests' application level (HF_MODULES_CACHE: trust_remote_code's, which the lint refused before E2)
+            # manifests' application level (HF_MODULES_CACHE: trust_remote_code's, which the lint once refused)
             gpubox_sets = name.startswith("GPUBOX_") or name in {"HF_HUB_OFFLINE", "HF_MODULES_CACHE"}
             if reserved and (everywhere or ".deployments[" in path or not gpubox_sets):
                 return f"{path[1:]}.{name} would override gpubox's own {name}"
@@ -511,7 +511,7 @@ def _serve_env_problem(doc, *, everywhere: bool) -> str | None:
 
 
 def applications(bundle: Bundle, cfg: AppConfig) -> list[dict]:
-    """The Serve applications of the bundle's own config.yaml (review I1): each application's name, route_prefix,
+    """The Serve applications of the bundle's own config.yaml: each application's name, route_prefix,
     import_path, deployments and args as they are, and its runtime_env.env_vars. entrypoint_for's rules apply (no
     runtime_env key but env_vars, anywhere), and so does _serve_env_problem everywhere. Without a config.yaml: one application
     `app` at entrypoint_for's import path ([code] entrypoint, else deployment:app)."""
@@ -569,8 +569,8 @@ def scaling(
     down: int = DOWNSCALE_DELAY_S,
     start: int | None = None,
 ) -> dict:
-    """Ruling 27's autoscaling_config for each Serve deployment gpubox scales (pure): `low` to `most` replicas, one per
-    worker (M4g), Serve's target and delays; at zero (`low` 0) after `to_zero` quiet seconds. `start`: the replicas a
+    """The autoscaling_config for each Serve deployment gpubox scales (pure): `low` to `most` replicas, one per
+    worker, Serve's target and delays; at zero (`low` 0) after `to_zero` quiet seconds. `start`: the replicas a
     deploy begins with (a filled node's `most`: it bills whole, so its copies serve from the start), else max(low, 1)."""
     return {
         "min_replicas": low,
@@ -584,8 +584,8 @@ def scaling(
 
 
 def cfg_scaling(cfg: AppConfig, target: float = RAY_TARGET, start: int | None = None) -> dict:
-    """[scale] as scaling() (pure, 2026-10-29): the preset's bounds (config.bounds; idle off keeps one at least),
-    `target` (`target`: the Ray app's RAY_TARGET or an LLM's sizer's, as Ray Serve LLM's own default is 1e9: Fact L2),
+    """[scale] as scaling() (pure): the preset's bounds (config.bounds; idle off keeps one at least),
+    `target` (`target`: the Ray app's RAY_TARGET or an LLM's sizer's, as Ray Serve LLM's own default is 1e9),
     idle_after, scale_out_after and scale_in_after, each Serve's default when unset."""
     low, most = config.bounds(cfg)
     return scaling(
@@ -638,7 +638,7 @@ def llm_application(
     source: str = WEIGHTS_MOUNT,
     ingress: float = INGRESS_PER_COPY,
 ) -> dict:
-    """Ruling 35's one Serve application for an LLM (pure): build_openai_app at /, its one model served as the
+    """The one Serve application for an LLM (pure): build_openai_app at /, its one model served as the
     deployment ID from the local weights at `source` (the mode's weights path; vLLM never calls the Hub), no
     accelerator_type (the pod's GPU request places it)."""
     config = {
@@ -672,7 +672,7 @@ def ingress_config(scale: dict, per_copy: float = INGRESS_PER_COPY) -> dict:
 
 def autoscaling_configs(doc: dict) -> list[dict]:
     """Every autoscaling_config gpubox renders in a parsed Serve config, by reference (pure): each application's
-    deployments' (ruling 27) and each llm_configs' (ruling 35); none for a shape that isn't one."""
+    deployments' and each llm_configs'; none for a shape that isn't one."""
     apps = doc.get("applications") if isinstance(doc, dict) else None
     out = []
     for a in apps if isinstance(apps, list) else []:
@@ -689,7 +689,7 @@ def autoscaling_configs(doc: dict) -> list[dict]:
 
 
 def scaled_deployments(app: dict, deployment_py: bytes | None) -> list[str]:
-    """The Serve deployments of one application that gpubox scales (pure; ruling 27): those config.yaml lists, else
+    """The Serve deployments of one application that gpubox scales (pure): those config.yaml lists, else
     the templates' App when the application imports the templates' deployment:app and app/deployment.py defines it
     (Serve refuses settings for a deployment its application doesn't have). A listed one with a fixed num_replicas is
     refused."""
@@ -725,16 +725,16 @@ def scaled_deployments(app: dict, deployment_py: bytes | None) -> list[str]:
     )
 
 
-OWN_SCALING = ("min_replicas", "max_replicas", "target_ongoing_requests")  # F1: what a deployment may set itself
+OWN_SCALING = ("min_replicas", "max_replicas", "target_ongoing_requests")  # what a deployment may set itself
 
 
 def owns(d: dict) -> bool:
-    """Whether a listed deployment scales on its own (F1): an autoscaling_config, or Serve's num_replicas "auto"."""
+    """Whether a listed deployment scales on its own: an autoscaling_config, or Serve's num_replicas "auto"."""
     return "autoscaling_config" in d or d.get("num_replicas") == "auto"
 
 
 def own_scaling(d: dict, scale: dict) -> dict | None:
-    """A listed deployment's own autoscaling_config as gpubox renders it (pure; F1, 2026-11-04): `scale` (cfg_scaling's,
+    """A listed deployment's own autoscaling_config as gpubox renders it (pure): `scale` (cfg_scaling's,
     so [scale]'s bounds, delays and idle_after) with the deployment's OWN_SCALING values where it sets them; None
     unless it owns() its scaling. Refused: other keys (gpubox renders the delays), and bounds that aren't whole
     numbers 0 <= min <= max, 1 <= max <= EKS_MAX_REPLICAS, or a target that isn't a number above 0."""
@@ -768,19 +768,19 @@ def own_scaling(d: dict, scale: dict) -> dict | None:
 
 def summed(tops: list, most: int) -> bool:
     """Whether the scaled deployments' max_replicas `tops` are each their own, adding up to the worker group's `most`
-    (pure; F1), rather than each [scale]'s `most`: with two or more, both can't hold."""
+    (pure), rather than each [scale]'s `most`: with two or more, both can't hold."""
     return len(tops) > 1 and all(type(m) is int and m >= 1 for m in tops) and sum(tops) == most
 
 
 def spread(most: int) -> dict:
-    """M4g: past one replica, Serve's max_replicas_per_node 1 puts each replica on its own worker, so each new replica
+    """Past one replica, Serve's max_replicas_per_node 1 puts each replica on its own worker, so each new replica
     asks the autoscaler for a worker node (Serve's synthetic per-node resource) rather than packing one worker."""
     return {"max_replicas_per_node": 1} if most > 1 else {}
 
 
 def per_node(node_selector: dict[str, str], gpus: int) -> tuple[int, int]:
     """(the copies of `gpus` GPUs one node holds, the node's GPUs) for a GPU worker [eks] node_selector pins to one
-    instance type (pure; fill the node on EKS, 2026-11-02); (1, 0) when it pins no GPU type gpubox's catalog knows
+    instance type (pure); (1, 0) when it pins no GPU type gpubox's catalog knows
     (Karpenter then picks the smallest type that fits) or the worker is on CPU."""
     row = row_for(node_selector) if INSTANCE_LABEL in node_selector else None
     count = int((row.gpu or {}).get("count") or 0) if row and gpus else 0
@@ -824,14 +824,14 @@ def serve_config(apps: list[dict], env: dict[str, str]) -> str:
 
 
 def _hardened(lock: bool = False) -> dict:
-    """S4's container security, which Ray and Serve run with; `lock`: plus IPC_LOCK, so libfabric pins EFA's buffers
-    past the 8 MiB memlock limit a pod has without it ([eks] nodes > 1: the measured setup, 2026-11-11)."""
+    """The container security Ray and Serve run with; `lock`: plus IPC_LOCK, so libfabric pins EFA's buffers
+    past the 8 MiB memlock limit a pod has without it ([eks] nodes > 1: the measured setup)."""
     caps: dict = {"drop": ["ALL"], **({"add": ["IPC_LOCK"]} if lock else {})}
     return {"allowPrivilegeEscalation": False, "capabilities": caps}
 
 
 def _token_volume() -> dict:
-    """Ruling 28: what the kubelet would project for the head's ServiceAccount (KubeRay's own, K1): its token, the
+    """What the kubelet would project for the head's ServiceAccount (KubeRay's own): its token, the
     cluster's CA and the namespace. Only autoscalerOptions.volumeMounts mounts it."""
     return {
         "name": TOKEN_VOLUME,
@@ -846,7 +846,7 @@ def _token_volume() -> dict:
 
 
 def _autoscaler() -> dict:
-    """Ruling 27's autoscalerOptions, exactly (lint compares them whole)."""
+    """The autoscalerOptions, exactly (lint compares them whole)."""
     return {
         "version": "v2",
         "idleTimeoutSeconds": AUTOSCALER_IDLE_S,
@@ -859,8 +859,8 @@ def _autoscaler() -> dict:
 
 
 def _fetcher(repo: str, image: str, fetch: dict, *, gpu: bool, name: str = FETCHER, into: str = WEIGHTS_MOUNT) -> dict:
-    """Ruling 15's init container: the plan's exact files at the commit, no token. Options go before `--`, so a repo
-    file named like an option stays a file name. `name` and `into`: a [weights.<name>] repo's (part C)."""
+    """The init container: the plan's exact files at the commit, no token. Options go before `--`, so a repo
+    file named like an option stays a file name. `name` and `into`: a [weights.<name>] repo's."""
     files = list(fetch["files"])
     command = [*FETCH_COMMAND, "--revision", fetch["revision"], "--local-dir", into, "--", repo, *files]
     argv = sum(len(a.encode()) + 1 for a in command)
@@ -886,7 +886,7 @@ def _fetcher(repo: str, image: str, fetch: dict, *, gpu: bool, name: str = FETCH
 
 
 def extra_fetcher(e: Extra, image: str, s3: dict | None, *, gpu: bool) -> dict:
-    """A [weights.<name>] repo's init container (part C): its staged prefix copied (S3 mode), else its files fetched
+    """A [weights.<name>] repo's init container: its staged prefix copied (S3 mode), else its files fetched
     as the model's are, into EXTRA_MOUNT/<name>. The fetch's HF_HOME is in the weights emptyDir, so it mounts that too."""
     into, name, extra = f"{EXTRA_MOUNT}/{e.name}", EXTRA_FETCHER + e.name, {"name": "extra", "mountPath": EXTRA_MOUNT}
     if s3 is not None:
@@ -916,12 +916,12 @@ def _s3_copy(name: str, image: str, source: str, target: str, region: str, limit
 
 
 def s3_fetcher(image: str, bucket: str, weights: str, region: str, *, gpu: bool = False) -> dict:
-    """The worker's weights copy (ruling 36): the staged `weights` prefix into S3_WEIGHTS, limited as the fetch's."""
+    """The worker's weights copy: the staged `weights` prefix into S3_WEIGHTS, limited as the fetch's."""
     return _s3_copy(FETCHER, image, f"s3://{bucket}/{weights}", S3_WEIGHTS, region, FETCH_LIMIT[gpu], gpu=gpu)
 
 
 def s3_deps_fetcher(image: str, bucket: str, prefix: str, region: str) -> dict:
-    """The head's, with vendored deps only (ruling 36): the prefix's gpubox-deps/ alone, which Serve's build imports."""
+    """The head's, with vendored deps only: the prefix's gpubox-deps/ alone, which Serve's build imports."""
     return _s3_copy(DEPS_FETCHER, image, f"s3://{bucket}/{prefix}{model_dir.DEPS}/", S3_DEPS, region, "1Gi")
 
 
@@ -939,11 +939,11 @@ def worker_efa(cfg: AppConfig, row: Instance | None, gpus: int) -> int:
 def worker_resources(
     row: Instance | None, gpus: int, room: tuple[tuple[int, int, int], ...] = (), efa: int = 0, part: str = ""
 ) -> dict:
-    """The worker's Ray container resources (pure; ruling 34): on CPU (`gpus` 0) ruling 16's 2 CPU and 8 GiB; on GPU,
+    """The worker's Ray container resources (pure): on CPU (`gpus` 0) 2 CPU and 8 GiB; on GPU,
     `gpus` whole GPUs, and instances.CPU_USABLE of the row's vCPUs and memory (kuberay#3079's headroom) in the share
-    of its GPUs the worker asks, so a second worker fits beside it on the node's other GPUs (human 2026-10-29: the
-    scheduler puts it there), else 2 CPU and 8 GiB without a row, each at most the emptiest `room` node's free (on
-    HyperPod, other pods hold part of the node: hyperpod try 7). The memory limit is the request. `efa`: that many EFA
+    of its GPUs the worker asks, so a second worker fits beside it on the node's other GPUs (the scheduler puts it
+    there), else 2 CPU and 8 GiB without a row, each at most the emptiest `room` node's free (on HyperPod, other
+    pods hold part of the node). The memory limit is the request. `efa`: that many EFA
     devices, requests and limits alike (0: none). `part` ([eks] partition, `gpus` 1): one nvidia.com/<part> slice
     instead of a GPU, with its compute units' share of one GPU's CPU and memory."""
     cpu, mem = int(WORKER_CPU), WORKER_MEMORY_GIB
@@ -976,7 +976,7 @@ def worker_pool(gpu: bool, spot: bool) -> str:
 
 
 def priority_of(priority_class: str | None, role: str, gpubox_cluster: bool) -> str | None:
-    """A pod's priorityClassName (pure): [eks] priority_class_name on both templates (ruling 34), else on a
+    """A pod's priorityClassName (pure): [eks] priority_class_name on both templates, else on a
     gpubox-made cluster its class for the role, else none."""
     return priority_class or (PRIORITY_CLASSES[role][0] if gpubox_cluster else None)
 
@@ -992,7 +992,7 @@ def tracing_env(dep: str) -> dict[str, str]:
 
 
 def placement(group: dict) -> str:
-    """Ruling 31: the hash of a worker group's fields KubeRay's cluster hash mutes (its tolerations and priority class,
+    """The hash of a worker group's fields KubeRay's cluster hash mutes (its tolerations and priority class,
     its replica bounds), which the group's template carries as PLACEMENT, so a change to any of them is a NewCluster."""
     pod = (group.get("template") or {}).get("spec") or {}
     return ids.content_hash(
@@ -1006,12 +1006,12 @@ def placement(group: dict) -> str:
 
 
 def cluster_hash(rs: dict) -> str:
-    """The RayService's rayClusterConfig hash (ruling 31): equal, a redeploy is in place (serveConfigV2 alone)."""
+    """The RayService's rayClusterConfig hash: equal, a redeploy is in place (serveConfigV2 alone)."""
     return ids.content_hash(rs["spec"]["rayClusterConfig"])
 
 
 def bundle_digest(bundle: Bundle) -> str:
-    """GPUBOX_BUNDLE: the digest of the bundle's files, as the replica computes it over its mount (ruling 30)."""
+    """GPUBOX_BUNDLE: the digest of the bundle's files, as the replica computes it over its mount."""
     return stamp.tree_digest(bundle.file_sha256)
 
 
@@ -1021,7 +1021,7 @@ def _engines() -> dict[str, str]:
 
 
 def ray_version(image: str) -> str:
-    """The Ray version of the lock entry that pins `image` (ruling 34: every node runs that one Ray); ValueError for an
+    """The Ray version of the lock entry that pins `image` (every node runs that one Ray); ValueError for an
     image the lock doesn't pin (a render bug: callers pass a lock image)."""
     if (key := _engines().get(image)) is None:
         raise ValueError(f"the engines lock pins no image {image}")
@@ -1044,7 +1044,7 @@ SGLANG_PROBE = {
 }
 
 
-# [eks] nodes > 1 (human 2026-11-11, measured in docs/spikes/bench/eks-sglang.json): torch.distributed's rendezvous on
+# [eks] nodes > 1 (measured in docs/spikes/bench/eks-sglang.json): torch.distributed's rendezvous on
 # pod 0, and NCCL over EFA. The DLC's aws-ofi-nccl plugin is libnccl-net-ofi.so, which NCCL finds only by its path
 # (it looks for libnccl-net.so), else it falls back to TCP sockets, slower than one node; no hugepages (an Auto Mode
 # node can't be launched for a hugepages request), and NCCL's INIT and NET lines, which the deploy reads
@@ -1101,7 +1101,7 @@ def sglang_statefulset(
     replicas: int | None = None,
     port: int = SERVE_PORT,
 ) -> dict:
-    """SGLang diffusion's StatefulSet (EKS step 1, pure): [scale] max copies of [eks] nodes pods (copy k is pods
+    """SGLang diffusion's StatefulSet (pure): [scale] max copies of [eks] nodes pods (copy k is pods
     k x nodes on), each on every GPU of its node (`gpus`), the
     pinned SGLang image running gpubox's adapter from the code ConfigMap (`bundle`'s items; its digest in the env, so
     a changed adapter changes the spec hash and restarts the pods, as the Ray worker's) with `env` (engine_env.sglang_env's)
@@ -1186,7 +1186,7 @@ def sglang_statefulset(
     return {"apiVersion": "apps/v1", "kind": "StatefulSet", "metadata": meta, "spec": {**body, "replicas": running}}
 
 
-# [eks] nodes = 1 on Ray Serve (research 2026-11-13): the StatefulSet's sglang container beside the Ray container in
+# [eks] nodes = 1 on Ray Serve: the StatefulSet's sglang container beside the Ray container in
 # the RayService's worker pod, and gpubox's Serve app (serve_runtime/sglang_jobs.py) in front of it
 JOBS_APP, JOBS_IMPORT = "gpubox-jobs", "gpubox_serve.sglang_jobs:app"
 JOBS_PORT = 8099  # the adapter's, on 127.0.0.1 only: Ray owns RAY_POD_PORTS in that pod
@@ -1204,7 +1204,7 @@ def ray_resources(name: str) -> str:
     """rayStartParams.resources with one `name`: 1 (pure), in its own pair of quotes: KubeRay pastes it into ray
     start's shell, which takes them off, and Ray's KubeRay autoscaler drops the first and last character and every
     backslash before it parses the JSON (ray/autoscaler/_private/kuberay/autoscaling_config.py); plain JSON there
-    crash-loops the autoscaler and the head never becomes ready (spike trap 1)."""
+    crash-loops the autoscaler and the head never becomes ready."""
     return '"' + json.dumps({name: 1}).replace('"', '\\"') + '"'
 
 
@@ -1224,7 +1224,7 @@ def jobs_prefix(dep: str) -> str:
 
 def jobs_env(dep: str, s3: dict, output: str, digest: str) -> dict[str, str]:
     """The Serve app's env, in serveConfigV2's runtime_env (pure): the controller imports the app on the head, so
-    only what every replica's runtime_env carries reaches them; the app reads it in __init__ (spike trap 3)."""
+    only what every replica's runtime_env carries reaches them; the app reads it in __init__."""
     return {
         "GPUBOX_DEPLOYMENT": dep,
         "GPUBOX_SGLANG_URL": f"http://127.0.0.1:{JOBS_PORT}",
@@ -1326,9 +1326,9 @@ JOB_FIXED = {
 
 @dataclass(frozen=True)
 class PodInputs:
-    """What a render's head and worker templates share: `image`, the worker's, which the head runs too (ruling 34);
-    `items`, the code volume's (code_items; None: an LLM, with no code ConfigMap, ruling 35); `s3`, S3 mode's
-    {bucket, prefix, region, deps} (ruling 36; None: ConfigMap mode); `hp`, the HyperPod placement (None: off
+    """What a render's head and worker templates share: `image`, the worker's, which the head runs too;
+    `items`, the code volume's (code_items; None: an LLM, with no code ConfigMap); `s3`, S3 mode's
+    {bucket, prefix, region, deps} (None: ConfigMap mode); `hp`, the HyperPod placement (None: off
     HyperPod)."""
 
     image: str
@@ -1360,8 +1360,8 @@ class ManifestRenderer:
             {"name": "ray-tmp", "mountPath": RAY_TMP},
         ]
         # An LLM pod's HOME is in the ray-tmp emptyDir: the Ray LLM image's HOME is /root, which its containers can't
-        # write with every capability dropped, and vLLM, the Hub and Triton cache under ~ (EKS GPU session, 2026-10-25:
-        # PermissionError on /root/.cache at the replica's start)
+        # write with every capability dropped, and vLLM, the Hub and Triton cache under ~ (PermissionError on
+        # /root/.cache at the replica's start)
         llm = {**LOG_ENV, **LLM_SERVE_ENV, "HOME": LLM_HOME, **({"VLLM_PORT": VLLM_PORT} if role == "worker" else {})}
         env = RAY_ENV if code else llm
         if code and s3 and s3["deps"]:
@@ -1399,7 +1399,7 @@ class ManifestRenderer:
         pooled = eks.gpubox_cluster and (role == "head" or hp is None)  # a HyperPod worker stays on its group
         if priority := priority_of(eks.priority_class_name, role, eks.gpubox_cluster):
             spec["priorityClassName"] = priority
-        # both templates (M4c ruling 43), but a head on Auto Mode (M4e ruling 66): its nodes carry no HyperPod health label
+        # both templates, but a head on Auto Mode: its nodes carry no HyperPod health label
         if hp is not None and not (role == "head" and hp.head_auto):
             spec["affinity"] = copy.deepcopy(HEALTH_AFFINITY)
         weights = s3.get("weights") if s3 is not None and role == "worker" else None
@@ -1445,7 +1445,7 @@ class ManifestRenderer:
             volumes.append({"name": "extra", "emptyDir": {}})
         if role == "worker":
             # KubeRay's own numbers for a RayService worker (utils/constant.go:300-320), but PROBE_TIMEOUT_S and
-            # PROBE_FAILURES: a head restart's slow local answers (spike 2026-11-10) no longer take a worker out
+            # PROBE_FAILURES: a head restart's slow local answers no longer take a worker out
             ray["readinessProbe"] = {
                 "exec": {"command": PROBE_COMMAND},
                 "initialDelaySeconds": 10,
@@ -1482,7 +1482,7 @@ class ManifestRenderer:
         if not gpu_pod:
             for c in spec.get("initContainers") or []:
                 c["env"] = [*c.get("env", []), *({"name": n, "value": v} for n, v in NO_GPU_ENV.items())]
-        # No gpubox/bundle (ruling 30): a code edit then changes only the ConfigMap and serveConfigV2, in place
+        # No gpubox/bundle: a code edit then changes only the ConfigMap and serveConfigV2, in place
         # the head too: its Serve proxy takes requests
         notes = dict([DO_NOT_DISRUPT, *([TRACING] if eks.tracing else [])])
         return {"metadata": {"labels": labels_of(cfg), "annotations": notes}, "spec": spec}
@@ -1499,11 +1499,11 @@ class ManifestRenderer:
         each: list[dict] | None = None,
     ) -> dict:
         """`nodes`: the workers one Serve replica spans (an LLM's pipeline parallel), so the group's
-        maxReplicas is [scale] max times it. `each`: every scaled deployment's autoscaling_config once one has its own
-        (F1): maxReplicas is their max_replicas summed, and the head leaves the Serve Service only when every one keeps a
+        maxReplicas is [scale] max times it. `each`: every scaled deployment's autoscaling_config once one has its
+        own: maxReplicas is their max_replicas summed, and the head leaves the Serve Service only when every one keeps a
         replica. `fetch`: {"revision": <commit sha>, "files": [...]} of cfg.model, fetched into the worker; None: no model.
         `gpus`: the worker's whole GPUs (0: a CPU worker), sized from `row` (worker_resources). The head runs the worker's
-        `image` (ruling 34)."""
+        `image`."""
         cfg, image, hp = self.cfg, self.pod.image, self.pod.hp
         most = sum(c["max_replicas"] for c in each) * nodes if each else config.bounds(cfg)[1] * nodes
         cpu, mem = head_size(most, llm=self.pod.items is None, eks=cfg.eks)
@@ -1525,7 +1525,7 @@ class ManifestRenderer:
                         "replicas": 0,
                         "minReplicas": 0,
                         "maxReplicas": most,
-                        "scaleStrategy": {},  # ruling 38: what KubeRay's finalizer Update writes, so it changes no spec
+                        "scaleStrategy": {},  # what KubeRay's finalizer Update writes, so it changes no spec
                         "rayStartParams": dict(MIG_START) if part_of(cfg) else {},
                         "template": self.template(
                             "worker",
@@ -1562,19 +1562,19 @@ class ManifestRenderer:
         return {"apiVersion": "ray.io/v1", "kind": "RayService", "metadata": meta, "spec": spec}
 
     def rayjob(self, *, env: dict[str, str], row: Instance | None = None, gpus: int = 0, bundle: str = "") -> dict:
-        """A training run's RayJob (spec 2026-11-06 B), pure: a CPU head and one worker group of [train] nodes pods, each
+        """A training run's RayJob, pure: a CPU head and one worker group of [train] nodes pods, each
         asking `gpus` whole GPUs (its node's) and, with [eks] efa, its EFA devices; both from template, so they sit
         where a deploy's would, with `env` (the run's) on their Ray containers. K8sJobMode: KubeRay submits once the
         cluster is up (SidecarMode's submitter can end before the workers are, and the RayJob then waits out its
-        deadline: k3d, 2026-11-06). Its name hashes its spec, so the same run renders the same name. `s3`: template's,
+        deadline: k3d). Its name hashes its spec, so the same run renders the same name. `s3`: template's,
         with `data`, the run's dataset prefix each worker copies; None: no copies (the k3d tier). `hp`: template's, as
         a deploy's on HyperPod: the worker on its group, the head on its CPU group or on Auto Mode."""
         cfg, image, hp = self.cfg, self.pod.image, self.pod.hp
         t = cfg.train
         if t is None:
             raise ValueError("a training render needs gpubox.toml's [train]")
-        # a GPU run's head runs the 7 GB Ray LLM image and the driver: the LLM head's size (the 2026-11-07 2 x p4d run's
-        # small head left KubeRay's job status checks failing for 300 s)
+        # a GPU run's head runs the 7 GB Ray LLM image and the driver: the LLM head's size (a 2 x p4d run's small
+        # head left KubeRay's job status checks failing for 300 s)
         cpu, mem = head_size(t.nodes, llm=gpus > 0, eks=cfg.eks)
         head = self.template("head", {"requests": {"cpu": cpu, "memory": mem}, "limits": {"memory": mem}})
         # no autoscaler here
@@ -1671,7 +1671,7 @@ def manifests(
     hp: Placement | None = None,
     extras: Sequence[Extra] = (),
 ) -> list[dict]:
-    """The deploy's objects in KINDS order. `extras`: [weights.<name>]'s, fetched into the worker (part C). Every application gets gpubox's env, then `env` (the caller's, never
+    """The deploy's objects in KINDS order. `extras`: [weights.<name>]'s, fetched into the worker. Every application gets gpubox's env, then `env` (the caller's, never
     over gpubox's own names). Each application's scaled deployments idle as cfg.idle says (config sets the warm
     preset's, and any floor's, to off). `row`, `gpus` and `s3`: rayservice's; S3 mode adds the ServiceAccount, and
     the weights are in the one prefix's copy. Off HyperPod (`hp` None), a pinned node fills (filled)."""
@@ -1702,7 +1702,7 @@ def manifests(
     code = next((raw for p, raw, _ in _files(bundle) if p == "deployment.py"), None)
     apps = applications(bundle, cfg)
     scaled = [_scaled(a, code, cfg_scaling(cfg, start=start)) for a in apps]
-    # F1: once a deployment has its own bounds, each may need its max at once, so the group's ceiling is their sum
+    # once a deployment has its own bounds, each may need its max at once, so the group's ceiling is their sum
     mine = any(owns(d) for a in apps for d in a.get("deployments") or [])
     each = [d["autoscaling_config"] for a in scaled for d in a["deployments"]] if mine else None
     if each and (most := sum(c["max_replicas"] for c in each)) > config.EKS_MAX_REPLICAS:
@@ -1722,7 +1722,7 @@ def manifests(
 
 
 def own_floors(apps: list[dict]) -> dict[str, int]:
-    """Each listed deployment's own min_replicas, 1 at least, by "<app>/<name>" (pure; F1): what `gpubox idle off`
+    """Each listed deployment's own min_replicas, 1 at least, by "<app>/<name>" (pure): what `gpubox idle off`
     brings back for it ([scale]'s floor for the rest). own_scaling has checked them."""
     return {
         f"{a['name']}/{d['name']}": max(d["autoscaling_config"]["min_replicas"], 1)
@@ -1733,7 +1733,7 @@ def own_floors(apps: list[dict]) -> dict[str, int]:
 
 
 def worker_ceiling(cfg: AppConfig, bundle: Bundle) -> int:
-    """The worker group's maxReplicas manifests renders for a Ray app on HyperPod (pure; F1): every listed
+    """The worker group's maxReplicas manifests renders for a Ray app on HyperPod (pure): every listed
     deployment's max summed once one has its own bounds, else [scale] max, so the head pick sizes the head the render
     asks for."""
     apps, code = applications(bundle, cfg), next((raw for p, raw, _ in _files(bundle) if p == "deployment.py"), None)
@@ -1755,7 +1755,7 @@ def llm_manifests(
     s3: dict | None = None,
     hp: Placement | None = None,
 ) -> list[dict]:
-    """An LLM's objects (ruling 35): the RayService alone (after the ServiceAccount in S3 mode), its one application
+    """An LLM's objects: the RayService alone (after the ServiceAccount in S3 mode), its one application
     llm_application with `kwargs` (its engine_kwargs) and cfg_scaling(cfg, `target`), bypassing scaled_deployments (no
     deployments, no App). An LLM replica takes its worker's GPUs, or with pipeline_parallel_size that many workers'
     (Ray Serve LLM's placement group packs a stage a node). Off HyperPod, a one-node copy's pinned node fills (filled)."""

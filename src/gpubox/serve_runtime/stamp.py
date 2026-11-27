@@ -1,4 +1,4 @@
-"""The code bundle's one digest (M4b ruling 30): render computes it from the bundle's (path, hex sha256) pairs and sets
+"""The code bundle's one digest: render computes it from the bundle's (path, hex sha256) pairs and sets
 it as GPUBOX_BUNDLE, and the replica computes it over its code mount, so a replica whose mount the kubelet hasn't
 synced yet never loads the old files, and its answers say which bundle they come from (HEADER). Stdlib only: init
 copies this package into app/gpubox_serve/."""

@@ -1,7 +1,7 @@
-"""A training run (M1c): its pure parts (Task 6a: the CreateTrainingJob request, the dataset blob entry, the caps
-and the spot or on-demand training quota), its plan (Task 6b: plan_train, read-only, and TrainingTarget, the
-sagemaker-training target that routes it), its apply (Task 8: run, after consent), its status and stop (Task 9) and
-its output as deploy --from-run serves it (Task 11b: run_source)."""
+"""A training run: its pure parts (the CreateTrainingJob request, the dataset blob entry, the caps and the spot or
+on-demand training quota), its plan (plan_train, read-only, and TrainingTarget, the sagemaker-training target that
+routes it), its apply (run, after consent), its status and stop, and its output as deploy --from-run serves it
+(run_source)."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ if TYPE_CHECKING:
 
 CODE_MOUNT, DATA_MOUNT, OUT_DIR = "/opt/ml/input/data/code", "/opt/ml/input/data/data", "/opt/ml/model"
 SCRIPT = "train.py"
-LAUNCH = "gpubox_launch.py"  # spec 2026-11-06 A: gpubox's torchrun launcher, in the code channel only for nodes > 1
+LAUNCH = "gpubox_launch.py"  # gpubox's torchrun launcher, in the code channel only for nodes > 1
 LOG_GROUP = render.TRAINING_LOG_GROUP  # streams are prefixed "<job>/"
 ENV_VALUE_MAX = 512  # CreateTrainingJob's TrainingEnvironmentValue: botocore doesn't check it, AWS would after staging
 RUN_DONE = ("Completed", "Stopped")  # a run that ended and wrote its output (deploy --from-run serves only these)
@@ -105,13 +105,13 @@ EFA_IMAGE = (
 
 
 def train_engine(gpu: bool, nodes: int) -> images.Engine:
-    """A run's image: on several nodes the one with EFA (the 2026-11-06 2 x p4d run: ray-cuda's NCCL fell back to TCP
+    """A run's image: on several nodes the one with EFA (measured on 2 x p4d: ray-cuda's NCCL fell back to TCP
     sockets, 7.9 GB/s), else the Ray image a deployment serves on."""
     return images.engine(EFA_IMAGE) if gpu and nodes > 1 else images.variant("ray", "gpu" if gpu else "cpu")
 
 
 def check_nodes(instance: str, nodes: int) -> None:
-    """More than one instance only on a type with EFA (spec 2026-11-06 A): over TCP most multi-node runs are slower
+    """More than one instance only on a type with EFA: over TCP most multi-node runs are slower
     than one instance, and a GPU type has the GPUs torchrun starts a process for."""
     row = instances.load().get(instance)
     if nodes > 1 and not (row and row.efa and instances.training()[instance]["gpu"]):
@@ -232,7 +232,7 @@ def job_entry(
             "InstanceCount": t.nodes,
             "VolumeSizeInGB": volume_gb(input_bytes),
             "KeepAlivePeriodInSeconds": 0,
-        },  # S2: an absent KeepAlive is refused by IAM
+        },  # an absent KeepAlive is refused by IAM
         "StoppingCondition": {
             "MaxRuntimeInSeconds": t.max_runtime_s,
             **({"MaxWaitTimeInSeconds": 2 * t.max_runtime_s} if t.spot else {}),
@@ -241,7 +241,7 @@ def job_entry(
         "EnableManagedSpotTraining": t.spot,
         "Environment": env,
     }
-    name = ids.model_name(cfg.deployment, body)  # gpubox-<id>-<hash8>: the same request names the same job (R12)
+    name = ids.model_name(cfg.deployment, body)  # gpubox-<id>-<hash8>: the same request names the same job
     req = {"TrainingJobName": name, **body, "Tags": ids.aws_tags(cfg.app, cfg.deployment)}
     return {
         "kind": "training-job",
@@ -253,7 +253,7 @@ def job_entry(
 
 
 def dataset_entry(cfg: AppConfig, ds: Dataset, *, bucket: str) -> dict:
-    """The dataset blob. `Files`: the relative paths (a list); `Sizes`: {rel: bytes} (Task 7 uploads from them)."""
+    """The dataset blob. `Files`: the relative paths (a list); `Sizes`: {rel: bytes} (the upload reads them)."""
     return render._entry(  # noqa: SLF001
         "dataset",
         f"s3://{bucket}/{ds.prefix}",
@@ -311,7 +311,7 @@ def budget(t: TrainConfig, instance: str, price_usd: float) -> dict:
             f"${t.max_cost_usd:.2f}",
             "raise [train] max_cost_usd or lower max_runtime",
         )
-    # first-user trial 6: the agent shows the person the most a run bills before asking for the approval
+    # the agent shows the person the most a run bills before asking for the approval
     return {
         "code": "train-max-cost",
         "message": f"the most this run bills: ${cost:.2f} ({instance} for max_runtime "
@@ -319,8 +319,8 @@ def budget(t: TrainConfig, instance: str, price_usd: float) -> dict:
     }
 
 
-# First-user trial 6: an empty requirements.txt left the agent unsure what the image has; trial 13: list only what
-# the image lacks, as an app's requirements.txt (the skill said both)
+# An empty requirements.txt leaves the agent unsure what the image has: list only what the image lacks, as an
+# app's requirements.txt
 IMAGE_PACKAGES = {
     "code": "image-packages",
     "message": "requirements.txt is missing or lists no packages: train.py gets the "
@@ -345,7 +345,7 @@ def quota_of(instance: str, region: str, value: float, *, spot: bool, count: int
 
 def run_price(rate: dict, nodes: int, *, spot: bool = False) -> dict:
     """The run's rate (pure): one instance's training rate times the instances it spans. The table holds the on-demand
-    rate: for a spot run the source says so (trial 19), since spot bills less and the max-cost line still counts this
+    rate: for a spot run the source says so, since spot bills less and the max-cost line still counts this
     rate."""
     source = f"{rate['source']}, x {nodes} instances" if nodes > 1 else rate["source"]
     source += ", on-demand; spot bills less" if spot else ""
@@ -359,7 +359,7 @@ class TrainPrepared:
     """What a train plan settles before any AWS call (prepare)."""
 
     instance: str
-    engine: images.Engine  # the pinned Ray Serve DLC for the instance's accelerator (R3)
+    engine: images.Engine  # the pinned Ray Serve DLC for the instance's accelerator
     meta: HubMeta | None  # the base model's Hub listing (make_plan's read); None with no model
     selected: list[tuple[str, int]]  # the base weights staged (ship.weights.select, a Ray app's selection)
     ds: Dataset
@@ -370,8 +370,8 @@ class TrainPrepared:
 
 def no_deps_line(where: Path, code: CodeConfig, eng: images.Engine) -> dict:
     """The line when nothing ships: the image has every pinned package (gpubox.lock's `provided`, which vendor just
-    wrote), else IMAGE_PACKAGES (no requirements, or none listed). Skill check 2026-11-08: a requirements.txt the
-    image fully provides showed "no requirements.txt" and no deps line."""
+    wrote), else IMAGE_PACKAGES (no requirements, or none listed). This split stops a requirements.txt the image
+    fully provides from reading as "no requirements.txt" with no deps line."""
     from packaging.requirements import Requirement
     from packaging.utils import canonicalize_name
 
@@ -390,7 +390,7 @@ def no_deps_line(where: Path, code: CodeConfig, eng: images.Engine) -> dict:
 
 def prepare(ctx: PlanContext) -> TrainPrepared:
     """The refusals and choices of a train plan that need no AWS call, in plan_deploy's order: an [env] value the job
-    can't take, the instance and its image, the weights, the data and its overlap (R8), the code and its train.py,
+    can't take, the instance and its image, the weights, the data and its overlap, the code and its train.py,
     then the vendored deps (for the job's image, as a deploy's are for its own)."""
     cfg = ctx.app
     t = _train(cfg)
@@ -411,11 +411,11 @@ def prepare(ctx: PlanContext) -> TrainPrepared:
 
 
 def prepared(ctx: PlanContext, instance: str, eng: images.Engine, extra: dict[str, bytes] | None) -> TrainPrepared:
-    """prepare's part every training target shares (an EKS run's too): the weights, the data and its overlap (R8),
+    """prepare's part every training target shares (an EKS run's too): the weights, the data and its overlap,
     the code with gpubox's `extra` file and its train.py, then the vendored deps for `eng`, the run's image."""
     cfg = ctx.app
     t = _train(cfg)
-    # make_plan reads the Hub for a model (with the planner's own login, M2b)
+    # make_plan reads the Hub for a model (with the planner's own login)
     meta = ctx.detection.meta if ctx.detection else None
     selected = weights.select(meta.files, code=True, patterns=cfg.model_files) if meta else []
     where = state.indexed_app_dir(cfg.deployment, ctx.app_dir)
@@ -449,8 +449,8 @@ def prepared(ctx: PlanContext, instance: str, eng: images.Engine, extra: dict[st
 
 def requests(cfg: AppConfig, p: TrainPrepared, *, bucket: str, role_arn: str) -> list[dict]:
     """The run's request set, each `create` (pure; plan_train marks what is there): the weights, the one code prefix
-    (train/, the deps and the base weights: the `code` channel, R4), the dataset, then the job, whose name hashes it
-    all (R12)."""
+    (train/, the deps and the base weights: the `code` channel), the dataset, then the job, whose name hashes it
+    all."""
     picked = {n for n, _ in p.selected}
     oids = tuple((n, o) for n, o in p.meta.oids if n in picked) if p.meta else ()
     revision = p.meta.sha if p.meta else ""
@@ -522,7 +522,7 @@ def refuse_running(sess, st: LedgerState) -> None:
 
 def check_new(d: dict | None) -> None:
     """run-exists when a job of the name this plan renders is already there (pure): its name hashes its request, so
-    this exact run was made before (R12: re-plan, never resubmit unchanged)."""
+    this exact run was made before (re-plan, never resubmit unchanged)."""
     # shortcut: after a plain `down` (no job, the outputs kept), an identical run passes and writes into the kept
     # runs/<id>/<job>/ prefix beside its old files; refuse a non-empty output prefix here, with a T2, if that bites
     if d is not None:
@@ -641,7 +641,7 @@ def train_fix(err: GpuboxError, words: dict[str, str] = TRAIN_FIX) -> GpuboxErro
 
 
 def run(plan: dict, emit, *, aws: OperatorAws, app_dir: Path) -> dict:
-    """The approved train plan (R5): stage the weights, build the code prefix, upload the data, create the job. It
+    """The approved train plan: stage the weights, build the code prefix, upload the data, create the job. It
     returns once the job exists; status, logs and down read it from there."""
     dep, reqs = plan["deployment"], plan["requests"]
     ledger, phases, s3 = Ledger(state.ledger_path(dep)), Phases(emit), aws.client("s3")
@@ -743,7 +743,7 @@ def job_record(d: dict, region: str) -> dict:
 
 def stop_job(aws, name: str, *, fix: str = "gpubox status shows when it has; it bills until then") -> dict | None:
     """StopTrainingJob while the job is InProgress, then DescribeTrainingJob every STOP_POLL_S until it has ended: the
-    ended job's describe, None when it is gone. The stop's one step, and down's stop-billing (Task 10), whose `fix`
+    ended job's describe, None when it is gone. The stop's one step, and down's stop-billing, whose `fix`
     for a job that doesn't stop in time is to run gpubox down again."""
     d = describe(aws, "training-job", name)
     if d is not None and d["TrainingJobStatus"] == "InProgress":
@@ -858,7 +858,7 @@ def plan_stop(ctx: PlanContext) -> TargetPlan:
 
 
 def stop(plan: dict, emit, *, aws: OperatorAws) -> dict:
-    """The approved stop (R11): stop_job on the plan's job, then the index says how the job ended (a down that didn't
+    """The approved stop: stop_job on the plan's job, then the index says how the job ended (a down that didn't
     finish stays down-incomplete)."""
     dep, job = plan["deployment"], plan["requests"][0]["name"]
     indexed = (state.get_deployment(dep) or {}).get("state", "initialized")
@@ -874,7 +874,7 @@ def stop(plan: dict, emit, *, aws: OperatorAws) -> dict:
 
 @dataclass(frozen=True)
 class RunSource:
-    """A run's output as deploy --from-run serves it (run_source): one more source of the app's one prefix (R19)."""
+    """A run's output as deploy --from-run serves it (run_source): one more source of the app's one prefix."""
 
     prefix: str  # runs/<id>/<job>/output/model/
     files: tuple[tuple[str, str], ...]  # (name under prefix, ETag listed): the apply copies only those bytes
@@ -883,7 +883,7 @@ class RunSource:
 
 
 def last_run(st: LedgerState) -> tuple[str | None, str | None]:
-    """The newest training job of the ledger AWS made, deleted ones too (a down keeps the run's output, R16), and the
+    """The newest training job of the ledger AWS made, deleted ones too (a down keeps the run's output), and the
     status down recorded for it in job:<name> (None: none recorded)."""
     jobs = made_jobs(st)
     if not jobs:
@@ -893,7 +893,7 @@ def last_run(st: LedgerState) -> tuple[str | None, str | None]:
 
 
 def skew_warnings(setting: dict, *, engine_uri: str, shipped: list[str]) -> list[dict]:
-    """R15's warnings (pure): the run (its run:<job> setting) trained on another image, or with other vendored pins,
+    """The skew warnings (pure): the run (its run:<job> setting) trained on another image, or with other vendored pins,
     than this app serves with (wiki: ml-training/evaluation 9: compare train-time and serve-time inputs exactly)."""
     out = []
     if (trained := setting.get("image_uri")) != engine_uri:
@@ -963,9 +963,9 @@ def run_source(
 ) -> RunSource:
     """The last run of a training deployment as deploy --from-run serves it (read-only): on the training target `on`
     (an eks app's: eks-training), in this account and region, ended with its output (RUN_DONE), on this app's model
-    and pinned revision (R15), its output listed with each ETag and its eval.json read at the ETag listed
-    (run_output). The last run is the ledger's newest job, a downed one too (its status is the one down recorded,
-    R16; on EKS the one status recorded), and each refusal names it."""
+    and pinned revision, its output listed with each ETag and its eval.json read at the ETag listed
+    (run_output). The last run is the ledger's newest job, a downed one too (its status is the one down recorded;
+    on EKS the one status recorded), and each refusal names it."""
     from gpubox.targets.eks.kube import account_of, region_of
 
     st = Ledger(state.ledger_path(train_dep)).replay()
@@ -1067,9 +1067,9 @@ def run_output(
 
 
 class TrainingTarget:
-    """A training run (R2): a deployment whose target is sagemaker-training. Its plans and applies are `train`'s and
-    `stop`'s, and so is its status; its down is an endpoint's (lifecycle.plan_down, target.approved_down) with its jobs'
-    kinds (Task 10)."""
+    """A training run: a deployment whose target is sagemaker-training. Its plans and applies are `train`'s and
+    `stop`'s, and so is its status; its down is an endpoint's (lifecycle.plan_down, target.approved_down) with its
+    jobs' kinds."""
 
     name = TargetName.SAGEMAKER_TRAINING
     logs = staticmethod(sagemaker_logs.read)

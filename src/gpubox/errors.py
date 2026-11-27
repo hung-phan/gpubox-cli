@@ -1,4 +1,4 @@
-"""Error classes and exit codes (interfaces doc section 2). Provider key patterns are added with the providers (M2)."""
+"""Error classes and exit codes (interfaces doc section 2). A new provider's key format goes in `_TOKENS`."""
 
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ class GpuboxError(Exception):
 
 
 def not_for_cluster(command: str, dep: str) -> GpuboxError:
-    """A verb for an app, run on a gpubox-made cluster (M4d ruling 50)."""
+    """A verb for an app, run on a gpubox-made cluster."""
     return GpuboxError(
         "preflight",
         "not-for-cluster",

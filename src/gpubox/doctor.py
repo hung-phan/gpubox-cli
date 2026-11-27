@@ -1,9 +1,9 @@
-"""`gpubox doctor`: the person's setup, checked from their shell (P6 salvage T3).
+"""`gpubox doctor`: the person's setup, checked from their shell.
 
 It reads ~/.gpubox/config.toml and AWS (STS, CloudFormation, one AssumeRole), tries to bind one loopback port, and
-finds the pinned uv's path; it makes no billed AWS call. For an EKS context (M4b) it reads the cluster instead, and S3 mode's stack and role in an EKS ARN's region,
+finds the pinned uv's path; it makes no billed AWS call. For an EKS context it reads the cluster instead, and S3 mode's stack and role in an EKS ARN's region,
 with kubectl through targets/eks/kube.py (read verbs only), and EKS's DescribeClusterVersions and the read-only
-SageMaker HyperPod lookup (targets/eks/hyperpod.py, M4c) where the context is an EKS ARN. This file runs no subprocess itself, walks nothing under $HOME, and checks nothing about the skill or the
+SageMaker HyperPod lookup (targets/eks/hyperpod.py) where the context is an EKS ARN. This file runs no subprocess itself, walks nothing under $HOME, and checks nothing about the skill or the
 agent. This file's
 imports are held to an allowlist, with no dynamic import (`__import__`, `getattr`, `eval`), no directory walk and no
 `Path.home`, by tests/unit/test_doctor.py, which also injects each bypass it knows into a copy of this text.
@@ -210,10 +210,10 @@ def vendoring_check(find: Callable[[], Path | None] = uv_binary) -> Check:
 
 
 def features_check(stack: Stack | None) -> list[Check]:
-    """What the stack's bootstrap guards (spec 3.6, Task 12): whether IAM refuses new Models and endpoint configs
+    """What the stack's bootstrap guards: whether IAM refuses new Models and endpoint configs
     without network isolation (RequireNetworkIsolation; older ones keep running: ISOLATION_ON), and whether it lets
     own images (image =) come from this account's gpubox/* repos (bootstrap 0.10.0-draft and later:
-    aws.IMAGE_MIN_VERSION; the repos are fixed, ruling R11)."""
+    aws.IMAGE_MIN_VERSION; the repos are fixed)."""
     if stack is None:
         return [Check.skipped("isolation", "stack"), Check.skipped("image-pull", "stack")]
     p = stack.parameters
@@ -313,7 +313,7 @@ def eks_support(cluster_arn: str, minor: str, profile: str | None, flag: bool = 
 
 def access_check(can_i: Callable[[str, str], bool], namespace: str) -> Check:
     """Each of preflight.RIGHTS, the first one missing named (fail); then S3 mode's RIGHTS_S3, a missing one a
-    warning, since ConfigMap mode works without them (final review M5)."""
+    warning, since ConfigMap mode works without them."""
     for verb, resource in RIGHTS:
         if not can_i(verb, resource):
             return Check(
@@ -396,7 +396,7 @@ def eks_checks(context: str, namespace: str, *, profile: str | None = None, flag
 
 def cluster_tools_check(missing: list[str], has_cluster: bool, has_hyperpod: bool = False) -> Check:
     """The tools gpubox cluster create and tunnel run (pure): a gpubox-made cluster needs them, else they're optional;
-    git only when a cluster has --hyperpod groups (M4e ruling 69)."""
+    git only when a cluster has --hyperpod groups."""
     if not has_hyperpod:
         missing = [t for t in missing if t not in hyperpod_spec.HYPERPOD_ONLY_TOOLS]
     if not missing:
@@ -451,8 +451,8 @@ def inference_addon_check(addon: dict) -> Check:
 
 
 def namespace_check(missing: GpuboxError | None, namespace: str, *, made: bool = False) -> Check:
-    """preflight's namespace refusal as a check (pure): the plan refuses the same (trial 15), except on a cluster
-    gpubox made, where the plan lists the namespace's create (trial 16)."""
+    """preflight's namespace refusal as a check (pure): the plan refuses the same, except on a cluster
+    gpubox made, where the plan lists the namespace's create."""
     if missing is not None and made:
         return Check(
             "namespace",
@@ -470,7 +470,7 @@ def tunnel_check(port: int | None, up: bool, dep: str | None) -> Check | None:
         return None
     if up:
         return Check("tunnel", CheckStatus.OK, f"the SSM tunnel to {dep}'s private API is up on 127.0.0.1:{port}")
-    # trial 15: each command that calls the API opens its own tunnel (kube.reach), so none held open is no failure
+    # each command that calls the API opens its own tunnel (kube.reach), so none held open is no failure
     return Check(
         "tunnel",
         CheckStatus.OK,
@@ -613,7 +613,7 @@ def run_eks(
     env_profile: str | None = None,
 ) -> DoctorReport:
     """`gpubox doctor` for an EKS context: the config, eks_checks, S3 mode's credentials, stack and role checks in the
-    cluster's region (an EKS ARN's only; trial 23: plain doctor's, each failure a warning: s3_mode), vendoring and the
+    cluster's region (an EKS ARN's only; plain doctor's, each failure a warning: s3_mode), vendoring and the
     UI port."""
     config, user = config_check(config_path, profile, env_profile)
     tools = _tools()

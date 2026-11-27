@@ -1,14 +1,14 @@
-"""The default for the tasks the Hub library's pipeline serves (study 6.3): text, token and zero-shot classification,
+"""The default for the tasks the Hub library's pipeline serves: text, token and zero-shot classification,
 fill-mask, image and zero-shot image classification, object and zero-shot object detection, segmentation and audio
 classification. The head is loaded with the Auto class the library's pipeline would pick and checked first
 (checked_pipeline); the output is the task's HF spec shape; parameters outside the spec's list are refused, not
 ignored; media is what the runtime decoded.
 
-The text tasks hold one rule for a long input (final review RT-2, RT-5): it is cut to the model's length by default
+The text tasks hold one rule for a long input: it is cut to the model's length by default
 (stubs.model_length; the app's README says so), and `"truncation": "do_not_truncate"` gets a 400 input-too-long
 instead; never a 500. Token classification with `stride` and an aggregation reads the whole text in windows, so
 nothing is cut; zero-shot cuts the text, never a label's hypothesis; fill-mask answers 400 when its mask falls past
-the cut. A value the library would refuse with its own ValueError (a 500) is a 400 here first (RT-6)."""
+the cut. A value the library would refuse with its own ValueError (a 500) is a 400 here first."""
 
 from __future__ import annotations
 
@@ -53,14 +53,14 @@ IMAGE = frozenset(
     }
 )
 LABELS = frozenset({"zero-shot-classification", "zero-shot-image-classification", "zero-shot-object-detection"})
-# One input per call and one answer per input, so Serve's dynamic batch can join calls (PS4: on a GPU, or for the
+# One input per call and one answer per input, so Serve's dynamic batch can join calls (on a GPU, or for the
 # throughput goal). Zero-shot (labels per call), detection and segmentation stay one call at a time.
 BATCHABLE = frozenset(
     {"text-classification", "token-classification", "fill-mask", "image-classification", "audio-classification"}
 )
 THRESHOLDS = ("threshold", "mask_threshold", "overlap_mask_area_threshold")
 TEXT = frozenset({"text-classification", "token-classification", "zero-shot-classification", "fill-mask"})
-# RT-1: the library formats hypothesis_template once per label (str.format), so a format spec pads every label to its
+# The library formats hypothesis_template once per label (str.format), so a format spec pads every label to its
 # width ('{:999999999}': gigabytes from a 100-byte request) and an attribute reads the label's: one bare field only
 MAX_TEMPLATE = 1000  # characters (the image route has no max_input_length to hold it)
 LABEL_FIELDS = ("", "0")  # {} or {0}: the label, as str.format and the library take it
@@ -71,7 +71,7 @@ SUBTASKS = ("semantic", "instance", "panoptic")  # the segmentation pipeline's: 
 
 
 def checked_template(template: object) -> str:
-    """hypothesis_template, or 400 invalid-request (final review RT-1): exactly one replacement field, {} or {0},
+    """hypothesis_template, or 400 invalid-request: exactly one replacement field, {} or {0},
     with no conversion and no format spec (literal {{ and }} aside), at most MAX_TEMPLATE characters."""
     bad = ContractError(
         400,
@@ -94,7 +94,7 @@ def checked_template(template: object) -> str:
 def load(weights: str, settings: dict, gpus: int = 0):
     task = settings["pipeline_task"]
     pipe = checked_pipeline(task, weights, gpus)
-    if task in TEXT:  # RT-2: the library's own cut ends where the model's positions do
+    if task in TEXT:  # the library's own cut ends where the model's positions do
         bound_tokenizer(pipe.tokenizer, pipe.model)
     labels = getattr(pipe.model.config, "label2id", None) or {}
     if task == "zero-shot-classification" and not any(str(k).lower().startswith(ENTAILMENT) for k in labels):
@@ -131,8 +131,8 @@ def _invalid(message: str, param: str) -> ContractError:
 
 
 def _windows(pipe, kw: dict) -> None:
-    """RT-6: stride as the library takes it (else its ValueError, a 500): with an aggregation other than none, under
-    what a window holds (the model's length less the tokenizer's special tokens, as the library counts it: RT6-A),
+    """stride as the library takes it (else its ValueError, a 500): with an aggregation other than none, under
+    what a window holds (the model's length less the tokenizer's special tokens, as the library counts it),
     on a fast tokenizer."""
     kw["stride"] = whole(kw, "stride", 0, 0, 512)
     if str(kw.get("aggregation_strategy", NO_AGGREGATION)).lower() == NO_AGGREGATION:
@@ -154,7 +154,7 @@ def _windows(pipe, kw: dict) -> None:
 
 
 def _subtask(pipe, kw: dict) -> None:
-    """RT-6: a segmentation subtask the model's image processor has a post-processing for (else the library's
+    """A segmentation subtask the model's image processor has a post-processing for (else the library's
     ValueError, a 500)."""
     asked = kw["subtask"]
     processor = getattr(pipe, "image_processor", None)
@@ -171,7 +171,7 @@ def _hypotheses(kw: dict, default: str = DEFAULT_TEMPLATE) -> list[str]:
 
 
 def _labels_fit(pipe, task: str, kw: dict) -> None:
-    """Audit runtime.0: the zero-shot image pipelines tokenize each label (with the template, on image
+    """The zero-shot image pipelines tokenize each label (with the template, on image
     classification) uncut, and a text tower raises past its positions (a 500). Past the model's length
     (model_length): 400 input-too-long. shortcut: the one model type whose pipeline cuts at a fixed length gets the 400
     too; key on that pipeline's own cut if its callers want the cut back."""
@@ -193,10 +193,11 @@ def _labels_fit(pipe, task: str, kw: dict) -> None:
 
 
 def _hypotheses_fit(tok, kw: dict, limit: int) -> None:
-    """Final re-review RT5-B, in both modes: zero-shot cuts the text, never a hypothesis, so the longest hypothesis
-    alone, with the pair's special tokens and one text token, must fit the model's length; past it the library retries
-    the pair untruncated (a 500). 400 input-too-long naming the template when it alone is too long, else the labels.
-    N-4: the library refuses a first hypothesis equal to its template (a label of "{}" under it) with a ValueError."""
+    """In both truncation modes (the default cut and do_not_truncate): zero-shot cuts the text, never a hypothesis,
+    so the longest hypothesis alone, with the pair's special tokens and one text token, must fit the model's length;
+    past it the library retries the pair untruncated (a 500). 400 input-too-long naming the template when it alone
+    is too long, else the labels. The library refuses a first hypothesis equal to its template (a label of "{}"
+    under it) with a ValueError."""
     template = kw.get("hypothesis_template", DEFAULT_TEMPLATE)
     hypotheses = _hypotheses(kw) or [template.format("")]
     if hypotheses[0] == template:
@@ -219,7 +220,7 @@ def _hypotheses_fit(tok, kw: dict, limit: int) -> None:
 
 
 def _cut(pipe, task: str, x, kw: dict, strict: bool) -> None:
-    """RT-2, RT-5: the text tasks' one rule. Cut at the model's length (text classification and fill-mask through
+    """The text tasks' one rule. Cut at the model's length (text classification and fill-mask through
     the tokenizer's own truncation; token and zero-shot classification cut there themselves, with the tokenizer
     bound at load), or, `strict` (do_not_truncate), 400 input-too-long past it. A fill-mask input whose mask the cut
     would drop is a 400 too, and so is a zero-shot hypothesis too long alone (_hypotheses_fit). Without a length
@@ -286,7 +287,7 @@ def _prepare(pipe, call, settings: dict):
             )
         if "targets" in kw:
             try:
-                pipe.get_target_ids(kw["targets"])  # RT-6: the library's ValueError when it finds no target token
+                pipe.get_target_ids(kw["targets"])  # the library's ValueError when it finds no target token
             except ValueError as e:
                 raise _invalid("targets needs one with a token in the model's vocabulary", "/parameters/targets") from e
     if task in TEXT:
@@ -321,7 +322,7 @@ def predict_batch(pipe, calls: list, settings: dict) -> list:
     """Serve's dynamic batch (the task app's @serve.batch method, on the model thread): calls with the same
     parameters run as one pipeline batch, and each gets the answer predict gives it alone. A call's own failure (a
     ContractError, or its own exception) is its item, which the runtime raises for that call only: when a batch fails,
-    each of its calls runs alone (final review RT-2, docs M1), so one caller's input never fails the others; never
+    each of its calls runs alone, so one caller's input never fails the others; never
     after a CUDA failure (FATAL_PREFIXES), which leaves the copy unusable."""
     task = settings["pipeline_task"]
     out: list = [None] * len(calls)

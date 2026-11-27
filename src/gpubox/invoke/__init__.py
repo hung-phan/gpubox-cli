@@ -1,4 +1,4 @@
-"""Private invocation: `gpubox invoke`, the smoke request and the UI proxy (spec section 6).
+"""Private invocation: `gpubox invoke`, the smoke request and the UI proxy.
 
 What every target's call shares lives here, free of botocore: the payload cap and which bodies are JSON (and so must
 parse as JSON before the call). `invoke.sagemaker` holds the SageMaker calls.
@@ -19,9 +19,9 @@ PROXY_STREAMS = 16  # concurrent streams per deployment through /r/ (then 429)
 # Concurrent streams through /r/ across every deployment (then 429): half of gpubox ui's 128 worker threads, since a
 # stream holds one while it waits for its next part, so streams never take the threads calls and the UI need
 PROXY_STREAMS_TOTAL = 64
-# Concurrent non-streaming calls through /r/ across every deployment (then 429; final review PU-2): a call holds a
-# worker thread for up to RUNTIME's 70 s read (a Bedrock call, bedrock.READ_S), so calls and streams together leave
-# 16 of the 128 threads to the page
+# Concurrent non-streaming calls through /r/ across every deployment (then 429): a call holds a worker thread for up
+# to RUNTIME's 70 s read (a Bedrock call, bedrock.READ_S), so calls and streams together leave 16 of the 128 threads
+# to the page
 PROXY_CALLS_TOTAL = 48
 # Jobs gpubox ui's page runs (a video or image job holds one thread for hours, apart from the 128 worker threads), per
 # deployment and across every deployment (then 429); the page keeps as many results (ui.jobs.JobRuns)
@@ -32,7 +32,7 @@ PROXY_JOBS_TOTAL = 8
 # adjusted." (AWS Marketplace ML service restrictions and limits; the SageMaker inference options page says the same)
 STREAM_S = 480
 # The one table of the HTTP status each gpubox error answers with, and the one of the Retry-After it carries, for the
-# UI's invoke route and the /r/ proxy alike (R42; here, free of botocore, so gpubox ui imports it without loading
+# UI's invoke route and the /r/ proxy alike (here, free of botocore, so gpubox ui imports it without loading
 # boto3). Any other code: 403 for a preflight error, else 502.
 INVOKE_STATUS = {
     "zero-copies": 409,
@@ -67,7 +67,7 @@ RETRY_AFTER = {
 
 
 def status_of(e: GpuboxError) -> tuple[int, dict[str, str] | None]:
-    """A gpubox error's HTTP status and Retry-After header, for the page's invoke route and /r/ alike (R42)."""
+    """A gpubox error's HTTP status and Retry-After header, for the page's invoke route and /r/ alike."""
     headers = {"retry-after": RETRY_AFTER[e.code]} if e.code in RETRY_AFTER else None
     return INVOKE_STATUS.get(e.code, 403 if e.cls == "preflight" else 502), headers
 

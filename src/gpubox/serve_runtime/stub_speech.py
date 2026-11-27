@@ -1,7 +1,7 @@
-"""Speech to text and text to speech (study 3): the Hub library's pipelines, each on the head that pipeline would
+"""Speech to text and text to speech: the Hub library's pipelines, each on the head that pipeline would
 load, checked first (checked_pipeline: a decoder's or CTC's for ASR, a waveform's or a spectrogram's for TTS).
 
-ASR takes raw audio, base64 in JSON, or OpenAI's multipart `file` on /v1/audio/transcriptions (spike R1), decoded by
+ASR takes raw audio, base64 in JSON, or OpenAI's multipart `file` on /v1/audio/transcriptions, decoded by
 the runtime at its own rate for the pipeline to resample, at most the route's max_audio_seconds. Past 30 s it takes
 the path the pipeline's own kind of model (its `type`) decodes long audio with (long_form): CTC chunks, the kind with
 its own sequential long-form windows (LONG_FORM) uses them, and any other model refuses it: a decoder reading one
@@ -12,7 +12,7 @@ runs one encoder pass (and one step), so a transcript the deadline cut misses it
 takes at most the decoder's positions less room for the previous window's text and its start tokens (deadline). TTS
 answers the route's reply type, WAV: an OpenAI client that omits response_format gets WAV, not OpenAI's mp3. A TTS
 model that generates stops at max_time (generation_bound). What a route's request may say and this code doesn't do is
-refused (400 unsupported-parameter), never ignored (Task 7 review M7): another voice, speed, instructions, an SSE
+refused (400 unsupported-parameter), never ignored: another voice, speed, instructions, an SSE
 stream, a reply format other than WAV, a transcription format other than json or text, any form field but the file,
 the model and the format. The route's max_input_length (2,000 characters) is what holds a text's length; the OpenAI
 schema's own 4,096 is never reached."""
@@ -36,7 +36,7 @@ CHUNK_S = 30  # one window of a speech decoder; past it, long_form
 # kind with its own sequential long-form windows (its paper's section 3.8), and the decoders (seq2seq*), which generate
 LONG_FORM, DECODER = "seq2seq_whisper", "seq2seq"
 CHUNKED = ("ctc", "ctc_with_lm")  # the kinds whose chunks the pipeline trims of their overlap (its postprocess)
-START_TOKENS = 4  # the longest start sequence of a long-form window: start, language, task, no-timestamps (M-a)
+START_TOKENS = 4  # the longest start sequence of a long-form window: start, language, task, no-timestamps
 FORM_FIELDS = ("file", "model", "response_format")
 TEXT_FORMATS = ("json", "text")
 WAV = ("wav", "audio/wav")  # the TTS routes' reply type (catalog.json): the one format they answer
@@ -115,8 +115,8 @@ def _asr(pipe, call, settings: dict):
     fmt = _form(call) if call.route.shape == OPENAI_ASR else "json"
     params(call, ())  # the HF route's JSON body: no parameter is honoured
     audio = audio_input(call, pipe.feature_extractor.sampling_rate)
-    # the call's one deadline counts from its arrival (RT-3), decoding included; a decoder's only. After the request's
-    # own checks (N-2): a bad form or bad audio is the 400 a retry would hit too, never a 504
+    # the call's one deadline counts from its arrival, decoding included; a decoder's only. After the request's
+    # own checks: a bad form or bad audio is the 400 a retry would hit too, never a 504
     started = started_at(call, seconds) if kind.startswith(DECODER) else time.time()
     kw = long_form(kind, len(audio["raw"]) / audio["sampling_rate"])
     if kind.startswith(DECODER):  # a decoder: stop generating inside 60 s, all its windows together
@@ -159,8 +159,8 @@ def _speech_options(call) -> str:
 
 
 def generation_bound(model, settings: dict, started: float) -> dict:
-    """The TTS pipeline's time bound: max_time from `started` (the call's arrival, stubs.started_at: RT-3) for a model
-    that generates (an autoregressive codec model or a spectrogram decoder, which can run on: ml-review, audio); none
+    """The TTS pipeline's time bound: max_time from `started` (the call's arrival, stubs.started_at) for a model
+    that generates (an autoregressive codec model or a spectrogram decoder, which can run long: ml-review, audio); none
     for one that answers in one pass (a non-autoregressive waveform model). The checkpoint's own shorter max_time
     holds (max_time_of)."""
     if not model.can_generate():
@@ -186,7 +186,7 @@ def _tts(pipe, call, settings: dict):
     started = started_at(call, seconds) if generates else time.time()
     out = pipe(text, **generation_bound(pipe.model, settings, started))
     reply = Reply(wav(out["audio"], int(out["sampling_rate"])), WAV[1])
-    return marked(reply, call, started=started, seconds=seconds) if generates else reply  # RT-4: a cut is marked
+    return marked(reply, call, started=started, seconds=seconds) if generates else reply  # a cut is marked
 
 
 def predict(pipe, call, settings: dict):

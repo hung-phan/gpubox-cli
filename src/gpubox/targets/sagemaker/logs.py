@@ -1,5 +1,5 @@
-"""CloudWatch logs for one deployment: the endpoint's and the inference component's log groups (part 2 S6), or a
-training run's job streams in the shared training group (M1c Task 9)."""
+"""CloudWatch logs for one deployment: the endpoint's and the inference component's log groups, or a training run's
+job streams in the shared training group."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 # Engine-fatal lines: a start that prints one won't succeed on a retry, and AWS's vLLM image restarts the server under
-# standard-supervisor, which keeps the IC Creating until its startup timeout (M0 (f)). The messages are the pinned
+# standard-supervisor, which keeps the IC Creating until its startup timeout. The messages are the pinned
 # engines' own: vLLM 0.31.1 (v1/core/kv_cache_utils.py, config/model.py, config/vllm.py, v1/engine/utils.py; torch's
 # CUDA allocator) and TEI v1.9.4 (router/src/lib.rs, printed by anyhow from main). A Ray app's load-failed isn't fatal:
 # the copy serves 500 load-failed with the cause instead.
@@ -29,15 +29,15 @@ FATAL = (
     re.compile(r"max_model_len \(\d+\) is greater than the derived max_model_len"),
     re.compile(r"is not supported for the current GPU|is not supported for quantization method"),
     re.compile(r"Engine core initialization failed"),
-)  # TEI's start failures ("Error: ...") are ENGINE_FATAL["tei"]'s (S2: a TEI deployment always passes engine="tei")
+)  # TEI's start failures ("Error: ...") are ENGINE_FATAL["tei"]'s (a TEI deployment always passes engine="tei")
 TRACEBACK_END = re.compile(r"\w+(?:\.\w+)*(?:Error|Exception): ")  # a traceback's last line, from its start
-# Fatal at their first line, per engine (Task 10 review I3, I5). TEI v1.9.4's main returns anyhow's error, printed
-# once as "Error: <context>" before the container exits and restarts (router/src/lib.rs: "Could not download model
-# artifacts", M0 (f)'s loop; "`default-prompt-name` is set to ..."; the pooling and config.json contexts). Ray Serve
+# Fatal at their first line, per engine. TEI v1.9.4's main returns anyhow's error, printed once as "Error: <context>"
+# before the container exits and restarts (router/src/lib.rs: "Could not download model artifacts";
+# "`default-prompt-name` is set to ..."; the pooling and config.json contexts). Ray Serve
 # 2.59's controller logs an app it can't build once and keeps running, so it never repeats
 # (python/ray/serve/_private/application_state.py:901, :909, :914, :919); the Ray image's entrypoint exits with "ERROR:
 # serve run exited immediately" or "ERROR: No Ray Serve application found" (scripts/docker/ray/sagemaker_entrypoint.sh).
-# A panic in TEI's main (Task 13 review I1: an expect in router/src/lib.rs, a repo without tokenizer.json say) prints
+# A panic in TEI's main (an expect in router/src/lib.rs, a repo without tokenizer.json say) prints
 # raw to stderr, never as JSON, as "thread 'main' (<id>) panicked at <file>:<line>:<col>:" (the id since Rust 1.89),
 # with its message on the next line, and the process exits (docs/spikes/te/tei-panic-cpu.log). Main only: a worker's
 # panic reaches main as an `Error:` line, or is survived.
@@ -53,22 +53,22 @@ ENGINE_FATAL = {
         re.compile(r"ERROR: (?:serve run exited immediately|No Ray Serve application found)"),
     ),
     "sglang": (
-        re.compile(r"gpubox-sglang: sglang serve exited"),  # the adapter's, when sglang serve ends (M6)
+        re.compile(r"gpubox-sglang: sglang serve exited"),  # the adapter's, when sglang serve ends
         # NCCL's, when a process group's buffers don't fit the GPU: a later collective fails ("no transport for send
-        # peer"), the VAE decode's 11 minutes into a job (the human's trial 2026-10-24); after NCCL's host:pid:tid [rank] file:line
+        # peer"), the VAE decode's 11 minutes into a job; after NCCL's host:pid:tid [rank] file:line
         re.compile(r".{0,300}?(NCCL WARN Cuda failure 2 '?out of memory.*)"),
     ),
 }
-# Each container start prints one of these first (spike R's Ray entrypoint; spike V's vLLM supervisor, which
-# gpubox's STANDARD_AUTO_INSTALL_REQ=false makes print it): a repeated traceback after a new one is a restart.
+# Each container start prints one of these first (the Ray entrypoint; the vLLM supervisor, which gpubox's
+# STANDARD_AUTO_INSTALL_REQ=false makes print it): a repeated traceback after a new one is a restart.
 START_LINES = (
     "Starting Ray Serve for SageMaker...",
     "standard_supervisor.py:161: Automatic requirements installation disabled",
     "gpubox-sglang: starting sglang serve",  # gpubox's SGLang adapter (sglang_adapter/adapter.py)
 )
-COLOR = r"(?:#033|\x1b)\[[0-9;]{0,8}m"  # an ANSI color code; CloudWatch keeps ESC as "#033" (spike R's Ray lines)
-# A process's own prefix on its lines, "(EngineCore pid=92) " (spike V) or "#033[36m(ServeReplica:app:Probe
-# pid=425)#033[0m " (spike R): a restart has a new pid, so a crash loop's lines are counted per process, without it.
+COLOR = r"(?:#033|\x1b)\[[0-9;]{0,8}m"  # an ANSI color code; CloudWatch keeps ESC as "#033", as in Ray's lines
+# A process's own prefix on its lines, vLLM's "(EngineCore pid=92) " or Ray Serve's "#033[36m(ServeReplica:app:Probe
+# pid=425)#033[0m ": a restart has a new pid, so a crash loop's lines are counted per process, without it.
 # Bounded, on a line of at most LINE_MAX characters.
 PROCESS_PREFIX = re.compile(rf"(?:{COLOR})?\(([^()]{{1,200}}? pid=\d{{1,10}})[^()]{{0,100}}\)(?:{COLOR})? ")
 REPEATS = 3  # the same traceback's last line in this many process starts: a crash loop
@@ -86,8 +86,8 @@ def _bare(line: str) -> tuple[str, str]:
 
 def fatal_line(lines: list[str], engine: str = "") -> str | None:
     """The first engine-fatal line (FATAL, then the engine's own ENGINE_FATAL), or a traceback's last line seen in
-    REPEATS process starts (review M7: a new container's START_LINES, or a new pid; one process logging it again and
-    again isn't a crash loop). Each line read up to LINE_MAX characters, and named without its process prefix."""
+    REPEATS process starts (a new container's START_LINES, or a new pid; one process logging it again and again
+    isn't a crash loop). Each line read up to LINE_MAX characters, and named without its process prefix."""
     split = [_bare(line.strip()[:LINE_MAX]) for line in lines]
     for _, line in split:
         if any(p.search(line) for p in FATAL):
@@ -113,7 +113,7 @@ def fatal_line(lines: list[str], engine: str = "") -> str | None:
 
 
 class StartWatch:
-    """An IC's new log lines while it starts (preflight R10): apply reads them with its own session (fetch from
+    """An IC's new log lines while it starts: apply reads them with its own session (fetch from
     `cursor`, deduped by `seen`) when `due`, and stops at the first fatal_line instead of billing a crash loop until
     the startup timeout. Pure but for the clock."""
 
@@ -167,7 +167,7 @@ def newest(events: list[dict], lines: int) -> list[str]:
 
 def tail_text(events: list[dict], lines: int) -> str:
     """The newest lines as one text, redacted (secrets) and scrubbed (ARNs, URLs, gpubox-* and bucket names, account
-    IDs), since a logs_tail reaches `failed` events (spec 6). Pure, T0-tested."""
+    IDs), since a logs_tail reaches `failed` events. Pure, T0-tested."""
     return scrub(redact("\n".join(newest(events, lines))))
 
 
@@ -241,8 +241,8 @@ def made_of(dep: str) -> set[tuple[str, str]]:
 
 
 def groups_of(dep: str, made: set[tuple[str, str]]) -> list[tuple[str, str]]:
-    """(source, log group): the endpoint's, then the IC's (pure). Part D: a [models] deployment's endpoint and each
-    slot's IC, `ic` for the main model's and `ic-m<slot>` for the others'."""
+    """(source, log group): the endpoint's, then the IC's (pure). A [models] deployment's endpoint and each slot's
+    IC, `ic` for the main model's and `ic-m<slot>` for the others'."""
     slots = render.live_slots(dep, made)
     endpoint, ic = ResourceNames.of(dep, slots[0]).log_groups
     return [
@@ -273,7 +273,7 @@ def _filtered(logs, group: str, w: dict):
 
 def _streamed(logs, group: str, prefix: str, w: dict):
     """GetLogEvents' pages of each stream under `prefix`, oldest first, until nextForwardToken repeats. In the shared
-    training group gpubox reads only its own gpubox-* streams: there is no FilterLogEvents on it (R18)."""
+    training group gpubox reads only its own gpubox-* streams: there is no FilterLogEvents on it."""
     for listed in logs.get_paginator("describe_log_streams").paginate(logGroupName=group, logStreamNamePrefix=prefix):
         for s in listed["logStreams"]:
             kw = {"logGroupName": group, "logStreamName": s["logStreamName"], "startFromHead": True, **w}

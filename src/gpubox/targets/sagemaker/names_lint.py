@@ -1,13 +1,13 @@
-"""Exact names for `down` plans (P6 design 5.4 step 2, R-X1). IDs are `<slug>-<6 hex>` and a slug may hold `-`, so
+"""Exact names for `down` plans. IDs are `<slug>-<6 hex>` and a slug may hold `-`, so
 `gpubox-<id>-*` would also match a deployment whose ID starts with this one's whole ID, which an agent can create on
 purpose. Only these names pass: gpubox-<id> (endpoint, IC), gpubox-<id>-<8 hex> (Model, endpoint config),
 inference-component/gpubox-<id> (scalable target), -tt, -guard, -wake and -idle (policies), -wake-alarm and
--idle-alarm, the two warm-window actions
-(R374) and -idle-from (the hold's end at the idle tail, 2026-10-17), the two log groups, a training run's jobs
-(gpubox-<id>-<8 hex>), each job's streams and trial component, and its outputs (runs/<id>/), and blobs under gpubox's
-own prefixes in this account's gpubox bucket, whose lease is this deployment's. Each request must also be exactly
-the delete gpubox renders for its name: apply runs an entry's `api` with its `request`, so an own name over another
-call, or a blob delete with a wider prefix, would still reach another deployment's resources. Pure: no AWS call."""
+-idle-alarm, the two warm-window actions and -idle-from (the hold's end at the idle tail), the two log groups, a
+training run's jobs (gpubox-<id>-<8 hex>), each job's streams and trial component, and its outputs (runs/<id>/), and
+blobs under gpubox's own prefixes in this account's gpubox bucket, whose lease is this deployment's. Each request
+must also be exactly the delete gpubox renders for its name: apply runs an entry's `api` with its `request`, so an
+own name over another call, or a blob delete with a wider prefix, would still reach another deployment's resources.
+Pure: no AWS call."""
 
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ def exact(dep: str) -> set[tuple[str, str]]:
 
 
 def slots(dep: str) -> set[tuple[str, str]]:
-    """A [models] deployment's (part D): each slot's names, gpubox-<dep>-m0 to -m3 (render.own_names)."""
+    """A [models] deployment's: each slot's names, gpubox-<dep>-m0 to -m3 (render.own_names)."""
     return set().union(*(render.own_names(dep, s) for s in range(render.SLOTS)))
 
 

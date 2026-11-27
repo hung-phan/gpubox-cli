@@ -1,7 +1,7 @@
-"""The apps `gpubox init` writes (spec section 5, study 6.1), each on gpubox's contract runtime (app/gpubox_serve/):
+"""The apps `gpubox init` writes, each on gpubox's contract runtime (app/gpubox_serve/):
 for a Ray catalog task, a complete app whose load and predict are the task's generic defaults (the stubs, keyed by
 the task, never by a model); for custom code and `init --blank`, the generic skeleton, whose load and predict the
-coding agent writes. No model gets an app of its own (human, 2026-10-13)."""
+coding agent writes. No model gets an app of its own."""
 
 from __future__ import annotations
 
@@ -53,9 +53,8 @@ STAMP = "VERSION"  # the copy's {"runtime", "sha256"}: what gpubox copied, for a
 STUB_MODULES = {"asr": "speech", "tts": "speech", "image-features": "image_features"}
 TASK_TEMPLATE = "apps/task/deployment.py.tmpl"
 README_TEMPLATE = "apps/task/README.md.tmpl"
-RAY_BATCH = 8  # @serve.batch's size when plan turns batching on (PS4's t2-b8-a0)
-# A Ray app's media routes, as skills/gpubox-deploy/references/calling.md says it (Task 14 review): what its README
-# tells callers.
+RAY_BATCH = 8  # @serve.batch's size when plan turns batching on: 8 measured 1.65x the unbatched rps on ml.c6i.xlarge
+# A Ray app's media routes, as skills/gpubox-deploy/references/calling.md says it: what its README tells callers.
 MEDIA_NOTE = (
     "Images and audio go as plain base64 in `inputs` (no `data:` prefix), or as the raw body with its content type. "
     "Any URL, `data:` URLs included, gets a 400 `remote-url`: the app never fetches one (and packages listed in "
@@ -63,7 +62,7 @@ MEDIA_NOTE = (
     'unless `gpubox.toml` sets `network = "open"`, and a v 2 app that lists packages in `app/code/requirements.txt` '
     "installs them at start and keeps the network open)."
 )
-# The README's line under its title (Task 18 Step 5b; review M9): a complete app is a working starting point the agent
+# The README's line under its title: a complete app is a working starting point the agent
 # rewrites for the model; an EDIT-marked one (default-load-unfit) is one to finish first.
 START = (
     "This app is a working starting point: rewrite `load()` and `predict()` in `app/deployment.py` for this model; "
@@ -73,8 +72,8 @@ START_UNFIT = (
     "This app is a starting point to finish: write `load()` and `predict()` (marked EDIT) in `app/deployment.py` for "
     "this model, since `gpubox plan` refuses the app until they are written; keep `app/gpubox_serve/`."
 )
-# What a caller of the task should know about its default's answers (Task 15 fix 1: N1, N5, N7): the app's README.
-# Final review RT-2, RT-5: one rule for every text task, said in each one's README (and the interfaces spec, 9.x).
+# What a caller of the task should know about its default's answers: the app's README.
+# One rule for every text task, said in each one's README.
 CUT = (
     "An input longer than the model reads is cut to its length by default (gpubox's choice: a long document still "
     'gets an answer, from its start); send `"truncation": "do_not_truncate"` in `parameters` to get a 400 '
@@ -94,7 +93,7 @@ AUDIO_WINDOW = (
     "Longer audio, up to the route's limit, may be cut at the model's own window (its feature extractor's span, "
     "often about 10 or 30 s); a model that reads all of the audio doesn't cut it."
 )
-# RT-4: what a caller sees when generation reaches its deadline
+# What a caller sees when generation reaches its deadline
 MAX_TIME = (
     "Generation stops at `max_time_s` (55 s, or the checkpoint's own shorter max_time), counted from when the call "
     "reached the app: a call that reaches it answers what was generated so far, marked `gpubox-cut=max_time` in "
@@ -122,8 +121,8 @@ TASK_NOTES = {
         "them before cosine similarity."
     ),
 }
-# The load, predict and predict_batch a task app gets when the task's default can't load the model (Task 9's
-# default-load-unfit): EDIT-marked, so plan refuses app-not-written until the agent writes them.
+# The load, predict and predict_batch a task app gets when the task's default can't load the model
+# (default-load-unfit): EDIT-marked, so plan refuses app-not-written until the agent writes them.
 TASK_EDIT = '''def load(weights: str):
     """EDIT: {unfit}, so the task's default can't load this model: load it from `weights` (the staged files) and
     return it. List in requirements.txt (beside gpubox.toml) only what it imports that the image lacks; gpubox
@@ -163,7 +162,7 @@ def app_files() -> dict[str, bytes]:
 
 def render_app(app_dir: Path) -> list[str]:
     """Write the skeleton's files under app_dir/app, and the contract runtime it runs on (runtime_wanted), through
-    fsops (R2): the app dir and its folders made no-follow, each file created only if new (O_CREAT|O_EXCL|O_NOFOLLOW),
+    fsops: the app dir and its folders made no-follow, each file created only if new (O_CREAT|O_EXCL|O_NOFOLLOW),
     so a link planted in a cloned project is refused, never written through. Files that already exist are kept (they
     may hold user edits). Returns the skeleton files (below app/) it wrote."""
     from gpubox import fsops  # lazy: fsops loads safe_read and escape
@@ -224,8 +223,8 @@ def runtime_tree() -> dict[str, bytes]:
 
 def runtime_wanted(app_dir: Path) -> dict[str, bytes]:
     """What init writes for the runtime (keyed below app_dir, for fsops.create_tree): the whole copy into
-    app/gpubox_serve/ when there is none, or when the copy there has no VERSION stamp (merge review init-3: an init
-    cut short; create_tree keeps the files already there and makes the rest, and with_runtime writes the stamp
+    app/gpubox_serve/ when there is none, or when the copy there has no VERSION stamp (an init cut short;
+    create_tree keeps the files already there and makes the rest, and with_runtime writes the stamp
     last); nothing when a stamped copy is there, which is kept (plan warns runtime-changed when it differs from this
     gpubox's: runtime_warning). A link there gets the copy too, so create_tree refuses it rather than leaving it for
     the bundle."""
@@ -238,7 +237,7 @@ def runtime_wanted(app_dir: Path) -> dict[str, bytes]:
 def with_runtime(app_dir: Path, files: dict[str, bytes], runtime: dict[str, bytes]) -> list[str]:
     """fsops.create_tree of an app's files and its runtime copy (runtime_wanted), the copy's VERSION stamp in a
     second call after every other file (create_tree writes in sorted order, and "VERSION" sorts first), so a copy
-    an interrupted init left has no stamp, and the next init completes it (init-3). Returns what it made."""
+    an interrupted init left has no stamp, and the next init completes it. Returns what it made."""
     from gpubox import fsops  # lazy: fsops loads safe_read and escape
 
     stamp = f"app/{RUNTIME_DIR}/{STAMP}"
@@ -255,13 +254,13 @@ def uses_runtime(app_dir: Path, *, code_dir: str = "app", code_file: str = CODE)
 
 COPY_CAP = 4 << 20  # the most of an app's runtime copy runtime_warning reads (the copy is about 150 KB)
 # The most files, and folders, runtime_warning's walk of the copy enters (it holds about 40 files in 3 folders): an
-# agent-planted pile ends the walk there (merge review init-2), as the bundle's own MAX_FILES ends its walk.
+# agent-planted pile ends the walk there, as the bundle's own MAX_FILES ends its walk.
 COPY_MAX_FILES = 256
 
 
 def _copy_at(app_dir: Path, code_dir: str = "app") -> tuple[Path, PurePosixPath] | None:
     """(trusted root, the no-follow path to <code_dir>/gpubox_serve/), or None when there is no folder there reached
-    without a link (safe_read.split: R6's walk; the bundle refuses a link on its own)."""
+    without a link (safe_read.split's walk; the bundle refuses a link on its own)."""
     from gpubox import safe_read  # lazy: safe_read loads escape
 
     root, rel = safe_read.split(app_dir)
@@ -329,14 +328,14 @@ RUNTIME_TOO_OLD_FIX = (
 
 
 def runtime_too_old(app_dir: Path, contract, *, code_dir: str = "app") -> GpuboxError | None:
-    """Final review RT-7: plan's refusal (runtime-too-old) of a kept runtime copy the contract outgrew: its VERSION
+    """Plan's refusal (runtime-too-old) of a kept runtime copy the contract outgrew: its VERSION
     stamp is older than this gpubox's runtime, or it lacks a schema a route names. That copy would raise in the
     replica's constructor, a Serve restart loop, so it is refused before any AWS call rather than only warned
     about (runtime_warning). None where the copy is current enough, or there is none (runtime-missing is plan's)."""
     from gpubox import safe_read
     from gpubox.serve_runtime import RUNTIME_VERSION
 
-    at = _copy_at(app_dir, code_dir)  # read no-follow, as runtime_warning reads it (merge review init-2)
+    at = _copy_at(app_dir, code_dir)  # read no-follow, as runtime_warning reads it
     if at is None:
         return None
     root, where = at
@@ -385,7 +384,7 @@ def _regular_at(root: Path, folder: PurePosixPath, name: str) -> bool:
         os.close(fd)
 
 
-# ---- task apps (study 6.1) ----------------------------------------------------------------------------------------
+# ---- task apps ----------------------------------------------------------------------------------------------------
 
 
 def is_task_app(task: str) -> bool:
@@ -434,13 +433,13 @@ def task_batches(task: str) -> bool:
 
 
 def render_task_app(app_dir: Path, *, task: str, deployment: str, mask: str = "[MASK]", unfit: str = "") -> list[str]:
-    """A complete Ray app for a catalog task (study 6.1): deployment.py from the task template, config.yaml, the
+    """A complete Ray app for a catalog task: deployment.py from the task template, config.yaml, the
     runtime with its vendored schemas (runtime_wanted), an example per route under examples/, and README.md. No
     code/requirements.txt: the app needs nothing the image lacks, and a v 3 deployment is network-isolated unless
     gpubox.toml sets network = "open". `unfit` (why
     the task's default can't load this model) writes load and predict EDIT-marked instead, for the agent; plan refuses
-    app-not-written until they are written. Files already there are kept, and every write is fsops' (R2, as
-    render_app's). Returns the files it wrote under app/."""
+    app-not-written until they are written. Files already there are kept, and every write is fsops', as
+    render_app's. Returns the files it wrote under app/."""
     from gpubox import fsops  # lazy: fsops loads safe_read and escape
     from gpubox.contracts import catalog
 
@@ -464,7 +463,7 @@ def render_task_app(app_dir: Path, *, task: str, deployment: str, mask: str = "[
         routes=", ".join(contract.paths()),
         stub=stub_module(task),
         settings=repr(task_settings(task, deployment)),
-        # RT3-A: a generation task's calls wait in the replica, where their deadline counts the wait; Serve's queue
+        # A generation task's calls wait in the replica, where their deadline counts the wait; Serve's queue
         # before it is the smallest Serve takes (1)
         max_ongoing=4 if spec.ray.get("generation") else 3,
         max_queued="1" if spec.ray.get("generation") else "MAX_ONGOING",
@@ -532,7 +531,7 @@ def _is_not_implemented(stmt: ast.stmt) -> bool:
 
 
 def _still_raises(body: list[ast.stmt]) -> bool:
-    """It ends in `raise NotImplementedError` and returns nothing before it (N7: an import or a `pass` in front of
+    """It ends in `raise NotImplementedError` and returns nothing before it (an import or a `pass` in front of
     the skeleton's raise writes nothing)."""
     if not body or not _is_not_implemented(body[-1]):
         return False
@@ -624,7 +623,7 @@ def _passed(tree: ast.Module, name: str) -> bool:
 
 
 def _reaches_predict(tree: ast.Module, route: str) -> bool:
-    """Whether the smoke's route reaches predict() (R25, route-aware): its HANDLERS entry is predict, or it has none
+    """Whether the smoke's route reaches predict(): its HANDLERS entry is predict, or it has none
     and falls through to the predict the app hands the runtime. HANDLERS counts only when it is handed over too, and
     one built any other way than _handlers reads is the app's own routing."""
     handlers = _handlers(tree) if _keyword(tree, "handlers", HANDLERS) else {}
@@ -638,15 +637,15 @@ def _reaches_predict(tree: ast.Module, route: str) -> bool:
 def unwritten(app_dir: Path, recorded: str | None, route: str | None = None, *, code_file: str = CODE) -> list[str]:
     """The skeleton functions app/<code_file> (deployment.py, or `[code] entrypoint`'s module) still has unwritten, in WRITTEN's order; [] when it's written. The
     init record is the gate: no record (an app from before it, or a deployment.py that was there before init) is never
-    unwritten. The code is compared, not the bytes (I1), so whitespace, line endings, comments, docstrings and a
+    unwritten. The code is compared, not the bytes, so whitespace, line endings, comments, docstrings and a
     formatter at any line length change nothing. A function is unwritten when its body is the skeleton's, or still
-    ends in `raise NotImplementedError` with no `return` before it (N7). `load` then counts when the module refers to
-    it at all, or hands it over (R25); `predict` when the smoke's `route` (None: /predict) reaches it: its HANDLERS
-    entry is predict, or it has none and falls through to the predict the app hands Runtime.from_app (R25). A task
+    ends in `raise NotImplementedError` with no `return` before it. `load` then counts when the module refers to
+    it at all, or hands it over; `predict` when the smoke's `route` (None: /predict) reaches it: its HANDLERS
+    entry is predict, or it has none and falls through to the predict the app hands Runtime.from_app. A task
     app init wrote for a model the default can't load has the same EDIT-marked pair. A file that doesn't parse (or
     nests deeper than gpubox reads), or that safe reads refuse (a symlink, a second hard link, a FIFO: the bundle
     refuses it with its own error; or over the small cap, 1 MiB, since the project writes it and ast.parse takes about
-    430 MB of memory per MiB: merge review I2), is left to the other checks."""
+    430 MB of memory per MiB), is left to the other checks."""
     if not recorded:
         return []
     data = _read_code(app_dir, code_file=code_file)
@@ -659,9 +658,9 @@ def unwritten(app_dir: Path, recorded: str | None, route: str | None = None, *, 
 
 
 def _read_code(app_dir: Path, code_dir: str = "app", code_file: str = CODE) -> bytes | None:
-    """<code_dir>/<code_file>'s bytes (app/deployment.py by default), read through safe reads (R6: the project writes
+    """<code_dir>/<code_file>'s bytes (app/deployment.py by default), read through safe reads (the project writes
     it): walked no-follow from the app dir's trusted root (safe_read.split), opened O_NONBLOCK, a regular file with one link, at most
-    safe_read.SMALL_CAP bytes (a bigger one is refused from its size, unread: I2). None when it isn't there or is
+    safe_read.SMALL_CAP bytes (a bigger one is refused from its size, unread). None when it isn't there or is
     refused."""
     from gpubox import safe_read  # lazy: kept off the template module's import
     from gpubox.errors import GpuboxError

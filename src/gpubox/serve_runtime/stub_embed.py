@@ -1,8 +1,8 @@
-"""Text embeddings on TEI's /embed (spec E1): the base model (the Auto class with no head) and its tokenizer, pooled as
+"""Text embeddings on TEI's /embed: the base model (the Auto class with no head) and its tokenizer, pooled as
 the repo's sentence-encoder files say, one vector per input in TEI's shape, [[float]]. For a model TEI and vLLM
 don't run (its own code under trust_remote_code, or a model type neither serves).
 
-What it reads, as the sentence-encoder library does (ml-review, embeddings): modules.json (Transformer, Pooling and Normalize
+What it reads, as the sentence-encoder library does: modules.json (Transformer, Pooling and Normalize
 only: any other module would change the vectors, so plan refuses it, select._ray_embeddings), the Pooling module's
 config (cls, mean, max, mean_sqrt_len_tokens, weightedmean or lasttoken, and include_prompt), the prompts and
 default_prompt_name of its prompts config (PROMPTS), and its encoder config's (ENCODER) max_seq_length and
@@ -65,7 +65,7 @@ def pooling_of(cfg: dict) -> tuple[str, bool]:
 
 def unknown_modules(modules: list) -> list[str]:
     """The modules.json types this app doesn't run (MODULES). A type's class is its last dotted part, and only that
-    is compared (audit 2026-11-17): matching the end of the string let a repo's own `AttentionPooling` pass as the
+    is compared: matching the end of the string let a repo's own `AttentionPooling` pass as the
     library's own `Pooling` module, and this app would then pool its own way."""
     types = [str(m.get("type", "")) for m in modules if isinstance(m, dict)]
     return [t for t in types if t.rsplit(".", 1)[-1] not in MODULES]

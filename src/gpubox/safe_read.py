@@ -1,6 +1,6 @@
 """Reads of the files a project holds: gpubox.toml, playground.json, the [invoke] example, app/deployment.py and the
 app/ tree the bundle packs. A project can be someone else's (a cloned repo), so a link in it is refused, never
-followed (P6 salvage R6). The trusted root is the realpath of the app dir's parent (the CLI resolves --dir first);
+followed. The trusted root is the realpath of the app dir's parent (the CLI resolves --dir first);
 from there every directory is opened with O_NOFOLLOW|O_DIRECTORY through the dir_fd of its parent, and every file
 with O_NOFOLLOW|O_NONBLOCK, then checked on its fd: a regular file with one link. So a symlink swapped in at any
 moment is refused, never followed. Bytes are read once into memory, under caps; causes name relative paths only,
@@ -246,9 +246,9 @@ def _too_many_dirs(shown: str, cap: int) -> GpuboxError:
 
 @dataclass
 class _Budget:
-    """What a walk may still take: `left` raw bytes of its `cap`, `files` files, and (Task 17 re-review N2-1) paths of
-    at most `path_bytes` bytes each, `names_left` bytes of `names_cap` in all, skipped entries counted, and (N3-4)
-    `dirs_left` more folders entered, of `dirs`. -1: no cap."""
+    """What a walk may still take: `left` raw bytes of its `cap`, `files` files, paths of at most `path_bytes` bytes
+    each, `names_left` bytes of `names_cap` in all, skipped entries counted, and `dirs_left` more folders entered, of
+    `dirs`. -1: no cap."""
 
     left: int
     cap: int
@@ -337,7 +337,7 @@ def _walk(dfd: int, prefix: PurePosixPath, include, shown: str, out: list[File],
                     f"is more than {MAX_DEPTH} directories deep",
                     "flatten it, or keep it out of the app",
                 )
-            budget.enter(shown)  # a folder costs an open and a listing on every walk (Task 17 re-review N3-4)
+            budget.enter(shown)  # a folder costs an open and a listing on every walk
             try:
                 child = child_dir(dfd, name, what)
             except GpuboxError as e:
@@ -349,9 +349,9 @@ def _walk(dfd: int, prefix: PurePosixPath, include, shown: str, out: list[File],
             finally:
                 os.close(child)
             continue
-        if st.st_size > budget.left:  # from the lstat, before any open (main-sec review I2): a sparse giant isn't read
+        if st.st_size > budget.left:  # from the lstat, before any open: a sparse giant isn't read
             raise _tree_too_large(shown, budget.cap)
-        if 0 <= budget.files <= len(out):  # the cap + 1st file is never opened (Task 17 review M-7)
+        if 0 <= budget.files <= len(out):  # the cap + 1st file is never opened
             raise _too_many_files(shown, budget.files)
         budget.name(rel, shown)
         try:
@@ -379,12 +379,12 @@ def read_tree(
     max_names_bytes: int | None = None,
     max_dirs: int | None = None,
 ) -> list[File]:
-    """Every included regular file under root/rel, read once. The order is M1a's: sorted(Path.rglob("*")) sorts by
+    """Every included regular file under root/rel, read once. The order is sorted(Path.rglob("*"))'s, which sorts by
     path parts, and the bundle's bytes (and so every bundle sha) depend on it. `include(rel, is_dir)` gets each
     entry's lstat type; what it rejects goes to `skipped` as (rel, is_dir), unopened (a directory is skipped whole),
     in the files' order too (bundle.excluded comes from it). Past `max_files` files, a path past `max_path_bytes`
-    bytes, or past `max_names_bytes` bytes of paths in all, skipped ones counted (None: no cap; Task 17 re-review
-    N2-1), or past `max_dirs` folders entered below rel (N3-4), it is bundle-too-large."""
+    bytes, or past `max_names_bytes` bytes of paths in all, skipped ones counted (None: no cap), or past `max_dirs`
+    folders entered below rel, it is bundle-too-large."""
     dfd = open_dir(root, rel, shown=shown)
     out: list[File] = []
     start = 0 if skipped is None else len(skipped)
@@ -408,7 +408,7 @@ def read_tree(
 
 
 def split(path: Path) -> tuple[Path, PurePosixPath]:
-    """The trusted root and the no-follow walk to `path` (R6): the realpath of its parent (os.path.abspath'd first,
+    """The trusted root and the no-follow walk to `path`: the realpath of its parent (os.path.abspath'd first,
     so lexically), and its own name, which is opened without following a link."""
     cand = PurePosixPath(os.path.abspath(path))  # noqa: PTH100  lexical: resolve() would follow a link at the name
     return Path(os.path.realpath(cand.parent)), PurePosixPath(cand.name)

@@ -73,8 +73,8 @@ class RayServiceView:
     @property
     def idle(self) -> str | None:
         """The idle it runs with: "on" when the Serve deployments gpubox scales (an LLM's llm_configs too) go to zero,
-        "off" when they keep one, "mixed" when some keep one (F1: a deployment's own min_replicas); None with none of
-        them (a deployment from before M4b) or a serveConfigV2 that isn't YAML."""
+        "off" when they keep one, "mixed" when some keep one (a deployment's own min_replicas); None with none of
+        them (a deployment from an older gpubox) or a serveConfigV2 that isn't YAML."""
         try:
             doc = self.serve_doc
         except yaml.YAMLError:
@@ -86,14 +86,14 @@ class RayServiceView:
 
     @property
     def on_hyperpod(self) -> bool:
-        """Whether its pod templates carry HyperPod's node-health affinity, exactly (ruling 43)."""
+        """Whether its pod templates carry HyperPod's node-health affinity, exactly."""
         c = ((self.raw or {}).get("spec") or {}).get("rayClusterConfig") or {}
         groups = [c.get("headGroupSpec") or {}, *(c.get("workerGroupSpecs") or [])]
         return any(((g.get("template") or {}).get("spec") or {}).get("affinity") == HEALTH_AFFINITY for g in groups)
 
     @property
     def target_cluster(self) -> str | None:
-        """The RayCluster a deploy waits on (ruling 31): the pending one KubeRay builds, else the active one."""
+        """The RayCluster a deploy waits on: the pending one KubeRay builds, else the active one."""
         st = (self.raw or {}).get("status") or {}
         pending, active = st.get("pendingServiceStatus") or {}, st.get("activeServiceStatus") or {}
         return pending.get("rayClusterName") or active.get("rayClusterName")

@@ -1,5 +1,5 @@
 """`gpubox status` for SageMaker: read-only Describe calls, and a `state` event only when the state changed. With
---serving, also vLLM's serving metrics from one copy that is serving: one InvokeEndpoint request (Task 20)."""
+--serving, also vLLM's serving metrics from one copy that is serving: one InvokeEndpoint request."""
 
 from __future__ import annotations
 
@@ -70,7 +70,7 @@ FAILED_FIX = "gpubox logs shows why; run gpubox down, then gpubox deploy"
 
 
 def not_armed_fix(dep: str, arming_failed: bool) -> str:
-    """A copy with nothing to release it (N1): what it costs and what releases it."""
+    """A copy with nothing to release it: what it costs and what releases it."""
     why = " (arming it failed after the deploy's smoke)" if arming_failed else ""
     return (
         f"scale to zero isn't armed{why}, so the copy bills around the clock: run `gpubox stop -d {dep}` to release "
@@ -85,16 +85,16 @@ HOLD_REASONS = {
     "release-failed": "the last attempt to release it failed",
     "held-until": "its scheduled end after the idle tail didn't set min copies back to 0",
 }
-# Fix 6 review M8: a hold through the idle tail whose end AWS doesn't have at all (never put, or deleted)
+# a hold through the idle tail whose end AWS doesn't have at all (never put, or deleted)
 NO_END = "its scheduled end after the idle tail isn't there (never put, or deleted), so nothing sets min copies back"
 HOLDERS = {"held-update": "an update's", "held-until": "a deploy's or start's"}
 
 
 def held_fix(dep: str, hold: str | None = None, *, no_end: bool = False, min_copies: int = 1) -> str:
-    """N5: the scalable target still holds a copy (min copies `min_copies`, read from AWS: 1, or an instance's k). `hold` is what the ledger recorded
-    (`held`, `held-update` for an update in place's (Task 17A), `held-until` for a serving apply's through the idle
-    tail (2026-10-17), or `release-failed`), for whose hold it is and the reason; `no_end`: AWS has no end for a
-    `held-until` one (review M8)."""
+    """The scalable target still holds a copy (min copies `min_copies`, read from AWS: 1, or an instance's k). `hold`
+    is what the ledger recorded (`held`, `held-update` for an update in place's, `held-until` for a serving apply's
+    through the idle tail, or `release-failed`), for whose hold it is and the reason; `no_end`: AWS has no end for a
+    `held-until` one."""
     reason = HOLD_REASONS.get(hold or "", "its min copies was set to 1 outside a start, or the ledger lost the hold")
     if no_end and hold == "held-until":
         reason = NO_END
@@ -164,16 +164,16 @@ ARMED = ("scalable-target", "scaling-policy")
 
 
 def armed_resources(dep: str, slot: int | None = None) -> list[tuple[str, str]]:
-    """What scale to zero needs (design 3.6 item 1), as stop, start and down mean armed: the scalable target and
-    target tracking, which releases an idle copy. The wake alarm is opt-in now (wake = "traffic"), so `scaling_armed`
-    keeps its name with this meaning (interfaces 3)."""
+    """What scale to zero needs, as stop, start and down mean armed: the scalable target and target tracking, which
+    releases an idle copy. The wake alarm is opt-in now (wake = "traffic"), so `scaling_armed` keeps its name with
+    this meaning."""
     n = render.ResourceNames.of(dep, slot)
     return list(zip(ARMED, (n.resource_id, n.tt_policy), strict=True))
 
 
 # A window action's Schedule, matched whole, ASCII digits only (\d would take a full-width digit too).
 AT = re.compile(r"at\(([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})\)")
-WINDOW_SLACK_S = 60  # a scheduled action lands late (S4's: 32 s; PS9: 1-20 s), so a copy just past the end is no news
+WINDOW_SLACK_S = 60  # a scheduled action lands late (measured 1-32 s), so a copy just past the end is no news
 STUCK_AFTER = timedelta(minutes=5)  # past the second action: the scale-in missed
 
 
@@ -200,11 +200,11 @@ def window_warnings(
     desired: int | None = None,
     windowed: bool = True,
 ) -> list[dict]:
-    """Pure. A wake alarm on a deployment that isn't traffic wake is a legacy one (G11). A copy up with neither window
+    """Pure. A wake alarm on a deployment that isn't traffic wake is a legacy one. A copy up with neither window
     action, on a deployment approved with a window (`windowed`), has nothing to end it under traffic (a down that
-    stopped part way, an action deleted by hand; M-4). A copy past the window's end whose desired count isn't 0 yet
-    (`desired`; 0: it is scaling in, S4's took about 50 s): the second action (WINDOW_GAP_S later) usually scales it
-    in; past that, the scale-in missed (an IC that was Updating, design 3.6) and it bills until gpubox stop."""
+    stopped part way, an action deleted by hand). A copy past the window's end whose desired count isn't 0 yet
+    (`desired`; 0: it is scaling in, measured at about 50 s): the second action (WINDOW_GAP_S later) usually scales it
+    in; past that, the scale-in missed (an IC that was Updating) and it bills until gpubox stop."""
     out = []
     legacy = alarm and wake != "traffic"
     if legacy:
@@ -261,14 +261,14 @@ def with_window(
 
 def approved(dep: str) -> tuple[str, int | None]:
     """The wake and the warm window this deployment was last approved with for a deploy or a start
-    (targets.last_window); a deployment from before P6 recorded none, so the defaults (C6), as deployed_config's."""
+    (targets.last_window); a deployment from before P6 recorded none, so the defaults, as deployed_config's."""
     last = targets.last_window(dep)
     return last.get("wake", config.WAKE_DEFAULT), last.get("warm_s", config.WARM_DEFAULT_S)
 
 
 def hold_state(held: bool, end: dict | None, now: datetime) -> tuple[bool, str | None]:
-    """A min copies above the floor while a serving apply's hold waits for its idle tail's end (pure; human,
-    2026-10-17): the end's scheduled action (render.release_at, its Describe) is still to come, or only just past
+    """A min copies above the floor while a serving apply's hold waits for its idle tail's end (pure): the end's
+    scheduled action (render.release_at, its Describe) is still to come, or only just past
     (STUCK_AFTER: its scale-in may still be running), so it isn't a stuck hold. Returns whether the hold is stuck,
     and the end's time while it holds (status's `idle_from`); a hold with no readable end stays a stuck one."""
     at = window_end(end)
@@ -279,13 +279,13 @@ def hold_state(held: bool, end: dict | None, now: datetime) -> tuple[bool, str |
     return True, None
 
 
-TAIL_MISSED_AFTER = timedelta(minutes=10)  # fix 6 review I3: past the end, the scale-in should have run by then
+TAIL_MISSED_AFTER = timedelta(minutes=10)  # past the end, the scale-in should have run by then
 
 
 def grace_for(last: dict) -> timedelta:
-    """How long past the hold's end a copy may stay before `past-idle-tail` (pure): TAIL_MISSED_AFTER, as today, unless
-    the last plan set idle_after or a hold (review L1); then at least that deployment's idle tail, since a call
-    near the end keeps the copy one tail after it."""
+    """How long past the hold's end a copy may stay before `past-idle-tail` (pure): TAIL_MISSED_AFTER, unless the
+    last plan set idle_after or a hold; then at least that deployment's idle tail, since a call near the end keeps
+    the copy one tail after it."""
     if not (last.get("idle_after_s") or last.get("hold_s")):
         return TAIL_MISSED_AFTER
     tail = idle_tail_for(last.get("instance_type"), last.get("idle_after_s"))
@@ -310,12 +310,11 @@ def tail_warnings(
     modified: datetime | None = None,
     grace: timedelta = TAIL_MISSED_AFTER,
 ) -> list[dict]:
-    """Fix 6 review I3 (controller ruling): the case the T2s haven't measured yet, the end's scheduled action ran (min
-    copies back at the floor, so not `held`) but no scale-in followed. A copy above the floor more than
-    `grace` (grace_for) after the end (`end`: its Describe's time, else the ledger's) gets a soft note, not a fix: status
-    can't tell an idle copy from one serving calls. None for an inference component `modified` after the end (its
-    LastModifiedTime; re-review concern 2): a wake by traffic or a scale-out brought that copy up, and the end's
-    MinCapacity drop doesn't modify it. Pure."""
+    """The case the T2s haven't measured yet: the end's scheduled action ran (min copies back at the floor, so not
+    `held`) but no scale-in followed. A copy above the floor more than `grace` (grace_for) after the end (`end`: its
+    Describe's time, else the ledger's) gets a soft note, not a fix: status can't tell an idle copy from one serving
+    calls. None for an inference component `modified` after the end (its LastModifiedTime): a wake by traffic or a
+    scale-out brought that copy up, and the end's MinCapacity drop doesn't modify it. Pure."""
     if held or end is None or copies <= floor or now <= end + grace:
         return []
     if modified is not None and modified > end:
@@ -332,7 +331,7 @@ def tail_warnings(
 def scaling_of(found: dict[str, dict | None], floor: int = 0) -> tuple[bool, bool]:
     """From the Describes of armed_resources, by kind (pure): whether scale to zero is armed (all of them there), and
     whether a start's hold is still in place (the scalable target's min copies above the applied `floor`: what AWS
-    has, whatever the ledger recorded, N5). A warm deployment's floor is 1 (LedgerView.bounds), not a hold."""
+    has, whatever the ledger recorded). A warm deployment's floor is 1 (LedgerView.bounds), not a hold."""
     target = found.get("scalable-target") or {}
     return all(d is not None for d in found.values()), (target.get("MinCapacity") or 0) > floor
 
@@ -354,7 +353,7 @@ def window_doc(
 ) -> tuple[dict, str | None]:
     """What status() adds after its reads: the window's end and warnings, judged by the last approval (approved),
     and whether an apply runs (busy_state, probed after the reads, right before anything is written). A deployment
-    is `windowed` when it was approved with a window and the gate puts one; not while an apply runs (N-1): a deploy
+    is `windowed` when it was approved with a window and the gate puts one; not while an apply runs: a deploy
     between its IC's InService and scaling-armed has its copy up and no window yet, which scaling-armed puts. Nor after
     `gpubox idle off` (setting idle=off), which deleted the window on purpose: approved() reads deploy and start only."""
     wake, warm_s = approved(dep)
@@ -377,21 +376,21 @@ def recorded(indexed: str, observed: str) -> str:
     return indexed if indexed == "down-incomplete" else observed
 
 
-# ---- serving metrics (Task 20, R61): `gpubox status --serving` -----------------------------------------------------
+# ---- serving metrics: `gpubox status --serving` ---------------------------------------------------------------------
 #
-# vLLM's own /metrics (Prometheus text), reached as gpubox reaches any route (route= in CustomAttributes, R36/R60): one
+# vLLM's own /metrics (Prometheus text), reached as gpubox reaches any route (route= in CustomAttributes): one
 # InvokeEndpoint request, only with --serving (it is traffic: a status polled with it would keep a copy from scaling to
 # zero, and the human pays) and only to a copy that is serving and steady (serving_skip: even a refused call fires the
-# wake alarm, M0 (b), and CurrentCopyCount lags a release). SageMaker's detailed observability (on by default since
-# 2026-11-09, render.METRICS_CONFIG) publishes to CloudWatch; this reads the copy itself, with no CloudWatch delay.
+# wake alarm, and CurrentCopyCount lags a release). SageMaker's detailed observability (on by default,
+# render.METRICS_CONFIG) publishes to CloudWatch; this reads the copy itself, with no CloudWatch delay.
 SERVING_SOURCE = "vLLM /metrics on one copy (one InvokeEndpoint request, counted as traffic)"
 SERVING_SINCE = "the copy started"  # Prometheus counters are cumulative: a histogram's mean covers the copy's life
 SERVING_CAP = 1 << 20  # the most of the answer gpubox reads; one byte over is refused, unparsed (reply-too-large)
-SERVING_BODY = b"{}"  # as spike V reached vLLM's GET-only routes through POST /invocations (v.json a.observe)
-# One attempt in total (R66: a retry would be a second request) and a short wait: status mustn't hang on it.
+SERVING_BODY = b"{}"  # POST /invocations reaches vLLM's GET-only routes (docs/spikes/te/v.json a.observe)
+# One attempt in total (a retry would be a second request) and a short wait: status mustn't hang on it.
 SERVING_RUNTIME = RUNTIME.merge(Config(connect_timeout=5, read_timeout=10))
 # key: (metric name, kind), vLLM 0.31.1's own names (the pinned engine, engines.lock.json), from
-# https://github.com/vllm-project/vllm/blob/1a3a7a8/vllm/v1/metrics/loggers.py (git blob 7ff1d299, read 2026-10-21;
+# https://github.com/vllm-project/vllm/blob/1a3a7a8/vllm/v1/metrics/loggers.py (git blob 7ff1d299;
 # PrometheusStatLogger, labels model_name and engine at line 493): vllm:num_requests_waiting line 532 and
 # vllm:kv_cache_usage_perc line 614 (gauges; 1 means 100 percent), vllm:time_to_first_token_seconds line 889 and
 # vllm:inter_token_latency_seconds line 899 (histograms).
@@ -407,8 +406,8 @@ SERVING: dict[str, tuple[str, str]] = {
 NOT_VLLM = "not a vLLM deployment"
 BUSY = "an apply is running"
 NOT_SERVING = "no copy serving"
-# A read refused for no capacity: the copy was released between the second describe and the request (I1's residual
-# race), and with a wake alarm (wake = "traffic" or a legacy one) that refusal fires it (M0 (b))
+# A read refused for no capacity: the copy was released between the second describe and the request (a residual
+# race), and with a wake alarm (wake = "traffic" or a legacy one) that refusal fires it
 WOKEN = frozenset({"zero-copies", "waking"})
 
 
@@ -471,11 +470,11 @@ def serving_doc(text: str, image: str = "vllm") -> dict:
     """The status doc's `serving` from vLLM's /metrics text (pure): SERVING's four families, numbers rounded to 3
     places, `source` and `since` always. Lines are split on "\\n" only (the text format; a "\\r" before it dropped).
 
-    Nothing a container sends can make it fail status (M2). A value counts only when finite; a histogram's `_sum` and
+    Nothing a container sends can make it fail status. A value counts only when finite; a histogram's `_sum` and
     `_count` only as a pair from the same label set, its count finite, non-negative and whole. A family is left out
     when it had no usable sample (a histogram with count 0), and so is a total that overflows to infinity (never
     printed as Infinity, which isn't JSON). It raises only gpubox errors: metrics-not-found when neither gauge name is
-    in the text (a live vLLM always serves both, so a renamed metric never reads as an idle copy: N7), and
+    in the text (a live vLLM always serves both, so a renamed metric never reads as an idle copy), and
     reply-too-large for text over SERVING_CAP characters, unparsed. That guard is for direct callers: read_serving's
     text is already within the cap (read_capped), one character at most per byte. `image`: the deployed vLLM image's
     lock key (images.vllm_key), which the metrics-not-found text names."""
@@ -519,7 +518,7 @@ def read_serving(rt, ep: Endpoint) -> str:
     the deployment's IC): its answer's text, read to SERVING_CAP bytes at most and refused over it, so serving_part
     parses (serving_doc) only what is within the cap. A failure is a gpubox error (call's classifier)."""
     reply = call(rt, ep, InvokeRequest(SERVING_BODY, route=METRICS), limit=SERVING_CAP)
-    return reply.body.decode("utf-8", errors="replace")  # AWS-only: a real copy answers (Task 12's T2)
+    return reply.body.decode("utf-8", errors="replace")  # AWS-only: a real copy answers
 
 
 def read_serving_of(aws, dep: str, slot: int | None = None) -> str:
@@ -531,7 +530,7 @@ def read_serving_of(aws, dep: str, slot: int | None = None) -> str:
 
 
 def fresh_ic(aws, dep: str, slot: int | None = None) -> dict:
-    """The IC described again right before the read (I1), with CONTROL's short timeouts: its copies now, not the ones
+    """The IC described again right before the read, with CONTROL's short timeouts: its copies now, not the ones
     status read before its three scaling describes. A failure is a gpubox error (invoke.sagemaker.aws_failure)."""
     try:
         return aws.client("sagemaker", config=CONTROL).describe_inference_component(
@@ -543,9 +542,9 @@ def fresh_ic(aws, dep: str, slot: int | None = None) -> dict:
 
 def serving_skip(family: str | None, state: str, locked: bool, ic: dict | None) -> str | None:
     """Why `status --serving` sends no request, or None to send it (pure). With a wake alarm (wake = "traffic" or a
-    legacy one), an InvokeEndpoint refused for no capacity fires it (M0 (b)), and CurrentCopyCount lags a release:
+    legacy one), an InvokeEndpoint refused for no capacity fires it, and CurrentCopyCount lags a release:
     while target tracking releases an idle copy, the IC reads current 1, desired 0 (`updating`). So the read needs a
-    vLLM deployment (checked first: the lasting reason, N2), no apply holding its lock, status's state `serving`, and
+    vLLM deployment (checked first: the lasting reason), no apply holding its lock, status's state `serving`, and
     an IC describe that shows InService with CurrentCopyCount and DesiredCopyCount both >= 1 and no scale-in under way
     (desired below current)."""
     if family != "vllm":
@@ -578,14 +577,14 @@ def serving_part(
     parse: Callable[[str], dict] = serving_doc,
     alarm: bool = True,
 ) -> dict:
-    """What `status --serving` adds, and nothing without it (M3): pure but for describe_ic and read, its two AWS
+    """What `status --serving` adds, and nothing without it: pure but for describe_ic and read, its two AWS
     calls. The request is sent only when serving_skip passes twice, on status's own IC describe and on describe_ic's,
     made right before it, so a release can race it only across one DescribeInferenceComponent. `serving` is the
     parse of read()'s text (serving_doc); `serving_skipped` says why no request was sent; `serving_error` is a failed
     describe's, read's or parse's code, and status still succeeds. A read refused for no capacity (WOKEN) has fired the
     wake alarm when the deployment has one (`alarm`: wake = "traffic", or a legacy alarm from before P6): `serving_fix`
-    says so. With no alarm (wake = "start") the refusal wakes nothing. The bad-metrics net covers the parse alone (Task
-    20 re-review, Minor 2): the same errors from the describe or the read are bugs there, and surface."""
+    says so. With no alarm (wake = "start") the refusal wakes nothing. The bad-metrics net covers the parse alone:
+    the same errors from the describe or the read are bugs there, and surface."""
     if not asked:
         return {}
 
@@ -608,7 +607,7 @@ def serving_part(
         return {"serving": parse(text)}
     except GpuboxError as e:  # metrics-not-found, reply-too-large
         return failed(e)
-    except (ValueError, ArithmeticError):  # serving_doc raises neither (M2): a last net, so status never fails
+    except (ValueError, ArithmeticError):  # serving_doc raises neither: a last net, so status never fails
         return {"serving_error": "bad-metrics"}
 
 
@@ -623,9 +622,9 @@ def with_models(
     engine: str | None = None,
     bounds: dict[int, tuple[int, int]] | None = None,
 ) -> dict:
-    """A [models] deployment's status (pure, part D): a row per model, the main model's first (slot 0, the document's
+    """A [models] deployment's status (pure): a row per model, the main model's first (slot 0, the document's
     own copies, `engine` its engine), and the overall state the worst of theirs. `bounds`: the (min, max) copies of
-    each slot with its own `scale` (F2), on its row."""
+    each slot with its own `scale`, on its row."""
     bounds = bounds or {}
     names = {m.get("slot"): m.get("name") for m in models}
     engines_of = {m.get("slot"): m.get("engine") for m in models}
@@ -668,7 +667,7 @@ def status(dep: str, *, profile: str | None = None, serving: bool = False) -> di
         return {**doc, **gone}
     aws = connect(UserConfig.load(), region=header["region"], deployment=dep, write=False, profile=profile)
     pin(aws, header["account"], header["region"])
-    slots = render.live_slots(dep, {(r.resource_kind, r.name) for r in st.live()})  # part D: [None], or 0 to 3
+    slots = render.live_slots(dep, {(r.resource_kind, r.name) for r in st.live()})  # [None], or 0 to 3
     n = render.ResourceNames.of(dep, slots[0])
     with reads("describe this deployment's endpoint, inference component and scaling"):
         ep, ic = describe(aws, "endpoint", n.endpoint), describe(aws, "inference-component", n.ic)
@@ -682,10 +681,10 @@ def status(dep: str, *, profile: str | None = None, serving: bool = False) -> di
         armed, held = scaling_of(found, LedgerView(st).bounds()[0])
         w1 = describe(aws, "scheduled-action", n.warm_until)
         w2 = describe(aws, "scheduled-action", n.warm_until_2)
-        end = describe(aws, "scheduled-action", n.idle_from)  # held or not (fix 6 review I3: tail_warnings)
+        end = describe(aws, "scheduled-action", n.idle_from)  # held or not (tail_warnings)
         alarm = describe(aws, "alarm", n.alarm) is not None
     now = datetime.now(timezone.utc)
-    no_end = held and window_end(end) is None  # review M8: no end at all, not one that didn't act
+    no_end = held and window_end(end) is None  # no end at all, not one that didn't act
     held_now, idle_from = hold_state(held, end, now)
     arming_failed = st.settings.get("arming") == "failed"
     doc = report(
@@ -701,7 +700,7 @@ def status(dep: str, *, profile: str | None = None, serving: bool = False) -> di
         no_end=no_end,
         min_copies=(found.get("scalable-target") or {}).get("MinCapacity") or 1,
     )
-    if idle_from is not None:  # the hold through the idle tail ends then (2026-10-17)
+    if idle_from is not None:  # the hold through the idle tail ends then
         doc["idle_from"] = idle_from
     if extra:
         own = {s: LedgerView(st).bounds(s) for s in extra if LedgerView(st).has_own_bounds(s)}
@@ -718,7 +717,7 @@ def status(dep: str, *, profile: str | None = None, serving: bool = False) -> di
     )
     if late:
         doc["warnings"] = [*doc.get("warnings", []), *late]
-    # after the describes, before window_doc's busy probe (which stays right before the writes); AWS-only: Task 12's T2
+    # after the describes, before window_doc's busy probe (which stays right before the writes); AWS-only
     doc |= serving_part(
         serving,
         dep,

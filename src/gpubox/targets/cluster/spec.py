@@ -1,7 +1,7 @@
 """A gpubox-made private EKS Auto Mode cluster, HyperPod groups optional, the pure half
 (docs/plans/2026-10-27-m4d-hyperpod-create.md, docs/plans/2026-10-27-m4e-cluster-create.md): its names, its template
-and the checks on it, its kubeconfig, the post-renderer's image pins and the chart pins. Moved from M4c's test frame
-(tests/harness/hyperpod_frame.py), whose real runs measured every value here (docs/spikes/hp/results.md)."""
+and the checks on it, its kubeconfig, the post-renderer's image pins and the chart pins. Real runs of
+tests/harness/hyperpod_frame.py measured every value here (docs/spikes/hp/results.md)."""
 
 from __future__ import annotations
 
@@ -21,8 +21,8 @@ if TYPE_CHECKING:
     from gpubox.instances import Instance
     from gpubox.ledger import Resource
 
-TOOLS = ("session-manager-plugin", "aws", "helm", "git", "kubectl")  # what create and tunnel run (ruling 58)
-HYPERPOD_ONLY_TOOLS = ("git",)  # only --hyperpod clones the HyperPod chart (M4e ruling 64)
+TOOLS = ("session-manager-plugin", "aws", "helm", "git", "kubectl")  # what create and tunnel run
+HYPERPOD_ONLY_TOOLS = ("git",)  # only --hyperpod clones the HyperPod chart
 TOOL_LINKS = {
     "session-manager-plugin": "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html",
     "aws": "https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html",
@@ -30,7 +30,7 @@ TOOL_LINKS = {
     "git": "https://git-scm.com/downloads",
     "kubectl": "https://kubernetes.io/docs/tasks/tools/",
 }
-SPEC_KEYS = {"v", "name", "region", "gpu", "hyperpod", "task_governance"}  # cluster.json v2 (M4e ruling 62)
+SPEC_KEYS = {"v", "name", "region", "gpu", "hyperpod", "task_governance"}  # cluster.json v2
 SPEC_OPTIONAL = {
     "vpc",
     "zones",
@@ -43,11 +43,11 @@ SPEC_OPTIONAL = {
 # log_retention_days: --log-retention-days, only when not the default
 AZS = 3  # ec2.Vpc's default maxAzs: the stack's VPC takes the first three usable zones, a NAT gateway in each
 MIN_FREE_IPS = 32  # a --vpc subnet's floor: the control plane's ENIs, the nodes and their pods' VPC IPs (shortcut: not sized to the deploy)
-# Only with --hyperpod (M4e "no networking add-ons on a plain Auto Mode cluster"): Auto Mode runs these itself on its
+# Only with --hyperpod: Auto Mode runs these itself on its
 # own nodes; the HyperPod nodes need them. Created, not waited on.
 ADDONS = ("vpc-cni", "kube-proxy", "coredns", "eks-pod-identity-agent")
 POOL_TAINT = "gpubox/pool"  # every gpubox pool node carries it, so an add-on's pod has to tolerate it to land there
-VPC_CNI_MIN = (1, 18, 3)  # HyperPod's floor ([A1])
+VPC_CNI_MIN = (1, 18, 3)  # AWS's HyperPod EKS prerequisites ask for VPC CNI 1.18.3 or later
 # Test-only, undocumented: the cluster tier's add-on ladder (make test-cluster-hyperpod) creates a --hyperpod cluster
 # with none of ADDONS, then adds them one at a time itself. The product default stays all four.
 ADDONS_SWITCH = "GPUBOX_TEST_HYPERPOD_ADDONS"
@@ -55,7 +55,7 @@ ADDONS_SWITCH = "GPUBOX_TEST_HYPERPOD_ADDONS"
 
 # EKS's network-policy controller writes the PolicyEndpoints every node's agent enforces. vpc-cni's add-on writes
 # `enable-network-policy-controller: "false"` unless asked, and Auto Mode nodes then fail pod sandboxes in a namespace
-# with a NetworkPolicy ("failed to setup network policy", hyperpod tries 3 and 11; no PolicyEndpoints were made)
+# with a NetworkPolicy ("failed to setup network policy", with no PolicyEndpoints made)
 NETWORK_POLICY = {"enableNetworkPolicy": "true"}
 NETWORK_POLICY_CONFIGMAP = {
     "apiVersion": "v1",
@@ -65,7 +65,7 @@ NETWORK_POLICY_CONFIGMAP = {
 }
 
 
-# Measured 2026-11-18 on a gpubox cluster: both CoreDNS replicas sat on the one Auto Mode system node, because the
+# Measured on a gpubox cluster: both CoreDNS replicas sat on the one Auto Mode system node, because the
 # add-on's default pod tolerates `CriticalAddonsOnly` only and every gpubox pool node is tainted `gpubox/pool`. Cluster
 # DNS was then a single node's job, and its own anti-affinity (preferred) could not move it. So the pod tolerates the
 # CPU pool as well (not the GPU pool: a deployment's GPU nodes go away on a stop), and spreads by hostname, which
@@ -90,7 +90,7 @@ COREDNS = {
 # reads GPU health from DCGM as a client of an `nv-hostengine`, which the add-on runs in a second DaemonSet,
 # `dcgm-server`, reached over a host port. That DaemonSet's whole toleration list in the released v1.7.7 chart is one
 # entry, `nvidia.com/gpu` -- and a gpubox GPU node also carries `gpubox/pool=gpu`, so the pod cannot land there at all.
-# Measured on a live gpubox cluster 2026-11-19: add-on v1.7.7-eksbuild.1 with no configuration values, node group
+# Measured on a live gpubox cluster: add-on v1.7.7-eksbuild.1 with no configuration values, node group
 # tainted both ways, the agent reporting `DCGMError`. Every XID error travels driver -> nv-hostengine -> policy channel
 # -> agent -> node condition, so with no host engine the agent sees no GPU fault at all: a dead GPU keeps its pods and
 # serves errors for as long as the job runs, and nothing repairs it either, because `DCGMError` has no repair action on
@@ -118,8 +118,8 @@ def hyperpod_addons() -> tuple[str, ...]:
     return () if os.environ.get(ADDONS_SWITCH) == "none" else ADDONS
 
 
-TASK_GOVERNANCE = "amazon-sagemaker-hyperpod-taskgovernance"  # AWS's EKS add-on (human Q1, 2026-10-25)
-# AWS's HyperPod observability add-on (human 2026-10-27), with --hyperpod: metrics to the stack's Prometheus workspace,
+TASK_GOVERNANCE = "amazon-sagemaker-hyperpod-taskgovernance"  # AWS's EKS add-on
+# AWS's HyperPod observability add-on, with --hyperpod: metrics to the stack's Prometheus workspace,
 # logs to CloudWatch, by Pod Identity on this ServiceAccount (DescribeAddonConfiguration's podIdentityConfiguration)
 OBSERVABILITY = "amazon-sagemaker-hyperpod-observability"
 OBSERVABILITY_SA = "hyperpod-observability-operator-otel-collector"
@@ -138,11 +138,11 @@ def observability_addon(cluster: str, out: dict) -> dict:
     }
 
 
-# AWS's CloudWatch add-on on every gpubox cluster (human 2026-10-27, the maintainer's production setup): Container Insights metrics
+# AWS's CloudWatch add-on on every gpubox cluster (the maintainer's production setup): Container Insights metrics
 # and Fluent Bit's container logs, by the stack's Pod Identity association (CloudWatchPodIdentity). Pinned one below
 # the default for EKS 1.37, v8.0.1-eksbuild.1, because its dcgm-exporter 4.9.0 exits on any NVSwitch GPU node: it
 # builds an NvLink collector, DCGM refuses to watch NvLink fields, and the pod crash-loops, so the node reports no GPU
-# metric at all. Measured on one p4d.24xlarge, 2026-11-26: v8.0.1 Error with 3 restarts, v8.0.0 and v7.0.1 Running and
+# metric at all. Measured on one p4d.24xlarge: v8.0.1 Error with 3 restarts, v8.0.0 and v7.0.1 Running and
 # serving on 9400. The two v8 configuration schemas are identical, so this pin changes the image and nothing else.
 # Move back to the default once AWS ships an exporter that survives there.
 CLOUDWATCH, CLOUDWATCH_VERSION = "amazon-cloudwatch-observability", "v8.0.0-eksbuild.1"
@@ -153,7 +153,7 @@ CW_LOG_KINDS = ("application", "dataplane", "performance", "host")  # the stack'
 def cloudwatch_addon(cluster: str, hyperpod: bool = False) -> dict:
     """CreateAddon's request for the CloudWatch add-on (pure but for the asset's read): pinned, OVERWRITE, and
     cloudwatch.yaml as its configurationValues JSON. With HyperPod, the GPU exporter goes, because that add-on runs
-    its own: read on a live HyperPod cluster 2026-11-26, `hyperpod-observability` holds `hyp-obs-dcgm-exporter`, so
+    its own: read on a live HyperPod cluster, `hyperpod-observability` holds `hyp-obs-dcgm-exporter`, so
     two exporters would contend for one GPU's profiling counters. The Neuron exporter stays. That namespace holds no
     Neuron exporter of any kind, and its DCGM one exists at desired 0 even with no GPU node, so the absence is real
     and not created on demand: turning CloudWatch's off would leave a Trainium instance group unmonitored."""
@@ -185,29 +185,29 @@ def stack_parameter(stack: dict, key: str) -> str | None:
     return next((p["ParameterValue"] for p in stack.get("Parameters") or [] if p["ParameterKey"] == key), None)
 
 
-INSTANCE_LABEL = "node.kubernetes.io/instance-type"  # HyperPod sets it to the ml. name (Facts H4)
+INSTANCE_LABEL = "node.kubernetes.io/instance-type"  # HyperPod sets it to the ml. name
 FAMILY_LABEL, CATEGORY_LABEL = "eks.amazonaws.com/instance-family", "eks.amazonaws.com/instance-category"
 GPU_RESOURCE = "nvidia.com/gpu"
 GPU_PLUGIN_S = 600  # the device plugin's registration after a GPU node is Ready
 # The AZ IDs whose subnets an EKS cluster can't use, every region's (EKS user guide, "Subnet requirements for clusters",
-# https://docs.aws.amazon.com/eks/latest/userguide/network-reqs.html, read 2026-10-29)
+# https://docs.aws.amazon.com/eks/latest/userguide/network-reqs.html)
 EKS_UNSUPPORTED_ZONES = frozenset({"use1-az3", "usw1-az2", "cac1-az3"})
 # The HyperPod chart at the pinned commit (the sagemaker-hyperpod-cli repo, v3.12.0)
 HP_CHART = ("https://github.com/aws/sagemaker-hyperpod-cli", "v3.12.0", "c550d824859948a02076c33ec2a402f77c96ec59")
 HP_CHART_DIR = "helm_chart/HyperPodHelmChart"
-KUBERAY = ("https://ray-project.github.io/kuberay-helm/", "1.7.0")  # the chart repo and version M4c ran
-KUBERAY_SHA256 = "1a2a8087da487f9ff5c82f1a2bb227b2aff0acfd8d9a9249514db3daf61d0334"  # its .tgz, pulled 2026-10-27
-# The two images the charts at these pins name off ECR, by their index digests (read 2026-10-27): the post-renderer
+KUBERAY = ("https://ray-project.github.io/kuberay-helm/", "1.7.0")  # the chart repo and version
+KUBERAY_SHA256 = "1a2a8087da487f9ff5c82f1a2bb227b2aff0acfd8d9a9249514db3daf61d0334"  # its .tgz
+# The two images the charts at these pins name off ECR, by their index digests: the post-renderer
 # pins each to its digest, pulled from its own registry over the NAT, so a moved tag can't change what the cluster runs
 OPERATOR, DEVICE_PLUGIN = "quay.io/kuberay/operator:v1.7.0", "nvcr.io/nvidia/k8s-device-plugin:v0.16.1"
 NFD = "registry.k8s.io/nfd/node-feature-discovery:v0.19.0"  # --mig: the GPU Operator v26.7.0 chart's NFD
 IMAGE_DIGESTS = {
     "nvcr.io/nvidia/k8s-device-plugin:v0.16.1": "sha256:89612c7851300ddeed218b9df0dcb33bbb8495282aa17c554038e52387ce7f1e",
-    NFD: "sha256:2fa1c99ad09bdf2c8ad97706a4ad2fd548c84d5ecd70ba32a6152c667b96c4d2",  # its index, read 2026-11-09
+    NFD: "sha256:2fa1c99ad09bdf2c8ad97706a4ad2fd548c84d5ecd70ba32a6152c667b96c4d2",  # its index
     "quay.io/kuberay/operator:v1.7.0": "sha256:4a779237ef1c5262a63840ccf42d0d67f0b74e911158fbcaee4478fb1560bce6",
 }
 LIFECYCLE_KEY, LIFECYCLE_SCRIPT = "hp/on_create.sh", b"#!/bin/bash\nexit 0\n"  # HyperPod's required OnCreate script
-# Its values: Neuron, EFA and MPI off (M4c ruling 46), and everything else gpubox doesn't use off too (training and
+# Its values: Neuron, EFA and MPI off, and everything else gpubox doesn't use off too (training and
 # inference operators, deep health checks, job restart, and never the Ray Endpoint Operator). Kept on: the NVIDIA device
 # plugin, the health monitoring agent and patching, HyperPod's own. The keys are the chart's Chart.yaml conditions.
 HP_VALUES = {
@@ -254,7 +254,7 @@ ECR = re.compile(r"\d{12}\.dkr\.ecr\.[a-z0-9-]+\.amazonaws\.com/")
 
 
 def names(dep: str) -> dict[str, str]:
-    """Every name a gpubox-made cluster's resources take (ruling 51, pure)."""
+    """Every name a gpubox-made cluster's resources take (pure)."""
     n = f"gpubox-{dep}"
     return {"stack": n, "eks": n, "hyperpod": n, "bucket": f"sagemaker-{n}", "node_role": f"{n}-node"}
 
@@ -328,7 +328,7 @@ def add_entry(path: Path, entry: dict) -> None:
 
     if path.parent == state.root():
         state.ensure_root()
-    # audit 2026-11-17: unlocked, two cluster commands read the same file and the later write loses the other's entry
+    # unlocked, two cluster commands read the same file and the later write loses the other's entry
     with state.dir_lock(path.parent):
         doc = _without(_entries(path), {c["name"] for c in entry["contexts"]})
         for k in ("clusters", "users", "contexts"):
@@ -368,8 +368,8 @@ def _policy_on_ecr(doc: str) -> str:
     import yaml
 
     spec = (yaml.safe_load(doc) or {}).get("spec") or {}
-    # the chart writes `enabled` only when true, and the sandbox plugins run only with sandboxWorkloads on (the
-    # 2026-11-09 HyperPod run refused an off sandboxDevicePlugin)
+    # the chart writes `enabled` only when true, and the sandbox plugins run only with sandboxWorkloads on (a
+    # HyperPod run refused an off sandboxDevicePlugin)
     sandbox = (spec.get("sandboxWorkloads") or {}).get("enabled") is True
     for name, part in spec.items():
         if name in SANDBOX_PARTS and not sandbox:
@@ -457,10 +457,10 @@ def pool_rows() -> dict[str, Instance]:
     return {name: row for k, row in instances.load().items() if row.gpu is not None and (name := k.removeprefix("ml."))}
 
 
-# Spike try 1: CreateCluster accepts an Auto Mode orchestrator, so --hyperpod stays
+# CreateCluster accepts an Auto Mode orchestrator, so --hyperpod stays
 def hp_group(text: str) -> tuple[str, int]:
     """`--hyperpod`'s TYPE[:COUNT] (pure but for the catalog read): a catalog type, CPU or GPU, 1 or more of it (no cap:
-    the account's quotas bound it, human 2026-11-13).
+    the account's quotas bound it).
     Refused with a UsageError naming the flag. The plan refuses a type AWS gives no HyperPod rate in the region (_rate)."""
     from gpubox import instances
 
@@ -503,7 +503,7 @@ def check_mig(config: str, types: list[str]) -> None:
 
 
 def group_name(itype: str) -> str:
-    """A HyperPod group's name: its type with dots as dashes (`ml-g5-xlarge`, M4e ruling 59)."""
+    """A HyperPod group's name: its type with dots as dashes (`ml-g5-xlarge`)."""
     return itype.replace(".", "-")
 
 
@@ -520,7 +520,7 @@ def doc_of(
     mig: str = "",
     zones_why: str = "",
 ) -> dict:
-    """cluster.json v2 (M4e ruling 62, pure): the person's inputs, the region refused where AWS offers no EKS
+    """cluster.json v2 (pure): the person's inputs, the region refused where AWS offers no EKS
     (aws.check_region; EKS Auto Mode is in every region EKS is, AWS's EKS FAQ). `gpu`: the GPU pools on (no --no-gpu). `vpc`: --vpc's
     {"id", "subnets"} (subnets None until the plan picks them), or None for gpubox's own VPC. `zones`: the plan's
     (None until it picks them), one per --vpc subnet. `capacity_reservations`: --capacity-reservation's IDs, for the
@@ -718,8 +718,8 @@ def _next(dep: str) -> Path:
 
 
 def save(dep: str, doc: dict, *, approved: bool = False) -> None:
-    """cluster.json (0600), or, once one exists and until the plan is approved, its successor beside it (review item
-    7): a declined resume card leaves the spec the cluster runs as it was."""
+    """cluster.json (0600), or, once one exists and until the plan is approved, its successor beside it:
+    a declined resume card leaves the spec the cluster runs as it was."""
     path = state.cluster_spec_path(dep)
     if approved or not path.exists():
         state.atomic_write_json(path, doc)
@@ -730,7 +730,7 @@ def save(dep: str, doc: dict, *, approved: bool = False) -> None:
 
 def load(dep: str, command: str | None = None) -> dict:
     """The deployment's cluster.json, refused bad-config when it is missing or isn't doc_of's shape. A `deploy` plan
-    reads the successor save left, if any; a `down` takes M4d's v1 file too (its delete is the ledger's)."""
+    reads the successor save left, if any; a `down` takes an older v1 file too (its delete is the ledger's)."""
     path = _next(dep) if command == "deploy" and _next(dep).exists() else state.cluster_spec_path(dep)
     try:
         doc = json.loads(capped.read_small(path))
@@ -763,7 +763,7 @@ def load(dep: str, command: str | None = None) -> dict:
     return {**doc, "gpu": bool(doc["gpu"]), "vpc": doc.get("vpc"), "zones": doc.get("zones")}
 
 
-# --- the plan and its card (Task 3) -------------------------------------------------------------------------------
+# --- the plan and its card ------------------------------------------------------------------------------------------
 
 RATES_AS_OF = "2026-10-26"  # read from aws.amazon.com/eks/pricing and /ec2/instance-types/t3
 FIXED_RATES = {
@@ -781,13 +781,14 @@ FIXED_RATES = {
     "nat-gb": (0.045, "2026-10-27"),
     "ecpu": (0.0023, "2026-10-28"),
 }
-# [A8] example 4: the fee is 12% of the On-Demand rate for each of its four types; shortcut: one factor for every
-# type, read the per-type fee from the Pricing API (AmazonEKS) if a bill differs
+# aws.amazon.com/eks/pricing (Auto Mode, example 4): the fee is 12% of the On-Demand rate for each of the four
+# instance types that example prices. shortcut: one factor for every type, read the per-type fee from the Pricing
+# API (AmazonEKS) if a bill differs
 AUTO_MODE_FEE = 0.12
-POOL = "gpubox-gpu"  # the on-demand GPU NodePool's name (M4e ruling 59): GPU workers by default
+POOL = "gpubox-gpu"  # the on-demand GPU NodePool's name: GPU workers by default
 POOL_TYPES = "any g or p type"  # what the card says the pools take
 CPU_POOL = "gpubox-cpu"  # the on-demand CPU NodePool: the Ray heads, the KubeRay operator, CPU workers by default
-# The spot-and-on-demand pools (human 2026-10-28): only workers of a deployment with [eks] spot = true
+# The spot-and-on-demand pools: only workers of a deployment with [eks] spot = true
 CPU_MIXED, GPU_MIXED = "gpubox-cpu-mixed", "gpubox-gpu-mixed"
 GPU_POOLS = (POOL, GPU_MIXED)
 # Each pool's taint (value cpu or gpu, a mixed pool its kind's): only gpubox's own pods tolerate it, and the pod's
@@ -851,7 +852,7 @@ CARD_FETCH = (
     f"the nodes pull the KubeRay operator (quay.io) and NVIDIA device plugin (nvcr.io) images, pinned by "
     f"digest; this machine clones {HP_CHART[0].removeprefix('https://')} at {HP_CHART[2][:7]}"
 )
-CARD_TIME, CARD_TIME_HYPERPOD = "takes about 20 minutes", "takes about 25 minutes"  # Task 12 sets both from the run
+CARD_TIME, CARD_TIME_HYPERPOD = "takes about 20 minutes", "takes about 25 minutes"  # both from a real run
 CARD_FEE = "Auto Mode adds 12% to each node's EC2 rate, billed per second while the node runs"
 CARD_OBSERVABILITY = (
     "HyperPod observability, no hourly fee: Amazon Managed Prometheus bills per sample ingested, "
@@ -881,7 +882,7 @@ CARD_TRACING = (
     "[eks] tracing, on by default for apps on this cluster: the CloudWatch add-on injects AWS's "
     f"OpenTelemetry SDK into the Ray pods; {TRACING_BILLS}"
 )
-CARD_DELETE = {  # each delete step as the down card says it, in ruling 55's order (steps.delete_steps)
+CARD_DELETE = {  # each delete step as the down card says it, in the delete's own order (steps.delete_steps)
     "quotas": "the cluster's task-governance policies and allocations (on a gpubox-made cluster they are yours; AWS "
     "needs them gone first)",
     "cluster": "the HyperPod cluster",
@@ -891,7 +892,7 @@ CARD_DELETE = {  # each delete step as the down card says it, in ruling 55's ord
     "cache, with --hyperpod the Prometheus workspace)",
     "logs": "the log groups left after the stack (HyperPod's, any CloudWatch one written again)",
 }
-CARD_INSIDE = (  # trial 16: what the delete takes without a kubectl call of its own
+CARD_INSIDE = (  # what the delete takes without a kubectl call of its own
     "it takes what is inside the cluster with the stack, and runs no kubectl delete: the KubeRay operator (helm release "
     "kuberay-operator in kuberay-system), the PriorityClasses, the node pools and every namespace with everything in "
     "it, a namespace gpubox made for a deploy included (down never deletes one)"
@@ -1010,7 +1011,7 @@ def price_of(doc: dict) -> dict:
         "usd": round(total, 4),
         "source": f"{word} {doc['region']} rates, every part of the cluster",
         "as_of": min(dates),
-        # trial 15: the plan's own lines show what makes up the rate (the card lists each part)
+        # the plan's own lines show what makes up the rate (the card lists each part)
         "parts": "; ".join(f"{x['what']} ${usd(x['usd_per_hour'])}" for x in lines),
     }
 
@@ -1023,7 +1024,7 @@ def usd(x: float) -> str:
 
 def gcs_address(outputs: dict) -> str | None:
     """The GCS cache's address for RayServices, from the cluster stack's outputs (pure): rediss:// (Serverless is TLS
-    only); None for a stack from before the cache (M4g)."""
+    only); None for a stack from before the cache."""
     host, port = outputs.get("CacheAddress"), outputs.get("CachePort")
     return f"rediss://{host}:{port}" if host and port else None
 
@@ -1035,7 +1036,7 @@ def made_by_gpubox(tags: dict, name: str) -> bool:
 
 
 def owned(described_tags: dict, dep: str, app: str) -> bool:
-    """Whether a resource of gpubox's name is this deployment's: both tags match (ruling 55)."""
+    """Whether a resource of gpubox's name is this deployment's: both tags match."""
     return described_tags.get("gpubox:deployment") == dep and described_tags.get("gpubox:app") == app
 
 
@@ -1065,7 +1066,7 @@ def _action(
 
 
 def check_identity(header: dict | None, account: str, region: str) -> None:
-    """A cluster lives in the account and region its ledger header records (review item 1; SageMaker's
+    """A cluster lives in the account and region its ledger header records (as SageMaker's
     LedgerView.check_identity): once the header exists, a plan, apply or tunnel from another is refused, so no create goes
     to the wrong account and no delete marks the right account's resources gone (pure)."""
     if header is None or (header.get("account"), header.get("region")) == (account, region):
@@ -1098,7 +1099,7 @@ def resumed(
     log_retention_days: int | None = None,
     mig: str = "",
 ) -> dict:
-    """A resumed create's spec (review item 2): the saved cluster.json, with only the flags given explicitly over it;
+    """A resumed create's spec: the saved cluster.json, with only the flags given explicitly over it;
     `--hyperpod` given replaces the saved groups (so a resume can add groups to a cluster made without them). The GPU
     pools follow --no-gpu as a create's do: on without it, so a resume turns them on for a cluster made with it.
     `--capacity-reservation`, `--log-retention-days` and `--mig` given replace the saved ones."""
@@ -1124,7 +1125,7 @@ def requests_for(
     pool_live: bool = False,
     reservations: list[dict] | None = None,
 ) -> list[dict]:
-    """The create plan's requests in create order (ruling 53), each `create` or `none` from what `found` holds (each
+    """The create plan's requests in create order, each `create` or `none` from what `found` holds (each
     kind's describe with its Tags as a dict, or None). The cluster spec itself goes last, `none`, so it is hashed.
     `body`: the stack's template (synth.body), hashed.
     `bucket`: the gpubox stack's, the S3 gateway's allowed bucket. `pool_live`: the ledger has the GPU NodePools live,
@@ -1313,8 +1314,7 @@ def pool_toleration(kind: str) -> dict:
     return {"key": POOL_TAINT, "operator": "Equal", "value": kind, "effect": "NoSchedule"}
 
 
-# The GPU NodePools take the g and p categories and have no cap (human 2026-10-28: "don't do gpu cap. it is up to the
-# account to do that"): the account's EC2 vCPU quotas bound them
+# The GPU NodePools take the g and p categories and have no cap: the account's EC2 vCPU quotas bound them
 def _nodepool(
     dep: str,
     name: str,
@@ -1362,9 +1362,9 @@ def _nodepool(
 
 
 def cpu_nodepool(dep: str, *, mixed: bool = False) -> dict:
-    """`gpubox-cpu`, or `mixed` `gpubox-cpu-mixed` (pure; the maintainer's production CPU pools): c, m or r of generation 5 on,
-    tainted gpubox/pool=cpu, and consolidated when empty or underutilized after 5 min, safe since every Ray pod is
-    do-not-disrupt."""
+    """`gpubox-cpu`, or `mixed` `gpubox-cpu-mixed` (pure; the maintainer's production CPU pools): c, m or r of
+    generation 5 on, tainted gpubox/pool=cpu, and consolidated when empty or underutilized after 5 min, safe since
+    every Ray pod is do-not-disrupt."""
     return _nodepool(
         dep,
         CPU_MIXED if mixed else CPU_POOL,
@@ -1380,17 +1380,15 @@ def cpu_nodepool(dep: str, *, mixed: bool = False) -> dict:
 
 
 def gpu_nodepool(dep: str, *, mixed: bool = False, reserved: bool = False) -> dict:
-    """`gpubox-gpu`, or `mixed` `gpubox-gpu-mixed` (human 2026-10-28/29): the g and p categories, no family excluded
-    (human 2026-10-29: "we should not worry about that") (the app's [eks] node_selector, or its pod's requests, pick the node), the default NodeClass (a
-    Bottlerocket AMI with the NVIDIA driver and device plugin), tainted nvidia.com/gpu (M4b ruling 34's toleration
+    """`gpubox-gpu`, or `mixed` `gpubox-gpu-mixed`: the g and p categories, no family excluded
+    (the app's [eks] node_selector, or its pod's requests, pick the node), the default NodeClass (a
+    Bottlerocket AMI with the NVIDIA driver and device plugin), tainted nvidia.com/gpu (a GPU worker's toleration
     matches it) and gpubox/pool=gpu, and a node gone 5 min after its last pod. No limits: the account's EC2 quotas
-    bound them (human 2026-10-28). `reserved`: on NODECLASS, its capacity reservations first."""
+    bound them. `reserved`: on NODECLASS, its capacity reservations first."""
     return _nodepool(
         dep,
         GPU_MIXED if mixed else POOL,
-        [
-            {"key": CATEGORY_LABEL, "operator": "In", "values": ["g", "p"]}
-        ],  # as the maintainer's production GPU pool (human 2026-10-29)
+        [{"key": CATEGORY_LABEL, "operator": "In", "values": ["g", "p"]}],
         [{"key": GPU_RESOURCE, "effect": "NoSchedule"}, {"key": POOL_TAINT, "value": "gpu", "effect": "NoSchedule"}],
         None,
         {"consolidationPolicy": "WhenEmpty", "consolidateAfter": "5m"},
@@ -1423,7 +1421,7 @@ KUBERAY_VALUES = {
 
 # EC2's On-Demand vCPU quotas by a GPU family's first letter (Service Quotas, service code ec2)
 EC2_QUOTAS = {"g": "Running On-Demand G and VT instances", "p": "Running On-Demand P instances"}
-EIP_QUOTA = "EC2-VPC Elastic IPs"  # one per NAT gateway; 5 a region by default (test-stack 2026-10-28 hit it)
+EIP_QUOTA = "EC2-VPC Elastic IPs"  # one per NAT gateway; 5 a region by default (a real run hit it)
 
 
 def _pool_vcpus(doc: dict) -> dict[str, int]:
@@ -1476,7 +1474,7 @@ def quota_checks(
 
 def down_requests(live: list[Resource], eks: str | None = None) -> list[dict]:
     """A down plan's requests: every resource the ledger has live, `delete`, newest first, then (`eks`, the EKS
-    cluster's name when it was made) its ~/.gpubox/kubeconfig entry, which the delete drops last (trial 22)."""
+    cluster's name when it was made) its ~/.gpubox/kubeconfig entry, which the delete drops last."""
     entry = [{"kind": "kubeconfig-entry", "name": eks, "action": "delete", "request": {"file": "~/.gpubox/kubeconfig"}}]
     return [
         *(
@@ -1530,11 +1528,11 @@ def card_lines(p: dict) -> list[str]:
     ]
 
 
-# --- the create apply (Task 6) ------------------------------------------------------------------------------------
+# --- the create apply -----------------------------------------------------------------------------------------------
 
 
 def create_cluster_request(dep: str, doc: dict, out: dict) -> dict:
-    """CreateCluster (pure; M4c ruling 46): every group in all the private subnets and FrameSg, the lifecycle script from the
+    """CreateCluster (pure): every group in all the private subnets and FrameSg, the lifecycle script from the
     cluster's own sagemaker- bucket, continuous provisioning, automatic node recovery, no deep health checks, tagged."""
     n = names(dep)
     groups = [
@@ -1608,13 +1606,13 @@ def post_render_script(python: str) -> str:
     return f"#!/bin/sh\nexec {shlex.quote(python)} -m gpubox.targets.cluster.pin\n"
 
 
-# --- the delete (Task 7) ------------------------------------------------------------------------------------------
+# --- the delete -----------------------------------------------------------------------------------------------------
 
 GONE = frozenset(
     {"ResourceNotFoundException", "InvalidNetworkInterfaceID.NotFound", "InvalidGroup.NotFound"}
 )  # already gone: nothing to do
-# Auto Mode's instances carry no gpubox tag; EKS tags them with the cluster's name (M4e ruling 65; spike try 2's
-# instance_tags: eks:eks-cluster-name and aws:eks:cluster-name)
+# Auto Mode's instances carry no gpubox tag; EKS tags them with the cluster's name (the tags
+# eks:eks-cluster-name and aws:eks:cluster-name)
 AUTO_TAG = "eks:eks-cluster-name"
 LIVE_STATES = frozenset({"pending", "running", "stopping", "stopped"})
 
@@ -1637,21 +1635,22 @@ def auto_nodes_left(reservations: list[dict]) -> list[str]:
 
 def not_instances(tagged: list[dict]) -> list[dict]:
     """Tagging-API hits but EC2 instances, which auto_nodes_left counts already, and Auto Mode's fleet and launch
-    template records, which bill nothing and outlive the cluster (pure; cluster try 6: nine `ec2 fleet` hits), and
-    a spot node's request record (main try 1: its instance is what bills, and auto_nodes_left counts that)."""
+    template records, which bill nothing and outlive the cluster (pure; one run left nine `ec2 fleet` hits), and
+    a spot node's request record (its instance is what bills, and auto_nodes_left counts that)."""
     free = {("ec2", "instance"), ("ec2", "fleet"), ("ec2", "launch-template"), ("ec2", "spot-instances-request")}
     return [r for r in tagged if describe_of(r["ResourceARN"])[:2] not in free]
 
 
 def no_spot_requests(tagged: list[dict]) -> list[dict]:
     """Tagging-API hits but spot request records (pure): a gpubox-pool spot node's request carries the pool's tags
-    and outlives it (main try 1); its instance, the part that bills, is counted by auto_nodes_left."""
+    and outlives it; its instance, the part that bills, is counted by auto_nodes_left."""
     return [r for r in tagged if describe_of(r["ResourceARN"])[:2] != ("ec2", "spot-instances-request")]
 
 
 def guardduty_kept(endpoints: list[dict]) -> list[str]:
     """The VPC endpoints GuardDuty made in the cluster's VPC (tag GuardDutyManaged=true): the account owner's, never
-    deleted or counted as left over (research 2026-10-27 section 5), named in the receipt's `kept` (pure)."""
+    deleted or counted as left over (docs/research/2026-10-27-hyperpod-on-auto-mode-addons.md, section 5), named in
+    the receipt's `kept` (pure)."""
     return [
         f"vpc-endpoint {e['ServiceName']} (GuardDuty's: left alone)"
         for e in endpoints
@@ -1672,7 +1671,7 @@ def in_use(index: dict, eks_arn: str, headers: dict[str, dict]) -> list[str]:
 
 
 def keep_or_delete(name: str, tags: dict, dep: str, app: str, recorded: str) -> bool:
-    """Whether delete may delete a resource (ruling 55): its name is exactly the ledger's and both tags are ours."""
+    """Whether delete may delete a resource: its name is exactly the ledger's and both tags are ours."""
     return name == recorded and owned(tags, dep, app)
 
 
@@ -1686,7 +1685,7 @@ def left_over(tagged: list[dict]) -> list[str]:
     return out
 
 
-# What a Describe answers for a resource on its way out (real try 1: the tagging API lists deleted resources for
+# What a Describe answers for a resource on its way out (the tagging API lists deleted resources for
 # minutes): the field that says so, and its values that mean gone or going
 GOING = {
     ("ec2", "vpc-endpoint"): (("State",), {"deleting", "deleted", "rejected", "failed"}),
@@ -1786,7 +1785,7 @@ def install_hint(missing: list[str]) -> str:
     return "install " + "; ".join(f"{t} ({TOOL_LINKS[t]})" for t in missing)
 
 
-# --- doctor (Task 9) ----------------------------------------------------------------------------------------------
+# --- doctor ---------------------------------------------------------------------------------------------------------
 
 LOOPBACK_SERVER = re.compile(r"https://127\.0\.0\.1:(\d+)(?:\Z|[ /])")
 
@@ -1820,11 +1819,11 @@ def pinned(image: str) -> str:
     return f"{image}@{IMAGE_DIGESTS[image]}"
 
 
-# --- EKS plans on a gpubox-made cluster (M4e Task 9) --------------------------------------------------------------
+# --- EKS plans on a gpubox-made cluster -----------------------------------------------------------------------------
 
 
 def pool_excludes(doc: dict, node_selector: dict, gpus: int, *, dep: str = "<id>", spot: bool = False) -> dict | None:
-    """The `gpu-pool-excludes` warning (M4e ruling 67, pure): a GPU worker that the cluster's `gpubox-gpu` pool
+    """The `gpu-pool-excludes` warning (pure): a GPU worker that the cluster's `gpubox-gpu` pool
     (`spot`: `gpubox-gpu-mixed`, the same types) can't hold (no pool at all) would
     stay Pending, since Karpenter makes no node for it; None when it fits or asks no GPU. A worker whose node_selector
     names no type fits: Karpenter picks the cheapest pool type that holds its requests."""

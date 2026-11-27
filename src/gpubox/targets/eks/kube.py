@@ -66,7 +66,7 @@ def classify(stderr: str, *, what: str, kube: Kube | str) -> GpuboxError:
         )
     elif re.search(r"Unable to connect|i/o timeout|connection refused|was refused|no such host", stderr):
         code, own = "cluster-unreachable", route(named) if isinstance(kube, Kube) else None
-        # an ARN stays out of the fix: fixes reach events and gpubox ui, which carry no ARN (spec 6)
+        # an ARN stays out of the fix: fixes reach events and gpubox ui, which carry no ARN
         why = " (<arn>: your context's EKS ARN, which gpubox keeps out of its events)" if "<arn>" in ctx else ""
         fix = (
             f"run gpubox status -d {own.dep} --json (its tunnel and SSM instance), then retry: each command opens its "
@@ -99,8 +99,8 @@ def route(context: str):
 
 
 def reach(context: str) -> None:
-    """A gpubox-made cluster's API through a tunnel that answers, opened for this command when none does (trial 15:
-    a tunnel the agent held in its background shell went stale while it waited for the approval)."""
+    """A gpubox-made cluster's API through a tunnel that answers, opened for this command when none does: a tunnel
+    held in a background shell goes stale while it waits for an approval."""
     if (r := route(context)) is not None:
         r.ensure()
 
@@ -116,8 +116,8 @@ def reopen(context: str, stderr: bytes) -> bool:
 
 
 def kube_env() -> dict:
-    """The environment of every kubectl gpubox runs: gpubox's own kubeconfig first on KUBECONFIG when there is one
-    (M4d ruling 56), so its gpubox-made clusters' entries win for their ARN names; else the environment unchanged."""
+    """The environment of every kubectl gpubox runs: gpubox's own kubeconfig first on KUBECONFIG when there is one,
+    so its gpubox-made clusters' entries win for their ARN names; else the environment unchanged."""
     from gpubox import state
 
     env = dict(os.environ)
@@ -157,8 +157,8 @@ def by_kind(manifests: list[dict]) -> list[tuple[str, list[dict]]]:
 
 
 def _forced(kind: str) -> list[str]:
-    """Ruling 38: KubeRay's finalizer Update makes kuberay-operator own the RayService's atomic workerGroupSpecs, so
-    gpubox's apply of it takes them back; every other kind stays unforced, and a foreign edit is refused at plan."""
+    """KubeRay's finalizer Update makes kuberay-operator own the RayService's atomic workerGroupSpecs, so gpubox's
+    apply of it takes them back; every other kind stays unforced, and a foreign edit is refused at plan."""
     return ["--force-conflicts"] if kind == "RayService" else []
 
 
@@ -179,7 +179,7 @@ def apply_args(kind: str, *, dry_run: bool = False, request_timeout: str = "50s"
 
 
 def diff_args(kind: str) -> list[str]:
-    """kubectl diff's arguments for one kind's manifests (pure): forced as its apply is (ruling 38, condition 1)."""
+    """kubectl diff's arguments for one kind's manifests (pure): forced as its apply is."""
     return ["diff", "--server-side", "--field-manager=gpubox", *_forced(kind), "-f", "-"]
 
 
@@ -222,7 +222,7 @@ class Kube:
         reach(self.context)
         call = {"kube": self, "what": f"run kubectl {args[0]}", "stdin": input, "timeout": timeout}
         p = _spawn(self.argv(*args), **call)
-        if p.returncode and reopen(self.context, p.stderr):  # trial 16: the tunnel answered at the start, then closed
+        if p.returncode and reopen(self.context, p.stderr):  # the tunnel answered at the start, then closed
             p = _spawn(self.argv(*args), **call)
         return p
 
@@ -249,7 +249,7 @@ class Kube:
 
     def merged(self, manifest: dict) -> dict:
         """The object the server would leave after applying `manifest` (its server-side dry run, forced as the apply
-        is): what `kubectl diff --server-side` compares the live object with (ruling 38). Nothing is written."""
+        is): what `kubectl diff --server-side` compares the live object with. Nothing is written."""
         return json.loads(self.run(*apply_args(manifest["kind"], dry_run=True), input=json.dumps(manifest).encode()))
 
     def diff(self, manifests: list[dict]) -> bool:
@@ -326,8 +326,8 @@ def cluster_of(context: str) -> dict:
 
 def check_context(context: str) -> None:
     """bad-context: `context` must be a name in the kubeconfig (gpubox's own file, then the person's) or an EKS cluster
-    ARN (trial 17: an agent wrote the status word ACTIVE). Without kubectl nothing is checked: doctor and the first
-    plan say kubectl-missing."""
+    ARN (a caller may pass something else, such as the cluster status word ACTIVE). Without kubectl nothing is
+    checked: doctor and the first plan say kubectl-missing."""
     if ARN_RE.match(context):
         return
     try:
@@ -382,5 +382,5 @@ def region_of(cluster_arn: str) -> str | None:
 
 
 def account_of(cluster_arn: str) -> str | None:
-    """The AWS account an EKS cluster ARN names (S3 mode, M4b ruling 36); None for any other cluster entry name."""
+    """The AWS account an EKS cluster ARN names (S3 mode); None for any other cluster entry name."""
     return m["account"] if (m := ARN_RE.match(cluster_arn)) else None

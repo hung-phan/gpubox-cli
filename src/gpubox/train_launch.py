@@ -1,4 +1,4 @@
-"""gpubox's launcher for a SageMaker training job on more than one instance (spec 2026-11-06 A), shipped beside
+"""gpubox's launcher for a SageMaker training job on more than one instance, shipped beside
 train.py in the code channel as gpubox_launch.py: the standard library only. It reads SageMaker's resourceconfig.json
 (`current_host`, `hosts`), and runs torchrun on every host: one process per GPU, host 0 the rendezvous. NCCL logs
 its network choice at start (NCCL_DEBUG=INFO, the INIT and NET lines only), so the job's logs say whether it uses EFA

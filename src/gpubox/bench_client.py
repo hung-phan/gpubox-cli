@@ -2,7 +2,7 @@
 as `python -I -c`, with bench.client_pod's JSON as its argument). Standard library only: the pod runs the deployment's
 own head image, with no gpubox in it. It drives bench.sweep's closed loop (bench.load's semantics) at the Serve service
 and prints each call as one JSON line, and each step's time; gpubox rebuilds the steps from them (bench.in_cluster), so
-the statistics stay in bench.py. Through `kubectl port-forward` a streamed LLM capped at ~2700 tok/s (2026-11-02)."""
+the statistics stay in bench.py. Through `kubectl port-forward` a streamed LLM capped at ~2700 tok/s."""
 
 import base64
 import http.client
@@ -150,7 +150,7 @@ def part(cfg, me, gate, done):
     """Process `me`'s part of bench.sweep's steps (of cfg's procs: one Python process drives about bench.PROC_CALLS
     calls in flight on one core): its share of each step's calls in flight and of its calls cap (max_calls, or
     worker_calls a call in flight if more), every process starting the step at once and ending it together (`gate`,
-    the spike's start barrier, 2026-11-10), so the shares overlap exactly. Each step runs its own step_s from its own
+    a start barrier), so the shares overlap exactly. Each step runs its own step_s from its own
     start (one deadline for every step let a step's drain cut the next ones short). Process 0 prints each step's
     `took`, from the gate to the last share's end, and an LLM's most ingress replicas RUNNING in it; after a step
     with a failed call (`done`) no process starts another."""

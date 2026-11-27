@@ -17,8 +17,8 @@ if TYPE_CHECKING:
 SMOKE_WAITS_S = (5, 10, 20, 30)
 WAITING = frozenset({"model-loading", "timeout", "waking"})  # load-failed never loads: it ends the smoke at once
 # A body the app itself refuses is the plan's, not a call the person made: `gpubox invoke`'s "send it again" would be
-# wrong advice. Measured 2026-11-22: a custom app that validates its input refused init's placeholder example after a
-# 15-minute GPU deploy, and the fix didn't say which file to edit.
+# wrong advice: a custom app that validates its input refused init's placeholder example after a 15-minute GPU
+# deploy, and the fix didn't say which file to edit.
 SMOKE_BODY_FIX = (
     "the smoke sends the body [invoke] example names in gpubox.toml, and init writes a placeholder there: edit that "
     "file to a body your app accepts, then plan and deploy again"

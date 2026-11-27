@@ -1,5 +1,5 @@
 """How to call an app: the defaults for `gpubox invoke`, the deployment page's request editor, its script panel and
-the deploy's smoke request (deployment spec 2.2, 2.7 and 6.4).
+the deploy's smoke request.
 
 They come from `[invoke]` in gpubox.toml, read where the index says the app dir is. An app's own playground.json
 fills what `[invoke]` leaves out: `route=<route>` for CustomAttributes, its first example, and the input_schema the
@@ -8,11 +8,11 @@ CustomAttributes, no example. Nothing here depends on a model. `[invoke]` has no
 when it changes; only the smoke request a deploy sends goes into its plan.
 
 The project (and so the agent, or a cloned repo) writes every file here (gpubox.toml, playground.json, the example),
-so each is read through safe reads (P6 salvage R6): walked no-follow from the app dir's trusted root
+so each is read through safe reads: walked no-follow from the app dir's trusted root
 (safe_read.split), opened O_NONBLOCK (a FIFO is refused, never waited on), a regular file with one link, under a cap.
-Nothing here resolves a path. What they say is untrusted input too (merge review C1, I1): the smoke request's headers
+Nothing here resolves a path. What they say is untrusted input too: the smoke request's headers
 are checked as gpubox invoke checks them before any plan holds them (they reach the consent card), and the project's
-input_schema is carried to the page, never evaluated in gpubox (merge re-review N1).
+input_schema is carried to the page, never evaluated in gpubox.
 """
 
 from __future__ import annotations
@@ -66,7 +66,7 @@ def _example(app_dir: Path, rel: str) -> bytes:
 
 
 def _check_headers(where: Path, content_type: str, attrs: str | None, accept: str | None) -> None:
-    """C1: the headers the deploy's smoke request sends, as InvokeEndpoint takes them (check_headers: at most 1024
+    """The headers the deploy's smoke request sends, as InvokeEndpoint takes them (check_headers: at most 1024
     printable ASCII characters each), before any plan holds them. gpubox.toml's [invoke] values are checked as it is
     read, and playground.json's route by the route grammar (serve_runtime.routes: at most PATH_MAX characters, so
     `route=<route>` fits the cap); this is the last check on what they make together. `where` names the file."""
@@ -92,7 +92,7 @@ def _view(app_dir: Path) -> dict:
 
 def for_app(app_dir: Path | None, *, lenient: bool = False) -> Defaults:
     """The app's invoke defaults: `[invoke]`, then its playground.json, then the generic ones. `lenient` is for
-    `gpubox invoke` and the deployment page, which call what is deployed (M5): a gpubox.toml that is mid-edit for the
+    `gpubox invoke` and the deployment page, which call what is deployed: a gpubox.toml that is mid-edit for the
     next version, or an example it names that isn't usable, doesn't block them; they use what is left and say why in
     `warning`. Plan reads strictly: its smoke request is hashed. A missing app dir (or file) reads as absent; a link
     at the app dir is refused (safe_read.APP_DIR_FIX), never followed."""
@@ -137,7 +137,7 @@ def json_bytes(value) -> bytes:
 
 
 def smoke_request(d: Defaults) -> dict:
-    """The one real request a deploy (and a start) sends before it reports success (spec 4 step 7): the default call.
+    """The one real request a deploy (and a start) sends before it reports success: the default call.
     Without an example it sends `{}` for JSON and an empty body otherwise. It goes into the plan, so consent covers
     exactly what is sent."""
     body = d.example if d.example is not None else (b"{}" if is_json(d.content_type) else b"")

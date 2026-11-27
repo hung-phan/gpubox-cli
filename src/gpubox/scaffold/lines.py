@@ -66,7 +66,7 @@ def init_lines(doc: dict, region: str = instances.HINT_REGION) -> list[str]:
             "(keep app/gpubox_serve/)."
         )
     else:
-        ui = doc.get("ui_routes") or []  # served only by gpubox ui's /r/, translated (D1; review M9)
+        ui = doc.get("ui_routes") or []  # served only by gpubox ui's /r/, translated
         also = f"; gpubox ui's /r/ also serves {', '.join(ui)}, translated" if ui else ""
         edit = (
             f"Nothing to edit: {doc['engine']} serves {doc['model']} with the {doc['task']} API "

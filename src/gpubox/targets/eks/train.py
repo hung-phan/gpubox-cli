@@ -1,4 +1,4 @@
-"""A training run on EKS (spec 2026-11-06 B): Ray Train on one KubeRay RayJob, the eks-training target. Its plan
+"""A training run on EKS: Ray Train on one KubeRay RayJob, the eks-training target. Its plan
 (plan_train, read-only), its apply (run, after consent), its status, its stop, and its down (the EKS down, the RayJobs
 first). S3 mode only: the weights, the vendored deps and the dataset go under the deployment's own prefix in the gpubox
 bucket, and rank 0 writes the output to runs/<id>/<job>/output/model/, SageMaker's layout, so the gate reads it the
@@ -271,7 +271,7 @@ def plan_train(ctx: PlanContext) -> TargetPlan:
     check_pyarrow(p, images.engine(key))
     made = bool(cluster_spec.cluster_of_context(state.load_index(), fields["cluster_arn"])) or hyperpod.gpubox_made(
         fields["cluster_arn"], profile
-    )  # its pools and PriorityClasses, and the run's own Pod Identity role (human 2026-11-15, option 1)
+    )  # its pools and PriorityClasses, and the run's own Pod Identity role
     pod = eks_ship.PodIdentity.read(
         eks_ship.ShipMode.S3,
         fields["cluster_arn"],
@@ -305,7 +305,7 @@ def plan_train(ctx: PlanContext) -> TargetPlan:
     placement, picks = None, {}
     if hp is not None:
         cfg, placement, picks = hp_place(cfg, hp, row, gpus, region)
-        if gpus:  # other pods hold part of the node (hyperpod try 7): fit the worker, as a deploy's
+        if gpus:  # other pods hold part of the node: fit the worker, as a deploy's
             room, room_notes = preflight.worker_room(kube, picks["worker"], dep=cfg.deployment)
             placement, hp_notes = dataclasses.replace(placement, room=room), [*hp_notes, *room_notes]
             if no_room := preflight.room_refusal(hp, picks["worker"], room, gpus):
@@ -513,7 +513,7 @@ def status(dep: str, profile: str | None = None) -> dict:
     st = ledger.replay()
     name, h = last_job(st), st.header
     doc["price_per_hour"] = DeployedRecord(dep).facts().get("price_per_hour", "unknown")  # the plan's, an estimate
-    # stop deleted the newest RayJob: report it, not an earlier run's still-live one (the 2026-11-07 CPU run)
+    # stop deleted the newest RayJob: report it, not an earlier run's still-live one
     if indexed == "stopped" and (gone := sm_train.eks_last_run(st)[0]) and gone != name:
         return {**doc, "kept": kept(dep, gone)}
     if h is None or name is None or consent.ApplyLock.held(dep):

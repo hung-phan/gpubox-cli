@@ -1,4 +1,4 @@
-"""`gpubox invoke --output <path>` (merge re-review R1): the reply is the deployed app's bytes (the project's code), and
+"""`gpubox invoke --output <path>`: the reply is the deployed app's bytes (the project's code), and
 the path is often in the project, which can be someone else's (a cloned repo) and so can hold a link planted to send a
 write elsewhere. open_output checks the path before the AWS call and holds its folder open; Output.write puts the
 reply there when it comes, through that folder's fd, never through a name.
@@ -151,17 +151,17 @@ def _work_tree(app_dir: str) -> str | None:
 
 def _projects(app_dir: Path | None = None) -> list[str]:
     """The folders whose contents gpubox doesn't trust: every app dir gpubox's index records; the one this command
-    resolved, which can be a copy the index doesn't record (a re-clone, a moved copy, a worktree: main-sec review M1,
-    case C); and the git work tree around each, since the rest of a cloned repo is the project's too (M1, case B)."""
+    resolved, which can be a copy the index doesn't record (a re-clone, a moved copy, a worktree); and the git work
+    tree around each, since the rest of a cloned repo is the project's too."""
     deployments = state.load_index().get("deployments", {}).values()
     dirs = [d["app_dir"] for d in deployments if d.get("app_dir")] + ([str(app_dir)] if app_dir else [])
     return list(dict.fromkeys([*dirs, *(t for t in map(_work_tree, dirs) if t)]))
 
 
 def _in_project(folder: PurePosixPath, path: Path, app_dir: Path | None) -> tuple[str, PurePosixPath] | None:
-    """When `folder` is in a project: the project's real path and the walk below it that follows no link (P6's
-    registry.split, with the projects as its roots). None outside every project. A project reached through a link
-    is refused: resolving further could follow one the project holds."""
+    """When `folder` is in a project: the project's real path and the walk below it that follows no link (the walk
+    safe_read.split makes, with the projects as its roots). None outside every project. A project reached through a
+    link is refused: resolving further could follow one the project holds."""
     projects = _projects(app_dir)
     for recorded in projects:
         real = os.path.realpath(recorded)
@@ -249,7 +249,7 @@ def read_in_project(path: Path, app_dir: Path | None, *, cap: int, flag: str = "
     """--file's (or `flag`'s) bytes when it is in a project (as _projects counts them), read as the [invoke] example is: walked
     from the project's real path through no link, a regular file with one link (a hard link is a file outside the
     project too), opened non-blocking (a FIFO is refused at once), at most cap + 1 bytes. None outside every project:
-    the person's own path, which the caller reads as before (main-sec review M3)."""
+    the person's own path, which the caller reads as before."""
     full = PurePosixPath(os.path.abspath(path))  # noqa: PTH100  lexical: resolve() follows links
     split = _in_project(full.parent, path, app_dir)
     if split is None:

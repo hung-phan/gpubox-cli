@@ -1,4 +1,4 @@
-"""Which catalog row an EKS worker's node is (M4b ruling 34, pure): read from the `[eks] node_selector` labels that
+"""Which catalog row an EKS worker's node is (pure): read from the `[eks] node_selector` labels that
 name a node's type or its GPU. The row is for hardware only (GPUs, vCPUs, memory), never for price: on EKS the node
 is the cluster's, and Karpenter picks it."""
 

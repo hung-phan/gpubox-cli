@@ -1,6 +1,6 @@
-"""`gpubox status` of an EKS deployment (M4 plan Task 6; M4b ruling 29): the apply lock, then the RayService, its pods
+"""`gpubox status` of an EKS deployment: the apply lock, then the RayService, its pods
 and its active RayCluster's worker counts, read under the ledger's context and pinned to its cluster. No token, and no
-AWS call but a HyperPod deployment's two read-only node reads (M4c); it writes only what SageMaker's status writes:
+AWS call but a HyperPod deployment's two read-only node reads; it writes only what SageMaker's status writes:
 the index and a `state` event (sagemaker.status.persist)."""
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ def failure(rs: dict, pods: list[dict], names: list[str], *, serving: bool = Fal
 
 
 def counts(rc_status: dict | None, nodes: int = 1) -> tuple[int, int] | None:
-    """(desired, ready) workers from a RayCluster's status (pure; ruling 29): both are omitempty, so a missing count is
+    """(desired, ready) workers from a RayCluster's status (pure): both are omitempty, so a missing count is
     0; None when the status has no `state` yet (KubeRay hasn't reconciled it). A copy spanning `nodes` workers
     (RayServiceView.copy_nodes) shows one of them ready: only the node with its Serve replica runs a proxy, which
     KubeRay's readiness probe reads; so a ready worker stands for its copy's `nodes`, at most `desired`."""
@@ -45,10 +45,10 @@ def state_of(
     rs: dict | None, pods: list[dict], names: list[str], *, busy: str | None, counts: tuple[int, int] | None
 ) -> str:
     """Pure. An apply that holds the lock decides first (`busy`); then no RayService, a failure, Ready and every named
-    Serve application RUNNING (as deploy waits), else still creating. Serving, the workers decide (ruling 29): none
+    Serve application RUNNING (as deploy waits), else still creating. Serving, the workers decide: none
     desired is scaled-to-zero (the RayService stays Ready at zero: the head's proxy serves), none ready, or a cluster
     not reconciled yet, is waking; one ready serves (status's workers say how many: invoke sends then too), and
-    Serve's UNHEALTHY app while one replica restarts is serving, not failed (spike 2026-11-10: 39 of 40 served)."""
+    Serve's UNHEALTHY app while one replica restarts is serving, not failed (measured: 39 of 40 served)."""
     if busy:
         return busy
     if rs is None:
@@ -98,14 +98,14 @@ def status(dep: str, profile: str | None = None) -> dict:
         return {**doc, "state": busy}
     kube = Kube(header["context"], header["namespace"])
     pin(kube.context, header)
-    if sglang.deployed(st):  # EKS step 1: the StatefulSet's pods
+    if sglang.deployed(st):  # the StatefulSet's pods
         live, d, pods = sglang.status_of(kube, dep)
         doc: dict = {**doc, "context": kube.context, "namespace": kube.namespace, "state": busy_of(dep) or live}
         if (n := sglang.workers(d)) is not None:
             doc["workers"] = {"ready": n[1], "desired": n[0]}
         if live == "failed" and (e := pod_failure(pods) or sglang.restarted(pods, render.nodes_of(d or {}))):
             # the node's own conditions too: this line is the whole record a person gets, and the pod's status
-            # cannot show that its node's network is down (sglang.with_node_health, 2026-11-17)
+            # cannot show that its node's network is down (sglang.with_node_health)
             e = sglang.with_node_health(e, pods, sglang.node_health(kube), kube.context)
             doc["fix"] = f"{e.cause}; {e.fix}"
         if busy_of(dep) is None:
@@ -123,7 +123,7 @@ def status(dep: str, profile: str | None = None) -> dict:
         doc["workers"] = {"ready": workers[1], "desired": workers[0]}
     if (hp := hyperpod_part(hyperpod.header_of(st), rs, profile)) is not None:  # --profile, else [aws] profile
         doc["hyperpod"] = hp
-        with contextlib.suppress(GpuboxError):  # the Inference Add-on beside it (M4d), read-only; a failed read: none
+        with contextlib.suppress(GpuboxError):  # the Inference Add-on beside it, read-only; a failed read: none
             doc["inference_addon"] = hyperpod.inference_addon(kube.context)
     if rs and (e := failure(rs, pods, names, serving=bool(workers and workers[1]))) and doc["state"] == "failed":
         doc["fix"] = f"{e.cause}; {e.fix}"

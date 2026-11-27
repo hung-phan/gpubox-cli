@@ -1,7 +1,7 @@
-"""`kubectl port-forward` of a RayService's Serve Service on 127.0.0.1 only (M4 plan Task 5; design 7: gpubox forwards
-only the Serve port, never 8265 or 10001), with the person's own kube credentials. The local port is read from
-kubectl's `Forwarding from 127.0.0.1:<port>` line (SkyPilot's pattern). `forward` is one call's forward (gpubox invoke,
-the smoke); `Forwards` is gpubox ui's, kept open between calls (M4b ruling 33)."""
+"""`kubectl port-forward` of a RayService's Serve Service on 127.0.0.1 only (gpubox forwards only the Serve port,
+never 8265 or 10001), with the person's own kube credentials. The local port is read from kubectl's
+`Forwarding from 127.0.0.1:<port>` line (SkyPilot's pattern). `forward` is one call's forward (gpubox invoke,
+the smoke); `Forwards` is gpubox ui's, kept open between calls."""
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ def parse_port(line: str) -> int | None:
 
 def _read(out, found: queue.Queue, tail: collections.deque) -> None:
     """Every line kubectl writes, to its end: the first port goes to `found`, then None once kubectl has exited. It
-    keeps reading, so its "Handling connection" lines never fill the pipe (review M6)."""
+    keeps reading, so its "Handling connection" lines never fill the pipe."""
     for raw in iter(out.readline, b""):
         line = raw.decode(errors="replace")
         tail.append(line.strip())
@@ -124,7 +124,7 @@ def forward(kube: Kube, service: str, *, port: int = SERVE_PORT, timeout_s: floa
 
 
 class Forwards:
-    """gpubox ui's forwards (M4b ruling 33): one `kubectl port-forward` per (context, namespace, Serve Service),
+    """gpubox ui's forwards: one `kubectl port-forward` per (context, namespace, Serve Service),
     opened on first use and reused while its kubectl runs. Every use pins the context first (kube.pin). A forward
     unused for IDLE_S that no call holds is closed by a sweep; close() ends them all (gpubox ui's exit). One key opens
     at a time, and the others don't wait for it."""

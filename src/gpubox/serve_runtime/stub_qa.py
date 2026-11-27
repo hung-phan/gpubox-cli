@@ -1,4 +1,4 @@
-"""Extractive question answering (study 6.3): the Auto class for the span head and the best span over the context,
+"""Extractive question answering: the Auto class for the span head and the best span over the context,
 across overlapping windows of a long context. The library's QA pipeline is gone in its version 5, so this is that
 pipeline's span scoring, generically: each window's start and end logits are softmaxed over its context tokens (and
 the classifier token, as the pipeline did), a span scores start x end, at most max_answer_len tokens long, and with
@@ -23,7 +23,7 @@ def load(weights: str, settings: dict, gpus: int = 0):
 
 def _encode(model, tok, q: str, ctx: str, p: dict, call):
     """The question and context in windows of max_seq_len tokens (never past the model's: stubs.model_length, the
-    text tasks' one rule, final re-review RT2-B), doc_stride apart, and the context's sequence index (the question
+    text tasks' one rule), doc_stride apart, and the context's sequence index (the question
     first unless the tokenizer pads on the left, as the pipeline decided)."""
     asked = whole(p, "max_seq_len", 384, 32, 4096)
     limit = min(asked, model_length(tok, model) or asked)

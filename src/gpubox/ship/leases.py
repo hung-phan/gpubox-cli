@@ -1,4 +1,4 @@
-"""Per-deployment leases on the shared, content-addressed blobs (final review item 1).
+"""Per-deployment leases on the shared, content-addressed blobs.
 
 Two deployments of one model and revision share `weights/<org>--<name>/<sha>/`, and an unedited app shares
 `bundles/<sha256>.tar.gz`; a v 3 Ray app's whole model prefix `bundles/models/<digest>/` is one too. A deployment that staged or reused a blob writes a lease before it goes on, and `down`
@@ -6,8 +6,8 @@ deletes a blob only when no other live lease and no other gpubox-* Model holds i
 yet can't lose its weights to another deployment's `down`.
 
 A lease is `leases/<blob key>/<deployment>` with the JSON body `{v, deployment, plan_hash}` (an EKS deployment's adds
-`"target": "eks"`: M4b ruling 36), and S3's LastModified is its clock. It never lives under the blob's own prefix: the weights channel is an S3Prefix that SageMaker mounts
-into the container, and `down` lists and deletes a weights prefix whole.
+`"target": "eks"`), and S3's LastModified is its clock. It never lives under the blob's own prefix: the weights channel
+is an S3Prefix that SageMaker mounts into the container, and `down` lists and deletes a weights prefix whole.
 """
 
 from __future__ import annotations
@@ -60,8 +60,8 @@ class LeaseStore:
         )
 
     def eks_held(self, blob_key: str, deps: Iterable[str]) -> frozenset[str]:
-        """Which of these holders' leases on one blob are an EKS deployment's (M4b ruling 36), read from their bodies:
-        a lease gone since, or a body that isn't gpubox's JSON, is none."""
+        """Which of these holders' leases on one blob are an EKS deployment's, read from their bodies: a lease gone
+        since, or a body that isn't gpubox's JSON, is none."""
         from botocore.exceptions import ClientError  # lazy: plan.py imports this module, and gpubox ui stays free of it
 
         out = set()

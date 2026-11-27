@@ -1,4 +1,4 @@
-"""What gpubox approve prints once a gpubox-made cluster's create or delete is done (base.ResultView; M4d)."""
+"""What gpubox approve prints once a gpubox-made cluster's create or delete is done (base.ResultView)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ class ClusterView:
         if result["command"] == "deploy":
             return [
                 (
-                    # trial 22: on a cluster gpubox made, the deploy's plan makes a missing namespace (eks/namespace.py)
+                    # on a cluster gpubox made, the deploy's plan makes a missing namespace (eks/namespace.py)
                     f"{dep}: the cluster is ready; it bills until gpubox cluster delete -d {dep}. Next: "
                     f"gpubox init --on eks --context {result['context']} -n <namespace> (the deploy makes it if it "
                     "is missing; `default` if they name none)."

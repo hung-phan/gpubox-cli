@@ -1,4 +1,4 @@
-"""Raw media for Ray routes (task-endpoints study 6.2): image and audio from a raw body of the types the route takes,
+"""Raw media for Ray routes: image and audio from a raw body of the types the route takes,
 from a multipart `file`, or from base64 in JSON `inputs`. Where a JSON body carries media, a URL of any scheme (data:
 included) or the name of a file on the host is refused before the app sees it: the apps run with no egress by default, and fetching is
 the SSRF path vLLM's MediaConnector CVEs came from, and HF's pipelines fetch an http(s) string and open one that names
@@ -9,7 +9,7 @@ formats the routes name are opened (IMAGE_FORMATS; never one whose decoder start
 magic is checked before libsndfile opens it, then its format, rate and channels from its header (AUDIO_FORMATS,
 MAX_RATE, MAX_CHANNELS), and it is read up to the route's max_audio_seconds and MAX_AUDIO_VALUES at most, before and
 after resampling, so a small compressed body can't decode to gigabytes. Resampling is anti-aliased (scipy's
-resample_poly). numpy, Pillow, soundfile and scipy are in both pinned Ray images (spike A), imported only by the routes
+resample_poly). numpy, Pillow, soundfile and scipy are in both pinned Ray images, imported only by the routes
 that decode."""
 
 from __future__ import annotations
@@ -63,7 +63,7 @@ def refuse_remote(doc, keys: tuple[str, ...] = MEDIA_KEYS, *, anywhere: bool = F
     """Where a JSON body carries media (`keys`, at any depth: MEDIA_KEYS, and the runtime adds the fields the route's
     schema marks as media; a bare string or list is the media itself), ContractError 400 remote-url for a URL of any
     scheme, and for the name of a file on this host not_base64's answer; `param` is its JSON pointer. With `anywhere`
-    (a route that takes media where no schema says which field: ruling N-N1), a URL in any string of the body is
+    (a route that takes media where no schema says which field), a URL in any string of the body is
     refused, as an own-code app may read media from a key no catalog names. Elsewhere a URL (a text input) is the
     model's to read, never fetched."""
     stack: list[tuple[object, str, tuple]] = [(doc, "", ())]
@@ -96,7 +96,7 @@ def url_scheme(text: str) -> str | None:
 def names_a_file(text: str) -> bool:
     """Whether a media string names a file that exists on this host, as a library would open it (HF's ASR pipeline
     reads any string that isn't http(s) as a path; load_image opens one that exists). Base64 media never does. Never
-    raises on what a caller sends (ruling N-I1): os.path.exists answers False for every OSError and ValueError on every
+    raises on what a caller sends: os.path.exists answers False for every OSError and ValueError on every
     Python (a component past NAME_MAX, as a long base64 run is; a directory it can't search; a NUL byte), where before
     3.14 pathlib's exists() raises the first two. A name the stat can't answer is no file a library opens either."""
     name = text.strip()
@@ -104,8 +104,8 @@ def names_a_file(text: str) -> bool:
 
 
 def not_base64(where: str) -> ContractError:
-    """The one answer for media at `where` that isn't base64, the name of a file on this host included (ruling N-N2):
-    the same text and param whether the file exists or not, so it tells no caller what the replica holds."""
+    """The one answer for media at `where` that isn't base64, the name of a file on this host included: the same text
+    and param whether the file exists or not, so it tells no caller what the replica holds."""
     return ContractError(400, "bad-media", f"{where} isn't valid base64: {SEND_MEDIA}", param=where)
 
 

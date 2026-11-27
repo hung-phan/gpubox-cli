@@ -1,4 +1,4 @@
-"""gpubox.toml (per app) and ~/.gpubox/config.toml (user defaults), interfaces doc 5.2 and 5.3.
+"""gpubox.toml (per app) and ~/.gpubox/config.toml (user defaults).
 
 Both reject unknown keys, so neither file can carry consent, credentials or keys.
 """
@@ -28,9 +28,9 @@ from gpubox.escape import shown
 from gpubox.serve_runtime.routes import RouteError, normalize, route_of
 
 APP_FILE = "gpubox.toml"
-UI_PORT = 8000  # gpubox ui's default port (human, 2026-10-13: "for gpubox, use default port 8000"), on loopback
-# gpubox.toml's versions: 1 wrote the Hub's pipeline_tag as `task` (a hint); 2 (init since Task 10) writes the task it
-# chose; 3 (M1b) adds the deployment spec's keys (its "v2": ruling R1) and names the warm window `warm_window` (R10).
+UI_PORT = 8000  # gpubox ui's default port, on loopback
+# gpubox.toml's versions: 1 wrote the Hub's pipeline_tag as `task` (a hint); 2 writes the task init chose; 3 adds the
+# deployment spec's keys (the spec calls them its "v2") and names the warm window `warm_window`.
 HINT_VERSION, TASK_VERSION, VERSION = 1, 2, 3
 VERSIONS = (HINT_VERSION, TASK_VERSION, VERSION)
 V3_KEYS = frozenset(
@@ -63,10 +63,10 @@ class TargetName(str, Enum):
     """gpubox.toml's `target`: where a deployment runs. Formats as its bare value on every Python (no StrEnum on 3.10)."""
 
     SAGEMAKER = "sagemaker"
-    SAGEMAKER_TRAINING = "sagemaker-training"  # M1c: a SageMaker training job (gpubox train); [train] is its table
+    SAGEMAKER_TRAINING = "sagemaker-training"  # a SageMaker training job (gpubox train); [train] is its table
     EKS = "eks"
-    EKS_TRAINING = "eks-training"  # spec 2026-11-06 B: a Ray Train RayJob on EKS (gpubox train --on eks)
-    BEDROCK = "bedrock"  # M2a: a Bedrock model behind one application inference profile
+    EKS_TRAINING = "eks-training"  # a Ray Train RayJob on EKS (gpubox train --on eks)
+    BEDROCK = "bedrock"  # a Bedrock model behind one application inference profile
     CLUSTER = "cluster"
 
     __str__ = str.__str__
@@ -83,8 +83,8 @@ TRAININGS = (
 )
 EKS_TARGETS = (TargetName.EKS, TargetName.EKS_TRAINING)  # the targets that live in a cluster: [eks]
 SERVING_TARGETS = (TargetName.SAGEMAKER, TargetName.EKS)  # the endpoints on gpubox-run instances: your own app's code
-# ray.train imports pyarrow and the Ray images lack it (k3d, 2026-11-06): a run on EKS vendors this pin (its wheel
-# fits the images' Python 3.13 on x86_64)
+# ray.train imports pyarrow and the Ray images lack it: a run on EKS vendors this pin (its wheel fits the images'
+# Python 3.13 on x86_64)
 PYARROW, TRAIN_PYARROW = "pyarrow", "21.0.0"
 # no copies: no idle, wake or warm window in gpubox.toml
 NO_ENDPOINT = (
@@ -115,7 +115,7 @@ APP_KEYS = {  # every version's keys; _app_from refuses V3_KEYS below v 3 and `w
 }
 CODE_KEYS = {"dir", "entrypoint", "requirements", "system_packages"}
 TRAIN_KEYS = {"data", "test", "spot", "max_runtime", "max_cost_usd", "nodes"}
-TRAIN_NODES_MAX = 8  # distributed training (2026-11-06): the instances one run spans
+TRAIN_NODES_MAX = 8  # distributed training: the instances one run spans
 # deploy-only keys: a training job has no endpoint, engine, scaling or idle window, and always runs network isolated
 NOT_FOR_TRAINING = (
     "image",
@@ -161,13 +161,13 @@ NOT_FOR_BEDROCK = (
     "partition",
     "source",
 )
-# [models.<name>] (part D): extra engine models, one inference component each, on the main model's endpoint. The cap
-# is the GPU count and a first version's size, not the session policy (its -m? slot names fit any count)
+# [models.<name>]: extra engine models, one inference component each, on the main model's endpoint. The cap is the
+# GPU count and a first version's size, not the session policy (its -m? slot names fit any count)
 MODELS_MAX = 3
 MODEL_KEYS = {"model", "revision", "task", "engine", "engine_args", "gpus", "model_files", "scale", "partition"}
-MODEL_SCALE_KEYS = {"preset", "min", "max"}  # F2: a model's own bounds; the rest of [scale] is the deployment's
+MODEL_SCALE_KEYS = {"preset", "min", "max"}  # a model's own bounds; the rest of [scale] is the deployment's
 MODEL_ENGINES = ("vllm", "tei", "sglang")
-TRAIN_RUNTIME_MIN_S, TRAIN_RUNTIME_MAX_S = 60, 36_000  # R14: the stack's TrainMaxRuntimeSeconds tops out at 10 h
+TRAIN_RUNTIME_MIN_S, TRAIN_RUNTIME_MAX_S = 60, 36_000  # the stack's TrainMaxRuntimeSeconds tops out at 10 h
 NETWORKS = ("isolated", "open")
 # botocore's ProductionVariantInferenceAmiVersion values for GPUs (the neuron one is for Inferentia, never allowlisted)
 GPU_AMIS = (
@@ -182,15 +182,15 @@ ECR_URI = re.compile(
 )
 ENTRYPOINT = re.compile(r"[A-Za-z_][A-Za-z0-9_.]*:[A-Za-z_][A-Za-z0-9_]*\Z")
 DIR_NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}\Z")
-REQUIREMENT_FILES = ("requirements.txt", "pyproject.toml")  # R12: uv.lock and pylock.toml are exported first
+REQUIREMENT_FILES = ("requirements.txt", "pyproject.toml")  # uv.lock and pylock.toml are exported first
 ENV_KEY = re.compile(r"[a-zA-Z_][a-zA-Z0-9_]*\Z")
-ENV_MAX_ENTRIES, ENV_VALUE_MAX, ENV_TOTAL_MAX = 90, 1024, 32 * 1024  # spec 2.3; SageMaker allows 100, gpubox keeps 10
+ENV_MAX_ENTRIES, ENV_VALUE_MAX, ENV_TOTAL_MAX = 90, 1024, 32 * 1024  # SageMaker allows 100, gpubox keeps 10
 RESERVED_ENV_PREFIXES = ("GPUBOX_", "AWS_")  # every runtime
 ENGINE_ENV_PREFIXES = ("SAGEMAKER_",)  # gpubox owns these containers' env (engine, not image)
 # The names gpubox sets in a Ray container, reserved from [env]. Not engine_env.ENGINE_ENV_NAMES (the vLLM/TEI
 # allowlist render.lint exempts from the secret lint): a different set, so a different name. The one list of them:
-# render.RAY_ENV's two, HF_HUB_OFFLINE (an isolated copy), PYTHONPATH (Task 6's deps), SM_RAYSERVE_APP (Task 4), and
-# the image's own two (spec 2.3). config can't import render (render imports config), so Task 4's
+# render.RAY_ENV's two, HF_HUB_OFFLINE (an isolated copy), PYTHONPATH (the bundled deps), SM_RAYSERVE_APP, and the
+# image's own two. config can't import render (render imports config), so
 # test_every_name_gpubox_sets_on_a_ray_container_is_reserved renders every one and checks it is here (or GPUBOX_*).
 RESERVED_ENV_NAMES = frozenset(
     {
@@ -205,24 +205,24 @@ RESERVED_ENV_NAMES = frozenset(
         "GPUBOX_WEIGHTS_OF",
     }
 )
-# The names render's image branch sets beside GPUBOX_* (Task 13: HF_HUB_OFFLINE on an isolated copy), reserved from an
-# image's [env] too; render._container's image branch refuses any clash as the Ray branch does (a library caller).
+# The names render's image branch sets beside GPUBOX_* (HF_HUB_OFFLINE on an isolated copy), reserved from an image's
+# [env] too; render._container's image branch refuses any clash as the Ray branch does (a library caller).
 IMAGE_ENV_NAMES = frozenset({"HF_HUB_OFFLINE"})
 ENV_FIX = "remove it: [env] is plain text anyone who can describe the Model reads, so it holds no secrets (spec 5)"
 MODEL_FILES_MAX = 64
-# [weights.<name>] (2026-11-04, part C): another repo's weights in a custom Ray app, at GPUBOX_WEIGHTS_OF[<name>]
+# [weights.<name>]: another repo's weights in a custom Ray app, at GPUBOX_WEIGHTS_OF[<name>]
 # a [weights.<name>] or [models.<name>] table's name (fullmatch)
 TABLE_NAME = re.compile(r"[a-z0-9-]{1,31}")
 WEIGHTS_MAX = 8
 WEIGHTS_KEYS = {"model", "revision", "model_files"}
-# [code_repos] (spec E2): each repo auto_map names code in, staged as plan's extra code-<n> (sorted), its .py alone
+# [code_repos]: each repo auto_map names code in, staged as plan's extra code-<n> (sorted), its .py alone
 CODE_FILES = ("*.py",)
 CODE_EXTRA = re.compile(r"code-[0-9]+")  # fullmatch: the name a [weights.<name>] can't take beside [code_repos]
 _DURATION = re.compile(r"([0-9]{1,4})([smh])\Z")
 STARTUP_MIN_S, STARTUP_MAX_S = 60, 3600  # both IC StartupParameters (60-3600 s)
-INVOKE_KEYS = ("content_type", "accept", "custom_attributes", "example", "routes")  # spec 2.2; `stream` comes in M2
-ENGINES = ("ray", "tei", "vllm", "sglang")  # deployment spec 3.1; empty: the plan selects by task and goal
-GOALS = ("balanced", "latency", "throughput", "cost")  # perf design 2.2
+INVOKE_KEYS = ("content_type", "accept", "custom_attributes", "example", "routes")
+ENGINES = ("ray", "tei", "vllm", "sglang")  # empty: the plan selects by task and goal
+GOALS = ("balanced", "latency", "throughput", "cost")
 SCALE_KEYS = {
     "goal",
     "preset",
@@ -238,8 +238,8 @@ SCALE_KEYS = {
 # EKS: Serve's upscale_delay_s and downscale_delay_s (Ray's defaults 30 s and 600 s); a second to an hour
 DELAY_MIN_S, DELAY_MAX_S = 1, 3600
 SPAN_MIN_S, SPAN_MAX_S = 15 * 60, 24 * 3600  # hold and idle_after; 24 h = CloudWatch's 1440 one-minute periods
-# perf design 2.3: demo scales to 0; warm keeps one instance (k copies); auto is min..max with target tracking and
-# PS8's guard; fixed is max..max. All priced. min and max are instances, each running k copies (render.per_instance).
+# demo scales to 0; warm keeps one instance (k copies); auto is min..max with target tracking and a guard; fixed is
+# max..max. All priced. min and max are instances, each running k copies (render.per_instance).
 PRESETS = ("demo", "warm", "auto", "fixed")
 SCALE_MAX = 4  # the account-wide default quotas (instances across endpoints, per endpoint) allow this many
 # `[scale] routing`: the endpoint's router. prefix-aware sends requests that start alike to the copy that
@@ -267,20 +267,20 @@ EKS_KEYS = {
     "ingress_per_copy",
     "nodes",
 }
-# [eks] ingress_per_copy (human 2026-11-10): an LLM's OpenAiIngress replicas per model copy, by halves and doubles so
-# the render's numbers stay exact; 1 measured best (8B, one A100 a copy, spike 2026-11-10), 2 is Ray's 2:1, 0.125 the old 1:8
+# [eks] ingress_per_copy: an LLM's OpenAiIngress replicas per model copy, by halves and doubles so the render's
+# numbers stay exact; 1 measured best (8B, one A100 a copy), 2 is Ray's 2:1, 0.125 the old 1:8
 INGRESS_PER_COPY = (0.125, 0.25, 0.5, 1, 2, 4)
 EKS_NODES_MAX = 4  # [eks] nodes: one SGLang video job over 1-4 nodes (measured to 4, docs/spikes/bench/eks-sglang.json)
 HEALTH_CHECK_S = (5, 60)  # [eks] health_check_s: the worker readiness probe's period; 5 is KubeRay's own
 MIG_PROFILE = re.compile(r"mig-[1-7]g\.[0-9]{1,3}gb")  # fullmatch; [eks] partition, as NVIDIA's device plugin names it
 EKS_MAX_REPLICAS = 64  # [scale] max on EKS: a bound on a typo's node bill; each replica is one worker node
-AWS_KEYS = {"profile", "region", "stack"}  # one stack `gpubox`: operator + runtime roles (human, 2026-10-11)
+AWS_KEYS = {"profile", "region", "stack"}  # one stack `gpubox`: operator + runtime roles
 USER_EKS_KEYS = {"context"}
 # [eks] head_cpu and head_memory: Kubernetes quantities, fullmatch; "2", "1.5" or "1500m", and "16Gi" or "512Mi"
 CPU_QUANTITY = re.compile(r"([0-9]{1,5})m|[0-9]{1,2}(\.[0-9]{1,3})?")
 MEMORY_QUANTITY = re.compile(r"([0-9]{1,6})(Gi|Mi)")
 HEAD_CPU_RANGE, HEAD_GIB_RANGE = (0.5, 64), (1, 512)
-# [logs] retention_days (spec 2026-11-09), and gpubox cluster create --log-retention-days: CloudWatch's own values
+# [logs] retention_days, and gpubox cluster create --log-retention-days: CloudWatch's own values
 LOG_RETENTION_DAYS = (
     1,
     3,
@@ -307,8 +307,8 @@ LOG_RETENTION_DAYS = (
 )
 LOG_RETENTION_DEFAULT = 30
 TOML_AT = re.compile(r"\((at line \d+, column \d+|at end of document)\)\Z")  # the suffix every tomllib error ends in
-# S4 passed and its evidence is committed (docs/spikes/p6/s4s5s8.json, Task 0's table), so the default is "start"; the
-# fail-safe without that evidence is "traffic" (R17), and Task 23's gate test holds the two together.
+# The spike evidence is committed (docs/spikes/p6/s4s5s8.json), so the default is "start"; the fail-safe without
+# that evidence is "traffic", and a gate test holds the two together.
 WAKE_DEFAULT = "start"
 WAKE_CHOICES = ("start", "traffic")
 WARM_DEFAULT_S, WARM_MIN_S, WARM_MAX_S = 4 * 3600, 15 * 60, 24 * 3600
@@ -328,35 +328,35 @@ class EksConfig:
     node_selector: dict[str, str] = field(default_factory=dict)
     tolerations: list[dict] = field(default_factory=list)
     priority_class_name: str | None = None
-    spot: bool = False  # the workers alone on a gpubox cluster's spot-and-on-demand pools (human 2026-10-28)
-    efa: bool = False  # each GPU worker asks its type's EFA devices (human 2026-10-30: an option; serving gained none)
-    tracing: bool = True  # the CloudWatch add-on's OpenTelemetry injection on both Ray pods (human 2026-10-29)
-    head_cpu: str | None = None  # the Ray head's CPU request; None: render.head_size's (human 2026-10-30)
+    spot: bool = False  # the workers alone on a gpubox cluster's spot-and-on-demand pools
+    efa: bool = False  # each GPU worker asks its type's EFA devices; opt-in, and serving has none
+    tracing: bool = True  # the CloudWatch add-on's OpenTelemetry injection on both Ray pods
+    head_cpu: str | None = None  # the Ray head's CPU request; None: render.head_size's
     head_memory: str | None = None  # its memory request and limit; None: render.head_size's
     gpubox_cluster: bool = False  # set by the plan on a gpubox-made cluster (its PriorityClasses), never by the toml
     gcs_redis: str | None = None  # set by the plan: a gpubox-made cluster's GCS cache (rediss://), never by the toml
     health_check_s: int = 5  # the worker readiness probe's period (HEALTH_CHECK_S); 5: KubeRay's own
-    partition: str = ""  # MIG (spec 2026-11-09): the worker asks one nvidia.com/<partition>; "": whole GPUs
+    partition: str = ""  # MIG: the worker asks one nvidia.com/<partition>; "": whole GPUs
     ingress_per_copy: float = 1  # an LLM's ingress replicas per model copy (INGRESS_PER_COPY); 1: the measured best
-    nodes: int = 1  # SGLang diffusion: one job over this many nodes, over EFA (human 2026-11-11: an opt-in option)
+    nodes: int = 1  # SGLang diffusion: one job over this many nodes, over EFA; opt-in
 
 
 @dataclass
 class InvokeConfig:
     """`[invoke]`: how to call the app, for `gpubox invoke`, the UI's request editor, its script panel and the
-    deploy's smoke request (spec 2.2). No cloud effect: nothing to apply when it changes."""
+    deploy's smoke request. No cloud effect: nothing to apply when it changes."""
 
     content_type: str | None = None
     accept: str | None = None
     custom_attributes: str | None = None  # raw InvokeEndpoint CustomAttributes, sent as it is
     example: str | None = None  # a file under the app directory: the default request body (any bytes)
-    # the paths a custom container serves (normalized, unique); Task 9 and the UI read them
+    # the paths a custom container serves (normalized, unique); the UI reads them
     routes: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
 class CodeConfig:
-    """`[code]` (spec 2.2): the bundled directory, its Ray Serve import path, and the requirements file gpubox
+    """`[code]`: the bundled directory, its Ray Serve import path, and the requirements file gpubox
     vendors. None means the default: config.yaml in the directory, else deployment:app; the search order for
     requirements (ship.vendor.find_requirements)."""
 
@@ -377,7 +377,7 @@ class WeightsConfig:
 
 @dataclass(frozen=True)
 class TrainConfig:
-    """`[train]` (M1c): the data folder under the project, the held-out test file under it, spot, and the run's
+    """`[train]`: the data folder under the project, the held-out test file under it, spot, and the run's
     limits (max_runtime, and the cost cap the human approves)."""
 
     data: str = "data"
@@ -385,12 +385,12 @@ class TrainConfig:
     spot: bool = True
     max_runtime_s: int = 7200
     max_cost_usd: float = 25.0
-    nodes: int = 1  # distributed training (spec 2026-11-06): the instances (SageMaker) or GPU nodes (EKS) one run spans
+    nodes: int = 1  # distributed training: the instances (SageMaker) or GPU nodes (EKS) one run spans
 
 
 @dataclass(frozen=True)
 class ModelSpec:
-    """One `[models.<name>]` table: an extra engine model, served by its own inference component (part D)."""
+    """One `[models.<name>]` table: an extra engine model, served by its own inference component."""
 
     name: str
     model: str
@@ -400,7 +400,7 @@ class ModelSpec:
     engine_args: dict = field(default_factory=dict)
     gpus: int | str | None = None
     model_files: tuple[str, ...] = ()
-    preset: str = ""  # F2: its own `scale` preset (config.bounds reads these three); "": the main model's bounds
+    preset: str = ""  # its own `scale` preset (config.bounds reads these three); "": the main model's bounds
     scale_min: int = 0
     scale_max: int = 1
     partition: str = ""  # MIG: a profile of the instance type's GPU; "": whole GPUs
@@ -418,9 +418,9 @@ class AppConfig:
     instance_type: str | None = None
     idle: str = "on"
     eks: EksConfig | None = None
-    wake: str = WAKE_DEFAULT  # "start" or "traffic" (P6 design 3.6)
+    wake: str = WAKE_DEFAULT  # "start" or "traffic"
     warm_s: int | None = WARM_DEFAULT_S  # the warm window; None: no window (traffic wake, or idle = "off")
-    wake_set: bool = False  # gpubox.toml names `wake` itself (else the last approved choice is carried, Q4/R5)
+    wake_set: bool = False  # gpubox.toml names `wake` itself (else the last approved choice is carried)
     task: str = ""  # the catalog task (or custom) plan serves: init's choice (v 2) or the user's
     invoke: InvokeConfig | None = None
     engine: str = ""  # one of ENGINES; empty: the plan selects by task and goal
@@ -437,12 +437,12 @@ class AppConfig:
     idle_after_s: int | None = None  # [scale] idle_after: the idle tail before scale-in (900..86400 s); None: today's
     scale_out_s: int | None = None  # [scale] scale_out_after (EKS): Serve's upscale_delay_s; None: Ray's 30 s
     scale_in_s: int | None = None  # [scale] scale_in_after (EKS): Serve's downscale_delay_s; None: Ray's 600 s
-    # `task` is an older init's Hub pipeline_tag (gpubox.toml v 1, before Task 10), read as a tag: never a choice
-    # (Task 7 M5). The new init writes v 2, and `task` is its choice. dump_app writes the version it was read as.
+    # `task` is an older init's Hub pipeline_tag (gpubox.toml v 1), read as a tag: never a choice. The new init
+    # writes v 2, and `task` is its choice. dump_app writes the version it was read as.
     task_hint: bool = False
     v: int = TASK_VERSION  # the file's version; dump_app writes v 3 as it is, v 1 or 2 as task_hint says
     code: CodeConfig | None = None
-    cluster: dict | None = None  # a gpubox-made cluster's cluster.json (M4d ruling 50, M4e ruling 62)
+    cluster: dict | None = None  # a gpubox-made cluster's cluster.json
     env: dict[str, str] = field(default_factory=dict)
     startup_timeout_s: int | None = None
     model_files: tuple[str, ...] = ()
@@ -455,13 +455,13 @@ class AppConfig:
     rerank_template: str = ""  # the Ray rerank app's one string per pair, from the model card: {query}, {text}
     trust_remote_code: bool = False  # the human's opt-in: a Ray app may run the repo's own code (auto_map)
     weights: dict[str, WeightsConfig] = field(default_factory=dict)  # [weights.<name>]: a custom Ray app's other repos
-    models: tuple[ModelSpec, ...] = ()  # [models.<name>] in declared order (part D)
+    models: tuple[ModelSpec, ...] = ()  # [models.<name>] in declared order
     code_repos: dict[str, str] = field(default_factory=dict)  # [code_repos]: repo -> pinned sha ("": plan refuses)
     log_retention_days: int = LOG_RETENTION_DEFAULT  # [logs] retention_days: the endpoint's and each IC's log group
     detailed_metrics: bool = (
         True  # [metrics] detailed: the endpoint config's enhanced metrics and detailed observability
     )
-    partition: str = ""  # MIG (spec 2026-11-09): the person's profile for one copy; "": whole GPUs, as before
+    partition: str = ""  # MIG: the person's profile for one copy; "": whole GPUs, as before
     # where the model's files are when they aren't on the Hub (ship.sources): a folder, relative to the app dir or
     # absolute, or s3://<bucket>/<prefix>; "": the Hub repo `model` names
     source: str = ""
@@ -518,7 +518,7 @@ def _bad(path: Path | str, msg: str) -> GpuboxError:
 
 def parse_warm(value: object, path: Path | str, key: str = "warm") -> int | None:
     """`warm = "4h"` (the default), "15m" to "24h", or "none" (traffic wake only): how long one approved deploy or
-    start may stay warm before its scheduled scale-in to 0 (P6 design 3.6 item 2, Q5)."""
+    start may stay warm before its scheduled scale-in to 0."""
     if value is None:
         return WARM_DEFAULT_S
     if value == "none":
@@ -638,8 +638,8 @@ def _eks(path: Path | str, raw, target: TargetName) -> EksConfig | None:
     tolerations = raw.get("tolerations", [])
     if not isinstance(tolerations, list) or not all(isinstance(t, dict) for t in tolerations):
         raise _bad(path, "`eks.tolerations` must be a list of tables")
-    # Names, never free text (Task 17 review M-8): the consent card's where line shows both, and gpubox.toml is the
-    # project's (a cloned one's too). The namespace as Kubernetes takes it; the context as a kubeconfig name with no space.
+    # Names, never free text: the consent card's where line shows both, and gpubox.toml is the project's (a cloned
+    # one's too). The namespace as Kubernetes takes it; the context as a kubeconfig name with no space.
     context, namespace = _str(path, raw, "context"), _str(path, raw, "namespace", empty_ok=True)
     if not NAMESPACE_RE.match(namespace):
         raise _bad(path, "`eks.namespace` must be a Kubernetes namespace name (DNS-1123: a-z, 0-9 and -, at most 63)")
@@ -813,7 +813,7 @@ def _scale(path: Path | str, raw, idle: str, v: int, target: TargetName = Target
 
 
 def bounds(cfg: AppConfig | ModelSpec) -> tuple[int, int]:
-    """The (min, max) instances the preset asks for (perf design 2.3): demo scales 0..1, warm keeps 1..1, auto is
+    """The (min, max) instances the preset asks for: demo scales 0..1, warm keeps 1..1, auto is
     min..max, fixed is max..max. The scalable target's capacity is these times the copies an instance runs
     (target.plan_deploy)."""
     if cfg.preset == "warm":
@@ -905,7 +905,7 @@ def load_app_bytes(data: bytes, path: Path) -> AppConfig:
 
 def read_app_bytes(path: Path) -> bytes | None:
     """gpubox.toml's bytes, or None when it isn't there. A project (a cloned one too) writes it, so it is read
-    through safe_read (R6): from the realpath above its app dir, with no link followed."""
+    through safe_read: from the realpath above its app dir, with no link followed."""
     return safe_read.app_file(path.parent, path.name)
 
 
@@ -995,12 +995,12 @@ def _train(path: str, raw, code_dir: str, target: TargetName = TargetName.SAGEMA
 
 
 def _env(path: str, raw, *, image: bool) -> dict[str, str]:
-    """The [env] table (spec 2.3, 5), refused here with a fix for the user, never later by render.lint (whose fix
-    says "a gpubox render bug"): the same secret checks lint runs on every container, and the security settings lint
-    refuses (engine_env.forbidden) on every container too. An image is freed only from what spec 2.3 frees it from:
-    SAGEMAKER_* and the Ray names (PYTHONPATH and the rest of RESERVED_ENV_NAMES), never TRUST_REMOTE_CODE, vLLM's dev
-    switches or the PROCESS_/CUSTOM_ families, so `image =` is no way around what `engine =` refuses (Task 13's lint
-    says the same). render.lint stays the backstop for library callers."""
+    """The [env] table, refused here with a fix for the user, never later by render.lint (whose fix says "a gpubox
+    render bug"): the same secret checks lint runs on every container, and the security settings lint refuses
+    (engine_env.forbidden) on every container too. An image is freed only from SAGEMAKER_* and the Ray names
+    (PYTHONPATH and the rest of RESERVED_ENV_NAMES), never TRUST_REMOTE_CODE, vLLM's dev switches or the
+    PROCESS_/CUSTOM_ families, so `image =` is no way around what `engine =` refuses (render.lint says the same).
+    render.lint stays the backstop for library callers."""
     # Imported here: render imports config (WAKE_DEFAULT), so a module-level import of it would cycle.
     from gpubox.targets.sagemaker.engine_env import forbidden
     from gpubox.targets.sagemaker.render import SECRET_ENV, SECRET_VALUE
@@ -1025,7 +1025,7 @@ def _env(path: str, raw, *, image: bool) -> dict[str, str]:
             raise _bad(path, f"[env] {shown(k)} is reserved: gpubox sets it")
         if SECRET_ENV.search(k) or SECRET_VALUE.search(val):  # the value is never echoed
             raise _bad(path, f"[env] {shown(k)} looks like a secret: {ENV_FIX}")
-        if forbidden({k: val}) and not (image and k.startswith(ENGINE_ENV_PREFIXES)):  # spec 2.3: SAGEMAKER_* only
+        if forbidden({k: val}) and not (image and k.startswith(ENGINE_ENV_PREFIXES)):  # SAGEMAKER_* only
             raise _bad(
                 path,
                 f"[env] {shown(k)} is a security setting or code path, which gpubox never sets on any "
@@ -1052,7 +1052,7 @@ def _model_files(path: str, raw, model: str) -> tuple[str, ...]:
 
 
 def _weights(path: str, raw, data: dict) -> dict[str, WeightsConfig]:
-    """[weights.<name>] (part C): a custom Ray app's other repos, each with its own revision and model_files."""
+    """[weights.<name>]: a custom Ray app's other repos, each with its own revision and model_files."""
     if raw is None:
         return {}
     if not isinstance(raw, dict) or not 0 < len(raw) <= WEIGHTS_MAX:
@@ -1152,9 +1152,8 @@ def _trust(where: str, data: dict, image: str) -> bool:
     value = data.get("trust_remote_code", False)
     if not isinstance(value, bool):
         raise _bad(where, "`trust_remote_code` must be true or false")
-    if value and (
-        image or data.get("engine") in {"vllm", "tei", "sglang"}
-    ):  # R53: their images run code gpubox can't vet
+    # R53: their images run code gpubox can't vet
+    if value and (image or data.get("engine") in {"vllm", "tei", "sglang"}):
         raise _bad(
             where,
             "`trust_remote_code` works only with a Ray app (the task's default app or task = "
@@ -1213,7 +1212,7 @@ def _metrics(where: str, data: dict, target: TargetName) -> bool:
 
 
 def _code_repos(path: str, raw, data: dict) -> dict[str, str]:
-    """[code_repos] (spec E2): the repos auto_map names code in (org/repo--module.Class), each "org/repo" = its
+    """[code_repos]: the repos auto_map names code in (org/repo--module.Class), each "org/repo" = its
     commit sha ("" until pinned: plan refuses it with the sha); only with trust_remote_code = true."""
     if raw is None:
         return {}
@@ -1290,7 +1289,7 @@ def _models(where: str, raw, data: dict, target: TargetName) -> tuple[ModelSpec,
 
 
 def _partition(where: str, data: dict, itype, at: str = "") -> str:
-    """`partition` (MIG, spec 2026-11-09): a profile of `itype`'s GPU, the person's choice; "" when unset."""
+    """`partition` (MIG): a profile of `itype`'s GPU, the person's choice; "" when unset."""
     p = _str(where, data, "partition", required=False)
     if p is None:
         return ""
@@ -1315,7 +1314,7 @@ def _partition(where: str, data: dict, itype, at: str = "") -> str:
 
 
 def _model_scale(where: str, raw) -> dict:
-    """A [models.<name>] table's own `scale` (F2): a preset name, or a table of preset, min and max, read by _scale's
+    """A [models.<name>] table's own `scale`: a preset name, or a table of preset, min and max, read by _scale's
     rules; {} without one (the main model's bounds). idle "on": the deployment's idle state isn't a model's preset."""
     if raw is None:
         return {}
@@ -1361,7 +1360,7 @@ def _app_from(where: str, data: dict) -> AppConfig:
     scale = _scale(where, data.get("scale"), idle, v, target)
     goal, preset = scale["goal"], scale["preset"]
     floor = {"warm": 1, "fixed": scale["max"], "auto": scale["min"]}.get(preset, 0)
-    # F2: one endpoint has one idle state, the main model's: a model's own floor needs the main one's (its window
+    # one endpoint has one idle state, the main model's: a model's own floor needs the main one's (its window
     # would drain the floor, and no window would keep the instance with a card that says it scales to zero)
     # else refused below
     models = _models(where, data.get("models"), data, target) if target == TargetName.SAGEMAKER else ()
@@ -1373,12 +1372,12 @@ def _app_from(where: str, data: dict) -> AppConfig:
             "zero, and one endpoint has one idle state: give the main model a floor too (idle = "
             '"off", or scale.min = 1 with preset = "auto"), or set that model\'s min to 0',
         )
-    if idle == "off" and floor == 0:  # review E-7: a kept copy needs a floor
+    if idle == "off" and floor == 0:  # a kept copy needs a floor
         raise _bad(where, '`idle = "off"` keeps a copy: set `scale.min = 1` (preset = "auto"), or remove `idle`')
-    if floor >= 1:  # an always-on floor has no warm window: its Min 0 / Max 0 would drain a fixed N (review E-7)
+    if floor >= 1:  # an always-on floor has no warm window: its Min 0 / Max 0 would drain a fixed N
         idle = "off"
     if idle == "off":
-        warm_s = None  # an always-warm copy the human approved: no window applies (3.6 item 4)
+        warm_s = None  # an always-warm copy the human approved: no window applies
     elif warm_s is None and wake == "start":
         raise _bad(where, NO_WINDOW.format(key=warm_key))
     hold_s, idle_after_s = scale["hold"], scale["idle_after"]
@@ -1452,8 +1451,7 @@ def _app_from(where: str, data: dict) -> AppConfig:
         )
     if target != TargetName.BEDROCK and model and not ids.MODEL_ID_RE.match(model):
         raise _bad(where, f"`model` '{shown(model)}' is not a Hugging Face model ID like org/name")
-    # Spec 2.3's Bedrock row: M1b wires these keys into the SageMaker render only, so on any other target they would
-    # load and do nothing
+    # These keys are wired into the SageMaker render only, so on any other target they would load and do nothing
     local = sorted({"code", "env", "startup_timeout"} & set(data))
     if local and target not in {*SAGEMAKER_TARGETS, TargetName.EKS_TRAINING}:
         raise _bad(where, f"{_keys(local)} apply only to target sagemaker in M1b; remove them for target {target}")
@@ -1688,7 +1686,7 @@ def _model_table(m: ModelSpec) -> dict:
 
 
 def upgrade(data: bytes, path: Path) -> tuple[int, AppConfig]:
-    """The v 3 file a v1 or v2 gpubox.toml implies (spec 2.7), and the file's version. It works on the raw table, not
+    """The v 3 file a v1 or v2 gpubox.toml implies, and the file's version. It works on the raw table, not
     on a loaded v1/v2 config, because load refuses a v1/v2 file that already holds a v 3 key (an agent added [env]
     first) with "run gpubox init --upgrade": that run must then work. So `v` is set to 3, `warm` is renamed
     warm_window, and a v1 file's `task` (the Hub's pipeline_tag, only ever a hint) is dropped, so plan chooses the
@@ -1707,7 +1705,7 @@ def upgrade(data: bytes, path: Path) -> tuple[int, AppConfig]:
 
 
 def write_app(path: Path, cfg: AppConfig) -> None:
-    """A new gpubox.toml at `path`, through fsops.create_new_file (R2): it never writes through a link planted
+    """A new gpubox.toml at `path`, through fsops.create_new_file: it never writes through a link planted
     there, and one that is already there is file-exists."""
     fsops.create_new_file(path.parent, path.name, dump_app(cfg).encode())
 

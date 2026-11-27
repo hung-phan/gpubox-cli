@@ -1,4 +1,4 @@
-"""The SageMaker deploy flow (spec section 4, interfaces 4 `SageMaker deploy`). It runs after consent only.
+"""The SageMaker deploy flow. It runs after consent only.
 
 Every create is written to the ledger as an `intent` first (fsynced), then `created` with its ARN, so `down` can
 always find what exists, and a re-run resumes. Waits poll as the operator role with read-only calls.
@@ -59,9 +59,9 @@ if TYPE_CHECKING:
     from gpubox.events import PhaseDetail
     from gpubox.targets.sagemaker.aws import OperatorAws
 
-ENDPOINT_DEADLINE_S = 3600  # M0 (e): a g6 endpoint took 27 min to reach InService (capacity), so wait an hour
-IC_MARGIN_S = render.IC_MARGIN_S  # past the IC's own startup timeout (interfaces 5.9): one value with reconcile's
-IC_DEADLINE_S = 2 * render.STARTUP_S + IC_MARGIN_S  # both default startup timeouts (ruling R6); a render has its own
+ENDPOINT_DEADLINE_S = 3600  # a g6 endpoint took 27 min to reach InService (capacity), so wait an hour
+IC_MARGIN_S = render.IC_MARGIN_S  # past the IC's own startup timeout: one value with reconcile's
+IC_DEADLINE_S = 2 * render.STARTUP_S + IC_MARGIN_S  # both default startup timeouts; a render has its own
 START_FAILED_FIX = (
     "the inference component stays Creating while the endpoint's instance bills until you run gpubox down: run it "
     "now (SageMaker refuses to delete an inference component that is still Creating, so down deletes the "
@@ -74,8 +74,9 @@ WINDOW_PUT_S = 300  # each window action's PutScheduledAction, retried while App
 
 
 def record_deployed(plan: dict) -> None:
-    """A deploy's bundle (or, under the one S3 prefix, model-dir) request, kept where no stop, start or down overwrites it (state.deployed_path; Task 17 review
-    M-6): the consent view diffs the next deploy's code against it once plan.json holds a stop or a start."""
+    """A deploy's bundle (or, under the one S3 prefix, model-dir) request, kept where no stop, start or down
+    overwrites it (state.deployed_path): the consent view diffs the next deploy's code against it once plan.json
+    holds a stop or a start."""
     bundle = [r for r in plan["requests"] if r.get("kind") in {"bundle", "model-dir"} and r.get("action") != "delete"]
     state.atomic_write_json(
         state.deployed_path(plan["deployment"]), {"v": 1, "plan_hash": plan["plan_hash"], "requests": bundle}
@@ -121,12 +122,12 @@ def ic_failure(phase: str, reason: str, logs_tail: str) -> GpuboxError:
     )
 
 
-ic_deadline = render.ic_deadline  # one formula with reconcile's busy fix (final re-review N1)
+ic_deadline = render.ic_deadline  # one formula with reconcile's busy fix
 
 
 def start_failed(line: str, logs_tail: str) -> GpuboxError:
-    """The start watch's stop (preflight R10): an engine-fatal log line while the IC is Creating. The IC isn't
-    deleted (SageMaker refuses that while it is Creating, M0 (f)); the fix names gpubox down."""
+    """The start watch's stop: an engine-fatal log line while the IC is Creating. The IC isn't
+    deleted (SageMaker refuses that while it is Creating); the fix names gpubox down."""
     return GpuboxError(
         "container",
         "engine-start-failed",
@@ -154,7 +155,7 @@ class AttemptClock:
 def wait_cause(deadline_s: int, ic: dict, endpoint: dict | None) -> str:
     """The IC wait's timeout cause, with what SageMaker last said (pure): the IC's status and copies, and the
     endpoint's instances (None: its describe failed). A copy that never got an instance (no log line in either group
-    for 3900 s, T2 2026-10-17) then reads apart from one that started and never got healthy. Statuses and counts only:
+    for 3900 s) then reads apart from one that started and never got healthy. Statuses and counts only:
     events carry no names."""
     current, desired = copy_counts(ic)
     seen = f"last seen {ic.get('InferenceComponentStatus')}, {current} of {desired} copies"
@@ -182,7 +183,7 @@ def wait_ic(
     the old one's name and log group). `engine`: the plan's engine family, whose own start failures the watch knows."""
     name, group = ic_req["name"], f"/aws/sagemaker/InferenceComponents/{ic_req['name']}"  # ResourceNames', by the IC
     t0, attempt, tick, clock = time.monotonic(), 1, Ticker(), AttemptClock(ic_deadline(ic_req))
-    watch = StartWatch(since_ms, engine=engine)  # the IC's new log lines, once a minute while it starts (R10)
+    watch = StartWatch(since_ms, engine=engine)  # the IC's new log lines, once a minute while it starts
 
     def status() -> dict:
         d = describe(aws, "inference-component", name)
@@ -215,8 +216,10 @@ def wait_ic(
             if d["InferenceComponentStatus"] == "Failed":
                 reason = d.get("FailureReason", "")
                 if gpu and any(p in reason.lower() for p in PLACEMENT) and attempt < PLACEMENT_TRIES:
-                    # M0 GPU sizing rule. delete() returns only once Describe says "not found"; create_fresh never
-                    # adopts the old IC's name, so the retry can't watch the Failed IC it just deleted.
+                    # Only a placement error gets a retry: SageMaker may have the capacity on a later
+                    # attempt, and every other failure repeats. delete() returns only once Describe says
+                    # "not found"; create_fresh never adopts the old IC's name, so the retry can't watch the
+                    # Failed IC it just deleted.
                     LedgeredWriter(aws, ledger).delete(render.delete_request("inference-component", name))
                     time.sleep(PLACEMENT_BACKOFF_S * attempt)
                     since_ms = now_ms()
@@ -234,7 +237,7 @@ def wait_ic(
             time.sleep(POLL_S)
         out.update(seconds=round(time.monotonic() - t0, 1), attempt=attempt)
     with phases.run("model-load") as out:
-        t_load = time.monotonic()  # each phase's seconds are its own; ic-in-service's are the IC's whole wait (trial 3)
+        t_load = time.monotonic()  # each phase's seconds are its own; ic-in-service's are the IC's whole wait
         while (d := status())["InferenceComponentStatus"] != "InService":
             if d["InferenceComponentStatus"] == "Failed":
                 raise ic_failure("model-load", d.get("FailureReason", ""), tail(aws, dep))
@@ -247,9 +250,9 @@ def wait_ic(
         out.update(seconds=round(time.monotonic() - t0, 1), copies=d["RuntimeConfig"].get("CurrentCopyCount", 0))
 
 
-# Task 17A, zero-downtime updates: the pure parts of update-ic and rollback-ic (spike K, docs/spikes/m1b/rolling.json)
+# Zero-downtime updates: the pure parts of update-ic and rollback-ic (docs/spikes/m1b/rolling.json)
 ROLLED_BACK = "gpubox rolled back: the previous version serves again"  # the failed smoke's note after roll_back
-BATCH_REFUSED = "Maximum batch size should be greater than or equal to 5%"  # spike K's A_rolling refusal (HTTP 400)
+BATCH_REFUSED = "Maximum batch size should be greater than or equal to 5%"  # the rolling-policy refusal (HTTP 400)
 
 
 def spec_of(entry: dict) -> dict:
@@ -257,7 +260,7 @@ def spec_of(entry: dict) -> dict:
 
 
 def check_live(described: dict | None, back: dict) -> int:
-    """The live IC's desired copies, once it is as the plan read it (pure; Task 17A): at least one copy, and Describe's
+    """The live IC's desired copies, once it is as the plan read it (pure): at least one copy, and Describe's
     Specification the one the plan's rollback names (render.spec_differs: the whole Specification, so a same-Model
     change since the plan counts too). Else plan-changed: at 0 copies gpubox recreates the IC instead, and a
     Specification that changed since the plan isn't what the rollback restores."""
@@ -274,7 +277,7 @@ def check_live(described: dict | None, back: dict) -> int:
 
 
 def live_hold(hold: dict, desired: int) -> dict:
-    """The update's hold as sent (pure; idle release re-review N1): the approved Min, lowered to the live desired copies
+    """The update's hold as sent (pure): the approved Min, lowered to the live desired copies
     (at least 1) when a scale-in came between the plan and now, so it never starts an old-version copy that would make
     the update busy. It only lowers, so it stays under the Max the plan capped it at."""
     req = hold["request"]
@@ -282,7 +285,7 @@ def live_hold(hold: dict, desired: int) -> dict:
 
 
 def check_idle(described: dict | None) -> None:
-    """Right before a zero-copies recreate deletes the IC (pure; review R1-7): the plan told the human nothing serving
+    """Right before a zero-copies recreate deletes the IC (pure): the plan told the human nothing serving
     goes down, and a call may have woken a copy since (staging, the bundle, the Model and the endpoint wait come
     between the apply's fresh check and the delete). One or more live copies is plan-changed, before any delete."""
     if described is not None and copy_counts(described)[0] >= 1:
@@ -302,8 +305,8 @@ def batch_of(req: dict) -> int:
 
 
 def roll_call(req: dict, desired: int) -> dict:
-    """The request an update sends (pure; Task 17A): the plan's, with its rolling policy as DeploymentConfig only at
-    more than one batch of desired copies. SageMaker refuses any rolling policy at one batch (spike K; its batch must
+    """The request an update sends (pure): the plan's, with its rolling policy as DeploymentConfig only at
+    more than one batch of desired copies. SageMaker refuses any rolling policy at one batch (its batch must
     be 5% to 50% of the desired copies), and its default there is blue/green: the surge instance holds up to one
     instance's copies, and the old one empties for IDLE_RELEASE. Over that the batch is half the desired copies, never
     above the approved batch."""
@@ -316,7 +319,7 @@ def roll_call(req: dict, desired: int) -> dict:
 
 
 def batch_refused(e: ClientError) -> bool:
-    """Whether SageMaker refused an update's rolling policy for its batch size (pure; spike K's phases.A_rolling): a
+    """Whether SageMaker refused an update's rolling policy for its batch size (pure): a
     ValidationException naming the 5%-50% rule, which the live copies falling below two batches since the Describe
     brings."""
     err = e.response.get("Error", {})
@@ -324,7 +327,7 @@ def batch_refused(e: ClientError) -> bool:
 
 
 def stamped(attempt: Callable[[], object]) -> Callable[[], datetime]:
-    """`attempt`, returning the wall-clock time taken right before it ran (pure; review Minor 4). Under retry_busy it
+    """`attempt`, returning the wall-clock time taken right before it ran (pure). Under retry_busy it
     is the time of the try that returned, the one SageMaker accepted, never a refused one before it: a copy change
     that finished between the two must not read as the update having begun (began)."""
 
@@ -337,8 +340,8 @@ def stamped(attempt: Callable[[], object]) -> Callable[[], datetime]:
 
 
 def kept_release(plan: dict) -> dict | None:
-    """The release that puts back the min copies the plan read (pure; review R1-9): when SageMaker kept the old
-    version, or never got the update (review R1-4), the old version keeps its own floor, not the new plan's. The hold
+    """The release that puts back the min copies the plan read (pure): when SageMaker kept the old
+    version, or never got the update, the old version keeps its own floor, not the new plan's. The hold
     carries it (`kept_min`, render._rolled); None for a plan with no update in place's hold (a create's hold through
     the idle tail, render.tail_hold, has no old version to keep)."""
     hold, rel = render.step_of(plan["requests"], render.HOLD), render.step_of(plan["requests"], render.RELEASE)
@@ -349,7 +352,7 @@ def kept_release(plan: dict) -> dict | None:
 
 
 def kept_end(plan: dict, kept: dict | None) -> dict | None:
-    """The delete of the end an update in place put (pure; fix 6 review M2), once the old version keeps its own
+    """The delete of the end an update in place put (pure), once the old version keeps its own
     floor (kept_release) of 1 or more: the end sets the new plan's floor at its time, so it would set min copies 0
     under an old floor of 1 (idle off, or warm), against the hold line's "it goes back at once to what it was". None
     over an old floor of 0, where the end sets the floor the old version has, or with no end."""
@@ -361,7 +364,7 @@ def kept_end(plan: dict, kept: dict | None) -> dict | None:
 
 def drop_kept_end(aws, ledger: Ledger, phases: Phases, plan: dict, kept: dict | None, release: PendingRelease) -> None:
     """kept_end's delete, best effort after kept_release (the release first: it is the one that bills). A delete that
-    fails leaves the end, which the update's error then names, with what it does at its time (fix 6 re-review N3)."""
+    fails leaves the end, which the update's error then names, with what it does at its time."""
     req = kept_end(plan, kept)
     if req is None or kept is None:
         return
@@ -386,7 +389,7 @@ def drop_kept_end(aws, ledger: Ledger, phases: Phases, plan: dict, kept: dict | 
 
 def kept_old(aws, ledger: Ledger, phases: Phases, plan: dict, kept: dict | None, release: PendingRelease) -> None:
     """roll's kept paths (SageMaker kept the old version, or never got the update): the old floor back (kept_release),
-    then drop_kept_end, then the plan's window (ruling R1-9: it stays) put again from now, best effort. roll put it
+    then drop_kept_end, then the plan's window (it stays) put again from now, best effort. roll put it
     from the update's longest end (update_bound_s), up to hours past the card's "from the end of its smoke request"."""
     release.send([lambda: aws], ledger, req=kept)
     drop_kept_end(aws, ledger, phases, plan, kept, release)
@@ -402,7 +405,7 @@ def window_from_now(aws, ledger: Ledger, plan: dict) -> None:
 
 def roll_wait_s(sent: dict) -> int:
     """How long an update's wait runs (pure). With a rolling policy, twice its timeout (a rollout, then a rollback).
-    Without one there is no SageMaker timeout (spike K), so: the surge instance's launch (render.launch_s: an hour on a
+    Without one there is no SageMaker timeout, so: the surge instance's launch (render.launch_s: an hour on a
     GPU), then the new copy's whole start (ic_deadline), which SageMaker waits out before it keeps the old copy (600 s
     for 300 s startup timeouts)."""
     config = sent["request"].get("DeploymentConfig")
@@ -414,7 +417,7 @@ def roll_wait_s(sent: dict) -> int:
 def update_bound_s(req: dict, back: dict) -> int:
     """The longest an update in place runs from its call to scaling-armed (pure): the update's wait, the smoke's
     SMOKE_DEADLINE_S, then the rollback's wait, each at its longest (with the rolling policy where the plan carries
-    one). update-ic's first window counts from then, so no window ends while they run (review R1-2)."""
+    one). update-ic's first window counts from then, so no window ends while they run."""
 
     def longest(r: dict) -> int:
         return max(roll_wait_s(r), roll_wait_s(roll_call(r, batch_of(r) + 1)))
@@ -425,7 +428,7 @@ def update_bound_s(req: dict, back: dict) -> int:
 def began(described: dict | None, called: datetime) -> bool:
     """Whether SageMaker has begun the update sent at `called` (pure): the IC seen Updating, or its LastModifiedTime
     after the call, so an update done between two polls still counts and the first poll, which may come before
-    SageMaker marks the IC Updating, never reads the unchanged IC as done. boto3 gives a datetime; spike K's record a
+    SageMaker marks the IC Updating, never reads the unchanged IC as done. boto3 gives a datetime; a recorded one is a
     string."""
     d = described or {}
     if d.get("InferenceComponentStatus") == "Updating":
@@ -446,9 +449,9 @@ def roll_outcome(
     elapsed: float = 0.0,
     limit: float = float("inf"),
 ) -> str:
-    """Where an update stands, from the IC's and its endpoint's Describes (pure; spike K), judged on the whole
+    """Where an update stands, from the IC's and its endpoint's Describes (pure), judged on the whole
     Specification (render.spec_differs), never the Model alone: a startup_timeout-only update has `new` and `old` of
-    one ModelName (review R1-1). Describe keeps the old Specification until SageMaker is done (v1 for 245 s after v2
+    one ModelName. Describe keeps the old Specification until SageMaker is done (v1 for 245 s after v2
     took every call), so nothing counts until the update has begun (`seen_updating`, began). `done`: InService with
     the sent Specification. `rolled-back`: InService with the old one, SageMaker having kept it because the new one
     didn't start (its FailureReason alone means nothing: it stays on an InService IC). `rollback-failed`: the
@@ -555,7 +558,7 @@ def arm_scaling(
     """The scalable target, target tracking, with wake = "traffic" the wake alarm on NoCapacityInvocationFailures, and
     at k > 1 the all-at-once scale-in (render.idle_release); then a redeploy's in-place updates (reconcile: new
     bounds), each an upsert, retried while Application Auto Scaling is busy, waiting for the copy a raised floor brings
-    before the smoke. The ledger then records what the plan set (review E-3: start reads them, LedgerView.bounds)."""
+    before the smoke. The ledger then records what the plan set (start reads them, LedgerView.bounds)."""
     n, arn_of, writer = render.ResourceNames.of(dep, slot), policy_arns(aws), LedgeredWriter(aws, ledger)
     for req in reqs:  # each policy is created before its alarm (render's order)
         writer.create(fill_alarm_actions(req, n, arn_of))
@@ -563,18 +566,18 @@ def arm_scaling(
     ledger.append("setting", key="idle", value=idle)
     record_bounds(ledger, bounds, slot, own=own)
     ledger.append("setting", key="per_instance", value=per_instance)
-    if ceiling is not None:  # the endpoint config's MaxInstanceCount: the next render keeps it while max fits (E-6)
+    if ceiling is not None:  # the endpoint config's MaxInstanceCount: the next render keeps it while max fits
         ledger.append("setting", key="instance_ceiling", value=ceiling)
         if (
             slot is None
         ):  # the receipt prices the ceiling past this base only while an update in place runs; [models] slots: none
             ledger.append("setting", key="instance_base", value=render.instances_for(bounds[1], per_instance))
-    ledger.append("setting", key="arming", value="armed")  # clears a failed arming that status reports (N1)
+    ledger.append("setting", key="arming", value="armed")  # clears a failed arming that status reports
 
 
 def record_bounds(ledger: Ledger, bounds: tuple[int, int], slot: int | None, *, own: bool) -> None:
     """The (min, max) copies a deploy or idle verb set, for start, idle and status (LedgerView.bounds). A [models]
-    slot with its own `scale` (`own`, F2) records them under its own key; any other slot as the main model's, after
+    slot with its own `scale` (`own`) records them under its own key; any other slot as the main model's, after
     clearing an own key a removed `scale` left (null: the main's again)."""
 
     if own:
@@ -613,7 +616,7 @@ def put_window(
     now: datetime | None = None,
     deadline: float | None = None,
 ) -> str | None:
-    """Put the warm window (design 3.6 item 2), its times counted from `now` (the wall clock: when the copy is up).
+    """Put the warm window, its times counted from `now` (the wall clock: when the copy is up).
     Not through create(): PutScheduledAction is an upsert, and a "created and found, so skip" would keep an old
     window. Each action's intent is in the ledger before its call, so stop and down find it whatever the call did; an
     action the ledger has as an intent or `created` already (a redeploy's, or start's second put) gets no new intent,
@@ -646,7 +649,7 @@ HOLD_TAIL_FALLBACK_S = 900
 
 
 def idle_from_at(plan: dict, done: datetime) -> datetime:
-    """When a serving apply's hold ends (pure; human, 2026-10-17): `done` plus the plan's idle tail to 0 copies, the
+    """When a serving apply's hold ends (pure): `done` plus the plan's idle tail to 0 copies, the
     card's "0 copies 15.0 min after the deploy is done", so the copy never scales to zero before it; or the plan's
     hold (gpubox.toml [scale] hold, or start --hold) when that is longer. Whole seconds: at() has no finer time, so the
     ledger, the event and status (which reads the action back) name one instant."""
@@ -666,7 +669,7 @@ def filled_release_at(req: dict, at: datetime) -> dict:
 
 def put_idle_from(aws, ledger: Ledger, req: dict, at: datetime, *, deadline: float | None = None) -> str:
     """The hold's end (render.release_at), put for `at` (put_scheduled). Its time goes in the ledger once the put
-    landed (fix 6 review I2: LedgerState.hold_end), so a hold is over once it is past, and a put that failed never claims a
+    landed (LedgerState.hold_end), so a hold is over once it is past, and a put that failed never claims a
     later end than AWS has. Returns `at` for the phase detail."""
     put_scheduled(aws, ledger, filled_release_at(req, at), deadline=deadline)
     ledger.append("setting", key=IDLE_FROM_KEY, value=now_ts(at))
@@ -675,9 +678,9 @@ def put_idle_from(aws, ledger: Ledger, req: dict, at: datetime, *, deadline: flo
 
 def window_ends_first(warm_until: str | None, end: datetime) -> bool:
     """Whether the warm window scaling-armed put (its end, `warm_until`) would end the copy (Min 0 / Max 0) before the
-    hold's end (pure; fix 6 review M7): it was put before the hold, from an earlier instant, so a hold whose calls ran
+    hold's end (pure): it was put before the hold, from an earlier instant, so a hold whose calls ran
     long (a busy retry) can leave a short window (warm_window = "15m") ending first. The caller then puts it again from
-    done, the end's own instant. Since the tails were rounded to 5-minute marks (2026-11-23) the shortest window,
+    done, the end's own instant. Since the tails were rounded to 5-minute marks the shortest window,
     WARM_MIN_S (900 s), equals the copy tail rather than outlasting it: a window put from done then ends exactly
     when the tail would have released the copy, which is the same outcome, and the strict < below keeps the hold."""
     return warm_until is not None and parse_ts(warm_until) < end
@@ -696,9 +699,8 @@ def done_words(plan: dict) -> str:
 
 
 def unheld_warning(plan: dict, why: str) -> dict:
-    """The result's warning for a deploy or a start that serves but couldn't hold its copy through the idle tail (fix
-    6 review M4, re-review concern 3): scale to zero is armed, so with no traffic the copy may go before the tail the
-    card states."""
+    """The result's warning for a deploy or a start that serves but couldn't hold its copy through the idle tail:
+    scale to zero is armed, so with no traffic the copy may go before the tail the card states."""
     tail, done = tail_minutes(plan), done_words(plan)
     return {
         "code": "idle-tail-not-held",
@@ -709,7 +711,7 @@ def unheld_warning(plan: dict, why: str) -> dict:
 
 def window_warning(plan: dict, until: str, why: str) -> dict:
     """The deploy result's warning when the warm window, put before the hold, ends the copy before the hold's end and
-    putting it again from done failed (fix 6 re-review N1): the hold stays, and the window, named, ends it first."""
+    putting it again from done failed: the hold stays, and the window, named, ends it first."""
     name, tail = render.ResourceNames.of(plan["deployment"], plan.get("slot")).warm_until, tail_minutes(plan)
     return {
         "code": "idle-tail-not-held",
@@ -728,7 +730,7 @@ def window_of(plan: dict) -> list[dict]:
 
 
 def legacy_of(plan: dict) -> list[dict]:
-    """A wake = "start" plan's deletes of a legacy wake path (G11): reconcile and plan_lifecycle add them, and a
+    """A wake = "start" plan's deletes of a legacy wake path: reconcile and plan_lifecycle add them, and a
     start-wake render never names the alarm or the wake policy itself, so these deletes are the only ones on them. A
     traffic plan's deletes of them are a recreated IC's, which run with the IC."""
     if plan.get("wake") != "start":
@@ -750,7 +752,7 @@ def reuse_holds(plan: dict, fresh: dict) -> None:
     deployed.json, the ledger or a lease is written. A plan that creates a blob staged meanwhile passes: its upload is
     idempotent (blob_step).
 
-    Accepted residual window (round 2, N1): a blob removed in the seconds between this render and blob_step (the
+    Accepted residual window: a blob removed in the seconds between this render and blob_step (the
     operator assume and deploy's first writes) is caught there instead, by still_there once its lease is written: it
     still fails closed before any Model bills, but after plan.json, deployed.json, the ledger line and the lease. A
     second S3 read before record_plan would only move that window, not close it (the lease must come before the
@@ -762,22 +764,22 @@ def reuse_holds(plan: dict, fresh: dict) -> None:
 
 
 INTERRUPTS = (KeyboardInterrupt, typer.Abort)  # Ctrl-C (SIGTERM and SIGHUP arrive as it), or one at a typer prompt
-# Whose hold a failure note names (phases.held_note's `what`): start's, an update in place's (Task 17A), or an earlier
-# update's that a deploy releases (review Minor 9)
+# Whose hold a failure note names (phases.held_note's `what`): start's, an update in place's, or an earlier
+# update's that a deploy releases
 START_HOLD = "min 1 copy, for start's smoke"
 UPDATE_HOLD = "min copies at least 1, for the update and its smoke"
 EARLIER_UPDATE_HOLD = "min copies at least 1, an earlier update in place's"
-DEPLOY_HOLD = "min 1 copy, for the deploy and the idle tail after it"  # human, 2026-10-17
+DEPLOY_HOLD = "min 1 copy, for the deploy and the idle tail after it"
 
 
 def earlier_tail_hold(plan: dict) -> str:
-    """An earlier serving apply's hold, with its own scheduled end (fix 6 review I2), in a failure note's words."""
+    """An earlier serving apply's hold, with its own scheduled end, in a failure note's words."""
     return f"min 1 copy until {tail_minutes(plan)} after an earlier deploy, start or idle on was done"
 
 
 @dataclass
 class PendingRelease:
-    """N5, R1: the release a deploy carries for the hold a killed start left on the target it reuses
+    """The release a deploy carries for the hold a killed start left on the target it reuses
     (render.reconcile; `req` is None without one). Until it's sent, every phase that fails or is interrupted says the
     hold may still be in place (`note`), from the deploy's first billing phase on; `why` is why the last try failed."""
 
@@ -785,16 +787,16 @@ class PendingRelease:
     dep: str
     sent: bool = False
     why: str | None = None
-    # Task 17A (review R1-12): an update in place's release is pending only once its hold is sent (apply.roll sets it),
+    # an update in place's release is pending only once its hold is sent (apply.roll sets it),
     # so a failure before says no hold may be in place; then it says the update's, in its own words
     held: bool = True
     by: str = "the deploy"
     what: str = START_HOLD
-    # Fix 6 review I2: when the hold's scheduled end releases it (an earlier apply's, or the one this apply put), so
+    # when the hold's scheduled end releases it (an earlier apply's, or the one this apply put), so
     # a note says until then, not around the clock; None: no end known
     until: str | None = None
     ended: bool = False  # this apply has put the hold's end already (hold_until_done, roll, end_hold_at_tail)
-    # Review M4 and re-review N1: a serving deploy that couldn't hold its copy through the idle tail, or whose window
+    # a serving deploy that couldn't hold its copy through the idle tail, or whose window
     # ends it first, warns in its result
     warnings: list[dict] = field(default_factory=list)
 
@@ -802,9 +804,8 @@ class PendingRelease:
     def of(cls, plan: dict, hold: str | None = None, until: str | None = None) -> PendingRelease:
         """`hold`: the ledger's scale_hold while it records one (LedgerState.holds), else None; `until`: its end's time
         when it is a hold through the idle tail (LedgerState.hold_end). An update in place is held once roll sends its
-        hold, or from its first phase over a hold the ledger already records (review I2: that one may keep the copy
-        whatever the update does); a deploy releasing an earlier update's hold says it is an update's (review Minor
-        9)."""
+        hold, or from its first phase over a hold the ledger already records (that one may keep the copy whatever
+        the update does); a deploy releasing an earlier update's hold says it is an update's."""
         reqs = plan.get("requests", [])
         rel = cls(render.step_of(reqs, render.RELEASE), plan["deployment"])
         earlier = {
@@ -816,10 +817,10 @@ class PendingRelease:
         if render.step_of(reqs, render.ROLLBACK) is not None:
             rel.held, rel.by, rel.what = hold is not None, "the update", UPDATE_HOLD
         elif render.step_of(reqs, render.RELEASE_AT) is not None:
-            # Human, 2026-10-17: this apply's own hold through the idle tail is pending once sent (hold_until_done,
+            # This apply's own hold through the idle tail is pending once sent (hold_until_done,
             # end_hold_at_tail, in their own words). Before that only a hold the ledger records may keep the copy: a
-            # killed start's, or an earlier serving apply's while its end is to come (fix 6 review I2: never a reused
-            # target's alone, so a failure before the hold says none)
+            # killed start's, or an earlier serving apply's while its end is to come (never a reused target's
+            # alone, so a failure before the hold says none)
             rel.held = hold is not None
             rel.what = earlier.get(hold, START_HOLD) if hold is not None else DEPLOY_HOLD
         elif hold in earlier:
@@ -846,14 +847,14 @@ class PendingRelease:
         """release_hold with these sessions, once (`req`: kept_release's, in place of the plan's release, when the old
         version keeps its own floor). Whether it's released (or there's none pending)."""
         req = req if req is not None else self.req
-        if req is not None and not self.sent and self.held:  # nothing held: nothing to release (2026-10-17)
+        if req is not None and not self.sent and self.held:  # nothing held: nothing to release
             self.why = release_hold(sessions, ledger, req)
             self.sent = self.why is None
         return not self.pending
 
     @contextlib.contextmanager
     def on_interrupt(self, sessions, ledger: Ledger) -> Generator[None, None, None]:
-        """R1: a Ctrl-C, SIGTERM or SIGHUP anywhere inside (the smoke, the failed smoke's arming, `scaling-armed`)
+        """A Ctrl-C, SIGTERM or SIGHUP anywhere inside (the smoke, the failed smoke's arming, `scaling-armed`)
         while it's pending: one try with the apply's own session (a fresh one would take another AssumeRole while the
         process is stopping), before the phase's interrupted event goes out, so the event says whether the hold
         stays."""
@@ -866,7 +867,7 @@ class PendingRelease:
 
 @dataclass(frozen=True)
 class Previous:
-    """What plan.json and deployed.json held before an update in place rewrote them (review R1-3, R2-5). After
+    """What plan.json and deployed.json held before an update in place rewrote them. After
     SageMaker kept the old version (`rolled-back`), or gpubox's rollback after a failed smoke, the old Specification
     serves, so the record of what is deployed is put back: DeployedRecord's facts, contract and smoke, the next
     plan's contract warning and the consent card's code diff then follow the version that serves. The ledger's plan
@@ -908,13 +909,13 @@ def deploy_phases(plan: dict, emit, ledger: Ledger | None = None, release: Pendi
     phases.alternatives = plan.get("alternatives", [])
     phases.region, phases.family = plan.get("region", ""), plan.get("engine", {}).get("family", "")
     live = {r["action"] for r in plan["requests"] if r["kind"] == "endpoint"} & {"none", "delete"}
-    if live:  # a replace's old endpoint bills at its own type's rate, which the plan doesn't carry (d1)
+    if live:  # a replace's old endpoint bills at its own type's rate, which the plan doesn't carry
         deploy_billing(phases, {**plan, "price_per_hour": None} if "delete" in live else plan, ledger, release)
     return phases
 
 
 def failure_text(e: Exception, phase: str = "scaling-armed") -> str:
-    """One line on why a call failed, for a note (scrubbed: notes reach events, spec 6)."""
+    """One line on why a call failed, for a note (scrubbed: notes reach events)."""
     if isinstance(e, ClientError):
         e = from_client_error(phase, e)
     if isinstance(e, GpuboxError):
@@ -925,7 +926,7 @@ def failure_text(e: Exception, phase: str = "scaling-armed") -> str:
 @dataclass(frozen=True)
 class Arming:
     """What `scaling-armed` sends, from the plan (pure): the scaling creates, the reused scaling to adopt, the warm
-    window to put once the scalable target exists (design 3.6), and a legacy wake path to delete after both (G11)."""
+    window to put once the scalable target exists, and a legacy wake path to delete after both."""
 
     dep: str
     scaling: list[dict]
@@ -939,7 +940,7 @@ class Arming:
     ceiling: int | None = None  # the plan's endpoint config's MaxInstanceCount; the ledger's instance_ceiling
     per_instance: int = 1  # the copies an instance runs; the ledger records it beside the bounds
     slot: int | None = None  # a [models] slot's (render.slot_plan); None: a single model's
-    own: bool = False  # the slot's model has its own `scale` (F2): the ledger keeps its bounds apart
+    own: bool = False  # the slot's model has its own `scale`: the ledger keeps its bounds apart
 
     @classmethod
     def of(cls, plan: dict) -> Arming:
@@ -973,8 +974,8 @@ class NotArmed(NamedTuple):
 
 
 def drop_legacy(aws, ledger: Ledger, legacy: list[dict]) -> bool:
-    """Delete a legacy wake path (G11), best effort: each delete is tried, and one that fails stays live in the ledger,
-    where status warns legacy-wake until the next consented deploy or start removes it (M-13). Whether all went."""
+    """Delete a legacy wake path, best effort: each delete is tried, and one that fails stays live in the ledger,
+    where status warns legacy-wake until the next consented deploy or start removes it. Whether all went."""
     left = False
     for r in legacy:
         try:
@@ -987,9 +988,9 @@ def drop_legacy(aws, ledger: Ledger, legacy: list[dict]) -> bool:
 def arm(sessions, ledger: Ledger, arming: Arming, out: PhaseDetail | None = None) -> NotArmed | None:
     """Arm scale to zero with each session in turn (the apply's, then a fresh one where gpubox can make one): the
     scaling first, then the warm window, whose end goes in `out` (the phase detail), and only then a legacy wake path's
-    deletes (a deployment from before P6, G11), best effort: a delete that fails never leaves a copy unarmed (I-1), and
+    deletes (an older deployment's), best effort: a delete that fails never leaves a copy unarmed, and
     `out` notes the wake path is left. None once armed; else why not, and the ledger records `arming=failed` for
-    status (N1)."""
+    status."""
     why, scaled = "no session to arm it with", False
     for get in sessions:
         try:
@@ -1024,7 +1025,7 @@ def arm(sessions, ledger: Ledger, arming: Arming, out: PhaseDetail | None = None
 
 
 def arm_after_failed_smoke(sessions, ledger: Ledger, phases: Phases, arming: Arming) -> NotArmed | None:
-    """N1: arm scale to zero before a failed smoke's failure goes out (arm). The attempt's `scaling-armed` has its
+    """Arm scale to zero before a failed smoke's failure goes out (arm). The attempt's `scaling-armed` has its
     `started` event, then `succeeded` once armed; a failed attempt adds no second `failed` event, since the smoke's
     failure that follows says it."""
     phases.emit.emit("scaling-armed", "started", {})
@@ -1046,14 +1047,14 @@ def mark_released(ledger: Ledger) -> None:
 
 
 def tail_held(ledger: Ledger) -> None:
-    """Before a call that holds min copies 1 until an idle tail's end (`held-until`, human, 2026-10-17): recorded
+    """Before a call that holds min copies 1 until an idle tail's end (`held-until`): recorded
     once while it lasts, so a hold put again (the end put from done, or start's after its smoke) adds no record."""
     if ledger.replay().settings.get(HOLD_KEY) != TAIL_HOLD:
         ledger.append("setting", key=HOLD_KEY, value=TAIL_HOLD)
 
 
 def release_hold(sessions, ledger: Ledger, release: dict) -> str | None:
-    """N5: set the scalable target's min copies back to 0 (start's release, or a deploy's for a hold a killed start
+    """Set the scalable target's min copies back to 0 (start's release, or a deploy's for a hold a killed start
     left), with each session in turn, so scale to zero is armed exactly as before. None once released (the ledger
     records it); else why not, and the ledger records `release-failed` (status says so)."""
     why = "no session to release it with"
@@ -1072,9 +1073,9 @@ def release_hold(sessions, ledger: Ledger, release: dict) -> str | None:
 
 def send_update(aws, req: dict, desired: int) -> tuple[dict, datetime]:
     """UpdateInferenceComponent as roll_call builds it for `desired` live copies; returns what was sent, and when
-    the attempt SageMaker accepted began (stamped: review Minor 4). Should the copies have fallen below 2 since that
-    Describe, SageMaker refuses the rolling policy with spike K's batch-size 400 (batch_refused): the update goes once
-    more without it, SageMaker's default blue/green (review R1-5)."""
+    the attempt SageMaker accepted began (stamped). Should the copies have fallen below 2 since that
+    Describe, SageMaker refuses the rolling policy with a batch-size 400 (batch_refused): the update goes once
+    more without it, SageMaker's default blue/green."""
     sent = roll_call(req, desired)
     try:
         called = retry_busy(stamped(lambda: call(aws, sent)), deadline=time.monotonic() + RELEASE_DEADLINE_S)
@@ -1097,20 +1098,20 @@ def roll(
     release: PendingRelease,
     previous: Previous | None = None,
 ) -> None:
-    """Task 17A's `update-ic` phase, in this order:
+    """The `update-ic` phase, in this order:
     - the live IC checked against the plan (check_live), before any write; its desired copies cap the hold;
-    - the window: an earlier one's deletes (I-2), or the plan's own window put first, counted from the update's
+    - the window: an earlier one's deletes, or the plan's own window put first, counted from the update's
       longest end (update_bound_s), so no window the last deploy left (Min 0 / Max 0, which overrides the hold's
-      MinCapacity: spike S4) ends during the update, its smoke or its rollback (review R1-2, R2-6); scaling-armed puts
+      MinCapacity) ends during the update, its smoke or its rollback; scaling-armed puts
       it again from the smoke's end;
     - the hold, recorded `held-update` before its call (as start's is: a kill leaves the record);
     - a Describe after the hold (check_live again: the live DesiredCopyCount at call time), then UpdateInferenceComponent
       (send_update: the rolling policy only at 2 or more desired copies);
     - the wait for SageMaker's verdict (roll_wait).
     Any error before SageMaker accepted the update releases the hold to the min copies the plan read (kept_release:
-    SageMaker changed nothing, review R1-4), and so does a verdict where SageMaker kept a version; after `rolled-back`
+    SageMaker changed nothing), and so does a verdict where SageMaker kept a version; after `rolled-back`
     the record is put back too (`previous`), and after a refusal or any stop before the update was being sent (a
-    Ctrl-C too: review Minor 7, N5). A timeout keeps the hold, since SageMaker may still be updating."""
+    Ctrl-C too). A timeout keeps the hold, since SageMaker may still be updating."""
     hold, back = render.step_of(plan["requests"], render.HOLD), render.step_of(plan["requests"], render.ROLLBACK)
     if back is None or hold is None:  # render._rolled renders both: a plan without them isn't an update in place
         raise GpuboxError(
@@ -1132,7 +1133,7 @@ def roll(
                 elif step == "window":
                     begin = datetime.now(timezone.utc) + timedelta(seconds=update_bound_s(req, back))
                     put_window(aws, ledger, window_of(plan), plan.get("warm_s"), now=begin)
-                elif step == "end":  # an earlier serving apply's hold end can't drop min copies mid-update (2026-10-17)
+                elif step == "end":  # an earlier serving apply's hold end can't drop min copies mid-update
                     release.until, release.ended = put_idle_from(aws, ledger, r, idle_from_at(plan, begin)), True
                 elif step == "held":
                     ledger.append("setting", key=HOLD_KEY, value="held-update")
@@ -1149,7 +1150,7 @@ def roll(
                 raise
             if failing == "rewindow":
                 window_from_now(aws, ledger, plan)
-            # Review Minor 7, N5: refused, or stopped (a Ctrl-C too) before the update was being sent, so the old
+            # Refused, or stopped (a Ctrl-C too) before the update was being sent, so the old
             # version serves: so does the record of it. A lost connection or a Ctrl-C on the update's own call may
             # come after SageMaker accepted it: those keep the record, and the next plan reads the live IC
             if previous is not None and not (failing == "sending" and isinstance(e, (BotoCoreError, *INTERRUPTS))):
@@ -1168,7 +1169,7 @@ def roll(
 
 def roll_steps(plan: dict, req: dict, deletes: list[dict]) -> list[tuple[str, dict, str]]:
     """roll's order (pure), each step with what a failure in it does: the live IC checked first (check_live), an
-    earlier window's deletes (I-2), the plan's window put from the update's longest end (update_bound_s), then the
+    earlier window's deletes, the plan's window put from the update's longest end (update_bound_s), then the
     hold's end, whose failure puts that window again from now (`rewindow`); from the hold's record on, a failure
     puts the old floor back (`keep-old`: kept_old), as does a refusal of the update itself (`sending`, where a lost
     answer keeps the record of what is deployed). The hold is sent at the live copies (live_hold), the IC checked again
@@ -1194,7 +1195,7 @@ def roll_wait(
     at most roll_wait_s from the call; no verdict counts before the update began (began: Updating seen, or modified
     after `called`). A progress line once a minute (Ticker(60)) with the endpoint's instances; the new copy's first
     engine-fatal log line is kept for the error (StartWatch) and never raised on, since SageMaker keeps the old copy
-    by itself (spike K: the line came about 5 min before its verdict). The detail: seconds, and the most instances
+    by itself (the line came about 5 min before its verdict). The detail: seconds, and the most instances
     seen."""
     dep = plan["deployment"]
     n = render.ResourceNames.of(dep)
@@ -1229,7 +1230,7 @@ def roll_wait(
 
 
 def roll_back(aws, ledger: Ledger, phases: Phases, plan: dict) -> str | None:
-    """Task 17A: after a failed smoke on an update in place, the plan's rollback (the Specification the plan read,
+    """After a failed smoke on an update in place, the plan's rollback (the Specification the plan read,
     render.ROLLBACK) sent as a second update and waited out as the update was (roll_wait, phase rollback-ic), while the
     hold still keeps the copy and update-ic's first window still covers it. None for a plan with none (a create or a
     recreate); else the note the smoke's error carries. Its `started` event, then `succeeded` once the previous version
@@ -1257,9 +1258,9 @@ def roll_back(aws, ledger: Ledger, phases: Phases, plan: dict) -> str | None:
 
 
 def not_armed_error(dep: str, why: str, price, *, window_only: bool = False, until: str | None = None) -> GpuboxError:
-    """O-b: scale to zero couldn't be armed after a smoke that passed. The copy serves, but nothing releases it; or
+    """Scale to zero couldn't be armed after a smoke that passed. The copy serves, but nothing releases it; or
     (`window_only`) target tracking is armed and only the warm window couldn't be set: then `until`, start's first
-    window's end, still ends the copy (N-2)."""
+    window's end, still ends the copy."""
     what = "its warm window couldn't be set" if window_only else "scale to zero couldn't be armed"
     note = not_armed_note(dep, why, when="once the smoke passed", window_only=window_only, until=until)
     return GpuboxError(
@@ -1273,9 +1274,9 @@ def not_armed_error(dep: str, why: str, price, *, window_only: bool = False, unt
 def held_error(
     dep: str, why: str, price, *, after: str, what: str = START_HOLD, until: str | None = None
 ) -> GpuboxError:
-    """N5: a hold that couldn't be released once the smoke passed: the copy serves, but target tracking can't release
-    it, so it bills around the clock, or until its scheduled end (`until`, fix 6 review I2). `what`: the hold's words
-    (an update in place's own, Task 17A)."""
+    """A hold that couldn't be released once the smoke passed: the copy serves, but target tracking can't release
+    it, so it bills around the clock, or until its scheduled end (`until`). `what`: the hold's words
+    (an update in place's own)."""
     return GpuboxError(
         "preflight",
         "scaling-not-armed",
@@ -1327,20 +1328,20 @@ def smoke_and_arm(
     previous: Previous | None = None,
 ) -> None:
     """The deploy's smoke, then scale to zero armed. The smoke waits at most SMOKE_DEADLINE_S (the role session renews
-    itself). A failed smoke, or one that crashed (O-a), arms scale to zero first (arm_after_failed_smoke),
+    itself). A failed smoke, or one that crashed, arms scale to zero first (arm_after_failed_smoke),
     so its one failed event says whether the copy is released when idle or bills around the clock, with the fix that
-    releases it. Arming after a smoke that passed gets the same fresh session and the same fix (O-b). A hold that a
+    releases it. Arming after a smoke that passed gets the same fresh session and the same fix. A hold that a
     killed start left on the reused scalable target (render.reconcile adds its release, `release`) is released after
     either, and after a Ctrl-C, SIGTERM or SIGHUP anywhere in these two phases too: one try with the apply's own
-    session, as start's is (R1). Until it's released, each phase's failure says the hold may be in place. Arming
+    session, as start's is. Until it's released, each phase's failure says the hold may be in place. Arming
     includes the warm window, and a legacy wake path's removal (Arming), on either path. A failed smoke on an update in
-    place (Task 17A) sends the plan's rollback first (roll_back), and once the previous version serves again the
-    record of what is deployed is put back (`previous`). Human, 2026-10-17: at a floor of 0 an unchanged deploy holds
+    place sends the plan's rollback first (roll_back), and once the previous version serves again the
+    record of what is deployed is put back (`previous`). At a floor of 0 an unchanged deploy holds
     its serving copy from before the smoke (hold_until_done), and a deploy whose smoke passed keeps the hold until done
     plus the idle tail (end_hold_at_tail) instead of releasing it; a failed one releases at once."""
     dep, n = plan["deployment"], render.ResourceNames.of(plan["deployment"], plan.get("slot"))
     arming = Arming.of(plan)
-    floor = [r for r in arming.updates if r.get("wait_copies")]  # a raised floor in place (render.reconcile, E-6)
+    floor = [r for r in arming.updates if r.get("wait_copies")]  # a raised floor in place (render.reconcile)
     rel, price = release or PendingRelease.of(plan), plan["price_per_hour"]
     sessions = [lambda: aws, *([reconnect] if reconnect is not None else [])]
     req = smoke_of(plan)
@@ -1370,13 +1371,13 @@ def smoke_and_arm(
                             progress=smoke_progress(phases),
                         )
                     )
-        except Exception as e:  # a GpuboxError, or a crash (O-a): either way the copy bills, so arm first
+        except Exception as e:  # a GpuboxError, or a crash: either way the copy bills, so arm first
             if isinstance(e, GpuboxError) and e.code == "load-failed" and not e.logs_tail:
                 with contextlib.suppress(GpuboxError):  # a session that ran out can't read the logs either
                     e.logs_tail = tail(aws, dep)
-            # Task 17A: a failed smoke on an update in place sends the plan's rollback first, while the hold keeps the
+            # A failed smoke on an update in place sends the plan's rollback first, while the hold keeps the
             # copy; a crash doesn't (the smoke never judged the new version), nor a Ctrl-C (not an Exception). Once the
-            # previous version serves again, so does the record of it (review R1-3)
+            # previous version serves again, so does the record of it
             back = roll_back(aws, ledger, phases, plan) if isinstance(e, GpuboxError) else None
             if back is not None and isinstance(e, GpuboxError):
                 noted(e, back)
@@ -1397,9 +1398,9 @@ def smoke_and_arm(
             raise
     with phases.run("scaling-armed") as out, rel.on_interrupt(sessions, ledger):
         failed = arm(sessions, ledger, arming, out)
-        # review Minor 6: the release before either error, so an arming failure never also keeps the hold (its note
+        # The release before either error, so an arming failure never also keeps the hold (its note
         # comes only if the release failed too: PendingRelease.note, through on_failure). Armed, a deploy at a floor
-        # of 0 keeps its copy held until done + the idle tail instead (human, 2026-10-17: end_hold_at_tail)
+        # of 0 keeps its copy held until done + the idle tail instead (end_hold_at_tail)
         released = True
         for step in armed_steps(failed is None):
             if step == "release":
@@ -1421,16 +1422,15 @@ def smoke_and_arm(
 
 
 def smoke_steps(plan: dict) -> list[str]:
-    """The smoke phase's order (pure): an unchanged deploy's copy held from before its smoke (serving_target,
-    human 2026-10-17), then a raised floor and its wait (raise_floor: the smoke meets 0 copies otherwise), then the
-    smoke."""
+    """The smoke phase's order (pure): an unchanged deploy's copy held from before its smoke (serving_target),
+    then a raised floor and its wait (raise_floor: the smoke meets 0 copies otherwise), then the smoke."""
     return [*(["hold"] if serving_target(plan) else []), "floor", "smoke"]
 
 
 def armed_steps(armed: bool) -> list[str]:
     """scaling-armed's order once arm returned (pure). Armed: the hold kept until done plus the idle tail
-    (end_hold_at_tail), then held_error when it couldn't be released either. Not armed: the release first (review
-    Minor 6: an arming failure never also keeps the hold), then scaling-not-armed."""
+    (end_hold_at_tail), then held_error when it couldn't be released either. Not armed: the release first (an
+    arming failure never also keeps the hold), then scaling-not-armed."""
     return ["tail-hold", "held"] if armed else ["release", "not-armed"]
 
 
@@ -1468,7 +1468,7 @@ def tail_floor(plan: dict) -> int:
 def hold_steps(
     plan: dict, hold: dict, *, end_s: float | None, wait: tuple[int, int] = (0, 0), from_done: bool = False
 ) -> list[tuple[str, dict]]:
-    """A hold through the idle tail, in order (pure; fix 6 review I1): its end first, `end_s` past now (None: this
+    """A hold through the idle tail, in order (pure): its end first, `end_s` past now (None: this
     apply put it already), so a kill in the hold's call still leaves an end; then the record (`held-until`); then the
     hold's call; then, for a hold that wakes a copy (hold_wait), the wait for it, `wait` = (seconds, copies), at least
     that many (a wake step may add copies); then (`from_done`) the end again, from done. No release-at: the call alone."""
@@ -1535,12 +1535,12 @@ def hold_until_done(
     bound_s: float,
     progress: Callable[[str], None] | None = None,
 ) -> None:
-    """Human, 2026-10-17: a copy that serves before the apply is held (min copies: one instance's, capped) from before
+    """A copy that serves before the apply is held (min copies: one instance's, capped) from before
     its smoke. The hold's end goes first, past this apply's longest run plus the idle tail, so an end an earlier apply
     put can't drop min copies in the middle of this one, and a killed apply's hold still ends; the hold is recorded
     (`held-until`, and PendingRelease.own) before its call, as start's is. Once the apply is done end_hold_at_tail puts
     the end again, from then. A hold that wakes a copy (render.reconcile at 0 copies: `wakes`) waits for it, as raise_floor does,
-    and its end goes past that wait too (final review apply.1)."""
+    and its end goes past that wait too."""
     hold = render.step_of(plan["requests"], render.HOLD)
     if hold is None or render.step_of(plan["requests"], render.RELEASE_AT) is None:
         return
@@ -1548,23 +1548,22 @@ def hold_until_done(
 
 
 def end_hold_at_tail(sessions, ledger: Ledger, plan: dict, release: PendingRelease, out: PhaseDetail) -> bool:
-    """Human, 2026-10-17 ("we should wait for the deployment to be done before doing anything"): an apply that ends
-    serving at a floor of 0 (render.tail_hold) keeps one instance's copies and puts its end (render.release_at) at done
-    plus the idle tail to 0 copies, so no copy scales to zero before the tail the card states, however soon it follows
-    the last apply: the scale-in alarm counts from the IC's first copy, and an update in place or an unchanged deploy
-    keeps the IC. With each session in turn, as the release is, in this order (fix 6 review I1, as hold_until_done,
-    roll and start do):
+    """An apply that ends serving at a floor of 0 (render.tail_hold) keeps one instance's copies and puts its end
+    (render.release_at) at done plus the idle tail to 0 copies, so no copy scales to zero before the tail the card
+    states, however soon it follows the last apply: the scale-in alarm counts from the IC's first copy, and an
+    update in place or an unchanged deploy keeps the IC. With each session in turn, as the release is, in this
+    order (as hold_until_done, roll and start do):
     - the end first, past the hold's longest call, unless this apply put one already (hold_until_done, roll), so a
       kill, a lost answer or a Ctrl-C in the hold's call still leaves an end;
     - the hold recorded (`held-until`, and PendingRelease.own: a failure from here releases it at once);
     - the hold (one instance's copies, tail_floor: a first deploy's, or a recreate's, is sent only here; arming may
       have set the target's floor again for the others);
     - the end again, from done, which `out` gets (`idle_from`);
-    - the warm window again from done too when the one arming put would end first (window_again, review M7), best
-      effort once the hold is in place (re-review N1).
-    None of it put: released at once (`release`, the plan's RELEASE), as before 2026-10-17, and `release.warnings`
-    says why (review M4: the result warns). A plan with no release-at sends only `release`. Whether nothing is still
-    held but the hold the end ends."""
+    - the warm window again from done too when the one arming put would end first (window_again), best
+      effort once the hold is in place.
+    None of it put: released at once (`release`, the plan's RELEASE), and `release.warnings` says why (the result
+    warns). A plan with no release-at sends only `release`. Whether nothing is still held but the hold the end
+    ends."""
     if (
         render.step_of(plan["requests"], render.HOLD) is None
         or render.step_of(plan["requests"], render.RELEASE_AT) is None
@@ -1589,8 +1588,8 @@ def end_hold_at_tail(sessions, ledger: Ledger, plan: dict, release: PendingRelea
 
 
 def window_again(aws, ledger: Ledger, plan: dict, release: PendingRelease, out: PhaseDetail, done: datetime) -> None:
-    """Review M7: the warm window again from done when the one arming put would end the copy first (window_ends_first).
-    Best effort (fix 6 re-review N1): the hold and its end are in place, so a put that fails keeps them, releases
+    """The warm window again from done when the one arming put would end the copy first (window_ends_first).
+    Best effort: the hold and its end are in place, so a put that fails keeps them, releases
     nothing, and the result warns, naming the window (window_warning)."""
     until = out.get("warm_until")
     if until is None or not window_ends_first(until, idle_from_at(plan, done)):
@@ -1603,7 +1602,7 @@ def window_again(aws, ledger: Ledger, plan: dict, release: PendingRelease, out: 
 
 
 def model_dir_step(r: dict, out: PhaseDetail, *, dep: str, plan: dict, aws, s3, ledger: Ledger, app_dir) -> None:
-    """One model-dir request inside the `bundle` phase (Task 15): the bundle is re-made from the planned `Dir` and its
+    """One model-dir request inside the `bundle` phase: the bundle is re-made from the planned `Dir` and its
     sha256 checked against the plan's, and the deps file against the sha plan hashed, both before the lease is written
     (so an app/ edited after the approval leaves no model-dir lease). Then record, lease, and build the prefix (the
     manifest last) or reuse it (blob_step, like every shared blob)."""
@@ -1635,7 +1634,7 @@ def model_dir_step(r: dict, out: PhaseDetail, *, dep: str, plan: dict, aws, s3, 
             deps_path=hit.path if hit else None,
             weights_prefix=q.get("Weights"),
             files=q.get("Files") or [],
-            run_prefix=q.get("Run"),  # deploy --from-run (Task 11b): the run's output, as the gate read it
+            run_prefix=q.get("Run"),  # deploy --from-run: the run's output, as the gate read it
             run_files=[(name, etag) for name, etag in q.get("RunFiles") or []],
             extras=[(e["Name"], e["Weights"], e["Files"]) for e in q.get("Extras") or []],
         )
@@ -1662,7 +1661,7 @@ def bundle_phases(phases: Phases, plan: dict, reqs: list[dict], *, aws, s3, ledg
             out["skipped"] = BUNDLE_SKIPPED
     for r in reqs:
         with phases.run("bundle") as out:
-            if r["kind"] == "model-dir":  # Task 15: the app's files, deps and weights as one prefix
+            if r["kind"] == "model-dir":  # the app's files, deps and weights as one prefix
                 model_dir_step(r, out, dep=dep, plan=plan, aws=aws, s3=s3, ledger=ledger, app_dir=app_dir)
                 continue
             # The bundle plan hashed: the code dir (app/ unless Dir) and the contract.json plan built from the contract consent approved.
@@ -1713,11 +1712,11 @@ def ic_section(
         for r in plan["requests"]
         if r["kind"] == "inference-component" and r["action"] != "delete" and not r.get("step")
     )  # never the rollback
-    if ic_req["api"] == render.ROLL_API:  # Task 17A: the serving IC updated in place, no create-ic
+    if ic_req["api"] == render.ROLL_API:  # the serving IC updated in place, no create-ic
         roll(aws, ledger, phases, plan, ic_req, deletes=deletes, release=release, previous=previous)
         return
     with phases.run("create-ic") as out:
-        # Review R1-7: a recreate planned at 0 copies told the human nothing serving goes down, so a copy a call
+        # A recreate planned at 0 copies told the human nothing serving goes down, so a copy a call
         # woke since the plan is never deleted
         if zero and any(r["kind"] == "inference-component" for r in deletes):
             try:
@@ -1726,8 +1725,8 @@ def ic_section(
                 if previous is not None:
                     previous.restore()
                 raise
-        # M1a redeploy: scaling first, then the IC (each waits for "not found"); and an earlier window this plan has
-        # none for (I-2: render.unrendered)
+        # A redeploy: scaling first, then the IC (each waits for "not found"); and an earlier window this plan has
+        # none for (render.unrendered)
         writer = LedgeredWriter(aws, ledger)
         for r in deletes:
             writer.delete(r)
@@ -1746,7 +1745,7 @@ def ic_section(
             dep=dep,
             gpu=getattr(instances.load().get(plan["instance_type"]), "gpu", None) is not None,  # unknown: not a GPU
             since_ms=ic_since,
-            engine=plan_engine(plan),  # S3: the hashed contract's engine, as the smoke and status read it
+            engine=plan_engine(plan),  # the hashed contract's engine, as the smoke and status read it
         )
     else:
         for phase in ("container-start", "model-load", "ic-in-service"):
@@ -1755,7 +1754,7 @@ def ic_section(
 
 
 def put_log_groups(aws, ledger: Ledger, reqs: list[dict]) -> None:
-    """[logs] (spec 2026-11-09): each `create` made with its tags (one SageMaker made first is adopted), then the
+    """[logs]: each `create` made with its tags (one SageMaker made first is adopted), then the
     retention put on every `create` and `update` (render.log_group_request)."""
     writer = LedgeredWriter(aws, ledger)
     for r in reqs:
@@ -1767,23 +1766,23 @@ def put_log_groups(aws, ledger: Ledger, reqs: list[dict]) -> None:
 
 
 def deploy(plan: dict, emit, *, aws: OperatorAws, app_dir, reconnect=None) -> dict:
-    """Run a deploy plan. The bundle is built in memory from app/ (safe reads), and its sha256 must be the plan's
-    (R1): an edit to app/ after the approval fails `plan-changed`, and the bytes uploaded are the bytes hashed.
+    """Run a deploy plan. The bundle is built in memory from app/ (safe reads), and its sha256 must be the plan's:
+    an edit to app/ after the approval fails `plan-changed`, and the bytes uploaded are the bytes hashed.
     `reconnect` makes a fresh operator session for arming scale to zero (and a release) after the smoke when the
-    apply's is gone (lifecycle.fresh_session, N1)."""
+    apply's is gone (lifecycle.fresh_session)."""
     dep, reqs = plan["deployment"], plan["requests"]
     n = render.ResourceNames.of(dep, 0 if plan.get("models") else None)
     ledger = Ledger(state.ledger_path(dep))
     writer = LedgeredWriter(aws, ledger)
-    # Task 17A: what plan.json and deployed.json held before an update in place (or a zero-copies recreate, review
-    # Minor 7) rewrites them, put back once the previous version serves again (review R1-3), or still does
+    # What plan.json and deployed.json held before an update in place (or a zero-copies recreate) rewrites them,
+    # put back once the previous version serves again, or still does
     zero = ((plan.get("engine") or {}).get("availability") or {}).get("update_reason") == "zero-copies"
     previous = Previous.read(dep) if render.step_of(reqs, render.ROLLBACK) or zero else None
     writer.record_plan(plan)
     state.atomic_write_json(state.plan_path(dep), plan)
     record_deployed(plan)
     state.update_deployment(dep, account=plan["account"], region=plan["region"], state="deploying")
-    st = ledger.replay()  # a hold the ledger records (N5): a killed start's, or an earlier update's (Task 17A)
+    st = ledger.replay()  # a hold the ledger records: a killed start's, or an earlier update's
     hold = st.settings.get(HOLD_KEY) if st.holds() else None  # an earlier serving apply's while its end is to come
     end = st.hold_end()
     release = PendingRelease.of(plan, hold=hold, until=now_ts(end) if end is not None else None)
@@ -1805,13 +1804,13 @@ def deploy(plan: dict, emit, *, aws: OperatorAws, app_dir, reconnect=None) -> di
                 writer.record_images(of(kind))
     legacy = legacy_of(plan)  # a legacy wake path goes in scaling-armed (Arming), not with the IC
     deletes = ic_deletes(reqs, legacy)
-    replaced = any(r["kind"] == "endpoint" for r in deletes)  # d1: render._reconcile's replace
+    replaced = any(r["kind"] == "endpoint" for r in deletes)  # render._reconcile's replace
     with phases.run("create-endpoint") as out:
         if replaced:  # the old scaling, IC and endpoint, in the plan's order, each waited out to "not found"
             for r in deletes:
                 writer.delete(r)
             deletes = []
-            out["recreated"] = True  # an existing PHASE_DETAIL key (events.py:202): no schema change
+            out["recreated"] = True  # an existing PHASE_DETAIL key (events.py): no schema change
         for r in of("endpoint"):
             if r["action"] == "create":
                 (writer.create_fresh if replaced else writer.create)(r)
@@ -1819,7 +1818,7 @@ def deploy(plan: dict, emit, *, aws: OperatorAws, app_dir, reconnect=None) -> di
         # From here on the endpoint exists: every failure says it still bills, with the rate, and names gpubox down.
         deploy_billing(phases, plan, ledger, release)
         out["seconds"] = wait_endpoint(aws, n.endpoint, phases)
-    # Part D: each [models] slot's IC, smoke and arming in turn, as a plan of its own (render.slot_plan); a removed
+    # Each [models] slot's IC, smoke and arming in turn, as a plan of its own (render.slot_plan); a removed
     # model's IC and scaling go before the first
     subs = [render.slot_plan(plan, s) for s in render.plan_slots(plan)] if plan.get("models") else [plan]
     kept = {id(r) for sub in subs for r in sub["requests"]}
@@ -1838,27 +1837,27 @@ def deploy(plan: dict, emit, *, aws: OperatorAws, app_dir, reconnect=None) -> di
         )
         # The IC is InService and its copy bills: a failed smoke arms scale to zero anyway (it's in the approved
         # request set), so an idle copy is released within the measured tail (883 s to 0 copies, 1644 s to 0
-        # instances, M0 (b)); a smoke that passed holds the copy until done plus that tail (end_hold_at_tail, human
-        # 2026-10-17).
+        # instances); a smoke that passed holds the copy until done plus that tail (end_hold_at_tail).
         smoke_and_arm(aws, ledger, phases, sub, reconnect=reconnect, release=release, previous=previous)
     state.update_deployment(dep, state="serving")
     emit_state(emit, dep, "serving")
     with phases.run("ready") as out:
         out["seconds"] = round(time.monotonic() - t0, 1)
-        # review M4, re-review N1: served, but not held through the tail, or a window that ends it first
+        # served, but not held through the tail, or a window that ends it first
         warnings = [w for release in rel_all for w in release.warnings]  # each slot's
         warnings += release_prefixes(plan, out, aws=aws, ledger=ledger, reconnect=reconnect)
     return outcome(plan, round(time.monotonic() - t0, 1), warnings)
 
 
 def outcome(plan: dict, seconds: float, warnings: list[dict]) -> dict:
-    """deploy's result (pure): what `gpubox approve` prints (the target's view.py ResultView), with each slot's warnings (review M4)."""
+    """deploy's result (pure): what `gpubox approve` prints (the target's view.py ResultView), with each slot's
+    warnings."""
     n = render.ResourceNames.of(plan["deployment"], 0 if plan.get("models") else None)
     lo, hi = render.ScalingBounds.from_requests(plan["requests"])
     return {
         "command": "deploy",
         "deployment": plan["deployment"],
-        "min_copies": lo,  # the success line: a floor of 1 or more never scales to zero (final review surface.1)
+        "min_copies": lo,  # the success line: a floor of 1 or more never scales to zero
         "max_copies": hi,
         "endpoint": n.endpoint,
         "inference_component": n.ic,

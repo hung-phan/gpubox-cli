@@ -1,6 +1,6 @@
-"""The SSM port-forward to a gpubox-made cluster's EKS API private endpoint, on 127.0.0.1 only (M4d Global Constraints): start
-it, check with ss or lsof that every listener on its port is loopback, else stop it and refuse; hold it, starting it
-again when it stops carrying calls; stop it. Route.ensure: a command's own tunnel when none answers (trial 15)."""
+"""The SSM port-forward to a gpubox-made cluster's EKS API private endpoint, on 127.0.0.1 only: start it, check with ss
+or lsof that every listener on its port is loopback, else stop it and refuse; hold it, starting it again when it stops
+carrying calls; stop it. Route.ensure: a command's own tunnel when none answers."""
 
 from __future__ import annotations
 
@@ -114,7 +114,7 @@ def forward_argv(*, instance: str, host: str, port: int, region: str) -> list[st
 
 def _end_group(pgid: int, wait_s: float = 10, reap: Callable[[], object] = lambda: None) -> None:
     """SIGTERM to process group `pgid` (a forward started in its own session), then SIGKILL to what is left after
-    `wait_s`: the session-manager-plugin child can outlive `aws` and keep the port with a dead session (trial 15)."""
+    `wait_s`: the session-manager-plugin child can outlive `aws` and keep the port with a dead session."""
     with contextlib.suppress(ProcessLookupError):
         os.killpg(pgid, signal.SIGTERM)
     end = time.monotonic() + wait_s
@@ -151,7 +151,7 @@ def stop_recorded(pids: Path, instance: str) -> bool:
         return False
     # -ww: unlimited width. Without it ps cuts the line at the screen width, 80 columns where there is no terminal,
     # and `aws ssm start-session --target i-...` sits past that, so a forward of gpubox's own read as a stranger's
-    # and was never ended (a GitHub runner's ps, 2026-11-26).
+    # and was never ended (seen on a GitHub runner's ps).
     argv = ["ps", "-ww", "-o", "command=", "-p", str(pid)]
     ps = subprocess.run(argv, capture_output=True, text=True, check=False)  # noqa: S603  ps, argv only
     if "start-session" not in ps.stdout or instance not in ps.stdout:
@@ -217,7 +217,7 @@ def start(
 def answers(port: int, host: str, timeout: float = 5) -> bool:
     """Whether the forward carries bytes to the API: a TLS handshake through 127.0.0.1:<port> naming `host`. It sends
     no request and no credentials, so the certificate isn't checked here (kubectl checks it on every call). A dead SSM
-    session still listens but ends each connection at once (spike 2026-10-30: every call EOF about 15 minutes in)."""
+    session still listens but ends each connection at once (every call EOF about 15 minutes in)."""
     ctx = ssl.create_default_context()
     ctx.check_hostname, ctx.verify_mode = False, ssl.CERT_NONE  # a liveness probe: nothing is sent past the handshake
     try:
@@ -288,7 +288,7 @@ def ensure(
     probe: Callable[[int, str], bool] = answers,
     wait_s: float = 60,
 ) -> None:
-    """The cluster's API answers on 127.0.0.1:<port> for this command (trial 15: commands own their tunnel). A tunnel
+    """The cluster's API answers on 127.0.0.1:<port> for this command (commands own their tunnel). A tunnel
     that answers is used as it is (`gpubox cluster tunnel`'s, or another command's). Else this process's own stale
     forward, or a recorded forward whose gpubox process died (stop_recorded), is ended, and `forward()` starts one that
     lives until this process exits. Another listener that carries no call is refused: tunnel-stale."""
@@ -355,8 +355,8 @@ class Route:
 
     @staticmethod
     def dropped(stderr: str) -> bool:
-        """Whether a failed kubectl call's stderr says the tunnel's port refused or ended the connection (pure; trial
-        16: a tunnel that answered at the command's start closed mid-command)."""
+        """Whether a failed kubectl call's stderr says the tunnel's port refused or ended the connection (pure; a
+        tunnel that answered at the command's start closed mid-command)."""
         return bool(DROPPED.search(stderr))
 
     def reopen(self) -> None:

@@ -46,14 +46,14 @@ class SageMakerView:
     def _down(result: dict) -> list[str]:
         rec = result["receipt"]
         usd = rec["usd_upper_bound"]
-        # Task 17A: priced at its max instances, plus the extra one for an update; a receipt from before has no `instances`
+        # priced at its max instances, plus the extra one for an update; an older receipt has no `instances`
         many = rec.get("instances", 1)
         at = f" priced at most {many} instances (a ceiling)" if isinstance(many, int) and many > 1 else ""
         if rec.get("update_hours"):  # the extra instance, priced only while an update in place could run it
             at += f", plus {rec['update_instances']} more for the {rec['update_hours']} hours an update could run"
         basis, shared = f"{rec['endpoint_hours']} endpoint hours{at}", " (shared)"
         cost, bound, tail = ("$" + format(usd, ".4f") if usd is not None else "unknown"), "upper bound, ", ""
-        if jobs := rec.get("training_jobs"):  # a training run's (Task 10): its jobs' billed seconds; its outputs stay
+        if jobs := rec.get("training_jobs"):  # a training run's: its jobs' billed seconds; its outputs stay
             basis, shared = f"{sum(j['billable_s'] or 0 for j in jobs)} s billed by {len(jobs)} training job(s)", ""
             if n := rec.get("jobs_not_priced"):  # a sum that leaves a job out is no upper bound
                 priced = rec.get("usd_priced")
@@ -96,9 +96,9 @@ class SageMakerView:
                 f"billing stops: its instance goes in about {result['instance_release_s'] / 60:.0f} min "
                 "(managed instance scaling)"
             )
-        # Task 18, R3: a call's wake got in as the stop capped it, and was undone
+        # a call's wake got in as the stop capped it, and was undone
         undone = [LATE_WAKE_UNDONE] if result.get("late_wake_undone") else []
-        warned = [f"warning: {w['message']}" for w in result.get("warnings", [])]  # a start's copy not held (fix 8)
+        warned = [f"warning: {w['message']}" for w in result.get("warnings", [])]  # a start's copy not held
         return [
             f"{result['deployment']}: {command} done; {n} {'copy' if n == 1 else 'copies'} now.",
             *([idle] if idle else []),

@@ -1,4 +1,4 @@
-"""The approved EKS idle (M4b ruling 27): one forced apply of the RayService whose scaled Serve deployments idle as the
+"""The approved EKS idle: one forced apply of the RayService whose scaled Serve deployments idle as the
 plan says; only serveConfigV2 changes, so KubeRay applies it in place. stop and start are the workload's
 (RayServiceWorkload, SglangWorkload)."""
 
@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 def idle(plan: dict, emit, *, kube: Kube) -> dict:
     """The flow's `idle` phase, after consent (KubeConsent.approved): apply-check's refusals (foreign objects, the live
     identity the plan read, the dry run split by kind), the RayService's forced apply, then at once what landed: its
-    generation (ruling 38), the ledger's plan record with the idle, and plan.json, the last applied RayService
+    generation, the ledger's plan record with the idle, and plan.json, the last applied RayService
     request the next idle reads. So a reconcile that fails, or a run killed during it, leaves the next idle free (no
     false foreign-edit). Then the reconcile, and the generation again. The object already has KubeRay's finalizer and
     check proved it at the plan's identity, so no Update of KubeRay's moves the generation recorded here."""

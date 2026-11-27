@@ -1,4 +1,4 @@
-"""One terminal `failed` event per run (spec 8.2): whatever ends a plan, an approval or an apply early lands in
+"""One terminal `failed` event per run: whatever ends a plan, an approval or an apply early lands in
 events.ndjson once, so `gpubox events --follow` always ends. The CLI's gated path, gpubox approve and gpubox ui's
 apply thread share it; the CLI's `result` line reuses the same error. SIGHUP and SIGTERM end a run the way Ctrl-C does
 (interrupt_on_hangup), and an apply killed outright (SIGKILL) is ended by the next follow (consent.end_dead_apply)."""
@@ -67,7 +67,7 @@ def interrupt_on_hangup(on_signal: Callable[[int], object] | None = None) -> Gen
 def deferred_interrupts() -> Generator[None, None, None]:
     """While it's active, SIGINT, SIGHUP and SIGTERM wait: they are blocked for the main thread, so a decision that
     writes an event and then a record (gpubox approve's claim, its refusal) is never cut between the two, nor between
-    an event's line and the Emitter's note of it (Task 13 review minor 1). One that came meanwhile is delivered as it
+    an event's line and the Emitter's note of it. One that came meanwhile is delivered as it
     ends, and handled where it ends, when the event and the record agree. Keep it short: nothing inside may wait on a
     person (a prompt, a terminal write). Outside the main thread (no signal handlers there) it does nothing."""
     if threading.current_thread() is not threading.main_thread():
@@ -127,11 +127,11 @@ def abandoned(command: str | None, dep: str | None = None, *, held: bool = False
     """The `interrupted` error for an apply whose process died without a word (SIGKILL, a crash, a stopped machine),
     written once by the next `gpubox events --follow` (consent.end_dead_apply). It can't know what was made, so it
     says the deployment may still bill and points to status. `held`: the ledger records a start's hold on its copy
-    (min 1 copy, for its smoke) with no release after it (N5), from the dead start itself, or from a killed start
-    whose release the dead deploy carried (N-2). Nothing here may call AWS, so it says what releases the hold:
+    (min 1 copy, for its smoke) with no release after it, from the dead start itself, or from a killed start
+    whose release the dead deploy carried. Nothing here may call AWS, so it says what releases the hold:
     `gpubox stop`, another `gpubox start` (its first call sets min copies 0), another `gpubox deploy` (it releases it
     after its smoke) or `gpubox down`. `until`: the hold is a serving apply's through the idle tail, whose scheduled
-    end sets min copies back then (fix 6 review I2): it keeps the copy until then, not around the clock."""
+    end sets min copies back then: it keeps the copy until then, not around the clock."""
     again = (
         "run gpubox down again; it resumes from the ledger"
         if command == "down"

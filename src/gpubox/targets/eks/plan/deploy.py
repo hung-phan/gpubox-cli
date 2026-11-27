@@ -1,6 +1,6 @@
-"""The EKS deploy plan (M4 plan Tasks 4 to 7), read-only (rulings 6, 7, 8, 12, 14, 24 and 25): the context's
-cluster entry, the ledger's identity, prepare's selection and bundle, preflight's refusals, the render and its
-linter, preflight's cluster reads, and the live objects, as one request per manifest."""
+"""The EKS deploy plan, read-only: the context's cluster entry, the ledger's identity, prepare's selection and
+bundle, preflight's refusals, the render and its linter, preflight's cluster reads, and the live objects, as one
+request per manifest."""
 
 from __future__ import annotations
 
@@ -70,12 +70,12 @@ INSTALLS_FIX = (
 STALE_FIX = "re-init into a new directory and move app/deployment.py over, or gpubox down then deploy"
 
 
-STAMP_FILE = "gpubox_serve/stamp.py"  # the runtime's bundle check (ruling 30): a copy from before M4b has none
+STAMP_FILE = "gpubox_serve/stamp.py"  # the runtime's bundle check: an older copy has none
 
 
 # A take-back that reverts a path in rayClusterConfig makes KubeRay build a cluster, unless its hash mutes that path
-# (ruling 31: util.go:645-668, v1.7.1): the workers' replicas, bounds and WorkersToDelete, any template's tolerations
-# and scheduling gates
+# (util.go:645-668, v1.7.1): the workers' replicas, bounds and WorkersToDelete, any template's tolerations and
+# scheduling gates
 NEW_CLUSTER_PATH = re.compile(
     r"spec\.rayClusterConfig(?!\.workerGroupSpecs\[\d+\]\.(replicas|minReplicas|maxReplicas|"
     r"scaleStrategy)\b|\.(headGroupSpec|workerGroupSpecs\[\d+\])\.template\.spec\."
@@ -95,17 +95,17 @@ def requests_for(
     service_account: dict | None = None,
     extras: Sequence[sm_render.Extra] = (),
 ) -> list[dict]:
-    """One request per manifest (pure; ruling 12), then ruling 24's view-only bundle and weights records, which apply
+    """One request per manifest (pure), then the view-only bundle and weights records, which apply
     and down skip by their `api`. The code ConfigMap: a create with none live, an update when its bundle differs,
-    else none. The RayService (M4b rulings 30, 31 and 38), with the flow its apply runs: a create with none live
+    else none. The RayService, with the flow its apply runs: a create with none live
     (eks-deploy); none with the render's spec hash and the ConfigMap unchanged, unless someone changed it outside
     gpubox (`reverted`: the spec paths its forced take-back reverts); else an update on the same cluster, in place
     (eks-code-redeploy), else KubeRay's NewCluster (eks-deploy). The same cluster is the render's cluster hash, or for
     a take-back no reverted path KubeRay hashes (NEW_CLUSTER_PATH). An in-place update whose ConfigMap changes is refused
     eks-runtime-stale when this bundle's app/gpubox_serve/, or the deployed one's (`deployed`: plan.json's bundle
-    record's FileSha256), is a copy from before M4b (no STAMP_FILE): its replicas would load the old files. The live
-    RayService is hashed by its uid, generation and annotation, never its resourceVersion (KubeRay's status writes
-    bump that). An LLM's (ruling 35: the RayService alone, `bundle` None) has no ConfigMap or bundle record. S3 mode's
+    record's FileSha256), is an older copy with no bundle check (no STAMP_FILE): its replicas would load the old files.
+    The live RayService is hashed by its uid, generation and annotation, never its resourceVersion (KubeRay's status
+    writes bump that). An LLM's (the RayService alone, `bundle` None) has no ConfigMap or bundle record. S3 mode's
     ServiceAccount comes first: a create with none live (`service_account`), none at the same spec hash, else an
     update; it doesn't change the RayService's flow."""
     by = {m["kind"]: m for m in manifests}
@@ -118,7 +118,7 @@ def requests_for(
         == K8sObject(sa).annotations.get("gpubox/spec-sha256")
         else "update"
     )
-    cm, rs = by.get("ConfigMap"), by["RayService"]  # an LLM has no ConfigMap (ruling 35)
+    cm, rs = by.get("ConfigMap"), by["RayService"]  # an LLM has no ConfigMap
     meta, ident = rs["metadata"], identity(live)
     cm_action = (
         "none"
@@ -232,7 +232,7 @@ def requests_for(
 
 
 def overwritten(live: dict, paths: list[str]) -> dict:
-    """Ruling 38's take-back, on the deploy card (pure): the spec paths the forced apply reverts (at most SHOWN_PATHS,
+    """The take-back, on the deploy card (pure): the spec paths the forced apply reverts (at most SHOWN_PATHS,
     then how many more), and that the fields gpubox doesn't render stay as the outside edit left them."""
     shown = (
         ", ".join([*paths[:SHOWN_PATHS], *([f"+{len(paths) - SHOWN_PATHS} more"] if len(paths) > SHOWN_PATHS else [])])
@@ -248,7 +248,7 @@ def overwritten(live: dict, paths: list[str]) -> dict:
 def changes(
     reqs: list[dict], live: dict | None, *, reverted: list[str] | None, quotas: list[dict], ns: str
 ) -> list[dict]:
-    """What a deploy over a live RayService does, on its card (pure; M4b rulings 30, 31 and 38): nothing, in place,
+    """What a deploy over a live RayService does, on its card (pure): nothing, in place,
     or KubeRay's second cluster, which a namespace ResourceQuota without room for it refuses at plan (quota-too-small);
     the take-back's reverted paths (`reverted`, overwritten); and an idle this deploy changes back to gpubox.toml's
     (a gpubox idle since set the other one)."""
@@ -293,7 +293,7 @@ SELECTOR_LABELS = f"{hardware.INSTANCE_LABEL}, or {' or '.join(hardware.GPU_LABE
 def gpu_worker(
     cfg: AppConfig, p: DeployPrepared, image: str = "the Ray CUDA image"
 ) -> tuple[Instance | None, int, list[dict]]:
-    """Ruling 34's worker hardware (pure): (the node's catalog row, its whole GPUs (0: a CPU worker), the card lines).
+    """The worker hardware (pure): (the node's catalog row, its whole GPUs (0: a CPU worker), the card lines).
     The worker runs on GPU when the selection's accelerator is GPU, `gpus` is set, or [eks] node_selector names a GPU
     type (hardware.row_for); `gpus = "all"` is the row's count, else `gpus`, else 1. Refused: a selector arch other
     than amd64, a GPU worker on a CPU row or with more GPUs than it has, "all" without a row, and weights that don't
@@ -306,9 +306,9 @@ def gpu_worker(
             "preflight",
             "arch-not-amd64",
             f"[eks] node_selector selects kubernetes.io/arch: {shown(arch)}",
-            # the reason, so nobody spends a day looking for an arm64 image: checked 2026-11-18, AWS's ray DLC
-            # repository has 592 tags and no arm64 one, and upstream Ray's arm64 image is Ray's bare base, without
-            # the serving libraries a template imports or the aws and hf CLIs a copy runs
+            # the reason, so nobody spends a day looking for an arm64 image: AWS's ray DLC repository has 592 tags
+            # and no arm64 one, and upstream Ray's arm64 image is Ray's bare base, without the serving libraries a
+            # template imports or the aws and hf CLIs a copy runs
             "remove it: gpubox's pinned Ray images are amd64 only, because AWS publishes no arm64 Ray image, "
             "so every pod selects amd64. The node pools accept both architectures, the images do not",
         )
@@ -502,7 +502,7 @@ LLM_IMAGE_FIX = (
 
 
 def typed(merged: dict[str, str]) -> dict:
-    """engine_args.merge's strings as the values Ray Serve LLM hands vLLM (pure; ruling 35): each read back by
+    """engine_args.merge's strings as the values Ray Serve LLM hands vLLM (pure): each read back by
     json.loads ("true" is True, "8192" is 8192, a JSON table a dict), else kept as the string ("auto")."""
     out = {}
     for key, text in merged.items():
@@ -522,7 +522,7 @@ def llm_render(
     s3: dict | None = None,
     hp: render.Placement | None = None,
 ) -> tuple[list[dict], list[dict]]:
-    """Ruling 35's LLM (manifests, card lines): the catalog row of [eks] node_selector (gpu-unknown without one), the
+    """The LLM (manifests, card lines): the catalog row of [eks] node_selector (gpu-unknown without one), the
     architecture in the EKS image's vLLM, then SageMaker's vLLM render on that row with the ray-llm image's own
     contract (engine_render: [engine_args] checked, sized, and VllmPlanner.layout's GPUs a copy, one copy a pod), its
     engine_kwargs typed, and the worker on the layout's GPUs (gpu_worker). `s3` and `hp`: render.manifests'."""
@@ -567,7 +567,7 @@ def llm_render(
     pp, count, most = 1, int(row.gpu["count"]), config.bounds(cfg)[1]
     try:
         eng = on(1)
-    except GpuboxError as e:  # human 2026-10-30: too large for one node, pipeline parallel over the fewest that hold it
+    except GpuboxError as e:  # too large for one node: pipeline parallel over the fewest nodes that hold it
         if e.code not in BIG or cfg.gpus not in {None, "all", count}:
             raise
         pp, eng = pipeline_nodes(on, e)
@@ -685,7 +685,7 @@ def place(
     s3: dict | None,
     offered: dict[str, int] | None = None,
 ) -> tuple[AppConfig, render.Placement, dict]:
-    """Ruling 42 on HyperPod: (the app with [eks] node_selector narrowed to the worker's group type, the head's
+    """On HyperPod: (the app with [eks] node_selector narrowed to the worker's group type, the head's
     placement, and the picks with their pools' running nodes, as money_lines takes them). Each type is tried by the
     plain-EKS sizing (llm_render for vLLM, else gpu_worker) on that type; with [eks] partition, only a type whose
     nodes offer the slice (`offered`, partition_offered's; None: unread, any type)."""
@@ -694,7 +694,7 @@ def place(
     if eks is None:
         raise ValueError("an EKS plan needs gpubox.toml's [eks]")
     hp_selector(eks)
-    own = hardware.row_for(eks.node_selector)  # the person's own type, as gpu_worker reads it (review M9)
+    own = hardware.row_for(eks.node_selector)  # the person's own type, as gpu_worker reads it
     gpu = (
         p.sel.accelerator == "gpu"
         or cfg.gpus is not None
@@ -733,7 +733,7 @@ def place(
     worker, w_running = hp.pick_worker(
         gpu=gpu, tolerations=tols, fits=fits, rate=region_rate, want=eks.node_selector.get(hardware.INSTANCE_LABEL)
     )
-    # M4e ruling 66: on an Auto Mode orchestrator the head goes to general-purpose, no group picked for it
+    # on an Auto Mode orchestrator the head goes to general-purpose, no group picked for it
     most = config.bounds(cfg)[1] if p.bundle is None or p.sel.engine == "vllm" else render.worker_ceiling(cfg, p.bundle)
     head, h_running = (
         (None, 0) if hp.auto_head else hp.pick_head(rate=region_rate, workers=most, llm=p.sel.engine == "vllm", eks=eks)
@@ -777,7 +777,7 @@ class DeployPlanner:
         return cls(ctx, ctx.profile or ctx.user.aws.profile)
 
     def from_run(self, p: DeployPrepared, mode: str, region: str, *, image_key: str) -> RunSource | None:
-        """deploy --from-run on EKS (spec 2026-11-06 B, plan step 9): the eks-training run's output as the gate read it
+        """deploy --from-run on EKS: the eks-training run's output as the gate read it
         (sagemaker.train.run_source, read with gpubox's read-only session in the cluster's region), in S3 mode and through
         a Ray app's code (GPUBOX_RUN); None without from_run."""
         ctx = self.ctx
@@ -846,22 +846,22 @@ class DeployPlanner:
         fetch = {"revision": meta.sha, "files": [f for f, _ in p.selected]} if meta else None
         run = self.from_run(p, mode, region, image_key="ray-cuda" if p.sel.accelerator == "gpu" else "ray-cpu")
         s3, blobs = s3_of(cfg, p, meta, stack.bucket, region, run) if mode == ShipMode.S3 and stack else (None, [])
-        if s3 is not None and stack:  # trial 23: the apply assumes the operator role; refused here, before "yes"
+        if s3 is not None and stack:  # the apply assumes the operator role; refused here, before "yes"
             sm_aws.assume_read(reader, stack, region, sm_aws.session_name(cfg.deployment))
         roles, role_notes = (
             pod_role.plan_of(cfg, pod, aws_session.source_session(self.profile, region), region, fields["cluster_arn"])
             if s3 is not None and gpubox_made
             else ([], [])
         )
-        vllm = p.sel.engine == "vllm"  # ruling 35, which preflight.refusals let through only when it generates
+        vllm = p.sel.engine == "vllm"  # preflight.refusals lets vLLM through only when the model generates
         if vllm and fetch is None:
             raise ValueError("a vLLM plan has a model")
-        # the head's too (34)
+        # the head's too
         llm_image = images.served(reader, images.engine(render.LLM_KEY), region).uri if vllm else ""
         outputs: dict[str, str] = {}
         if gpubox_made:  # its classes, pools
             outputs = hyperpod.stack_outputs(fields["cluster_arn"], self.profile)
-            gcs = cluster_spec.gcs_address(outputs)  # its GCS cache (M4g)
+            gcs = cluster_spec.gcs_address(outputs)  # its GCS cache
             hp_notes = [*hp_notes, *([] if gcs else [GCS_OFF])]
             cfg = dataclasses.replace(cfg, eks=dataclasses.replace(eks, gpubox_cluster=True, gcs_redis=gcs))
             ctx = dataclasses.replace(ctx, app=cfg)
@@ -912,16 +912,16 @@ class DeployPlanner:
             else None
         )
         placement, picks = None, {}
-        if hp is not None:  # ruling 42: the pick narrows [eks] node_selector, then the plain-EKS sizing runs on it
+        if hp is not None:  # the pick narrows [eks] node_selector, then the plain-EKS sizing runs on it
             cfg, placement, picks = place(
                 ctx, p, hp, region=region, image=llm_image, fetch=fetch, s3=s3, offered=offered
             )
             ctx = dataclasses.replace(ctx, app=cfg)
-            # other pods hold part of the node (hyperpod try 7): fit the worker
+            # other pods hold part of the node: fit the worker
             if instances.gpu_count(picks["worker"]):
                 room, room_notes = preflight.worker_room(kube, picks["worker"], dep=cfg.deployment)
                 placement, hp_notes = dataclasses.replace(placement, room=room), [*hp_notes, *room_notes]
-        if p.sel.engine == "sglang":  # research 2026-11-13: the StatefulSet's sglang container in the worker pod
+        if p.sel.engine == "sglang":  # the StatefulSet's sglang container in the worker pod
             m, gpu_lines = sglang.jobs_render(ctx, p, reader=reader, region=region, s3=s3)
             contract = catalog.load().contract(
                 p.sel.task, "sglang", deployment=cfg.deployment, models=(cfg.deployment,)
@@ -978,7 +978,7 @@ class DeployPlanner:
             render.s3_where(fields["cluster_arn"]),
             gpubox_cluster=bool(cfg.eks and cfg.eks.gpubox_cluster),
         )
-        if made:  # M4e ruling 67
+        if made:
             excluded = cluster_spec.pool_excludes(
                 cluster_spec.load(made),
                 cfg.eks.node_selector if cfg.eks else {},
@@ -1012,12 +1012,12 @@ class DeployPlanner:
         )
         found += preflight.priority_class(kube, eks.priority_class_name)
         ns_reqs, ns_notes = namespace.plan(kube, gpubox_made)
-        if hp is not None:  # ruling 43: warn only; the state feeds Task 4's quota line
+        if hp is not None:  # warn only; the state feeds the quota line
             k_lines, k_state = preflight.kueue_note(kube)
             money = hyperpod.money_lines(
                 hp, **picks, gpus=RayServiceView(m[-1]).worker_gpus, kueue=k_state, region=region, part=eks.partition
             )
-            gpu_lines += [x for x in money if x["code"] != "hyperpod-quota"]  # after the GPU lines (ruling 44)
+            gpu_lines += [x for x in money if x["code"] != "hyperpod-quota"]  # after the GPU lines
             found += k_lines + [
                 x for x in money if x["code"] == "hyperpod-quota"
             ]  # the quota line after the warning it explains

@@ -1,6 +1,6 @@
-"""Own images (deployment spec 3.3-3.7, decisions-2026-10-16): same-account, same-region gpubox/* ECR repositories,
-pinned to a digest at plan; the image config read best effort for the contract checks and the GPU AMI. gpubox never
-pushes or deletes images. Every own image runs as gpubox-runtime, the one runtime role (residual: plan warns)."""
+"""Own images: same-account, same-region gpubox/* ECR repositories, pinned to a digest at plan; the image config
+read best effort for the contract checks and the GPU AMI. gpubox never pushes or deletes images. Every own image
+runs as gpubox-runtime, the one runtime role (residual: plan warns)."""
 
 from __future__ import annotations
 
@@ -32,10 +32,10 @@ MEDIA = [
 ]
 INDEX_MEDIA = {MEDIA[0], MEDIA[2]}
 CONFIG_CAP = 1 << 20
-# Each AMI as its (driver branch, CUDA) pair (spec 3.7), in the order plan tries them.
+# Each AMI as its (driver branch, CUDA) pair, in the order plan tries them.
 AMIS = (("al2-ami-sagemaker-inference-gpu-3-1", 550, (12, 4)), ("al2023-ami-sagemaker-inference-gpu-4-1", 580, (13, 0)))
-LARGE_BYTES = 10 * 10**9  # spec 3.3: warn above 10 GB compressed (opinion)
-SHARED_ROLE = {  # the one runtime role's reach, whole: ReadArtifacts, PullOwnImages (Task 12), Logs (bootstrap.yaml)
+LARGE_BYTES = 10 * 10**9  # warn above 10 GB compressed (an opinion, not a measurement)
+SHARED_ROLE = {  # the one runtime role's reach, whole: ReadArtifacts, PullOwnImages, Logs (bootstrap.yaml)
     "code": "image-shared-role",
     "message": "your image runs as gpubox-runtime, the one runtime role: its code can read every gpubox app's "
     "weights, bundles and deps in this account's bucket, pull every gpubox/* image (other apps' code), and, with "
@@ -82,8 +82,8 @@ def parse(uri: str) -> ImageRef:
 
 
 def check_location(ref: ImageRef, *, account: str, region: str) -> None:
-    """Same region for every image; then an AWS DLC by digest only (decisions-2026-10-16: unchecked, no new IAM),
-    else this account's gpubox/* repositories (bootstrap 0.10's grants)."""
+    """Same region for every image; then an AWS DLC by digest only (unchecked, no new IAM), else this account's
+    gpubox/* repositories (bootstrap 0.10's grants)."""
     if ref.region != region:
         raise GpuboxError(
             "preflight",
@@ -142,7 +142,7 @@ class Pinned:
     digest: str
     size: int | None
     pushed_at: str | None
-    config: dict | None  # None: not read (denied, or an AWS DLC: Task 14)
+    config: dict | None  # None: not read (denied, or an AWS DLC)
     warnings: tuple[dict, ...] = ()
 
     @property
@@ -159,9 +159,9 @@ def amd64_child(manifest: dict) -> str | None:
 
 
 def resolve(manifest: dict, media_type: str | None) -> str | None:
-    """Spec 3.4's index step (pure): an index (OCI, or a Docker manifest list; ECR's imageManifestMediaType, else the
+    """The index step (pure): an index (OCI, or a Docker manifest list; ECR's imageManifestMediaType, else the
     body's mediaType) to its linux/amd64 child's digest; None for a plain manifest. An index with no such child stops
-    before any create (Review Focus 5)."""
+    before any create."""
     if (media_type or manifest.get("mediaType")) not in INDEX_MEDIA:
         return None
     child = amd64_child(manifest)
@@ -176,9 +176,9 @@ def resolve(manifest: dict, media_type: str | None) -> str | None:
 
 
 def require_bootstrap(stack: Stack, ref: ImageRef) -> None:
-    """An own image needs bootstrap 0.10.0-draft's PullOwnImages and ReadOwnImages (Task 12); an AWS DLC only 0.9.1's
-    PullDlcImages (ruling R11: no stack update for what doesn't use the new rights). Pure. A version gpubox can't read
-    is refused, never compared (version_tuple gives None)."""
+    """An own image needs bootstrap 0.10.0-draft's PullOwnImages and ReadOwnImages; an AWS DLC only 0.9.1's
+    PullDlcImages, so a deployment that uses none of the new rights needs no stack update. Pure. A version gpubox
+    can't read is refused, never compared (version_tuple gives None)."""
     if ref.dlc:
         return
     v = version_tuple(stack.version)
@@ -206,7 +206,7 @@ def own_models(reqs: list[dict]) -> list[tuple[dict, str]]:
 
 def plan_warnings(p: Pinned) -> list[dict]:
     """What plan says about an image (pure): the one runtime role's reach, keeping the pinned digest (own images; AWS
-    keeps its DLCs' digests), then pin's own warnings (the contract checks, or Task 14's image-unsupported)."""
+    keeps its DLCs' digests), then pin's own warnings (the contract checks, or image-unsupported)."""
     return [dict(SHARED_ROLE), *([] if p.ref.dlc else [dict(KEEP_DIGEST)]), *p.warnings]
 
 
@@ -239,7 +239,7 @@ DENIED_FIX = (
 
 def _ecr_error(e: Exception, what: str, repo: str) -> GpuboxError:
     code = str(getattr(e, "response", {}).get("Error", {}).get("Code", ""))
-    if code == "RepositoryNotFoundException":  # gpubox never makes the repository (trial 21)
+    if code == "RepositoryNotFoundException":  # gpubox never makes the repository
         return GpuboxError("preflight", "image-not-found", f"{what}: {code}", REPO_FIX.format(repo=repo))
     if code == "ImageNotFoundException":
         return GpuboxError("preflight", "image-not-found", f"{what}: {code}", "push the image, then plan again")
@@ -277,7 +277,7 @@ def summarize(ref: ImageRef, detail: dict, digest: str, manifest: dict, config: 
     size = sum(int(layer.get("size", 0)) for layer in manifest.get("layers", [])) or detail.get("imageSizeInBytes")
     pushed = str(detail["imagePushedAt"]) if detail.get("imagePushedAt") else None
     out = list(warnings)
-    if config is not None and not isinstance(config, dict):  # audit 2026-11-17: a readable blob that isn't an object
+    if config is not None and not isinstance(config, dict):  # a readable blob that isn't an object
         config, out = None, [*out, config_unread(TypeError("the image config isn't a JSON object"))]
     if config is not None:
         out += checks(config)
@@ -293,10 +293,10 @@ def summarize(ref: ImageRef, detail: dict, digest: str, manifest: dict, config: 
 
 
 def pin(ecr, ref: ImageRef, *, fetch=fetch_blob) -> Pinned:
-    """Spec 3.4: a tag to its digest (DescribeImages), an index to its linux/amd64 child (BatchGetImage), then the
+    """A tag to its digest (DescribeImages), an index to its linux/amd64 child (BatchGetImage), then the
     config blob (GetDownloadUrlForLayer), best effort: a refused or failed read skips the checks with a warning. The
     replies are read by manifest_of, resolve and summarize (pure)."""
-    if ref.dlc:  # no ECR read: the operator has none on AWS's accounts (spike D), and gets none (no new IAM)
+    if ref.dlc:  # no ECR read: the operator has none on AWS's accounts, and gets none (no new IAM)
         return Pinned(ref, ref.digest or "", None, None, None, (dict(UNSUPPORTED),))
     ids = [{"imageDigest": ref.digest}] if ref.digest else [{"imageTag": ref.tag}]
     try:
@@ -331,7 +331,7 @@ def pin(ecr, ref: ImageRef, *, fetch=fetch_blob) -> Pinned:
 
 
 def checks(config: dict) -> list[dict]:
-    """Spec 3.3's static checks (pure): amd64 stops; entrypoint, port, user and tini warn."""
+    """The static checks (pure): amd64 stops; entrypoint, port, user and tini warn."""
     if (config.get("architecture"), config.get("os")) != ("amd64", "linux"):
         raise GpuboxError(
             "preflight",
@@ -407,7 +407,7 @@ def _holds(clause: str, driver: int, cuda: tuple[int, int]) -> bool:
 
 
 def cuda_ami(env: list[str], instance_type: str) -> str | None:
-    """Spec 3.7: NVIDIA_REQUIRE_CUDA's space-separated clauses are ORed, a clause's comma-separated constraints are
+    """NVIDIA_REQUIRE_CUDA's space-separated clauses are ORed, a clause's comma-separated constraints are
     ANDed; the first AMI (gpu-3-1, then gpu-4-1) AWS lists for the instance's family (images.AMI_FAMILIES: gpu-3-1
     isn't on p6, g7 or g7e) that one clause holds on wins. CUDA_VERSION only as a fallback; neither is None (plan asks
     for gpu_ami)."""

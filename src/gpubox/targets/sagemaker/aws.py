@@ -1,4 +1,4 @@
-"""AWS sessions for the SageMaker target (spec section 7, Credentials; P6 salvage R9).
+"""AWS sessions for the SageMaker target.
 
 One operator role, `gpubox`, and no second factor. Reads and invokes assume it as on main (`connect`, session
 `gpubox-<id>`). An approved apply assumes it again, in the approving process, for that one plan (`connect_operator`):
@@ -54,12 +54,12 @@ OUTPUTS = ("RoleArn", "RuntimeRoleArn", "BucketName", "BootstrapVersion")
 READY = ("CREATE_COMPLETE", "UPDATE_COMPLETE", "UPDATE_ROLLBACK_COMPLETE")
 SESSION_S = 3600  # the role's MaxSessionDuration, and the cap for role chaining
 ROLE_STEP = "assume the gpubox operator role"
-# R9: an apply needs one operator role and no second factor (0.9-draft), with InvokeEndpointWithResponseStream back in
-# it (0.9.1-draft: the task-endpoints merge, merge review IAM-2), so a 0.9-draft stack made before the merge is
-# stack-too-old. The template is 0.16.0-draft (TEMPLATE_VERSION; tests/unit/test_template.py holds it equal to the
-# file's BootstrapVersion); an apply still needs only 0.9.1-draft (R11), an own image and an update in place 0.10.0-draft
+# An apply needs one operator role and no second factor (0.9-draft), with InvokeEndpointWithResponseStream back in
+# it (0.9.1-draft), so a 0.9-draft stack is stack-too-old. The template is 0.16.0-draft (TEMPLATE_VERSION;
+# tests/unit/test_template.py holds it equal to the file's BootstrapVersion); an apply still needs only
+# 0.9.1-draft, an own image and an update in place 0.10.0-draft
 # (IMAGE_MIN_VERSION, ROLLING_MIN_VERSION), a training job 0.11.0-draft (TRAIN_MIN_VERSION: the gpubox-train role),
-# a Bedrock deployment 0.12.0-draft (BEDROCK_MIN_VERSION: the operator's Bedrock rights), 0.13.0-draft (M2c: role names
+# a Bedrock deployment 0.12.0-draft (BEDROCK_MIN_VERSION: the operator's Bedrock rights), 0.13.0-draft (role names
 # by region, us-west-2's TEI registry; no apply needs it in us-east-1), 0.14.0-draft (the instance caps are StringLike
 # patterns, ml.* by default; no apply needs it: an older stack's exact lists still hold), 0.15.0-draft (any region:
 # the runtime and training roles pull from every region's DLC and TEI registries; no apply needs it where it ran),
@@ -68,14 +68,14 @@ ROLE_STEP = "assume the gpubox operator role"
 TEMPLATE_VERSION = "0.16.0-draft"
 MIN_BOOTSTRAP = "0.9.1-draft"
 APPLY_MIN_VERSION = (0, 9, 1)
-IMAGE_MIN_VERSION = (0, 10, 0)  # own-image reads and pulls on this account's gpubox/* repos (Task 12, ruling R11)
+IMAGE_MIN_VERSION = (0, 10, 0)  # own-image reads and pulls on this account's gpubox/* repos
 ROLLING_MIN_VERSION = (
     0,
     10,
     0,
-)  # UpdateInferenceComponent (Task 12): below it a change to a serving IC recreates it (Task 17A)
-TRAIN_MIN_VERSION = (0, 11, 0)  # the gpubox-train role and the operator's training rights (M1c Task 1)
-BEDROCK_MIN_VERSION = (0, 12, 0)  # M2a: the operator's Bedrock rights (bootstrap 0.12.0-draft)
+)  # UpdateInferenceComponent: below it a change to a serving IC recreates it
+TRAIN_MIN_VERSION = (0, 11, 0)  # the gpubox-train role and the operator's training rights
+BEDROCK_MIN_VERSION = (0, 12, 0)  # the operator's Bedrock rights (bootstrap 0.12.0-draft)
 LOGS_MIN_VERSION = (0, 16, 0)  # [logs]: logs:CreateLogGroup, PutRetentionPolicy and TagResource on its own groups
 LIKE_MIN_VERSION = (0, 14, 0)  # the instance caps are StringLike patterns; below it, StringEquals: each item exact
 
@@ -99,7 +99,7 @@ class Aws:
     region: str
     stack: Stack
     as_operator: bool
-    # M-7: policy_digest of the session policy an approved apply's session was assumed with ("off": none); None for
+    # policy_digest of the session policy an approved apply's session was assumed with ("off": none); None for
     # a read's or an invoke's. The apply records it in the ledger (LedgeredWriter.record_plan).
     session_policy: str | None = None
     # A read's: the person's own session it assumed from, which reads what the operator role may not (images.served,
@@ -135,7 +135,7 @@ def check_region(region: str | None, service: str = "sagemaker") -> str:
             "no-region",
             "no AWS region is set: --region, aws.region, AWS_REGION, AWS_DEFAULT_REGION and the AWS profile give none",
             # --region first: a coding agent may pass a flag but not change the person's config, and the agent is
-            # who reads this (cold-start trial, 2026-11-19: both agents could only take the flag half).
+            # who reads this.
             "pass --region <region>, or have the person run `gpubox config set aws.region <region>`, which persists",
         )
     if region not in offered_in("ec2"):
@@ -259,7 +259,7 @@ def caps_are_patterns(stack: Stack) -> bool:
 
 def too_old(stack: Stack) -> bool:
     """Whether the stack is older than APPLY_MIN_VERSION, or has a version gpubox can't read (pure). The parts compare
-    as numbers, a missing third as 0 (0.9-draft is 0.9.0). Reads don't check it (R9); an apply refuses one
+    as numbers, a missing third as 0 (0.9-draft is 0.9.0). Reads don't check it; an apply refuses one
     (stack_too_old)."""
     v = version_tuple(stack.version)
     return v is None or v < APPLY_MIN_VERSION
@@ -291,7 +291,7 @@ def _check_id(dep: str) -> None:
 
 
 def operator_session_name(dep: str, plan_hash: str) -> str:
-    """CloudTrail ties every write to the approved plan (3.4, R131). At most 7 + 31 + 1 + 8 = 47 characters, so it
+    """CloudTrail ties every write to the approved plan. At most 7 + 31 + 1 + 8 = 47 characters, so it
     is never cut; a bad ID or hash is refused (classified), not truncated."""
     _check_id(dep)
     if not re.fullmatch(r"[0-9a-f]{64}", plan_hash):
@@ -304,7 +304,7 @@ def operator_session_name(dep: str, plan_hash: str) -> str:
 def missing_bucket(e: ClientError, region: str) -> GpuboxError | None:
     """The stack's bucket is gone: S3's NoSuchBucket, which a LIST or a GET answers (a HEAD's bare 404 can't tell a
     bucket from a key). A clear refusal for every blob lookup, never a raw NoSuchBucket or a miss that would plan
-    a re-stage into nothing. The cause names no bucket: its name holds the account ID (spec 6)."""
+    a re-stage into nothing. The cause names no bucket: its name holds the account ID."""
     if e.response.get("Error", {}).get("Code") != "NoSuchBucket":
         return None
     return GpuboxError(
@@ -347,7 +347,7 @@ ROLE_DENIED = (
 
 def role_refusal(e: Exception, what: str, region: str) -> GpuboxError:
     """A failed assume of the operator role. AccessDenied has one cause and one text, whichever action IAM named: a
-    plain assume (a read, doctor) is denied sts:AssumeRole, an apply's tagged one sts:TagSession (trial 23)."""
+    plain assume (a read, doctor) is denied sts:AssumeRole, an apply's tagged one sts:TagSession."""
     err = aws_error(e, what)
     if err.code == "AccessDenied":
         err.cause, err.fix = f"{what}: {ROLE_DENIED}", role_fix(region)
@@ -375,7 +375,7 @@ def assume(
             kw = assume_kwargs(role_arn, name, tags=tags, policy=policy, duration_s=duration_s)
             c = sts.assume_role(**kw)["Credentials"]
         except (ClientError, BotoCoreError) as e:
-            raise role_refusal(e, what, region) from e  # no role ARN in the cause (spec 6)
+            raise role_refusal(e, what, region) from e  # no role ARN in the cause
         except OSError as e:
             raise unstartable_process(e, what) from e
         return {
@@ -411,7 +411,7 @@ def connect(user, *, region: str | None, deployment: str, write: bool, profile: 
     """Reads (`write=False`: plan, status, logs, the approval's re-render) and invokes (`write=True`: gpubox invoke,
     the UI proxy), as on main: the source profile (--profile, else [aws] profile, else the default chain) reads the
     stack's outputs, then assumes the operator role as `gpubox-<id>`, pinned to the source's account and region. With
-    one role and no second factor (R9) both run the same way; `write` says what the session is for. An approved
+    one role and no second factor both run the same way; `write` says what the session is for. An approved
     apply's session is connect_operator's."""
     region = check_region(resolve_region(region, None, user, profile))
     source = source_session(profile or user.aws.profile, region, flag=bool(profile))
@@ -422,7 +422,7 @@ def connect(user, *, region: str | None, deployment: str, write: bool, profile: 
     session = assume_read(source, stack, region, session_name(deployment))
     aws = Aws(session, account, region, stack, as_operator=True, source=source)
     # an assumed role's session is in the role's own account: its ARN says it, so pin needs no second STS call
-    # (2026-11-03: 0.3 s of a 2.8 s invoke); an approved apply's session (connect_operator) still asks STS
+    # (0.3 s of a 2.8 s invoke); an approved apply's session (connect_operator) still asks STS
     aws.pinned = role_account(stack.role_arn) == account
     pin(aws, account, region)
     if not write:
@@ -437,7 +437,7 @@ RUN_OUTPUT = re.compile(r"runs/([a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?-[0-9a-f]{6}
 
 def policy_digest(policy: str | None) -> str:
     """The sha256 of a session policy as sent to STS (hex), or "off" without one (pure). The ledger records it for
-    each apply (M-7), so a T2 run checks the policy the apply's own session was assumed with."""
+    each apply, so a T2 run checks the policy the apply's own session was assumed with."""
     return hashlib.sha256(policy.encode()).hexdigest() if policy is not None else "off"
 
 
@@ -446,7 +446,7 @@ def approved_types(plan: dict) -> str | list[str] | None:
     instance pools, by priority, when it has more than one, else the plan's type."""
     from gpubox.targets.sagemaker import render  # render imports this module, through its own imports
 
-    # a down's endpoint-config request is a delete: it names no variants (trial 20)
+    # a down's endpoint-config request is a delete: it names no variants
     variants = next(
         (
             r["request"]["ProductionVariants"]
@@ -461,7 +461,7 @@ def approved_types(plan: dict) -> str | list[str] | None:
 
 def operator_assume(stack: Stack, plan: dict, approval) -> dict:
     """assume()'s keyword arguments for one approved apply (pure). The session name and tags tie every write in
-    CloudTrail to the plan (3.4, R131), and operator_policy narrows it."""
+    CloudTrail to the plan, and operator_policy narrows it."""
     dep, h = plan["deployment"], plan["plan_hash"]
     tags = ({"Key": "gpubox:plan", "Value": h[:32]}, {"Key": "gpubox:via", "Value": approval.via})
     return {"name": operator_session_name(dep, h), "tags": tags, "policy": operator_policy(stack, plan)}
@@ -523,13 +523,13 @@ def operator_policy(stack: Stack, plan: dict) -> str | None:
 
 
 def connect_operator(user, plan: dict, approval) -> OperatorAws:
-    """The operator role, for one approved apply (P6 design 3.4, 4.1), named, tagged and scoped by operator_assume.
+    """The operator role, for one approved apply, named, tagged and scoped by operator_assume.
     Called only from approve_operator and KubeConsent.operator, after the approval matched and the re-render's hash did, and from the fresh
     session that apply hands its smoke's arming and release (lifecycle.fresh_session: the same plan, name, tags and
     session policy). The stack is read with the source profile ([aws] profile: consent-gated
-    commands take no --profile), refused when it is older than MIN_BOOTSTRAP (R9: stack-too-old), and the session is
-    pinned to the plan's account and region before any write. Before any call it checks the binding itself (merge
-    review M1), whichever caller asks: the approval is for this plan, and the plan's hash covers its contents."""
+    commands take no --profile), refused when it is older than MIN_BOOTSTRAP (stack-too-old), and the session is
+    pinned to the plan's account and region before any write. Before any call it checks the binding itself,
+    whichever caller asks: the approval is for this plan, and the plan's hash covers its contents."""
     operator_session_name(plan["deployment"], plan["plan_hash"])  # a malformed plan is refused before any call
     ApprovalCheck(plan, approval).bound()
     region = check_region(plan["region"])
@@ -561,9 +561,9 @@ def role_error(e: Exception) -> GpuboxError:
 
 
 def fresh_check(check: ApprovalCheck) -> dict:
-    """The approved plan rendered once more, before any write (approve_operator; spec 7, hand-off step 2):
-    minutes can pass between the card and "yes". targets.rerender plans what is deployed for down, stop and start
-    (spec 8.3), and the approved plan's own app dir, region, instance type (G9) and accepted quality risk (R9), so the
+    """The approved plan rendered once more, before any write (approve_operator):
+    minutes can pass between the card and "yes". targets.rerender plans what is deployed for down, stop and start,
+    and the approved plan's own app dir, region, instance type and accepted quality risk, so the
     hash compares what was approved. Returns that render; a render whose hash isn't the plan's is plan-changed, and so
     is one that must create a shared blob the approved plan reuses (apply.reuse_holds: the hash doesn't bind it; a blob
     removed in the seconds after this render is caught later, by still_there, as reuse_holds says)."""
@@ -571,7 +571,7 @@ def fresh_check(check: ApprovalCheck) -> dict:
     with reads("re-render the approved plan"):
         try:
             fresh = check.fresh()
-        except GpuboxError as e:  # consent-init-1: as consent.rendered maps it on the card, never "re-run"
+        except GpuboxError as e:  # as consent.rendered maps it on the card, never "re-run"
             if e.code == "eval-gate-required" and not plan.get("quality_risk"):
                 raise GpuboxError(
                     "preflight",
@@ -583,20 +583,20 @@ def fresh_check(check: ApprovalCheck) -> dict:
             raise
     from gpubox.targets.sagemaker.apply import reuse_holds
 
-    reuse_holds(plan, fresh)  # a blob the card reused, removed since: refused here, before any write (round 1)
+    reuse_holds(plan, fresh)  # a blob the card reused, removed since: refused here, before any write
     return fresh
 
 
 def approve_operator(plan: dict, approval: Approval, emit: Emitter) -> OperatorAws:
     """Before any write (SageMaker, its training runs and Bedrock): the approval matches, a fresh render has the same
-    hash (spec 7, hand-off step 2), and the operator session is in the plan's account and region. A failure here is
+    hash, and the operator session is in the plan's account and region. A failure here is
     a `consent` failure, botocore errors included (they become preflight with the AWS code, labelled by the step that
     failed)."""
     check = ApprovalCheck(plan, approval)
     with consent_failures(plan, emit):
         check.bound()
         if plan["command"] in {"deploy", "start", "benchmark"}:
-            smoke_of(plan)  # a smoke request with no body is refused here, before any write (N2)
+            smoke_of(plan)  # a smoke request with no body is refused here, before any write
         user = UserConfig.load()
         fresh_check(check)
         try:  # the one place the operator role is assumed, pinned to the plan's account
@@ -612,15 +612,15 @@ def role_account(arn: str) -> str | None:
 
 
 def pin(aws: Aws, account: str, region: str) -> None:
-    """The identity pin (spec 7): stop before any write or check if the session is in another account or region.
+    """The identity pin: stop before any write or check if the session is in another account or region.
     STS is asked once per session (Aws.pinned): an invoke's second pin, to the deployment's account, is a compare."""
     got = aws.account if aws.pinned else caller(aws.session, aws.region)["Account"]
     aws.pinned = got == aws.account
     if got != account or aws.region != region:
-        # audit 2026-11-17: this cause named both account IDs, and a cause reaches events.ndjson and the UI, which
-        # carry no account ID, name or ARN (spec 6; aws_session.scrub exists for the ones AWS writes). Say WHICH of
-        # the two does not match, never the values: writer.check_identity, the same code, already words it that way,
-        # and `gpubox down --plan` shows the person the account and region the plan is for.
+        # A cause reaches events.ndjson and the UI, which carry no account ID, name or ARN (aws_session.scrub
+        # exists for the ones AWS writes). Say WHICH of the two does not match, never the values:
+        # writer.check_identity, the same code, already words it that way, and `gpubox down --plan` shows the
+        # person the account and region the plan is for.
         wrong = [w for w, ok in (("account", got == account), ("region", aws.region == region)) if not ok]
         raise GpuboxError(
             "preflight",

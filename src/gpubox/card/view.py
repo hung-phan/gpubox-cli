@@ -1,4 +1,4 @@
-"""The consent view (P6 design 5.5): what the person approves, on the page and in `gpubox approve` alike, as one view
+"""The consent view: what the person approves, on the page and in `gpubox approve` alike, as one view
 (ConsentView) and the one formatter both surfaces print (ConsentView.card)."""
 
 from __future__ import annotations
@@ -16,14 +16,14 @@ from gpubox.ids import MODEL_ID_RE
 from gpubox.plan import TARGET_FIELDS
 
 HEADER_LINE = "Your coding agent runs as you. Consent is a check it agrees to respect, not a lock."
-LIST_HEAD = 10  # long lists show this many, then "+N more", which expands (design 5.5, 10.1-14)
+LIST_HEAD = 10  # long lists show this many, then "+N more", which expands
 COMMIT = re.compile(r"[0-9a-f]{40}\Z")
 AGAINST = {  # what the code is compared with, as the card says it
     "nothing": "nothing deployed yet",
     "deployed": "the deployed bundle",
     "names": "the deployed bundle's file names (it has no per-file hashes)",
 }
-# P6 salvage section 3, baselines: the code and the changes compare the fresh render with plan.json and deployed.json
+# Baselines: the code and the changes compare the fresh render with plan.json and deployed.json
 # in ~/.gpubox, which the approving process reads and the agent can edit too. Each such card line says so.
 RECORD = "against gpubox's record on this machine"
 
@@ -33,7 +33,7 @@ def _listing(items: list) -> dict:
 
 
 def _bundle_of(reqs: list) -> dict | None:
-    """The code part of a deploy's requests: a `bundle` request, or (Task 15, one S3 prefix) a `model-dir` request's
+    """The code part of a deploy's requests: a `bundle` request, or (one S3 prefix) a `model-dir` request's
     bundle fields, `Files` being the weights' there so the code's are `BundleFiles`, and its sha256 `Bundle`. None when
     the requests carry no code (vLLM and TEI, or a plan with neither)."""
     bundle = request_of(reqs, "bundle")
@@ -67,7 +67,7 @@ def weights_view(weights: dict) -> dict | None:
 
 
 def weights_lines(view: dict) -> tuple[str, list[str]]:
-    """The card's `weights:` line and its rows for a model_files staging (spec 7.1)."""
+    """The card's `weights:` line and its rows for a model_files staging."""
     total = sum(n for _, n in view["sized"])
     head = (
         f"{len(view['sized'])} files, {total / 10**6:.1f} MB, chosen by model_files {', '.join(view['globs'])}; "
@@ -77,7 +77,7 @@ def weights_lines(view: dict) -> tuple[str, list[str]]:
 
 
 def access_text(a) -> str | None:
-    """A gated or private repo's access (M2b), as gpubox plan and the card say it: how its owner grants access, and the
+    """A gated or private repo's access, as gpubox plan and the card say it: how its owner grants access, and the
     licence its model card names, escaped and capped (the Hub's text). None for every other plan."""
     if not isinstance(a, dict):
         return None
@@ -92,9 +92,9 @@ def access_text(a) -> str | None:
 
 
 def _code(p: dict, reqs: list, last: dict | None, deployed: dict | None = None) -> dict:
-    """The code (5.5): the bundle's files against what is deployed. `last` (plan.json) holds the last approved plan of
+    """The code: the bundle's files against what is deployed. `last` (plan.json) holds the last approved plan of
     any command: none or a down's means nothing is deployed. After a stop or a start it has no bundle, so the last
-    deploy's own (`deployed`, state.last_deploy; Task 17 review M-6) is compared with, and with neither there is no
+    deploy's own (`deployed`, state.last_deploy) is compared with, and with neither there is no
     file list to compare with ("unknown"); a bundle recorded before per-file hashes compares by name only."""
     bundle = _bundle_of(reqs)
     new = _files(bundle)
@@ -129,7 +129,7 @@ def _code(p: dict, reqs: list, last: dict | None, deployed: dict | None = None) 
         and r.get("action") != "delete"
         and isinstance(r.get("request"), dict)
     ]
-    weights = every[0] if every and "Name" not in every[0] else {}  # [weights.<name>]'s carry their Name (part C)
+    weights = every[0] if every and "Name" not in every[0] else {}  # [weights.<name>]'s carry their Name
     # each [weights.<name>] file as <name>/<file>, after the model's own
     files = [f if "Name" not in w else f"{w['Name']}/{f}" for w in every for f in w.get("Files") or []]
     return {
@@ -145,7 +145,7 @@ def _code(p: dict, reqs: list, last: dict | None, deployed: dict | None = None) 
 
 
 def _changes(p: dict, last: dict | None) -> list[dict]:
-    """What changes against what's deployed (5.5). A stop, start or down plan carries the deploy's model, revision,
+    """What changes against what's deployed. A stop, start or down plan carries the deploy's model, revision,
     template and instance type forward, so those always compare; the wake and the window only against a deploy's or a
     start's (a stop warms nothing: its own window is None)."""
     if last is None or last.get("command") == "down":
@@ -163,7 +163,7 @@ def _changes(p: dict, last: dict | None) -> list[dict]:
 
 def raw_requests(p: dict) -> list[dict]:
     """A plan's requests as sent (api, kind, name, action, request), unescaped, for what reads them; with a request's
-    `step` and its `rolling_policy` (Task 17A) when it has them, so "Show raw requests" says which
+    `step` and its `rolling_policy` when it has them, so "Show raw requests" says which
     UpdateInferenceComponent is the rollback, sent only after a failed smoke, and the DeploymentConfig an update may
     send."""
     reqs = [r for r in p.get("requests", []) if isinstance(r, dict)]
@@ -181,7 +181,7 @@ def raw_text(p: dict) -> str:
 
 
 def _row(label: str, text: str) -> str:
-    """One card row, composed (Task 17 re-review N-1): gpubox's own `label` (its indent, its words, its padding), then
+    """One card row, composed: gpubox's own `label` (its indent, its words, its padding), then
     `text`, which may hold no raw run of spaces and no raw tab (escape.no_runs), whatever values and words met in it.
     A label's own padding ends before column 20, the narrowest terminal the card is laid out for (the header's gap is
     followed by `(`, a resource row's columns by a gpubox- or s3:// name), so no wrapped piece of a row can start with
@@ -232,11 +232,10 @@ class ConsentView:
 
     @cached_property
     def view(self) -> dict:
-        """Design 5.5, pure: cost and deletes first, then the changes against what's deployed (`last`, plan.json), what
+        """Pure: cost and deletes first, then the changes against what's deployed (`last`, plan.json), what
         runs, the code (against `deployed` too, the last deploy's bundle: _code), every resource by its full name, and the
-        plan's hash. Strings a project or an agent controls are escaped once here, for the page and the terminal alike
-        (N6, R-T9). The raw requests are never in it: the page's toggle fetches raw_text for one plan (Task 17 review
-        M-7)."""
+        plan's hash. Strings a project or an agent controls are escaped once here, for the page and the terminal alike.
+        The raw requests are never in it: the page's toggle fetches raw_text for one plan."""
         p = self.rec["plan"]
         reqs = [r for r in p.get("requests", []) if isinstance(r, dict)]
         named = [
@@ -256,7 +255,7 @@ class ConsentView:
         image = _t(container.get("Image"))
         env = [f"{_t(k)}={_t(v)}" for k, v in sorted((container.get("Environment") or {}).items())]
         job = training_of(live) if model_req is None else None
-        if job:  # a train plan (M1c): what runs is its training job
+        if job:  # a train plan: what runs is its training job
             image, network, env = job["image"], job["network"], job["env"]
         model, revision = p.get("model"), p.get("revision")
         hub = (
@@ -269,9 +268,7 @@ class ConsentView:
         return {
             "first": {
                 "cost": plan_cost(p, reqs),
-                "models": list(
-                    targets.card_rows(str(p.get("target"))).cost(p, reqs).models
-                ),  # part D: [] for a single model
+                "models": list(targets.card_rows(str(p.get("target"))).cost(p, reqs).models),  # [] for a single model
                 "deletes": [r for r in named if r["action"] == "delete"],
                 "notes": card_notes(p),
                 "train": job,  # a train plan's job and data (training_of); None for any other plan
@@ -304,7 +301,7 @@ class ConsentView:
         }
 
     def card(self) -> dict:
-        """The view as lines (design 5.5), the one formatter both surfaces print: the consent page shows each section's
+        """The view as lines, the one formatter both surfaces print: the consent page shows each section's
         line and its first LIST_HEAD items behind "+N more", and `gpubox approve` every item (summary_lines). Cost and any
         delete come first and are marked so. Every string is the view's, escaped already, but the eval gate's line, which
         is escaped here once (its metric is the run's): nothing else here escapes again."""
@@ -326,7 +323,7 @@ class ConsentView:
             )
         copies = ""
         per, (nlo, nhi) = c["per_instance"], c["instances"]
-        if c["copies"][1] > 1 and c["usd_per_hour"] is not None:  # review E-5: every copy up to max is priced
+        if c["copies"][1] > 1 and c["usd_per_hour"] is not None:  # every copy up to max is priced
             lo, hi, usd = *c["copies"], c["usd_per_hour"]
             if per == 1:
                 copies = f" a copy, {lo}..{hi} copies (${usd * lo:.3f}/h at min, ${usd * hi:.3f}/h at max)"
@@ -368,7 +365,7 @@ class ConsentView:
             ),
         ]
         out += [_section(_row("  ", x), first=True) for x in hyperpod]
-        if (g := f.get("gate")) is not None:  # R9: a failed gate is marked first; its metric is the run's, escaped
+        if (g := f.get("gate")) is not None:  # a failed gate is marked first; its metric is the run's, escaped
             out.append(_section(_row("  eval gate: ", _s(gate.line(g))), first=not gate.passed(g)))
         if c["per_wake_usd"] is not None:
             wake = f"about ${c['per_wake_usd']} a wake, ${c['per_month_usd']}/month if it's called all the time"
@@ -442,7 +439,7 @@ class ConsentView:
         return [x for s in self.card()["sections"] for x in (s["line"], *s["items"])]
 
     def recap(self) -> str:
-        """Cost and deletes again, in one line (Task 17 review I-1): they come first on the card, so once every list has
+        """Cost and deletes again, in one line: they come first on the card, so once every list has
         printed they are the lines furthest from gpubox approve's `Type "yes"`; it prints this one right above its
         prompt, and the page beside Approve."""
         v = self.view
@@ -479,13 +476,13 @@ class ConsentView:
 
 def card_lines(fresh: dict, last: dict | None, deployed: dict | None = None) -> tuple[list[str], str]:
     """The plan the approving process rendered (`fresh`: consent.rendered, never a pending record) as a terminal
-    prints it: the header line, then the 5.5 view's lines, the consent page's card with every list in full
+    prints it: the header line, then the view's lines, the consent page's card with every list in full
     (ConsentView.summary_lines), against the last approved plan `last` and the last deploy's bundle `deployed`
     (state.last_deploy), which its code and change lines say are gpubox's record on this machine; and its recap
-    (ConsentView.recap), which goes right above the prompt (Task 17 review I-1). The card shows each input the render
+    (ConsentView.recap), which goes right above the prompt. The card shows each input the render
     took from the record: the app dir and the region on its where line, the instance type on its cost line, and an
     accepted quality risk (consent.RISK_INPUT) on its quality line and in its warnings. Every field is escaped once in
-    the view; printable() passes that text unchanged (N6, merge review C1), so nothing in it can move the cursor,
+    the view; printable() passes that text unchanged, so nothing in it can move the cursor,
     erase what printed before it or set the clipboard."""
     view = ConsentView({"plan": fresh}, last, deployed)
     return [HEADER_LINE, *(printable(x) for x in view.summary_lines())], printable(view.recap())

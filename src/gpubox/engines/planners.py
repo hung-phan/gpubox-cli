@@ -42,7 +42,7 @@ class EngineRender:
     target: float
     isolated: bool
     input_tokens: int = 0  # TEI: the length it runs, which sizes its batch and queue (engine_env.tei_input_tokens)
-    input_s: float = 0.0  # TEI: one input of that length's seconds on this copy (engine_env.tei_input_s: SEL-RR-1)
+    input_s: float = 0.0  # TEI: one input of that length's seconds on this copy (engine_env.tei_input_s)
     fit_tokens: int = 0  # TEI: the longest input that runs inside QUEUE_S on this copy (engine_env.tei_fit_tokens)
     instance_gpus: int = 0  # the instance type's GPUs (the copy reserves ic's NumberOfAcceleratorDevicesRequired)
     layout: Layout | None = None  # vLLM on a GPU type: the copy's split (VllmPlanner.layout)
@@ -62,7 +62,7 @@ class Layout:
     gpus: int  # per copy: vLLM's tensor parallel size; expert parallel spans the same GPUs
     ep: bool
     fewest: int  # n_min: the fewest GPUs a copy that meets the filters takes (on PCIe: that fits)
-    meets: bool  # the copy meets the goal's own KV target (False: plan warns, N7)
+    meets: bool  # the copy meets the goal's own KV target (False: plan warns)
     per_gpu: float | None  # the pick's sequences a GPU at the longest length a layout keeps; None: KV unknown
     why: str  # the card's reason, one clause
     close: tuple[int, ...] = ()  # other GPUs-per-copy shown as "close" (from the evidence, or the copies end)
@@ -131,7 +131,7 @@ def _or(sizes: list[int]) -> str:
 
 
 def ray_batches(sel: selecting.Selection, goal: str, gpu: bool) -> bool:
-    """PS4: Serve's dynamic batching only for a task whose default batches (task_batches), on a GPU (unless the goal
+    """Serve's dynamic batching only for a task whose default batches (task_batches), on a GPU (unless the goal
     is latency) or with goal = "throughput"; one call at a time otherwise."""
     return task_batches(sel.task) and (goal == "throughput" or (gpu and goal != "latency"))
 
@@ -245,7 +245,7 @@ class RayPlanner:
         cfg, sel, instance, gpu = req.cfg, req.sel, req.instance, req.gpu
         startup, target = req.timeouts(0)
         batches = ray_batches(sel, cfg.goal, gpu is not None)
-        if batches:  # perf study 2.4: a batch of RAY_BATCH fills a copy before the scaling target adds one
+        if batches:  # a batch of RAY_BATCH fills a copy before the scaling target adds one
             target = float(RAY_BATCH)
         env = {"GPUBOX_BATCH": str(RAY_BATCH if batches else 1)}  # the app's @serve.batch size (render: inp.env)
         if cfg.trust_remote_code:  # the library writes the repo's modules here: /opt/ml/model is read-only
@@ -291,7 +291,7 @@ class SglangPlanner:
         env = engine_env.sglang_env(
             sel, lay, deployment=cfg.deployment, model=cfg.model, revision=cfg.revision, args=args
         )
-        startup, target = render.ic_settings("sglang", "gpu", 0)  # the default target: k = 1, at most one copy (I3)
+        startup, target = render.ic_settings("sglang", "gpu", 0)  # the default target: k = 1, at most one copy
         return EngineRender(
             req.engine,
             args,
@@ -310,7 +310,7 @@ class SglangPlanner:
         return eng.sglang
 
     def prefers(self, layout: Layout | sizing.SglangLayout | None, goal: str) -> bool:
-        """Whether the walk ranks a type among the first (I3, N1): its layout holds the weights on the GPUs (offloading
+        """Whether the walk ranks a type among the first: its layout holds the weights on the GPUs (offloading
         them is much slower). Goal cost and a type with no layout recorded: always."""
         return goal == "cost" or layout is None or not isinstance(layout, sizing.SglangLayout) or layout.fits
 
@@ -335,7 +335,7 @@ class VllmPlanner:
         kv = None
         ep = raw.get("enable_expert_parallel")
         if cpu_llm:  # the weights as vLLM serves them, then the KV cache in what the copy's half leaves (decision C)
-            if ep is True:  # M14
+            if ep is True:
                 raise ep_unusable(f"{instance} is a CPU type: vllm-cpu has no GPUs to spread experts over", None)
             served = sizing.gpu_weights(loaded, stored, user_dtype, repo_config=files.config, quant=quant)
             check_fit(cfg.model, served, instance, cpu_size=served, family="vllm")
@@ -359,7 +359,7 @@ class VllmPlanner:
                 image=engine.key,
             )
 
-        # one copy, as size_on sizes (multigpu-1)
+        # one copy, as size_on sizes
         if req.nodes > 1:
             nodes = req.nodes
             count = instances.gpu_count(instance)
@@ -442,7 +442,7 @@ class VllmPlanner:
         return eng.layout
 
     def prefers(self, layout: Layout | sizing.SglangLayout | None, goal: str) -> bool:
-        """Whether the walk ranks a type among the first (I3, N1): its layout holds the goal's KV target a GPU, and
+        """Whether the walk ranks a type among the first: its layout holds the goal's KV target a GPU, and
         never less than balanced's (goal latency never walks to a slower GPU just because 2 sequences fit). Goal cost,
         a type with no layout recorded and a KV cache gpubox can't size: always."""
         return (
@@ -454,7 +454,7 @@ class VllmPlanner:
 
     @staticmethod
     def pin_refusal(config: dict, gpus: int, ep: bool | None, count: int) -> GpuboxError | None:
-        """An int `gpus` pin's refusal, whatever the type (N6), or None: `expert-parallel-unusable` where
+        """An int `gpus` pin's refusal, whatever the type, or None: `expert-parallel-unusable` where
         enable_expert_parallel = true can't run over `gpus`, else `gpus-dont-split` when no setting `_modes` tries
         splits the model over them. The fix names the sizes from 1 to `count` (the most GPUs a type has)
         that split it."""
@@ -484,7 +484,7 @@ class VllmPlanner:
         gpus: int | str | None = None,
         ep: bool | None = None,
     ) -> tuple[Layout, sizing.Sizing]:
-        """(the copy's layout, its sizing) on `instance` (the plan's §2). The candidates: each tensor parallel size
+        """(the copy's layout, its sizing) on `instance`. The candidates: each tensor parallel size
         (sizing.tp_sizes), or the one `gpus` pins ("all": every GPU), with expert parallel as `_modes` tries it. Those
         that split the model (sizing.tp_skip_reason) and fit (`size_on`, sizing.size_vllm at that size: no other fit
         check; it sizes one copy of the weights as stored) survive. The choice: the pin; on PCIe (or one GPU) the fewest
@@ -585,7 +585,7 @@ class VllmPlanner:
 
 class TeiPlanner:
     """TEI (and any engine not planned above): its DTYPE from the checkpoint's (engine_env.tei_dtype), its queue on a
-    CPU type sized on `cpu_size` (sizing.cpu_bytes: its CPU image runs float32, Task 16 review I1)."""
+    CPU type sized on `cpu_size` (sizing.cpu_bytes: its CPU image runs float32)."""
 
     def render(self, req: RenderRequest) -> EngineRender:
         cfg, sel, files, instance, gpu, part = req.cfg, req.sel, req.files, req.instance, req.gpu, req.part
@@ -650,12 +650,12 @@ def engine_render(
 ) -> EngineRender:
     """The selection's image, env, IC settings and isolation on `instance` (pure), by its family's planner after the
     one preamble every engine shares (the type's GPUs, the image, the MIG refusals). `engine`: the image to render
-    for instead of the instance's pinned one (EKS's ray-llm: its own vLLM contract file, M4b ruling 35). vLLM is sized
+    for instead of the instance's pinned one (EKS's ray-llm: its own vLLM contract file). vLLM is sized
     from config.json as it loads it ([engine_args] hf_overrides applied) with the user's max_model_len as the cap, and
     SM_VLLM_DTYPE has one writer (sizing.vllm_dtype through engine_args.merge); TEI's DTYPE comes from the checkpoint's
     (engine_env.tei_dtype). `where` is the app dir (a Ray app's isolation reads it). TEI's queue on a CPU type is sized
-    on `cpu_size` (sizing.cpu_bytes: its CPU image runs float32, Task 16 review I1); None takes `weights_bytes` as that
-    size. vLLM's GPU weights are one copy as stored (sizing.stored_bytes from `params`, HubMeta.dtypes: F9), else
+    on `cpu_size` (sizing.cpu_bytes: its CPU image runs float32); None takes `weights_bytes` as that
+    size. vLLM's GPU weights are one copy as stored (sizing.stored_bytes from `params`, HubMeta.dtypes), else
     `weights_bytes`. `isolated` is plan's one value for the Ray branch (None: isolated_for decides here). SGLang is
     sized from the `staged` files (sizing.diffusion_size) and splits the instance by sglang_layout, in one copy that
     reserves every GPU (k = 1: a job's state lives in its copy). `nodes` past 1 (EKS's pipeline parallel, llm_render):

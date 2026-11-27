@@ -1,4 +1,4 @@
-"""SGLang diffusion on EKS (EKS step 1, research 2026-11-11): the pinned SGLang image and gpubox's adapter, as on
+"""SGLang diffusion on EKS: the pinned SGLang image and gpubox's adapter, as on
 SageMaker, run as a StatefulSet of [scale] max copies, each one pod on every GPU of each of [eks] nodes nodes, outside
 Ray. In S3 mode the ServiceAccount, then the adapter's code ConfigMap, above one pod the headless Service that names
 the pods (the ranks' rendezvous, in-cluster callers), then the StatefulSet. gpubox reaches a copy's rank 0 only
@@ -71,7 +71,7 @@ ONE_NODE = {
     "gpubox invoke --job and gpubox ui send a new job to a copy with a free GPU set, through a port-forward on "
     "127.0.0.1, and its later calls to that copy",
 }
-# [eks] nodes (human 2026-11-11: an opt-in suggestion, never automatic). A 144 GB video model, 15 s 1344x768 at 10 steps on
+# [eks] nodes is an opt-in suggestion, never automatic. A 144 GB video model, 15 s 1344x768 at 10 steps on
 # p4d.24xlarge, the warm job (docs/spikes/bench/eks-sglang.json): 199 s on 1 node, 110 s on 2 over EFA (1.8x, 1.1x the
 # node-seconds), 261 s on 2 over TCP; 4 over EFA denoise faster, but SGLang's VAE decode takes minutes there
 MEASURED = (
@@ -79,7 +79,7 @@ MEASURED = (
     "521.3 s on 2 nodes against 903.1 s on 1 (1.73x faster, 1.15x the node cost a job), and at 10 steps 110 s "
     "against 199 s (1.8x); a short job gains nothing (a distilled 8-step model's 5 s video: 16 s on 1 or 2)"
 )
-# Measured 2026-11-18 on a gpubox-made Auto Mode cluster: every p4d reported NetworkingReady False with reason
+# Measured on a gpubox-made Auto Mode cluster: every p4d reported NetworkingReady False with reason
 # InterfaceNotUp, because Bottlerocket attaches the EFA interface and never configures it, and EKS replaces a node in
 # that state after 30 minutes (node-repair.html: on Auto Mode the reason is ignored, the pods are deleted with a
 # minimal grace period, and both PodDisruptionBudgets and karpenter.sh/do-not-disrupt are bypassed). On a gpubox
@@ -161,7 +161,7 @@ def plan(
     if eks.nodes > 1:
         refuse_nodes(eks.nodes, video=video, efa=row.efa, lay=lay, args=cfg.engine_args)
         env = {**env, "GPUBOX_SGLANG_ARGV": spread(env["GPUBOX_SGLANG_ARGV"], eks.nodes, gpus, lay.split)}
-        if eks.gpubox_cluster:  # its own node group, which the apply makes before any pod (human 2026-11-18)
+        if eks.gpubox_cluster:  # its own node group, which the apply makes before any pod
             pool, pool_notes = efa_pool.plan_of(
                 cfg,
                 outputs or {},
@@ -275,7 +275,7 @@ def layout_line(row, lay, pod_of: dict, *, pool: bool = False) -> dict:
     }
 
 
-# [eks] nodes = 1 (research 2026-11-13): SGLang beside Ray Serve, scaled by [scale] as an LLM's copies
+# [eks] nodes = 1: SGLang beside Ray Serve, scaled by [scale] as an LLM's copies
 SERVE = {
     "code": "eks-sglang-serve",
     "message": "SGLang runs beside Ray Serve, one replica a node on all its GPUs, [scale] min to max replicas as an "
@@ -294,7 +294,7 @@ NEEDS_S3 = (
 
 
 def jobs_render(ctx: PlanContext, p: DeployPrepared, *, reader, region: str, s3: dict | None):
-    """[eks] nodes = 1's manifests (research 2026-11-13): S3 mode's ServiceAccount, the code ConfigMap of `p`'s
+    """[eks] nodes = 1's manifests: S3 mode's ServiceAccount, the code ConfigMap of `p`'s
     bundle (the adapter and the Serve app: adapter_bundle with jobs), and the RayService whose worker pod holds the
     StatefulSet's sglang container (render.sglang_rayservice, the adapter at JOBS_PORT on 127.0.0.1); with the
     card's lines. ConfigMap mode is refused: the jobs live in S3."""
@@ -341,8 +341,8 @@ def refuse_layout_args(nodes: int, args: dict) -> None:
 
     `plan` asks this BEFORE it renders, because the render's own check measures a user's split against one node's GPUs
     (diffusion_layout: a replica is one node there) and refuses a correct two-node split with gpus-dont-split, naming a
-    product the user must not set. That message sent the montage session's human looking for a gpubox bug on
-    2026-11-17; the rule they had hit is this one."""
+    product the user must not set. That message sends a reader looking for a gpubox bug, when the rule they hit
+    is this one."""
     layout = [k for k in LAYOUT_ARGS if k in args]
     if nodes > 1 and layout:
         raise GpuboxError(
@@ -438,7 +438,7 @@ def weights_record(name: str, selected) -> dict:
 
 
 def requests_for(manifests: list[dict], live: dict) -> list[dict]:
-    """One request per manifest (pure; ruling 12): a create with none live; none at the live spec hash (the code
+    """One request per manifest (pure): a create with none live; none at the live spec hash (the code
     ConfigMap: the live bundle; the Service: its spec) and, for the StatefulSet, its nodes running; else an update. The
     StatefulSet carries the live identity the apply checks again, and the eks-deploy flow."""
     reqs = []
@@ -466,8 +466,8 @@ def requests_for(manifests: list[dict], live: dict) -> list[dict]:
 def stale(d: dict) -> bool:
     """Whether some pod still runs an older revision of the StatefulSet (pure): OnDelete leaves them until gpubox
     deletes them, so a deploy killed between its apply and that delete leaves them for the next one to replace.
-    updatedReplicas counts the pods on the update revision; currentRevision never moves under OnDelete (real run
-    2026-11-11: every pod on the new revision, currentRevision still the old one), so it isn't read."""
+    updatedReplicas counts the pods on the update revision; currentRevision never moves under OnDelete (a real
+    run had every pod on the new revision and currentRevision still the old one), so it isn't read."""
     st, want = d.get("status") or {}, int((d.get("spec") or {}).get("replicas") or 0)
     return int(st.get("updatedReplicas") or 0) < want
 
@@ -502,8 +502,7 @@ def engine_changed(st: LedgerState, statefulset: bool) -> None:
             f"this deployment runs {names[other]} now, and the plan deploys "
             f"{names[KIND if other == 'rayservice' else 'rayservice']} under the same ID",
             # `down` first restages the weights, which is an hour and real money on a big model. A new ID reuses the
-            # staged blob, which is content-keyed and shared, so only the order matters (2026-11-17: a person paid
-            # the restage to change one key).
+            # staged blob, which is content-keyed and shared, so only the order matters.
             "to keep the staged weights, deploy the new setup under a new deployment ID first (gpubox init ... then "
             "deploy), then gpubox down this one; its weights are shared, so nothing is staged twice. Or run gpubox "
             "down first and deploy this ID again, which stages the weights afresh",
@@ -627,8 +626,8 @@ def restarted(found: list[dict], nodes: int) -> GpuboxError | None:
 
     The cause carries how the dead run ended (lastState.terminated), because that record does not keep: `--previous`
     holds one container, so by the third restart the first reason is gone for good, and a run killed by the kernel
-    or a peer printed nothing to its log anyway. A real 2026-11-17 hunt cost a person ~$70 of p4d time because this
-    error named the restart and not the reason."""
+    or a peer printed nothing to its log anyway. A real hunt cost ~$70 of p4d time because this error named the
+    restart and not the reason."""
     if nodes < 2:
         return None
     for p in found:
@@ -641,7 +640,7 @@ def restarted(found: list[dict], nodes: int) -> GpuboxError | None:
             last = (worst.get("lastState") or {}).get("terminated") or {}
             code = last.get("exitCode")
             # exit 1 "Error" is what a killed SGLang child looks like: the adapter is pid 1 and returns 1, so the
-            # kernel's own OOMKilled never reaches the container's status (audit of the 2026-11-17 hunt)
+            # kernel's own OOMKilled never reaches the container's status
             why = f" ({last.get('reason') or 'no reason'}, exit code {code})" if last else ""
             return GpuboxError(
                 "health",
@@ -656,12 +655,12 @@ def restarted(found: list[dict], nodes: int) -> GpuboxError | None:
 # A node condition that is False and is not the kubelet's own Ready: the EKS node monitoring agent raises these, and
 # Auto Mode's auto-repair may take 20 min or more to act on one, or never.
 #
-# This is CONTEXT for a failure that already happened, never a verdict, and the reason is a measurement from
-# 2026-11-17: every p4d of a gpubox-made cluster reported NetworkingReady=False (InterfaceNotUp, "eth1 ... is not
-# up") while NCCL on those same nodes logged "Using network Libfabric" 208 times with via NET/Libfabric/1/GDRDMA and
-# no Socket line at all, and a cross-node job ran. An EFA-only interface takes no IP address by design (EKS's EFA
-# page), so the agent calls it down and RDMA works over it anyway. A deploy gate on this condition was written and
-# removed the same day: it would have refused every multi-node GPU deploy on such a cluster.
+# This is CONTEXT for a failure that already happened, never a verdict, and the reason is a measurement: every
+# p4d of a gpubox-made cluster reported NetworkingReady=False (InterfaceNotUp, "eth1 ... is not up") while NCCL on
+# those same nodes logged "Using network Libfabric" 208 times with via NET/Libfabric/1/GDRDMA and no Socket line at
+# all, and a cross-node job ran. An EFA-only interface takes no IP address by design (EKS's EFA page), so the agent
+# calls it down and RDMA works over it anyway. A deploy gate on this condition was written and then removed: it
+# would have refused every multi-node GPU deploy on such a cluster.
 #
 # What does distinguish a dead fabric from this: NCCL's own "Using network" line (Libfabric, or Socket when it fell
 # back), which gpubox logs shows.
@@ -693,7 +692,7 @@ def with_node_health(err: GpuboxError, pods: list[dict], nodes: list[dict], cont
     does tell a dead fabric from a working one: NCCL's own network line.
 
     The read is spelled out with both flags, because gpubox keeps its own kubeconfig and never writes ~/.kube/config:
-    KUBECONFIG alone left a person's kubectl pointing at localhost:8080 (2026-11-17)."""
+    KUBECONFIG alone left a person's kubectl pointing at localhost:8080."""
     on = {(p.get("spec") or {}).get("nodeName") for p in pods if (p.get("spec") or {}).get("nodeName")}
     bad = unhealthy_node(nodes, {n for n in on if n})
     if not bad:
@@ -727,7 +726,7 @@ def ready(d: dict | None) -> bool:
 def network(kube: Kube, plan: dict) -> PhaseDetail:
     """Above one node, after the smoke: NCCL's network in EVERY pod's log (nccl_network), not only each copy's rank 0.
 
-    Rank 0's log says that rank 0 joined on EFA and nothing about the others. The 2026-11-18 deadlock was exactly
+    Rank 0's log says that rank 0 joined on EFA and nothing about the others. A real deadlock was exactly
     that shape -- rank 0 spinning, rank 1 never in the job -- and a rank-0-only check called it "ready, network=efa".
     A rank whose log has no NCCL network line never formed the communicator, which this now refuses by name. TCP
     fails the deploy, as a job over it is slower than on one node (measured); one node has no NCCL between nodes."""
@@ -758,7 +757,7 @@ def efa_not_used(net: str | None, pod: str = "") -> GpuboxError:
 
 
 def prove(kube: Kube, plan: dict) -> None:
-    """Ruling 10's proof before the smoke: the live StatefulSet carries the plan's spec hash, and the code ConfigMap
+    """The proof before the smoke: the live StatefulSet carries the plan's spec hash, and the code ConfigMap
     its bundle."""
     dep = plan["deployment"]
     pin(plan["context"], plan)
@@ -820,7 +819,7 @@ def deployed_sts(kube: Kube, plan: dict) -> dict:
 
     A start of a deployment that is already running applies nothing, so `lifecycle_plan` gives it no request, and a
     start still smokes on purpose (_scale) -- so looking the request up in an empty list raised StopIteration, an
-    internal error in a person's hands (traceback c0d3d96330f4, 2026-11-17, a nodes = 2 start). The cluster is the
+    internal error in a person's hands (a nodes = 2 start). The cluster is the
     right fallback: the pods are a property of what is deployed, which is what `gpubox invoke` reads too
     (invoke.eks.ready)."""
     if (req := next((r for r in plan.get("requests") or [] if r.get("kind") == KIND), None)) is not None:
@@ -932,7 +931,7 @@ def _priority(d: dict) -> str | None:
 
 @dataclasses.dataclass(frozen=True)
 class SglangWorkload:
-    """SGLang's StatefulSet (EKS step 1): its deploy steps under workload.DeployFlow (events.FLOWS["eks-deploy"]'s
+    """SGLang's StatefulSet: its deploy steps under workload.DeployFlow (events.FLOWS["eks-deploy"]'s
     phases that apply: the adapter's ConfigMap, apply-check, S3 mode's staging, the apply in KINDS order under the
     ledger then plan.json, the pods' waits (come_up, skipped when nothing changed and it is ready), the proof and the
     smoke, then `ready`, which releases S3 mode's earlier copies), and its stop and start (scale). A changed spec
@@ -1057,7 +1056,7 @@ def workers(d: dict | None) -> tuple[int, int] | None:
 
 
 def serves_jobs(dep: str) -> bool:
-    """Whether the deployment's last plan serves SGLang on Ray Serve (research 2026-11-13): its submit is held open."""
+    """Whether the deployment's last plan serves SGLang on Ray Serve: its submit is held open."""
     rs = EksPlan(state.last_plan(dep) or {"requests": []}).find(Kind.RAYSERVICE)
     return rs is not None and RayServiceView(rs["request"]).jobs
 

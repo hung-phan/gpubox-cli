@@ -1,5 +1,5 @@
-"""The cost receipt (spec section 4, Teardown). M1a prices endpoint time at the plan's static, dated $/h: an upper
-bound, because scale-to-zero time isn't subtracted until the receipt reads metrics (M2)."""
+"""The cost receipt. It prices endpoint time at the plan's static, dated $/h: an upper bound, because scale-to-zero
+time isn't subtracted (the receipt reads no metrics)."""
 
 from __future__ import annotations
 
@@ -15,16 +15,14 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
     from datetime import datetime
 
-BASIS = (  # user-facing (trial 2026-11-03): plain words, no milestones
+BASIS = (  # user-facing: plain words, no milestone names
     "upper bound, not a bill: each endpoint's time, from its create request to its deletion, priced as if its max "
     "instances ran all that time, plus one more instance only while an update that keeps it serving could run (from "
     "its start to an hour after it ended), at the rate of the latest deploy before it, rounded up; time at zero "
     "copies isn't subtracted, so the real cost is lower. A deployment whose records can't tell its max instances "
     "from the extra one is priced at the larger count all the time"
 )
-UPDATE_TAIL = timedelta(
-    hours=1
-)  # SageMaker frees the extra instance a while after an update; 10 min measured (spike K)
+UPDATE_TAIL = timedelta(hours=1)  # SageMaker frees the extra instance a while after an update; 10 min measured
 ALREADY_DOWN = {
     "code": "already-down",
     "message": "nothing was left to delete; this is the receipt of the down that removed it",
@@ -40,10 +38,11 @@ def endpoint_windows(records: list[dict], price, now: datetime | None = None) ->
     """From each endpoint's first `intent` (or `created`) to its `deleted` in the ledger; one still standing runs
     until now. A window opens at `intent`: a kill or a failure after AWS accepted CreateEndpoint leaves no `created`,
     a resume adopts the endpoint later, and down writes `deleted` from `intent` either way. Each window's rate is the
-    `price` the latest deploy before it opened recorded (d1 replaces the endpoint, another type, in the same ledger),
+    `price` the latest deploy before it opened recorded (a replace puts another type's endpoint in the same ledger),
     else `price`: a ledger from before deploys recorded one."""
-    # shortcut: a window opened before any recorded price takes `price` (the latest plan's), no bound for a ledger
-    # begun before 2026-10-22 that changed type since; such ledgers end with their down
+    # shortcut: a window opened before any recorded price takes `price` (the latest plan's), so a ledger that began
+    # before deploys recorded a price, and changed its instance type since, gets no upper bound; such ledgers end
+    # with their down
     windows, start, rate = [], None, price
     for r in records:
         rate = r.get("price", rate)  # a deploy's header or plan record (LedgeredWriter.record_plan)
@@ -62,9 +61,10 @@ def endpoint_windows(records: list[dict], price, now: datetime | None = None) ->
 def instances_of(records: list[dict]) -> tuple[int, int]:
     """(instances priced all the time, extra instances priced only while an update ran) for this ledger generation
     (pure). The ceiling is the largest `instance_ceiling` setting (arm_scaling writes the config's MaxInstanceCount,
-    the surge instance included); 1 with none, a deployment from before Task 17. The base is the largest
-    `instance_base` (the instances max copies take, written beside each ceiling): it proves how much of the ceiling is
-    the extra one only when every ceiling has its base, so a ledger from before it prices the whole ceiling."""
+    the surge instance included); 1 with none, a deployment made before gpubox wrote that setting. The base is the
+    largest `instance_base` (the instances max copies take, written beside each ceiling): it proves how much of the
+    ceiling is the extra one only when every ceiling has its base, so a ledger from before it prices the whole
+    ceiling."""
 
     def numbers(key: str) -> list[int]:
         found = [r.get("value") for r in records if r.get("kind") == "setting" and r.get("key") == key]
@@ -166,7 +166,7 @@ def so_far(dep: str, doc: dict) -> Cost:
     return Cost(now["usd_upper_bound"], now["endpoint_hours"])
 
 
-TRAIN_VOLUME_GB_MONTH = 0.14  # shortcut: a training job's ML storage (gp2) in us-east-1 and us-west-2 (one rate: the AWS Pricing API, 2026-10-19 and M2c Task 2); a region with another one moves it into instances.json
+TRAIN_VOLUME_GB_MONTH = 0.14  # shortcut: a training job's ML storage (gp2) in us-east-1 and us-west-2 (one rate, from the AWS Pricing API); a region with another one moves it into instances.json
 TRAIN_BASIS = (
     "each training job's BillableTimeInSeconds (spot savings included; its TrainingTimeInSeconds when SageMaker hadn't "
     "filled that in) at its own instance type's static rate, plus its ML storage volume over its TrainingTimeInSeconds "
@@ -179,7 +179,7 @@ TRAIN_BASIS = (
 
 def job_usd(billable_s: int, rate: float, volume_gb: int, volume_s: int) -> float:
     """One training job's cost, rounded up (pure): `billable_s` at `rate` an hour, plus its ML storage volume over
-    `volume_s` (spot doesn't discount it). The receipt and status both price a job by this (trial 19: they differed)."""
+    `volume_s` (spot doesn't discount it). The receipt and status both price a job by this, so they can't differ."""
     return _up((billable_s * rate + volume_s * volume_gb * TRAIN_VOLUME_GB_MONTH / 730) / 3600)
 
 

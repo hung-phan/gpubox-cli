@@ -1,4 +1,4 @@
-"""The SageMaker target (spec section 4): one real-time endpoint per deployment, with one inference component.
+"""The SageMaker target: one real-time endpoint per deployment, with one inference component.
 
 `plan` is read-only. `apply` (deploy, stop, start) and `teardown` (down) run only after consent; each re-renders the
 plan and refuses a changed hash before it makes any call that writes.
@@ -130,9 +130,9 @@ if TYPE_CHECKING:
     from gpubox.serve_runtime.contract import Contract
 
 
-METRICS = "/metrics"  # vLLM's Prometheus text, reachable by route= (R60), mounted outside vllm.json's routers
-# engine_doc's `metrics` is `{"detailed": bool}`, [metrics] detailed (render.METRICS_CONFIG, on by default since
-# 2026-11-09): no price estimate, as CloudWatch bills each metric and the count varies by GPUs and engine.
+METRICS = "/metrics"  # vLLM's Prometheus text, reachable by route=, mounted outside vllm.json's routers
+# engine_doc's `metrics` is `{"detailed": bool}`, [metrics] detailed (render.METRICS_CONFIG, on by default): no price
+# estimate, as CloudWatch bills each metric and the count varies by GPUs and engine.
 # vllm.json route conditions that hold without a flag, an env var or a file gpubox never sets (engine_args.FORBIDDEN,
 # engine_env.FORBIDDEN_ENV): "always", or the runner's supported tasks only
 GATED = ("envs.", "getattr(", "profiler_config", "static_dir", "unregistered")
@@ -141,7 +141,7 @@ ENTRY = ("/invocations",)  # SageMaker's own entry: what route= is read from, ne
 
 
 def check_stack_isolation(stack: Stack, cfg: AppConfig, *, isolated: bool) -> bool:
-    """RequireNetworkIsolation=true (bootstrap 0.10, Task 12): IAM denies an open render's CreateModel and
+    """RequireNetworkIsolation=true (bootstrap 0.10): IAM denies an open render's CreateModel and
     CreateEndpointConfig, so plan refuses it first, before any read, with the fix the file's version needs (pure).
     Returns `isolated`: plan's one value for this refusal, engine_render's and the image path's."""
     if isolated or stack.parameters.get("RequireNetworkIsolation") != "true":
@@ -175,7 +175,7 @@ def fit_error(
     """check_fit's refusal on `t`, or None; for an engine that lays a copy out (LayoutPlanner) also its render's
     (engine_render: for vLLM the KV cache's room, a split of the heads, expert parallel that can run), with the layout
     recorded in `layouts` (the walk's preference). SGLang sizes over the type's GPUs by its own layout alone
-    (sglang_layout, C1), and a type with fewer GPUs than `gpus` is skipped too. No `meta`: nothing to size."""
+    (sglang_layout), and a type with fewer GPUs than `gpus` is skipped too. No `meta`: nothing to size."""
     if (
         cfg.instance_type == t
     ):  # the named type's own refusal (gpus), before a fit message about memory it never reaches
@@ -228,9 +228,9 @@ def availability(
     copy_bytes: int = 0,
     endpoint_up: bool = False,
 ) -> dict:
-    """D3, stated plainly: up to `bounds[1]` instances, each running `per_instance` copies, scale to zero when the
-    floor is 0, the measured cold start and update downtime (and whether that downtime is an estimate). Task 17A,
-    with `update` (update_facts): how an update goes, `rolling` with the surge instance's estimate, or `recreate`
+    """Stated plainly: up to `bounds[1]` instances, each running `per_instance` copies, scale to zero when the
+    floor is 0, the measured cold start and update downtime (and whether that downtime is an estimate). With
+    `update` (update_facts): how an update goes, `rolling` with the surge instance's estimate, or `recreate`
     with why. `scale_in` "idle" at k > 1 with room to scale: it scales in only when idle, all at once. This deploy's
     own minutes (`deploy_min`, an estimate) when it stages weights (`stage_bytes`, at STAGE_BYTES_PER_S) or copies them
     into a new model prefix (`copy_bytes`, at COPY_BYTES_PER_S), then the cold start, or on a live endpoint
@@ -320,7 +320,7 @@ def smoke_checks(contract: Contract, smoke: dict, example: bytes) -> list[dict]:
 
 
 def reachable_routes(contract: Contract, runner: str, key: str = "vllm") -> list[str]:
-    """R36, R60 (D2): the vLLM routes any principal with sagemaker:InvokeEndpoint reaches by route= besides the
+    """The vLLM routes any principal with sagemaker:InvokeEndpoint reaches by route= besides the
     contract's: every route the image's contract file (lock key `key`: vllm.json, vllm-cpu.json) registers
     unconditionally or for the runner's tasks (none gated by a flag, an env var or a file gpubox never sets), and
     /metrics. gpubox ui's /r/ and gpubox invoke send only the contract's."""
@@ -339,7 +339,7 @@ def reachable_routes(contract: Contract, runner: str, key: str = "vllm") -> list
 def walk_prefer(
     sel: selecting.Selection, goal: str, layouts: Mapping[str, Layout | sizing.SglangLayout]
 ) -> Callable[[str], bool]:
-    """The walk's preference (I3, N5): for an engine that lays a copy out (LayoutPlanner: vLLM, SGLang) on a GPU, the
+    """The walk's preference: for an engine that lays a copy out (LayoutPlanner: vLLM, SGLang) on a GPU, the
     types whose layout `fit_error` recorded holds what its planner prefers; for any other engine or accelerator, none.
     Never by instance_type, so approve's re-render (which pins the planned type) ranks as plan did."""
     planner = PLANNERS.get(sel.engine)
@@ -368,7 +368,7 @@ def selection_doc(sel: selecting.Selection, goal: str) -> dict:
 
 
 def whole(x: float | None) -> float | int | None:
-    """A whole float as an int (Task 10 review M2): Python prints 1.0, JavaScript 1, so the plan holds 1."""
+    """A whole float as an int: Python prints 1.0, JavaScript 1, so the plan holds 1."""
     return int(x) if isinstance(x, float) and x.is_integer() else x
 
 
@@ -388,7 +388,7 @@ def engine_doc(
     """The plan's `engine` (not hashed: the image, env and isolation are in the requests): what plan and consent
     print, vLLM's sizing and reachable routes, TEI's batch and queue, whether the endpoint config turns enhanced
     metrics and detailed observability on (`metrics`, [metrics] detailed: what it turns on is in that request, which
-    the plan hash covers), and D3's availability, with how an update goes (`update`, Task 17A) and this
+    the plan hash covers), and the availability block, with how an update goes (`update`) and this
     deploy's own phases (`deploy`: availability's stage_bytes, copy_bytes and endpoint_up)."""
     doc: dict[str, Any] = {
         "family": eng.engine.family,
@@ -461,7 +461,7 @@ def engine_doc(
             "tei_in_flight": int(eng.env["MAX_CONCURRENT_REQUESTS"]),
             "tei_input_tokens": eng.input_tokens,
         }
-        if eng.input_s > engine_env.QUEUE_S:  # SEL-RR-1: consent gives the estimate, not "about 50 s of work"
+        if eng.input_s > engine_env.QUEUE_S:  # consent gives the estimate, not "about 50 s of work"
             doc |= {"tei_input_s": round(eng.input_s), "tei_fit_tokens": eng.fit_tokens}
     doc["metrics"] = {"detailed": metrics}
     if image is not None:  # an own image: the digest plan pinned (the Model names it, so the hash covers it)
@@ -482,7 +482,7 @@ def smoke_example(smoke: dict) -> bytes:
 
 def image_render(p: own_image.Pinned, cfg: AppConfig, *, instance: str, isolated: bool) -> EngineRender:
     """An image's render on `instance` (pure): its Engine and AMI (own_image.engine_for), the default IC, cfg's
-    startup timeout, and the isolation plan_deploy computed once (Task 12's `iso`)."""
+    startup timeout, and the isolation plan_deploy computed once (`iso`)."""
     check_gpus(cfg, "image", instance)
     engine = own_image.engine_for(p, instance, cfg.gpu_ami)
     ic = (
@@ -515,7 +515,7 @@ def gpu_fix(
     accept: bool,
     cpu_size: int,
 ) -> str:
-    """What a quota refusal adds where goal cost put vLLM on Graviton (final review I4): the GPU route, never a switch
+    """What a quota refusal adds where goal cost put vLLM on Graviton: the GPU route, never a switch
     to it; its type is the cheapest GPU type the stack allows that serves and holds the model, else "a GPU type"."""
     if sel.engine != "vllm" or sel.accelerator != "cpu" or cfg.instance_type:
         return ""
@@ -556,8 +556,8 @@ class QuotaReads:
 class Picked:
     """What plan_deploy picked and read, beside the requests: finish's inputs. `quota_checks`: the type's and the
     account-wide ones; `unreadable`: endpoints with no config to count; `image`: an own image's pinned digest; `update`
-    (update_facts, Task 17A); `row_quotas` and `row_types`: what the recommender ranks (None: no quota read / every
-    default type); `gate`: a deploy --from-run's eval gate (hashed, R9); `alternatives`: the walk's (not hashed)."""
+    (update_facts); `row_quotas` and `row_types`: what the recommender ranks (None: no quota read / every
+    default type); `gate`: a deploy --from-run's eval gate (hashed); `alternatives`: the walk's (not hashed)."""
 
     instance: str
     quota_checks: Sequence[dict] = ()
@@ -615,7 +615,7 @@ class DeployPlanner:
 
     @staticmethod
     def check_pins(cfg: AppConfig, p: DeployPrepared) -> None:
-        """N6: an int `gpus` pin's split for vLLM, before any AWS call."""
+        """An int `gpus` pin's split for vLLM, before any AWS call."""
         if p.sel.engine == "vllm" and isinstance(cfg.gpus, int):
             refused = VllmPlanner.pin_refusal(
                 knobs.overridden(p.files.config, cfg.engine_args),
@@ -633,13 +633,13 @@ class DeployPlanner:
 
     @cached_property
     def cpu_size(self) -> int:
-        """float32 on CPU (I1)."""
+        """float32 on CPU."""
         p, meta = self.prepared, self.meta
         return sizing.cpu_bytes(dict(meta.dtypes), p.files.config, p.size) if meta else 0
 
     @cached_property
     def bounds(self) -> tuple[int, int]:
-        """(min, max) instances; F2: max is the most of one model's."""
+        """(min, max) instances; max is the most of one model's."""
         cfg = self.ctx.app
         lo, hi = config.bounds(cfg)
         return lo, max([hi, *(config.bounds(m)[1] for m in cfg.models if m.preset)])
@@ -715,8 +715,7 @@ class DeployPlanner:
         return replace(eng, engine=images.served(aws.source or aws.session, eng.engine, aws.region))
 
     def training_run(self, eng: EngineRender):
-        """R15: a run's output serves only through a v 3 Ray app's one prefix, as gpubox-run/ (R19); None: no
-        from_run."""
+        """A run's output serves only through a v 3 Ray app's one prefix, as gpubox-run/; None: no from_run."""
         cfg, p, meta = self.ctx.app, self.prepared, self.meta
         if not cfg.from_run:
             return None
@@ -751,7 +750,7 @@ class DeployPlanner:
         ctx, cfg, p, aws, meta, st = self.ctx, self.ctx.app, self.prepared, self.aws, self.meta, self.ledger
         sel = p.sel
         lo, hi = self.bounds
-        picked = {n for n, _ in p.selected}  # the staged files: the apply checks each against the Hub oid pinned (G10)
+        picked = {n for n, _ in p.selected}  # the staged files: the apply checks each against the Hub oid pinned
         one_prefix = None
         if p.bundle is not None and wants_one_prefix(cfg.v, eng.engine.key):
             model_dir.check_files(p.bundle.files)  # a reserved top-level name stops the plan before any AWS call
@@ -768,7 +767,7 @@ class DeployPlanner:
                 run={"prefix": run.prefix, "etags": dict(run.files)} if run else None,
                 extras={e.name: {"weights": e.prefix, "oids": dict(e.oids)} for e in p.extras} or None,
             ).digest()
-        # copies an instance runs; lo, hi stay instances for the quotas. Part D: 1, every model's copy shares it
+        # copies an instance runs; lo, hi stay instances for the quotas. With [models]: 1, every model's copy shares it
         k = 1 if cfg.models else render.per_instance(instance, eng.ic)
         inp = render.Inputs(
             deployment=cfg.deployment,
@@ -819,11 +818,11 @@ class DeployPlanner:
         if cfg.partition:  # MIG, the person's choice: config holds the main model and every [models] to one, or none
             inp = partitioned(inp, aws.region)
         fresh = render.deploy_requests(inp)
-        # wake = "start" renders no wake path: a deployment from before P6 may still have one (G11, design 11.3-4); a
-        # render with no window may follow one that set it (I-2). Either is read too, and deleted.
+        # wake = "start" renders no wake path: a deployment from before P6 may still have one; a render with no
+        # window may follow one that set it. Either is read too, and deleted.
         lives = models_lives(aws, fresh, st, cfg.deployment, inp.wake) if cfg.models else {}
         live = lives.get(0) or preflight.live_state(aws, fresh, extra=extra_reads(cfg.deployment, fresh, inp.wake, st))
-        # review I2: a leftover hold's MinCapacity 1 isn't the old floor
+        # a leftover hold's MinCapacity 1 isn't the old floor
         live.applied_min = LedgerView(st).applied_floor()
         ep_config = next(r for r in fresh if r["kind"] == "endpoint-config")
         variant = ep_config["request"]["ProductionVariants"][0]
@@ -839,7 +838,7 @@ class DeployPlanner:
             per_instance=k,
             live_per=live_per_of(live, ep_config),
         )
-        if cfg.models:  # part D: a changed IC is recreated while the other models serve
+        if cfg.models:  # a changed IC is recreated while the other models serve
             mode = {"mode": "recreate", "reason": None, "why": None}  # no update in place in v1
             reqs = render.reconcile_models(fresh, lives, dep=cfg.deployment, wake=inp.wake)
         else:
@@ -856,7 +855,7 @@ class DeployPlanner:
         )
         from gpubox.targets.sagemaker.teardown import plan_releases
 
-        if one_prefix:  # Task 15: this deployment's earlier model prefixes, removed after ready (hashed, on the card)
+        if one_prefix:  # this deployment's earlier model prefixes, removed after ready (hashed, on the card)
             gone = plan_releases(
                 st,
                 model_dir.prefix(one_prefix),
@@ -880,9 +879,7 @@ class DeployPlanner:
         if cfg.instance_type and not instances.offered(cfg.instance_type, aws.region):
             raise not_offered(cfg.instance_type, aws.region)
         pinned = None
-        recorded = DeployedRecord(
-            cfg.deployment
-        ).ceiling()  # Task 17's ledger setting: the ceiling when the config is gone
+        recorded = DeployedRecord(cfg.deployment).ceiling()  # the ledger setting: the ceiling when the config is gone
         with reads("read the account's endpoints, quotas and this deployment's resources"):
             if ref is not None:
                 pinned = own_image.pin(aws.client("ecr"), ref)
@@ -898,7 +895,7 @@ class DeployPlanner:
                 else graviton_types(cfg, sel, meta, p, aws.region, aws.stack, self.engine_check)
             )
             # the recommender's types, with the walk's quotas and, past them, row_quotas' lazy reads in their order:
-            # every render of a plan ranks the same quotas (Task 19 round 2)
+            # every render of a plan ranks the same quotas
             row_types = recommender_types(
                 w.ranked,
                 region=aws.region,
@@ -912,7 +909,7 @@ class DeployPlanner:
             rows_quota = row_quotas(
                 quotas.value, aws.region, used, quotas.needed, known=checks, engine=sel.engine, order=row_types
             )
-            # max instances against the two account-wide quotas too (Task 17; Task 17A adds its surge to this list)
+            # max instances against the two account-wide quotas too (surge_checks reads this list as well)
             account_checks, account_warnings = preflight.account_checks_or_skip(
                 aws.region,
                 {
@@ -924,8 +921,8 @@ class DeployPlanner:
             )
             if not all(c["ok"] for c in account_checks):
                 raise preflight.quota_error([c for c in account_checks if not c["ok"]])
-            # Task 17A: the live ceiling (Task 17's ledger setting only when the config is gone), and the surge a new
-            # endpoint renders (max + 1: no live target to read yet)
+            # the live ceiling (the ledger setting only when the config is gone), and the surge a new endpoint
+            # renders (max + 1: no live target to read yet)
             ceiling = preflight.endpoint_ceiling(aws, endpoint, recorded=recorded)
             base = [checks[instance], *account_checks]
             eng = self.render_engine(instance, pinned, iso)
@@ -1017,7 +1014,7 @@ def policy_fits(stack: Stack, plan: dict) -> bool:
     """Whether the apply's session policy (operator_policy) of `plan` fits STS's limit (pure): a long deployment ID's
     from-run deploy has no room for its instance pools' types (session_policy.MAX_CHARS), so it keeps one type. With
     no pool type to drop the plan can't be made to fit, so the refusal is raised here, at plan time, instead of
-    inside the approved apply's session (audit 2026-11-17: a long ID or S3 source prefix overflows with one type)."""
+    inside the approved apply's session (a long ID or S3 source prefix overflows with one type)."""
     try:
         operator_policy(stack, plan)
     except GpuboxError as e:
@@ -1030,8 +1027,8 @@ def policy_fits(stack: Stack, plan: dict) -> bool:
 def plan_deploy(ctx: PlanContext) -> TargetPlan:
     """The task picks the contract and, with the goal, the engine (contracts/select/); the instance's accelerator
     picks the engine's image. vLLM and TEI deployments are env-only containers, weights at /opt/ml/model, network
-    isolated; Ray deployments run the app's code. No model ID picks anything (product-decisions, 2026-10-13). A v 3
-    Ray app's from_run adds the training run's output to its one prefix, and its eval gate to the plan (Task 11b)."""
+    isolated; Ray deployments run the app's code. No model ID picks anything (docs/product-decisions.md). A v 3
+    Ray app's from_run adds the training run's output to its one prefix, and its eval gate to the plan."""
     return DeployPlanner.of(ctx).plan()
 
 
@@ -1048,10 +1045,10 @@ def finish(
     type and what plan_deploy read beside the requests (Picked); its `update` goes in the warnings and the engine
     doc."""
     cfg, sel, instance, update = ctx.app, p.sel, picked.instance, picked.update
-    k = 1 if cfg.models else render.per_instance(instance, eng.ic)  # part D: the models share each instance
+    k = 1 if cfg.models else render.per_instance(instance, eng.ic)  # the models share each instance
     render.lint(reqs, engine=eng.engine)
     render.validate(reqs)
-    # A Ray app's contract is the one its bundle holds (R26); vLLM's and TEI's take the env plan rendered.
+    # A Ray app's contract is the one its bundle holds; vLLM's and TEI's take the env plan rendered.
     contract = p.contract or plan_contract(sel, cfg, p.files, eng.env, p.smoke)
     warnings = route_warnings(p.smoke.get("custom_attributes")) + [dict(w) for w in p.warnings]
     warnings += [dict(w) for w in picked.extra_warnings]
@@ -1081,11 +1078,11 @@ def finish(
         update=update,
         goal=cfg.goal,
     )
-    if p.bundle and any(r["kind"] == "model-dir" for r in reqs):  # Task 15: S3 keeps no exec bit
+    if p.bundle and any(r["kind"] == "model-dir" for r in reqs):  # S3 keeps no exec bit
         lost = model_dir.exec_warning(model_dir.executables(p.bundle, p.deps.packed.path if p.deps else None))
         if lost:
             warnings.append(lost)
-    # Task 19: the recommender's rows, ranked in code with no AWS call. The quota of each type is what plan_deploy
+    # the recommender's rows, ranked in code with no AWS call. The quota of each type is what plan_deploy
     # read for it (the walk's and row_quotas'); without them (a bare finish) it is "unknown".
     meta = ctx.detection.meta if ctx.detection else None
     cpu_size = sizing.cpu_bytes(dict(meta.dtypes), p.files.config, p.size) if meta else 0
@@ -1115,13 +1112,13 @@ def finish(
         instance_type=instance,
         price_per_hour=pools_price(instance, picked.fallbacks, target_fields["region"]),
         # The measured tail of the type's family: when the instance, and its billing, goes. At k > 1 the idle alarm
-        # releases the copy, not target tracking, so the tail is that alarm's (audit 2026-11-17).
+        # releases the copy, not target tracking, so the tail is that alarm's.
         idle_tail=idle_tail_for(instance, cfg.idle_after_s, k),
         hold_s=cfg.hold_s,
         idle_after_s=cfg.idle_after_s,
         quota_checks=list(picked.quota_checks),
         warnings=warnings,
-        excluded=list(p.bundle.excluded) if p.bundle else [],  # R7
+        excluded=list(p.bundle.excluded) if p.bundle else [],
         wake=cfg.wake,
         warm_s=cfg.warm_s,
         smoke=p.smoke,
@@ -1153,12 +1150,12 @@ def finish(
 def deployed_config(dep: str) -> AppConfig:
     """The config of what is deployed, from the ledger header and the deploy's carried plan fields: `stop`, `start`
     and `down` plan from it, never from gpubox.toml, so an edit that isn't deployed yet (another model or app)
-    can't reach their plans or start's smoke, and a moved, deleted or broken gpubox.toml blocks none of them (spec
-    8.3 for down). `app` isn't hashed, so the ID stands in.
+    can't reach their plans or start's smoke, and a moved, deleted or broken gpubox.toml blocks none of them.
+    `app` isn't hashed, so the ID stands in.
 
     The wake and window are the last approved deploy's or start's (targets.last_window), never a stop's own None, so a
-    start after a stop re-arms the window (I1); a deployment from before P6 moves to the defaults on its next
-    consented start (design 11.3-4). The idle is the approved one (N1); a window recorded before idle was can only be
+    start after a stop re-arms the window; a deployment from before P6 moves to the defaults on its next consented
+    start. The idle is the approved one; a window recorded before idle was can only be
     (start, None) for idle = "off" (make_plan refuses it otherwise), so that is the idle it infers."""
     record = DeployedRecord(dep)
     st, facts = record.ledger(), record.facts()
@@ -1200,7 +1197,7 @@ def deployed_config(dep: str) -> AppConfig:
 
 
 def _no_plan(command: str) -> GpuboxError:
-    """plan() for a command that runs without a plan (invoke, logs, status): they ship, so no milestone is named."""
+    """plan() for a command that runs without a plan (invoke, logs, status)."""
     return GpuboxError(
         "preflight",
         "not-implemented",

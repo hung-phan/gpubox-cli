@@ -69,7 +69,7 @@ GRAVITON_FIX = "or set instance_type to {} to serve on Graviton CPU (slower; not
 
 
 def _rank_head(files: RepoFiles, loaded: RepoFiles, arch: str, caps: engines.VllmCaps) -> list[dict]:
-    """M6: the head vLLM scores with gives one score per pair, as TEI's reranker check (_tei_head) asks. The
+    """The head vLLM scores with gives one score per pair, as TEI's reranker check (_tei_head) asks. The
     checkpoint's own classifier is checked as config.json has it; a head converted from the LM head
     (models/adapters.py SequenceClassificationConfig, seq_cls_model_loader) needs classifier_from_token and a method
     vLLM has. Read from the config as vLLM loads it (hf_overrides applied), top level first, then text_config."""
@@ -226,7 +226,7 @@ class VllmSelector:
         own, archs = files.architectures, loaded.architectures
         arch = archs[0] if archs else ""
         llm = is_llm(files, key)
-        # Never for a quantized checkpoint (re-review I-1): select gave it vLLM alone, the one engine gpubox gives it (Ray
+        # Never for a quantized checkpoint: select gave it vLLM alone, the one engine gpubox gives it (Ray
         # refuses quantized-needs-vllm), so vLLM's own checks decide, never "Ray serves it"
         if (
             task == "automatic-speech-recognition"
@@ -278,8 +278,8 @@ class VllmSelector:
                 "checkpoint's own family (vLLM's score-model docs), or remove hf_overrides architectures",
             )
         runner = "pooling" if task in POOLING_TASKS else ""
-        served = caps.resolve(arch, runner or "generate")  # R56: a converted architecture is served as vLLM converts it
-        # D2: before the head, auto_map
+        served = caps.resolve(arch, runner or "generate")  # a converted architecture is served as vLLM converts it
+        # Decision D2: this check runs before the head check and the auto_map check below
         if not served and caps.resolve(arch, runner or "generate", caps.library_backend):
             raise GpuboxError(
                 "preflight",
@@ -296,11 +296,11 @@ class VllmSelector:
                 "the model needs its own remote code, which gpubox never runs in vLLM",
                 remote_code_fix(task),
             )
-        # An architecture vLLM implements itself needs no model code from the repo (R54's rule, as TEI's) -- but the
+        # An architecture vLLM implements itself needs no model code from the repo (as TEI's rule) -- but the
         # config has to parse before any architecture is chosen, and `AutoConfig` in auto_map names a class that lives
-        # in the repo's own .py. A vLLM or TEI deployment stages no .py (R53, ship.weights `code=False`), so that class
+        # in the repo's own .py. A vLLM or TEI deployment stages no .py (ship.weights `code=False`), so that class
         # can never load: vLLM then loads for as long as its health check allows and the component fails with no
-        # reason a person can act on. Measured 2026-11-22 on a vision-chat model whose architecture IS in vLLM's
+        # reason a person can act on. Measured on a vision-chat model whose architecture IS in vLLM's
         # table: 19 minutes of ml.p4d.24xlarge, then "The model did not pass the ping health check".
         if CONFIG_CLASS in (files.config.get("auto_map") or {}):
             raise GpuboxError(
@@ -399,10 +399,10 @@ PICKLES = (".bin", ".pt", ".pth", ".ckpt")
 
 
 def _dtype_warnings(loaded: RepoFiles, args: dict, version: str) -> list[dict]:
-    """Final review F8: pickled weights only (no safetensors, so no Hub dtype count) and a config.json that names no
+    """Pickled weights only (no safetensors, so no Hub dtype count) and a config.json that names no
     dtype leave SM_VLLM_DTYPE unset (sizing.vllm_dtype), so vLLM's auto serves them at half precision, a float32
-    checkpoint too: a quality change plan never makes in silence. Only the root's weights count (final re-review
-    SEL-RR-4): a Dense folder's safetensors record nothing of a root pickle's dtype."""
+    checkpoint too: a quality change plan never makes in silence. Only the root's weights count: a Dense folder's
+    safetensors record nothing of a root pickle's dtype."""
     root = [n.lower() for n in _staged(loaded) if "/" not in n]
     pickled = any(n.endswith(PICKLES) for n in root)
     safetensors = any(n.endswith(".safetensors") for n in root)

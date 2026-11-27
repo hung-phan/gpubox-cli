@@ -18,10 +18,10 @@ class Reply:
     body: bytes
     content_type: str
     # The InvokeEndpoint call and its body read, in whole milliseconds, where gpubox timed it (call(): `gpubox invoke`
-    # and the smoke); None for a reply it didn't (a container's error restored, the proxy's). Task 18 concern 5.
+    # and the smoke); None for a reply it didn't (a container's error restored, the proxy's).
     ms: int | None = None
     # The reply's CustomAttributes, the container's own text (a Ray app's gpubox-cut=max_time when the deadline cut the
-    # answer: final re-review RT4-A); escaped wherever gpubox shows it. None when the reply has none.
+    # answer); escaped wherever gpubox shows it. None when the reply has none.
     custom_attributes: str | None = None
 
 

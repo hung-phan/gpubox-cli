@@ -1,6 +1,6 @@
-"""gpubox idle on|off (design Idle; interfaces 1): the deployed bounds and the warm window, changed through
-Application Auto Scaling with no redeploy (perf design 2.3: a runtime change). Consent-gated, planned from the
-ledger alone (no AWS call, like stop and start), and the apply reads the live cap first (review E-2)."""
+"""gpubox idle on|off: the deployed bounds and the warm window, changed through
+Application Auto Scaling with no redeploy (a runtime change). Consent-gated, planned from the
+ledger alone (no AWS call, like stop and start), and the apply reads the live cap first."""
 
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ def idle_requests(
 ) -> list[dict]:
     """`idle on`: a fresh warm window, then min copies 0 under the deployed max. From an always-warm deployment
     (`warm`: its last idle verb or deploy set idle = off, so a copy serves), min copies stays 1 until `idle on` is done
-    plus the idle tail, and the hold's end then sets it to 0 (render.release_at; human, 2026-10-17), so the copy never
+    plus the idle tail, and the hold's end then sets it to 0 (render.release_at), so the copy never
     scales to zero before the tail the card states. `idle off`: the window's actions and the hold's end deleted first
     (`window_made`: their Min 0 would undo the approval at their time), then min copies at least 1 and max the
     deployed max, at least one instance's copies (`per_instance`; Application Auto Scaling refuses a Min over a
@@ -96,7 +96,7 @@ def check_bounds(bounds: tuple[int, int], per_instance: int = 1) -> None:
 def plan_idle(ctx: PlanContext, *, on: bool, facts: dict, armed: bool, st) -> TargetPlan:
     """`facts`: DeployedRecord.facts; `armed`: the scalable target and target tracking exist (wake.scaling_armed);
     `st`: the ledger (DeployedRecord.ledger). The wake and the window are the deployment's last approved ones
-    (targets.last_window), never a constant (review E-18). Like a stop, it carries the deployed smoke and contract
+    (targets.last_window), never a constant. Like a stop, it carries the deployed smoke and contract
     forward: plan.json then holds this plan, and DeployedRecord.facts reads them from it."""
     dep = ctx.app.deployment
     if not facts or not armed:
@@ -119,14 +119,14 @@ def plan_idle(ctx: PlanContext, *, on: bool, facts: dict, armed: bool, st) -> Ta
     live = {(r.resource_kind, r.name) for r in st.live()}
     warm_s = (last.get("warm_s") if last.get("idle", "on") == "on" else WARM_DEFAULT_S) if on else None
     per = LedgerView(st).per_instance
-    slots = render.live_slots(dep, live)  # part D: every [models] slot's target; one idle state for them all
+    slots = render.live_slots(dep, live)  # every [models] slot's target; one idle state for them all
     for s in slots:
-        check_bounds(LedgerView(st).bounds(s), per)  # F2: each slot's own; idle changes every slot
+        check_bounds(LedgerView(st).bounds(s), per)  # each slot's own; idle changes every slot
     warm = st.settings.get("idle") == "off"  # an always-warm copy serves: `idle on` holds it through the idle tail
     reqs = []
     for s in slots:
         n = render.ResourceNames.of(dep, s)
-        names = (n.warm_until, n.warm_until_2, n.idle_from)  # the window, and the hold's end (2026-10-17)
+        names = (n.warm_until, n.warm_until_2, n.idle_from)  # the window, and the hold's end
         window_made = [name for name in names if ("scheduled-action", name) in live]
         reqs += idle_requests(
             dep,
@@ -171,14 +171,14 @@ def plan_idle(ctx: PlanContext, *, on: bool, facts: dict, armed: bool, st) -> Ta
         warm_s=warm_s,
         smoke=facts.get("smoke", GENERIC_SMOKE),
         contract=facts.get("contract"),
-        # F2: the card prices each model's own copies; without own bounds the plan stays part D's (its hash too)
+        # the card prices each model's own copies; without own bounds the plan's models list stays empty (its hash too)
         models=list(facts.get("models") or []) if any("max_copies" in m for m in facts.get("models") or []) else [],
     )
 
 
 def run(plan: dict, emit, *, aws: OperatorAws) -> dict:
-    """The idle flow's one phase (events.py:105): the live cap read first (capped_error), then the window's deletes or
-    its fresh put, then the one RegisterScalableTarget, then the ledger's settings, which start reads."""
+    """The idle flow's one phase (events.py FLOWS["idle"]): the live cap read first (capped_error), then the window's
+    deletes or its fresh put, then the one RegisterScalableTarget, then the ledger's settings, which start reads."""
     from gpubox import state
     from gpubox.ledger import Ledger
     from gpubox.phases import Phases
@@ -188,7 +188,7 @@ def run(plan: dict, emit, *, aws: OperatorAws) -> dict:
     dep, reqs, on = plan["deployment"], plan["requests"], plan["idle"] == "on"
     ledger = Ledger(state.ledger_path(dep))
     found = {render.slot_of(dep, r["name"]) for r in reqs if r["kind"] == "scalable-target"}
-    subs = [render.slot_plan(plan, s) for s in sorted(x for x in found if x is not None)] or [plan]  # part D
+    subs = [render.slot_plan(plan, s) for s in sorted(x for x in found if x is not None)] or [plan]
     phases = Phases(emit)
     with phases.run("idle") as out:
         for sub in subs:  # every cap first: a refusal comes before any write, so no billing note
@@ -206,7 +206,7 @@ def run(plan: dict, emit, *, aws: OperatorAws) -> dict:
 def change(plan: dict, ledger, aws, phases, out: PhaseDetail) -> None:
     """The idle verb's writes, after its cap check. From the first one a failure says what still bills and names the
     verb to run again (a window not put, or a floor not raised or lowered, leaves an always-on or a windowless copy).
-    `idle on` from always-warm (fix 6 review I1, as a deploy's hold): the hold's end first, past the target's longest
+    `idle on` from always-warm (as a deploy's hold): the hold's end first, past the target's longest
     call, then `held-until` recorded, then the target (min copies 1), then the end again from done, and the window
     again from then if it would end first (apply.window_ends_first). A kill in between leaves an end that sets min
     copies 0, what `idle on` approved, never min copies 1 with no end."""
@@ -245,8 +245,7 @@ def change(plan: dict, ledger, aws, phases, out: PhaseDetail) -> None:
         ledger,
         (lo, hi),
         slot,
-        own=bool(slot)
-        and LedgerView(ledger.replay()).has_own_bounds(slot),  # F2: a slot with its own bounds keeps them
+        own=bool(slot) and LedgerView(ledger.replay()).has_own_bounds(slot),  # a slot with its own bounds keeps them
     )
     out.update(min_copies=lo, max_copies=hi)
     if until:
@@ -257,7 +256,7 @@ def change(plan: dict, ledger, aws, phases, out: PhaseDetail) -> None:
 
 def outcome(plan: dict, lo: int, hi: int, *, idle_from: str | None = None) -> dict:
     """The result line's document (pure): what `gpubox approve` prints (the target's view.py ResultView) and the result event holds.
-    `idle_from`: when `idle on`'s hold through the idle tail ends (from always-warm; human, 2026-10-17)."""
+    `idle_from`: when `idle on`'s hold through the idle tail ends (from always-warm)."""
     return {
         "deployment": plan["deployment"],
         "command": "idle",

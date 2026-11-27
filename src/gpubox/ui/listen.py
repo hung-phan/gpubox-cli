@@ -1,8 +1,8 @@
-"""Where `gpubox ui` listens, and the Host names it answers (interfaces doc section 1, `gpubox ui`).
+"""Where `gpubox ui` listens, and the Host names it answers.
 
 By default it listens on both loopbacks, 127.0.0.1 and ::1, on one port, so http://localhost:<port> connects whichever
-of them `localhost` resolves to first. Without an IPv6 loopback it listens on 127.0.0.1 alone. `--host` is the opt-in
-(human, 2026-10-13): a loopback value (127.0.0.1, ::1, localhost) is the default, and anything else (0.0.0.0, ::, an
+of them `localhost` resolves to first. Without an IPv6 loopback it listens on 127.0.0.1 alone. `--host` is the opt-in:
+a loopback value (127.0.0.1, ::1, localhost) is the default, and anything else (0.0.0.0, ::, an
 interface IP) binds there, where other machines can reach it, once the CLI has warned. The Guard (server.py) answers
 only the Host names listed here, and never an arbitrary one: that is what stops DNS rebinding. The port in the Host
 header is not compared, so a local port forward reaches it (web.host_allowed).

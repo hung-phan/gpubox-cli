@@ -16,7 +16,7 @@ from gpubox.serve_runtime.contract import Contract, RouteSpec
 from gpubox.templates.playground import read_playground, validate_playground
 
 # `task` is a hint, not hashed: carried so stop and start plans say what is deployed. `contract` is hashed: the routes
-# the /r/ proxy, gpubox invoke and the UI send to (Task 8).
+# the /r/ proxy, gpubox invoke and the UI send to.
 DEPLOYED = (
     "model",
     "revision",
@@ -30,7 +30,7 @@ DEPLOYED = (
     "models",
 )
 
-SLOT_BOUNDS = "bounds:m{}"  # F2: the ledger setting of a [models] slot's own [min, max] copies; null: the main's
+SLOT_BOUNDS = "bounds:m{}"  # the ledger setting of a [models] slot's own [min, max] copies; null: the main's
 
 
 @dataclass(frozen=True)
@@ -48,8 +48,8 @@ class LedgerView:
 
     def bounds(self, slot: int | None = None) -> tuple[int, int]:
         """The deployment's (min, max) copies as its last applied deploy or idle verb set them (apply.arm_scaling and
-        idle.run record them), else (MIN_COPIES, MAX_COPIES): a ledger from before M1b. A [models] slot with its own
-        `scale` has its own (apply.record_bounds, F2); any other slot has the main model's."""
+        idle.run record them), else (MIN_COPIES, MAX_COPIES): a ledger from before gpubox recorded them. A [models]
+        slot with its own `scale` has its own (apply.record_bounds); any other slot has the main model's."""
         from gpubox.targets.sagemaker import render  # imports botocore, which the CLI and UI import without
 
         s = self.st.settings
@@ -59,27 +59,26 @@ class LedgerView:
         return int(s.get("min_copies", render.MIN_COPIES)), int(s.get("max_copies", render.MAX_COPIES))
 
     def has_own_bounds(self, slot: int | None) -> bool:
-        """Whether a [models] slot records its own [min, max] copies (F2), not the main model's."""
+        """Whether a [models] slot records its own [min, max] copies, not the main model's."""
         return isinstance(self.st.settings.get(SLOT_BOUNDS.format(slot)), list)
 
     def own_floors(self) -> list:
-        """The min copies of every [models] slot that records its own bounds (F2)."""
+        """The min copies of every [models] slot that records its own bounds."""
         prefix = SLOT_BOUNDS.format("")
         return [v[0] for k, v in self.st.settings.items() if k.startswith(prefix) and isinstance(v, list)]
 
     def applied_floor(self) -> int | None:
         """The min copies the ledger records as applied, while it also records a hold (LedgerState.holds): the live
-        MinCapacity may then be the hold's 1, not the deployment's floor (Task 17A review I2), so an update in place
-        puts back this one if SageMaker keeps the old version. None with no hold recorded: the live MinCapacity is the
-        floor."""
+        MinCapacity may then be the hold's 1, not the deployment's floor, so an update in place puts back this one if
+        SageMaker keeps the old version. None with no hold recorded: the live MinCapacity is the floor."""
         return self.bounds()[0] if self.st.holds() else None
 
     def check_identity(self, account: str, region: str) -> None:
-        """Final review item 5: a deployment lives in the account and region its ledger header records. While anything
-        it recorded still stands, a deploy from another account or region is refused, since its creates would go to the
-        new account under the old header and Describe's "not found" there would mark the old account's resources
-        deleted. A complete `down` ends the generation (LedgeredWriter.record_plan), and then any account may deploy it. No raw
-        IDs here: `plan` shows the profile's account, and `gpubox down --plan` the deployment's."""
+        """A deployment lives in the account and region its ledger header records. While anything it recorded still
+        stands, a deploy from another account or region is refused, since its creates would go to the new account under
+        the old header and Describe's "not found" there would mark the old account's resources deleted. A complete
+        `down` ends the generation (LedgeredWriter.record_plan), and then any account may deploy it. No raw IDs here:
+        `plan` shows the profile's account, and `gpubox down --plan` the deployment's."""
         h = self.st.header
         if h is None or not self.st.live() or (h.get("account"), h.get("region")) == (account, region):
             return
@@ -146,11 +145,10 @@ class DeployedRecord:
     def route(self, custom_attributes: str | None, contract: Contract | None = None) -> RouteSpec:
         """A route= outside what is deployed is refused before any AWS call, so an edited gpubox.toml's [invoke],
         --route or the page's attributes never reach another path of the container (vLLM's own admin and /metrics
-        routes among them: R60). TEI takes no route=. A proxy-only route (D1) is served by gpubox ui's /r/ only,
-        translated. So is a string AWS's vLLM image would read another route from than gpubox does (I2:
-        `xroute=/metrics`, route= twice). Returns the route the call goes to: the one route= names, else the primary.
-        `contract`: the deployed contract the caller has read already (one read decides both the check and the route;
-        Task 17 review N2)."""
+        routes among them). TEI takes no route=. A proxy-only route is served by gpubox ui's /r/ only, translated. So
+        is a string AWS's vLLM image would read another route from than gpubox does (`xroute=/metrics`, route= twice).
+        Returns the route the call goes to: the one route= names, else the primary. `contract`: the deployed contract
+        the caller has read already (one read decides both the check and the route)."""
         why = routes.ambiguous(custom_attributes)
         if why:
             raise GpuboxError(
@@ -184,20 +182,19 @@ class DeployedRecord:
 
     def smoke(self) -> dict:
         """The smoke request a start of what is deployed sends, which it carries forward like its instance type. A
-        deploy from before plans carried one (2026-10-13) recorded none: start then sends what the indexed app dir's
-        own playground.json says (every older init wrote one: its route and first example), or the generic `{}`. A
-        project writes that file (merge review M2, C1), so a view that isn't usable as it is (it doesn't read or match
-        gpubox's schema, its examples aren't a non-empty list, its headers don't pass check_headers) is the generic
-        smoke, whatever it is: nothing there stops a start's plan. gpubox.toml is never read here, so a moved, deleted
-        or broken one changes no start plan (spec 8.3). A stop sends nothing and never reads the app dir
-        (plan_lifecycle)."""
+        deploy from before plans carried one recorded none: start then sends what the indexed app dir's own
+        playground.json says (every older init wrote one: its route and first example), or the generic `{}`. A project
+        writes that file, so a view that isn't usable as it is (it doesn't read or match gpubox's schema, its examples
+        aren't a non-empty list, its headers don't pass check_headers) is the generic smoke, whatever it is: nothing
+        there stops a start's plan. gpubox.toml is never read here, so a moved, deleted or broken one changes no start
+        plan. A stop sends nothing and never reads the app dir (plan_lifecycle)."""
         facts = self.facts()
         if "smoke" in facts:
             return facts["smoke"]
         where = (state.get_deployment(self.deployment) or {}).get("app_dir")
         try:
             return _view_smoke(Path(where)) if where else GENERIC_SMOKE
-        except Exception:  # whatever the project wrote there: the generic smoke, never a failed plan (M2)
+        except Exception:  # whatever the project wrote there: the generic smoke, never a failed plan
             return GENERIC_SMOKE
 
     def ceiling(self) -> int | None:
@@ -209,7 +206,7 @@ class DeployedRecord:
         st = Ledger(state.ledger_path(self.deployment)).replay()
         # not an intent: it may not exist
         made = {(r.resource_kind, r.name) for r in st.live() if r.status == "created"}
-        if not {("endpoint", render.ResourceNames.of(self.deployment, s).endpoint) for s in (None, 0)} & made:  # part D
+        if not {("endpoint", render.ResourceNames.of(self.deployment, s).endpoint) for s in (None, 0)} & made:
             return None
         value = st.settings.get("instance_ceiling")
         return int(value) if value is not None else None

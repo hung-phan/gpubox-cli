@@ -237,7 +237,7 @@ def invoke(
             )
             return
         # [invoke] (no cloud effect), then the app's own playground.json; a broken gpubox.toml (the next version,
-        # mid-edit) doesn't block a call to what is deployed (M5)
+        # mid-edit) doesn't block a call to what is deployed
         t = t.at(model)
         chosen = t.chosen
         if chosen:  # an extra model's own call, as its smoke sends it: [invoke] is the main model's
@@ -255,7 +255,7 @@ def invoke(
                 g.say(warning_line(w), stderr=True)
         body = _read_body(data, file, res.app_dir)
         if is_json(defaults.content_type):
-            check_body(body)  # gpubox's own limits only: the app checks its input (merge re-review N1, N2)
+            check_body(body)  # gpubox's own limits only: the app checks its input
         elif len(body) > MAX_BODY:
             raise GpuboxError(
                 "invoke", "body-too-large", f"the request body is over the {MAX_BODY}-byte cap", "send less"
@@ -266,11 +266,11 @@ def invoke(
             raise GpuboxError("invoke", "bad-request", e.detail, "pass a route like /predict to --route") from e
         check_headers(defaults.content_type, attrs, defaults.accept)
         contract = t.contract()
-        # what is deployed decides the route, never [invoke] (Task 8)
+        # what is deployed decides the route, never [invoke]
         DeployedRecord(cfg.deployment).route(attrs, contract)
         engine = contract.engine  # what a 60 s timeout says (StillStartingError)
         family = _stream_family(g, cfg.deployment, attrs, body, output, contract) if stream else None
-        # --output's file is checked before the call, and its folder held (merge re-review R1)
+        # --output's file is checked before the call, and its folder held
         out = open_output(output, force=force, app_dir=res.app_dir) if output is not None else None
         try:
             caller = SageMakerCaller.connect(
@@ -303,7 +303,7 @@ def invoke(
                 out.close()
 
 
-JOB_IMAGES_BYTES = 44 * 2**20 // 10  # 4.4 MiB raw: base64 grows it by a third, and the body stays under MAX_BODY (M15)
+JOB_IMAGES_BYTES = 44 * 2**20 // 10  # 4.4 MiB raw: base64 grows it by a third, and the body stays under MAX_BODY
 IMAGE_MAGIC = (b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n")  # JPEG, PNG
 
 
@@ -473,9 +473,9 @@ def _bedrock_invoke(run: Run, t: InvokeTarget, *, data, file, route, output, str
     _print_reply(g, cfg.deployment, caller.call(req), [], output=None)
 
 
-SHOW_CAP = 1 << 20  # the most of a text reply a terminal is shown (merge re-review 2, nit a); --output keeps it all
+SHOW_CAP = 1 << 20  # the most of a text reply a terminal is shown; --output keeps it all
 # A JSON reply is pretty-printed (indent 2) only while it is this small and this shallow, else compact: indent's
-# output grows with its size times its depth, 2 x depth**2 for nested brackets (main-sec review I3)
+# output grows with its size times its depth, 2 x depth**2 for nested brackets
 PRETTY_MAX_BYTES = 1 << 16
 PRETTY_MAX_DEPTH = 32
 

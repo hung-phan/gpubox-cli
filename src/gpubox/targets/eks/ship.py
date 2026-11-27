@@ -1,4 +1,4 @@
-"""Ruling 36's ship mode (S3 unless [eks] ship = "configmap"), the Pod Identity reads it rests on, and S3
+"""The ship mode (S3 unless [eks] ship = "configmap"), the Pod Identity reads it rests on, and S3
 mode's prefixes and blob requests."""
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     from gpubox.targets.sagemaker.train import RunSource, TrainPrepared
 
 
-# Ruling 36 (2026-11-10): S3 mode, unless [eks] ship = "configmap"
+# S3 mode, unless [eks] ship = "configmap"
 BOOTSTRAP_EKS = (
     "an admin applies what gpubox bootstrap print --eks -d <id> prints (the Pod Identity role and association)"
 )
@@ -53,7 +53,7 @@ POD_IDENTITY_UNREAD = {
 
 
 class ShipMode(str, Enum):
-    """Ruling 36's ship mode, written to plan.json as its bare value. Formats as that value on every Python."""
+    """The ship mode, written to plan.json as its bare value. Formats as that value on every Python."""
 
     S3 = "s3"
     CONFIGMAP = "configmap"
@@ -63,7 +63,7 @@ class ShipMode(str, Enum):
 
 
 def ship_of(ship: str | None, cfg: AppConfig, p: DeployPrepared, meta) -> str | None:
-    """[eks] ship, or "configmap" for an app S3 mode has nothing to copy for (pure; 2026-11-10): no weights, vendored
+    """[eks] ship, or "configmap" for an app S3 mode has nothing to copy for (pure): no weights, vendored
     deps, [weights.<name>] or from_run, e.g. `gpubox init --blank`. Before PodIdentity.read, so no Pod Identity read
     or refusal for it."""
     return ship if meta or p.deps or p.extras or cfg.from_run else ShipMode.CONFIGMAP
@@ -131,7 +131,7 @@ class PodIdentity:
             raise _unreachable(e) from e
         if not (found_any := got.get("associations")):
             return cls(account, found, False)
-        try:  # the association's role (the summary has none): auto selection needs gpubox-eks-<id> (fix round 1, M2)
+        try:  # the association's role (the summary has none): auto selection needs gpubox-eks-<id>
             role = (
                 source.client("eks", region_name=region, config=aws_session.CONFIG)
                 .describe_pod_identity_association(
@@ -158,10 +158,10 @@ class PodIdentity:
         return "the pods' ServiceAccount has no EKS Pod Identity association"
 
     def mode(self, ship: str | None, cluster_arn: str, *, creates: bool = False) -> tuple[ShipMode, dict | None]:
-        """Ruling 36's mode (pure): (s3 or configmap, the card line). ConfigMap mode only for `ship = "configmap"`;
+        """The ship mode (pure): (s3 or configmap, the card line). ConfigMap mode only for `ship = "configmap"`;
         else S3 mode, refused where it can't run or without the association, and warning pod-identity-unread when it
         can't tell. `creates`: on a cluster gpubox made, the deploy makes the association (pod_role), so none yet is
-        no refusal (human 2026-11-15)."""
+        no refusal."""
         if ship == ShipMode.CONFIGMAP:
             return ShipMode.CONFIGMAP, None
         own = account_of(cluster_arn)
@@ -191,7 +191,7 @@ class PodIdentity:
 
 
 def s3_releases(st: LedgerState, blobs: list[dict], dep: str, account: str, region: str) -> list[dict]:
-    """S3 mode's earlier copies a redeploy no longer uses (the names lint aside, pure; final review I3): the ledger's
+    """S3 mode's earlier copies a redeploy no longer uses (the names lint aside, pure): the ledger's
     superseded bundles/eks/<id>/<digest>/ prefixes and the weights it no longer reads, released after ready through
     down's holder rule (blobs.release_prefixes), as SageMaker's plan_releases are; hashed and on the card."""
     from gpubox.targets.sagemaker import names_lint, teardown as sm_teardown
@@ -205,10 +205,10 @@ def s3_releases(st: LedgerState, blobs: list[dict], dep: str, account: str, regi
 def s3_of(
     cfg: AppConfig, p: DeployPrepared | TrainPrepared, meta, bucket: str, region: str, run: RunSource | None = None
 ) -> tuple[dict, list[dict]]:
-    """S3 mode's prefixes (render's `s3`) and its blob requests (pure; ruling 36), in SageMaker's request shapes
+    """S3 mode's prefixes (render's `s3`) and its blob requests (pure), in SageMaker's request shapes
     (sagemaker.render.blob_requests), each a create (staging and the build read the bucket's state at the apply):
-    the weights staged from this machine, which the worker copies from where they are staged (human 2026-10-30: no
-    second copy per deployment), then the deployment's own code-free prefix of the deps and the manifest alone,
+    the weights staged from this machine, which the worker copies from where they are staged (no second copy per
+    deployment), then the deployment's own code-free prefix of the deps and the manifest alone,
     digest(<the empty bundle>, deps, weights, oids), so only the deps and the weights move it. `run`: deploy
     --from-run's training run, whose output the build copies into the prefix's gpubox-run/ (the digest names it)."""
     dep, picked = cfg.deployment, [n for n, _ in p.selected]
@@ -216,7 +216,7 @@ def s3_of(
     code = not hasattr(p, "sel") or p.sel.engine == "ray"  # a training run's (TrainPrepared) is its code's too
     weights = sm_render.weights_prefix(cfg.model, meta.sha, code=code, files=cfg.model_files) if meta else None
     packed = p.deps.packed.sha256 if p.deps else None
-    extras = {e.name: {"weights": e.prefix, "oids": dict(e.oids)} for e in getattr(p, "extras", ())} or None  # part C
+    extras = {e.name: {"weights": e.prefix, "oids": dict(e.oids)} for e in getattr(p, "extras", ())} or None
     ran = {"prefix": run.prefix, "etags": dict(run.files)} if run else None
     prefix = render.s3_prefix(
         dep,

@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 
 def _own(rs: dict) -> list[tuple[str, dict]]:
-    """Each scaled deployment's (name, autoscaling_config) when they have their own bounds (pure; F1, render.summed),
+    """Each scaled deployment's (name, autoscaling_config) when they have their own bounds (pure; render.summed),
     else []."""
     doc = yaml.safe_load(rs["spec"]["serveConfigV2"])
     deps = [
@@ -45,7 +45,7 @@ def idle_min(rs: dict | None = None) -> int:
 def idle_card(idle: str, rs: dict | None = None) -> dict:
     """The idle line for the RayService request `rs` (pure; None: the defaults): on, the tail; off, the workers its
     [scale] min keeps up (no node count: fill-the-node packs several on one)."""
-    if rs and _own(rs):  # F1: the deployments' own min_replicas decide it, whatever gpubox.toml's idle says
+    if rs and _own(rs):  # the deployments' own min_replicas decide it, whatever gpubox.toml's idle says
         idle = RayServiceView(rs).idle or idle
     if idle == "mixed" and rs:
         zero = ", ".join(shown(n) for n, c in _own(rs) if c["min_replicas"] == 0) or "none"
@@ -61,7 +61,7 @@ def idle_card(idle: str, rs: dict | None = None) -> dict:
         low = sum(c["min_replicas"] for _, c in own) or RayServiceView(rs).scale.get("min_replicas", 1) * (
             RayServiceView(rs).copy_nodes if rs else 1
         )
-        # own floors: a deployment without max_replicas_per_node may share a worker (the real EKS rerun ran 3 on 2)
+        # own floors: a deployment without max_replicas_per_node may share a worker (measured on EKS: 3 on 2)
         kept = "one worker" if low == 1 else f"up to {low} workers" if own else f"{low} workers"
         return {"code": "eks-warm", "message": f"{kept} and the head stay up until gpubox idle on, stop or down"}
     return for_copy(_idle_on(rs), rs)
@@ -103,8 +103,8 @@ IDLE = {"on": idle_card("on"), "off": idle_card("off")}  # the defaults' words, 
 ONE_WORKER = {"code": "eks-one-worker", "message": "one worker at most; [scale] max lets Serve add workers under load"}
 
 
-# Ruling 27: Serve's delay plus the autoscaler's; when the node goes is the node pool's (unknown to gpubox)
-# A gpubox-made cluster whose stack names no GCS cache (made before M4g, or unreadable): Ray runs without GCS FT
+# The idle tail is Serve's delay plus the autoscaler's; when the node goes is the node pool's (unknown to gpubox)
+# A gpubox-made cluster whose stack names no GCS cache (an older cluster, or unreadable): Ray runs without GCS FT
 GCS_OFF = {
     "code": "gcs-off",
     "message": "this gpubox cluster's stack has no GCS cache (made before it, or the stack "
@@ -112,7 +112,7 @@ GCS_OFF = {
 }
 
 
-# Ruling 37's exposure, in one plain line on every EKS card: no NetworkPolicy, in-cluster is trusted
+# The exposure, in one plain line on every EKS card: no NetworkPolicy, in-cluster is trusted
 EXPOSURE = (
     "Any pod in the cluster can reach the Ray head and run a Ray job that reads what the worker's identity can "
     "read (in S3 mode, this deployment's own prefix in the gpubox bucket, bundles/eks/<id>/, and its model's pinned "
@@ -123,7 +123,7 @@ EXPOSURE = (
 IN_CLUSTER = {"code": "eks-in-cluster-callers", "message": EXPOSURE}
 
 
-# wake = "traffic" (gpubox.toml) adds one waker to the in-cluster calls eks-idle names: gpubox invoke (M4b ruling 29)
+# wake = "traffic" (gpubox.toml) adds one waker to the in-cluster calls eks-idle names: gpubox invoke
 WAKE_TRAFFIC = {
     "code": "eks-wake-traffic",
     "message": "wake = traffic: gpubox invoke at zero sends its call too, which "
@@ -163,7 +163,7 @@ def _start_wakes(rs: dict | None) -> dict:
     }
 
 
-# What a redeploy's card says it does (M4b rulings 30 and 31)
+# What a redeploy's card says it does
 UNCHANGED = {
     "code": "eks-unchanged",
     "message": "nothing to change: the deploy applies nothing and sends its smoke, "
@@ -196,7 +196,7 @@ def new_cluster(worker: dict, head: dict | None = None) -> dict:
 NEW_CLUSTER = new_cluster(render.worker_resources(None, 0))
 
 
-# Ruling 32: a RayService rendered before this gpubox lacks the log env, and the env is in its pod template
+# A RayService rendered before this gpubox lacks the log env, and the env is in its pod template
 LOG_ENV = {
     "code": "eks-log-env",
     "message": "this gpubox sets RAY_LOG_TO_STDERR=1 and a daily "
@@ -210,7 +210,7 @@ SHOWN_PATHS = 5
 
 
 def logs_to_stderr(rs: dict) -> bool:
-    """Whether a RayService's head container sets render.LOG_ENV as this gpubox renders it (pure; ruling 32)."""
+    """Whether a RayService's head container sets render.LOG_ENV as this gpubox renders it (pure)."""
     head = ((rs.get("spec") or {}).get("rayClusterConfig") or {}).get("headGroupSpec") or {}
     containers = ((head.get("template") or {}).get("spec") or {}).get("containers") or []
     return any(
@@ -268,7 +268,7 @@ def card(idle: str, wake: str | None, rs: dict | None = None) -> list[dict]:
 
 
 def fill_lines(cfg: AppConfig, rs: dict) -> list[dict]:
-    """Fill the node on EKS (pure; 2026-11-02) for a worker [eks] node_selector pins to one GPU type: eks-fill when
+    """Fill the node on EKS (pure) for a worker [eks] node_selector pins to one GPU type: eks-fill when
     render.filled raised gpubox's own ceiling to the node's copies, instance-billed-whole when GPUs no whole copy can
     use sit idle on it."""
     gpus, t = RayServiceView(rs).worker_gpus, (cfg.eks.node_selector if cfg.eks else {}).get(hardware.INSTANCE_LABEL)
@@ -349,8 +349,8 @@ def _weights_source(rs: dict | None) -> str | None:
 
 
 def weights_moved(live: dict | None, rs: dict) -> dict | None:
-    """S3 mode's card line when a redeploy's worker copies weights from elsewhere than the live one's (pure; human
-    2026-10-30): a new revision, or a deployment from before the role read the staged weights. Its role reads one
+    """S3 mode's card line when a redeploy's worker copies weights from elsewhere than the live one's (pure):
+    a new revision, or a deployment from before the role read the staged weights. Its role reads one
     pinned revision, so its admin re-applies the policy first. None for a first deploy or the same source."""
     old, new = _weights_source(live), _weights_source(rs)
     if live is None or new is None or old == new:
@@ -364,7 +364,7 @@ def weights_moved(live: dict | None, rs: dict) -> dict | None:
 
 
 def efa_line(efa: int, hyperpod: bool) -> dict:
-    """[eks] efa's card line (pure; human 2026-10-30: an option, though serving measured no gain), or its refusal: the
+    """[eks] efa's card line (pure; an option, though serving measured no gain), or its refusal: the
     worker's type has no EFA (`efa` 0: a CPU worker, a type without, no node_selector type), or the worker is on a
     HyperPod group (not tested there)."""
     if hyperpod:

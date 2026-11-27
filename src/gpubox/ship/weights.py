@@ -1,7 +1,8 @@
-"""Weights staged from the CLI host to the content-addressed prefix `weights/<org>--<name>/<sha>/` (spec section 4,
-`stage-weights`). The manifest is written last, with IfNoneMatch, so a readable manifest means a complete prefix.
+"""Weights staged from the CLI host to the content-addressed prefix `weights/<org>--<name>/<sha>/` by the
+`stage-weights` phase. The manifest is written last, with IfNoneMatch, so a readable manifest means a complete
+prefix.
 
-Staging goes file by file under ~/.gpubox/staging (2026-10-16): one file is downloaded at the pinned sha, checked
+Staging goes file by file under ~/.gpubox/staging: one file is downloaded at the pinned sha, checked
 against its pinned oid, uploaded and deleted before the next, so the disk holds the largest file at most, never the
 whole model, and never in the temp directory (a RAM tmpfs on some hosts). A file the disk can't take is refused
 before its download, from the Hub size the plan carries."""
@@ -47,25 +48,25 @@ if TYPE_CHECKING:
 SKIP_DIRS = {"onnx", "openvino", "coreml"}  # export folders, at any depth
 SKIP_PREFIXES = ("image/", "images/", "assets/")
 DOC_SUFFIXES = (".md", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf")
-ALWAYS_DROP = (".onnx",)  # never staged: tei-cpu keeps its candle backend (design 4 step 3)
+ALWAYS_DROP = (".onnx",)  # never staged: tei-cpu keeps its candle backend
 ONNX_DATA = re.compile(
     r"\.onnx[._]data"
 )  # an ONNX model's external tensors (model.onnx_data, model.onnx.data): same rule
 OTHER_WEIGHTS = (".h5", ".msgpack", ".ot", ".gguf", ".tflite")
 FALLBACK_ORDER = ((".bin",), (".pt", ".pth"), (".ckpt",))  # one pickled format when there are no safetensors
 DROP = (".gitattributes",)
-# Training leftovers (Task 13 review M9): TensorBoard runs (a runs/ folder at any depth, and its event files wherever
+# Training leftovers: TensorBoard runs (a runs/ folder at any depth, and its event files wherever
 # they are) and logs. No engine or pipeline reads them; staged, they only inflate weights_bytes, which sizes TEI's
 # batch and in-flight cap, the fit check and the start's download.
 TRAINING_DIRS = {"runs"}
 TRAINING_LOGS = (".log",)
 TFEVENTS = "events.out.tfevents."
 # The Hub Trainer's own checkpoint folders (checkpoint-<step>/, last-checkpoint/, at any depth), each with its own
-# config.json, pickles and optimizer state, and its training_args.bin wherever it is (final re-review SEL-RR-2): a
+# config.json, pickles and optimizer state, and its training_args.bin wherever it is: a
 # second copy of the weights and the training state, never what a deployment serves
 TRAINER_DIRS = re.compile(r"checkpoint-\d+|last-checkpoint")
 TRAINER_FILES = {"training_args.bin"}
-# Python source, sourceless bytecode and extension modules: what an import loads (Task 10 review M5, R53)
+# Python source, sourceless bytecode and extension modules: what an import loads
 CODE_SUFFIXES = (".py", ".pyc", ".so", ".pyd")
 REQUIREMENTS = "requirements"  # requirements.txt, requirements-*.txt, the requirements/ wheel folder
 MANIFEST = "gpubox-manifest.json"
@@ -79,10 +80,10 @@ MISMATCH_FIX = (
 # download metadata, and room the rest of the machine may take meanwhile).
 STAGING_MARGIN_MIN = 64 << 20
 STAGING_MARGIN_SHARE = 20
-# True on both paths (round 1, staging-3): a fresh prefix gets no manifest; a restage over a legacy one (complete, with
+# True on both paths: a fresh prefix gets no manifest; a restage over a legacy one (complete, with
 # no oids) keeps its old manifest, and the files it rewrote before the mismatch are the Hub's, each checked first
 OID_FIX = "plan again; gpubox wrote no new manifest, so a prefix it hadn't staged yet is not read as staged"
-# M2b: the Hub refused the person's login while staging (access revoked, or logged out, since the approval's render)
+# The Hub refused the person's login while staging (access revoked, or logged out, since the approval's render)
 RELOGIN_FIX = (
     "plan again (gpubox plan, or gpubox train plan for a training run): it checks your Hugging Face login's access "
     "first, and its refusal says what to do"
@@ -135,7 +136,7 @@ def select(
     files: list[tuple[str, int]] | tuple[tuple[str, int], ...], *, code: bool = True, patterns: Sequence[str] = ()
 ) -> list[tuple[str, int]]:
     """The files a deployment needs: configs, tokenizers and weights. The weight format is chosen per model folder,
-    the root or a folder with its own config.json (a sentence-encoder Dense layer's, final review F1): safetensors
+    the root or a folder with its own config.json (a sentence-encoder Dense layer's): safetensors
     win; without them in that folder exactly one pickled format is kept (.bin, then .pt/.pth, then .ckpt), so a Dense
     folder holding only a pickle beside root safetensors keeps it. Any other folder follows the repo-wide rule: no
     pickle once the repo has safetensors (a second copy of the weights, as an original/ folder holds), else the repo's
@@ -143,7 +144,7 @@ def select(
     runs, logs, the Trainer's checkpoint folders and training_args.bin) are left out. Names are compared in lower case, since a Hub repo can hold MODEL.BIN or ONNX/.
     `code=False` (a vLLM or TEI deployment) also leaves out every file the image would run as code (is_code).
     `patterns` (gpubox.toml model_files) replace the selection: every file that matches one of them, never a name that
-    climbs out of the repo, and with `code=False` still never a file the image would run as code (is_code, R53: the
+    climbs out of the repo, and with `code=False` still never a file the image would run as code (is_code: the
     -nocode prefix's reason to exist)."""
     if patterns:
         return sorted(
@@ -228,7 +229,7 @@ def unmatched(files: Sequence[tuple[str, int]], patterns: Sequence[str]) -> list
     return [p for p in patterns if not any(fnmatch.fnmatchcase(n, p) for n, _ in files)]
 
 
-DROPPED_FORMATS = OTHER_WEIGHTS + ALWAYS_DROP  # the weight formats the default selection never stages (spec 2.3)
+DROPPED_FORMATS = OTHER_WEIGHTS + ALWAYS_DROP  # the weight formats the default selection never stages
 
 
 def dropped_formats(files: Sequence[tuple[str, int]]) -> list[str]:
@@ -241,7 +242,7 @@ def dropped_formats(files: Sequence[tuple[str, int]]) -> list[str]:
 
 
 def left_out(files: Sequence[tuple[str, int]], kept: Sequence[tuple[str, int]]) -> list[str]:
-    """The weight formats of the repo's files a selection doesn't stage: plan's card names them (spec 7.1)."""
+    """The weight formats of the repo's files a selection doesn't stage: plan's card names them."""
     names = {n for n, _ in kept}
     return weight_formats([(n, s) for n, s in files if n not in names])
 
@@ -270,8 +271,8 @@ def ship_error(e: Exception, what: str) -> GpuboxError:
             f"{what}: {type(e).__name__}: {scrub(str(e))}",
             "retry; the Hub may be rate limiting",
         )
-    # hf_xet's RuntimeError too (round 1): out of space or quota is the disk's room; another local write failure (an
-    # I/O error, a read-only file system, a permission, the file-size limit) gets the neutral fix (round 2, M2)
+    # hf_xet's RuntimeError too: out of space or quota is the disk's room; another local write failure (an
+    # I/O error, a read-only file system, a permission, the file-size limit) gets the neutral fix
     if out_of_room(e):
         return GpuboxError("ship", "local-disk", f"{what}: {scrub(str(e))}", DISK_FIX.format(shown(staging_where())))
     if write_failed(e):
@@ -337,7 +338,7 @@ def manifest_condition(replacing: str | None) -> dict:
 
 
 def manifest_doc(repo: str, sha: str, files: list[str], oids: dict[str, str] | None) -> dict:
-    """What staged writes last: the files, and with a plan's pins the oid each one was checked against (M5)."""
+    """What staged writes last: the files, and with a plan's pins the oid each one was checked against."""
     doc: dict = {"repo": repo, "sha": sha, "files": sorted(files)}
     if oids is not None:
         doc["oids"] = {f: oids[f] for f in sorted(files)}
@@ -349,12 +350,12 @@ def _mismatch(repo: str, sha: str, name: str, why: str) -> GpuboxError:
 
 
 def reuse_verdict(manifest: dict, files: list[str], oids: dict[str, str] | None, *, repo: str, sha: str) -> str:
-    """Whether a complete prefix, reused with no download, can stand for this plan's weights (M5): its manifest is the
+    """Whether a complete prefix, reused with no download, can stand for this plan's weights: its manifest is the
     evidence. REUSE: it records, for every file the plan stages, the very oid the plan pinned (or the caller has no
     pins: a library caller). RESTAGE: it records none, or not one for every file (written before oid pinning, or by a
-    library caller), so the copy was never checked: stage it again with the pins checked as it downloads (the
-    controller's ruling). A recorded oid that differs (a copy that isn't the Hub's at this sha), a record of oids that
-    isn't one, or a plan with no pin for a file it stages is hub-mismatch."""
+    library caller), so the copy was never checked: stage it again with the pins checked as it downloads. A recorded
+    oid that differs (a copy that isn't the Hub's at this sha), a record of oids that isn't one, or a plan with no pin
+    for a file it stages is hub-mismatch."""
     if oids is None:
         return REUSE
     unpinned = next((f for f in files if oids.get(f) is None), None)
@@ -373,7 +374,7 @@ def reuse_verdict(manifest: dict, files: list[str], oids: dict[str, str] | None,
 
 def verify_file(path: Path, oid: str) -> bool:
     """A downloaded file against the oid the plan pinned: an LFS file's sha256, else its git blob id (sha1 of
-    "blob <size>\\0" + bytes). Only LFS files carry a sha256 on the Hub (design 5.4 step 11)."""
+    "blob <size>\\0" + bytes). Only LFS files carry a sha256 on the Hub."""
     kind, _, want = oid.partition(":")
     if kind == "sha256":
         h = hashlib.sha256()
@@ -388,7 +389,7 @@ def verify_file(path: Path, oid: str) -> bool:
 
 
 def check_oids(local: Path, files: list[str], oids: dict[str, str] | None, *, repo: str, sha: str) -> None:
-    """Before any upload: every file matches the oid the plan pinned for it (G10, R199). A plan that pins oids pins
+    """Before any upload: every file matches the oid the plan pinned for it. A plan that pins oids pins
     every file it stages, so a file with no oid is refused too, never waved through. `None`: a library caller with no
     plan, which has only the pinned sha."""
     if oids is None:
@@ -415,8 +416,8 @@ def room_needed(size: int) -> int:
 
 def room_fix(need: int | None, free: int) -> str:
     """The fix of every out-of-room refusal (room_error, disk_error): the staging directory, never the run's own
-    directory (removed before the person reads it; round 1, staging-4), and the bytes this file needs there when its
-    size is known (`need` None: no number to claim; round 3, R2-2)."""
+    directory (removed before the person reads it), and the bytes this file needs there when its
+    size is known (`need` None: no number to claim)."""
     if need is None:
         return (
             f"free disk space on the disk that holds {shown(staging_where())} (staging needs room there for this file, "
@@ -431,7 +432,7 @@ def room_fix(need: int | None, free: int) -> str:
 
 def known_need(size: int | None) -> int | None:
     """The room a file needs, when its size is known: None for a library caller's None or the listing's 0 (no number),
-    so no fix claims the margin alone as what the file needs (round 3, R2-2)."""
+    so no fix claims the margin alone as what the file needs."""
     return room_needed(size) if size else None
 
 
@@ -458,7 +459,7 @@ def check_room(where: Path, name: str, size: int) -> None:
 
 
 # A local write's failures, as an OSError's errno or in the text of hf_xet's RuntimeError ("IO Error: ... (os error
-# 28)"; round 1, staging-2). Out of room is only out of space or out of quota (round 2, M2); the rest (over the file
+# 28)"). Out of room is only out of space or out of quota; the rest (over the file
 # size limit, an I/O error, a read-only file system, a permission) is a local write that failed.
 ROOM_ERRNOS = (errno.ENOSPC, errno.EDQUOT)
 WRITE_ERRNOS = (*ROOM_ERRNOS, errno.EFBIG, errno.EIO, errno.EROFS, errno.EACCES, errno.EPERM)
@@ -513,9 +514,9 @@ def disk_error(where: Path, name: str, size: int | None, e: BaseException) -> Gp
 
 
 def write_fix(need: int | None = None) -> str:
-    """The neutral fix of a local write that failed for another reason than room (round 2, M2): every cause it can
+    """The neutral fix of a local write that failed for another reason than room: every cause it can
     have, where, and (when known) the bytes the file needs. The file-size limit is the gpubox process's own, the one
-    that applies under gpubox ui and gpubox approve too (round 3, R2-2)."""
+    that applies under gpubox ui and gpubox approve too."""
     bytes_ = f" (this file needs {need} bytes free there)" if need is not None else ""
     return (
         f"check the disk that holds {shown(staging_where())}{bytes_}: its free space, your quota on it, your write "
@@ -535,15 +536,15 @@ def write_error(name: str, size: int | None, e: BaseException) -> GpuboxError:
 
 
 def download_error(e: Exception, where: Path, name: str, size: int | None, *, repo: str, sha: str) -> GpuboxError:
-    """A failed download, classified by the exception first, then by the room (round 2, M2 and N2): a Hub HTTP error or
+    """A failed download, classified by the exception first, then by the room: a Hub HTTP error or
     a missing entry is the Hub's whatever the disk did meanwhile; out of space or quota is out of room; another local
     write failure is out of room only when the disk now lacks the file's room (no_room_now), else a neutral local
     write failure; anything else (xet's network errors included) is out of room with the room evidence, else
-    ship_error's; a login the Hub refuses is ship's gated-repo or model-not-found (M2b)."""
+    ship_error's; a login the Hub refuses is ship's gated-repo or model-not-found."""
     from gpubox.detect.hub import hub_status  # here: gpubox.detect imports this module
 
     what = f"download {repo}@{sha[:12]}"
-    # GatedRepoError too, and a plain 403 (a token without hub.GATED_SCOPE): a retry won't change a refused login (W7)
+    # GatedRepoError too, and a plain 403 (a token without hub.GATED_SCOPE): a retry won't change a refused login
     if isinstance(e, RepositoryNotFoundError) or hub_status(e) == 403:
         missing = isinstance(e, RepositoryNotFoundError) and not isinstance(e, GatedRepoError)
         return GpuboxError(
@@ -571,8 +572,8 @@ def size_of(sizes: dict | None, name: str) -> int | None:
 
 
 SWEEP_AGE_S = 300  # a run directory younger than this is never swept, locked or not (it may be taking its lock)
-# A run's layout (round 3, R2-1): downloads land in run-*/files/ (hf_hub_download's local_dir), and the run's flock is
-# on the regular file run-*/.lock beside it, so no repo file name can reach the lock (round 2, M1: a repo's `.lock`
+# A run's layout: downloads land in run-*/files/ (hf_hub_download's local_dir), and the run's flock is
+# on the regular file run-*/.lock beside it, so no repo file name can reach the lock (a repo's own `.lock`
 # lands in files/). A regular file opened read-write, because on NFS flock is a POSIX lock that needs a writable fd,
 # and a directory can't be opened for writing.
 RUN_FILES = "files"
@@ -587,7 +588,7 @@ LOCK_FIX = (
 
 def lock_error(e: OSError) -> GpuboxError:
     """A run's lock that couldn't be opened or taken (NFS without working locks: ENOLCK or EBADF; no file descriptor
-    left; a permission): a classified error naming the staging directory, never a bare OSError (round 3, R2-1)."""
+    left; a permission): a classified error naming the staging directory, never a bare OSError."""
     return GpuboxError(
         "ship",
         "local-file",
@@ -619,7 +620,7 @@ def _swept(run: Path, now: float, older_than_s: float) -> bool:
 
 
 def sweep_staging(older_than_s: float = SWEEP_AGE_S) -> list[Path]:
-    """Round 1, staging-1: the run directories a stager left when it couldn't reach staging_run's `finally` (SIGKILL,
+    """The run directories a stager left when it couldn't reach staging_run's `finally` (SIGKILL,
     the OOM killer, a power loss), each holding up to a whole file. Every run-* under ~/.gpubox/staging whose lock no
     live stager holds and that is older than `older_than_s` is removed; a locked one never is. Returns those removed.
     Best-effort: a staging directory it can't list (no file descriptor left, say) sweeps nothing, and the stage goes
@@ -639,7 +640,7 @@ def staging_run() -> Generator[Path, None, None]:
     each get their own. It holds an flock on the run's .lock (RUN_LOCK, beside files/: no download can reach it) while
     it lasts, so a later stage's sweep (sweep_staging, run first) never removes it; a run that died with no `finally`
     leaves its lock free, and that sweep removes it. A lock that can't be opened or taken is lock_error's classified
-    refusal, and the run directory just made goes with it (round 3, R2-1 and R2-3)."""
+    refusal, and the run directory just made goes with it."""
     sweep_staging()
     run = Path(tempfile.mkdtemp(prefix="run-", dir=state.staging_dir()))
     fd = None
@@ -704,14 +705,14 @@ def stage(
     the disk holds the largest file at most; then the manifest is written, last. A complete prefix (its manifest
     exists) is reused when its manifest records the plan's pins, staged again when it records none (reuse_verdict:
     then its manifest is replaced on its ETag), and refused when they differ. A stager that loses the manifest write
-    reuses the winner's only on the same verdict (N2). A failure part way leaves the files uploaded so far with no
+    reuses the winner's only on the same verdict. A failure part way leaves the files uploaded so far with no
     manifest: nothing reads them as staged, and the next stage uploads them again."""
     found = staged_manifest(s3, bucket, prefix)
     if found is not None and reuse_verdict(found.doc, files, oids, repo=repo, sha=sha) == REUSE:
         return {"reused": True, "files": len(files)}
     replacing = found.etag if found is not None else None
     lost = False
-    try:  # the run and its lock are taken inside the error handling too (round 3, R2-1): never a bare OSError
+    try:  # the run and its lock are taken inside the error handling too: never a bare OSError
         total = (source or HubSource(repo, sha)).put(s3, bucket, prefix, files, oids, sizes)
         manifest = json.dumps(manifest_doc(repo, sha, files, oids), sort_keys=True).encode()
         s3.put_object(

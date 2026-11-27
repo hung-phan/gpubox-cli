@@ -1,6 +1,6 @@
-"""The vendored deps artifact (deployment spec 4.2 step 5, ruling R2): a deterministic tar.gz of the deps tree,
-written to a file as it is read (a tree can be gigabytes; nothing is held in memory), named by its sha256 and kept in
-~/.gpubox/cache/deps/ so the apply uploads exactly the bytes plan hashed."""
+"""The vendored deps artifact: a deterministic tar.gz of the deps tree, written to a file as it is read (a tree can be
+gigabytes; nothing is held in memory), named by its sha256 and kept in ~/.gpubox/cache/deps/ so the apply uploads
+exactly the bytes plan hashed."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from gpubox.ship.weights import ship_error
 if TYPE_CHECKING:
     from pathlib import Path
 
-WARN_BYTES = 500 * 10**6  # spec 4.4: warn above 500 MB compressed
+WARN_BYTES = 500 * 10**6  # warn above 500 MB compressed
 MAX_BYTES = 4 * 2**30  # and stop above 4 GiB
 CHUNK = 1 << 20
 SHA256 = re.compile(r"[0-9a-f]{64}")
@@ -83,8 +83,8 @@ def _too_large(size: int, done: int, total: int) -> GpuboxError:
 def pack(
     tree: Path, out: Path, *, max_bytes: int = MAX_BYTES, files: list[tuple[str, int, int]] | None = None
 ) -> Packed:
-    """The tree as `out`: entries sorted by path (files), zeroed times and owners, exec bits kept (spike B: they
-    survive SageMaker's untar), gzip with no name or time. It stops as soon as the compressed bytes written pass
+    """The tree as `out`: entries sorted by path (files), zeroed times and owners, exec bits kept (they survive
+    SageMaker's untar), gzip with no name or time. It stops as soon as the compressed bytes written pass
     `max_bytes` (checked after each file, so a 20 GB tree is refused after about max_bytes, not after all of it),
     with deps-too-large; `out` is removed on every failure. A local read or write failure (a full disk) is
     ship_error's local-disk or local-file, never an internal error. `files`: the tree's files() when the caller

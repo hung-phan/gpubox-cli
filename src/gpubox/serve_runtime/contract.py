@@ -1,4 +1,4 @@
-"""A deployment's contract (study 2.1): its task, engine and routes, each with its family, shape, media types, reply
+"""A deployment's contract: its task, engine and routes, each with its family, shape, media types, reply
 type, streaming, request schema, example and limits. The plan carries it, the proxy enforces it, and Ray apps load it
 from app/contract.json."""
 
@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 JSON_TYPES = ("application/json",)
 # A +json type a JSON route takes: under application/ only, the one rule gpubox.invoke.JSON_TYPE (the proxy's
-# pre-AWS JSON checks) reads too (final review PU-3); the runtime copy imports nothing of gpubox, so it is written here
+# pre-AWS JSON checks) reads too; the runtime copy imports nothing of gpubox, so it is written here
 PLUS_JSON = re.compile(r"application/[\w.-]+\+json")
 
 
@@ -30,14 +30,14 @@ class RouteSpec:
     example: str = ""  # an example request file in contracts/examples
     limits: dict = field(default_factory=dict)  # max_client_batch_size, max_input_length, max_audio_seconds
     alias_of: str = ""  # /predict on Ray: the primary route's alias
-    # Served only by gpubox ui's /r/, which translates it to the primary route (D1): never sent to the engine as is,
+    # Served only by gpubox ui's /r/, which translates it to the primary route: never sent to the engine as is,
     # so a direct InvokeEndpoint or `gpubox invoke` doesn't take it.
     proxy_only: bool = False
 
 
 def _route_fields(raw: dict) -> dict[str, Any]:
     """A route's fields as RouteSpec takes them: one a later gpubox writes that this runtime doesn't know is left out
-    (forward-compatible, final review RT-7), so a kept runtime copy never fails the replica on it."""
+    (forward-compatible), so a kept runtime copy never fails the replica on it."""
     known = {f.name for f in fields(RouteSpec)}
     return {**{k: v for k, v in raw.items() if k in known}, "media": tuple(raw["media"])}
 

@@ -1,4 +1,4 @@
-"""S3 mode's own Pod Identity on a cluster gpubox made (human 2026-11-15, trial 15 A1, option 1): the deploy, and an
+"""S3 mode's own Pod Identity on a cluster gpubox made: the deploy, and an
 eks-training run, plans and applies exactly what `gpubox bootstrap print --eks` prints (the role gpubox-eks-<id>, its
 gpubox-model-read policy and the association of ServiceAccount gpubox-<id>), under the person's own session and tagged
 as gpubox's, with the gated probe pod its wait binds a token to; down deletes them, and a probe a killed apply left. On
@@ -190,8 +190,8 @@ class PodRole:
 def plan_of(
     cfg: AppConfig, pod: PodIdentity, source: boto3.Session, region: str, cluster_arn: str
 ) -> tuple[list[dict], list[dict]]:
-    """A plan's Pod Identity requests on a cluster gpubox made (human 2026-11-15), against what IAM holds (read under
-    the person's session `source`), and the card's line; none (the admin's, kept) when an admin bound the role."""
+    """A plan's Pod Identity requests on a cluster gpubox made, against what IAM holds (read under the person's
+    session `source`), and the card's line; none (the admin's, kept) when an admin bound the role."""
     if pod.account is None or pod.stack is None or cfg.eks is None:
         raise ValueError("an S3 mode plan read its account and stack")  # PodIdentity.mode refused otherwise
     role = PodRole.of(
@@ -393,7 +393,7 @@ class PodRoles:
 
     def ready(self, kube: Kube) -> float | None:
         """Wait until the pods' identity works, before they start (EKS Pod Identity and IAM are eventually
-        consistent): a token of the ServiceAccount bound to a gated probe pod (eks-auth wants a pod's: real run 2,
+        consistent): a token of the ServiceAccount bound to a gated probe pod (eks-auth wants a pod's, else
         `missing required claim - kubernetes.io/pod`), traded by eks-auth AssumeRoleForPodIdentity as the node's agent
         does, and those credentials list each prefix the policy lets it list, as the copy does; the probe is deleted
         after. Only with the plan's probe (a plan that wrote one of the three); the seconds it took (None: none)."""

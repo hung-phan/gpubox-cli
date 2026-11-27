@@ -64,7 +64,7 @@ class EksPlan:
 
     @property
     def is_llm(self) -> bool:
-        """Whether the plan's RayService serves an LLM on Ray Serve LLM (ruling 35)."""
+        """Whether the plan's RayService serves an LLM on Ray Serve LLM."""
         rs = self.find(Kind.RAYSERVICE)
         return rs is not None and LLM_IMPORT in str(((rs.get("request") or {}).get("spec") or {}).get("serveConfigV2"))
 

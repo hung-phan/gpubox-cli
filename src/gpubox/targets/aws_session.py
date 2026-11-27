@@ -1,4 +1,4 @@
-"""The person's own AWS session and the AWS error helpers every target shares (spec section 7, Credentials): the
+"""The person's own AWS session and the AWS error helpers every target shares: the
 botocore config, the source session with its one-time-code prompt stopped, and botocore errors classified as
 GpuboxErrors with names, account IDs and ARNs scrubbed."""
 
@@ -56,7 +56,7 @@ NO_CREDENTIALS = (
     LoginError,
     RefreshWithMFAUnsupportedError,
 )
-# R9, R10: gpubox never prompts. A person's own assumed-role profile that names a one-time-code device would have
+# gpubox never prompts. A person's own assumed-role profile that names a one-time-code device would have
 # botocore ask for the code with getpass: on the terminal, which blocks a command a coding agent runs on a pty, or on
 # stdin, an EOFError without one. Its prompter is replaced by this refusal (stop_prompts), and a session that only
 # a new code could renew (botocore's RefreshWithMFAUnsupportedError) gets the same fix.
@@ -80,7 +80,7 @@ UNHOOKED_FIX = (
 SSO_EXPIRED = (SSOTokenLoadError, UnauthorizedSSOTokenError, TokenRetrievalError)
 # Both halves of the old text assumed a profile already existed ("refresh them", "name one that has them"), which
 # is the one case this message is most often read in and least able to help: a first-time user with an empty
-# ~/.aws. Two cold-start trials (2026-11-19) died here, each after four commands that all said this. So it names
+# ~/.aws. Two cold-start trials died here, each after four commands that all said this. So it names
 # the first step for someone with nothing, and what comes after it, because the account setup is three parts and
 # meeting them one refusal at a time costs a round trip each.
 CREDENTIALS_FIX = (
@@ -102,7 +102,7 @@ def bundled_data_session() -> botocore.session.Session:
     the endpoint list. It sends no AWS call, reads neither the AWS config nor the credentials file, and ignores
     AWS_PROFILE, which otherwise raises ProfileNotFound for a profile the config in use doesn't hold.
 
-    Measured 2026-11-22: `gpubox plan` crashed with `internal-error: ProfileNotFound` on a machine whose shell had
+    Measured: `gpubox plan` crashed with `internal-error: ProfileNotFound` on a machine whose shell had
     AWS_PROFILE set to a profile the project's own AWS_CONFIG_FILE doesn't define, because the request validator
     built a default session just to read a service's shape."""
     bs = botocore.session.Session(session_vars={"profile": (None, None, None, None)})  # no AWS_PROFILE
@@ -113,7 +113,7 @@ def bundled_data_session() -> botocore.session.Session:
 
 def scrub(message: str) -> str:
     """AWS puts the caller's and the resource's ARNs in AccessDenied messages; causes reach events and the UI, which
-    never carry names, account IDs or ARNs (spec 6). SageMaker's messages also carry CloudWatch URLs with the endpoint
+    never carry names, account IDs or ARNs. SageMaker's messages also carry CloudWatch URLs with the endpoint
     name and the account ID."""
     for pattern, mark in ((_ARN, "<arn>"), (_URL, "<url>"), (_NAME, "<name>"), (_ACCOUNT, "<account>")):
         message = pattern.sub(mark, message)
@@ -179,7 +179,7 @@ def aws_error(e: Exception, what: str) -> GpuboxError:
 @contextlib.contextmanager
 def reads(what: str) -> Generator[None, None, None]:
     """Read-only calls (plan, status, logs, the re-render before an apply): a botocore error becomes preflight with
-    the AWS code (spec 8.2), not an internal error. GpuboxErrors pass through unchanged."""
+    the AWS code, not an internal error. GpuboxErrors pass through unchanged."""
     try:
         yield
     except (ClientError, BotoCoreError) as e:
@@ -192,7 +192,7 @@ def no_profile(profile: str | None, *, flag: bool = False) -> GpuboxError:
 
     With no profile of gpubox's own, botocore read AWS_PROFILE from the shell, so the name it could not find is that
     one. Naming gpubox's own value instead printed "AWS profile None not found", which names nothing the person can
-    act on, and the stale AWS_PROFILE that caused it went unmentioned (first-day read, 2026-11-23)."""
+    act on, and the stale AWS_PROFILE that caused it went unmentioned."""
     env = None if profile else os.environ.get("AWS_PROFILE")
     if env:
         return GpuboxError(
@@ -220,7 +220,7 @@ def no_profile(profile: str | None, *, flag: bool = False) -> GpuboxError:
 
 def never_prompt(prompt: str) -> str:
     """The prompter botocore's assume-role provider calls for a one-time code (getpass by default): a classified
-    refusal, before any request, so no command waits on a terminal or reads stdin (R10)."""
+    refusal, before any request, so no command waits on a terminal or reads stdin."""
     raise GpuboxError("preflight", "no-credentials", ONE_TIME_CODE, ONE_TIME_CODE_FIX)
 
 

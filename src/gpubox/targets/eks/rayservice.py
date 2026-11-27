@@ -1,6 +1,6 @@
 """The KubeRay RayService workload (RayServiceWorkload: its deploy steps under workload.DeployFlow, its stop and
-start) and the apply steps every EKS apply shares (M4 plan Task 5; rulings 10, 12, 13 and 25; M4b rulings 30, 31 and
-36). After consent (KubeConsent.approved): the ledger's record, then each phase of the RayService record's flow. events.FLOWS["eks-deploy"]
+start) and the apply steps every EKS apply shares. After consent (KubeConsent.approved): the ledger's record, then
+each phase of the RayService record's flow. events.FLOWS["eks-deploy"]
 (a first deploy, and a redeploy KubeRay builds a new cluster for): S3 mode's staging (the weights from this machine and
 the code-free one prefix, under the operator session), the code bundle, the apply-check (foreign objects,
 the live RayService's identity, the server's dry run, the delete right), the apply in KINDS order under the write-ahead
@@ -52,18 +52,18 @@ if TYPE_CHECKING:
     from gpubox.targets.eks.workload import DeployedPlans, DeployFlow
 
 POLL_S = 2
-RECONCILE_S, SCHEDULE_S, START_S, PULL_S, SMOKE_S = 60, 15 * 60, 30 * 60, 5 * 60, 30 * 60  # interfaces 5.9
+RECONCILE_S, SCHEDULE_S, START_S, PULL_S, SMOKE_S = 60, 15 * 60, 30 * 60, 5 * 60, 30 * 60
 NEED_PODS = 2  # the head and the one CPU worker
 FAILED = ("DEPLOY_FAILED", "UNHEALTHY")
 # Serve's own words for a replica of the target version that failed its health check (deployment_state.py:4803-4814,
 # ray-2.59.0, the pinned Ray): in an in-place redeploy, a replica on a mount not yet synced (stamp.STAMP_RESTART_S),
-# which Serve replaces (ruling 30)
+# which Serve replaces
 HEALTH_FAILED = re.compile(r"health check failed", re.IGNORECASE)
-# Ruling 30: the decision rule's larger measured mount sync (S6's 80.8 s on the head) plus 40 s, rounded up
+# the larger measured mount sync (80.8 s on the head) plus 40 s, rounded up
 MOUNT_SYNC_S = 121
 READY_S = 120  # the worker's readiness probe passes a few seconds after Serve's smoke (k3d: test_k3d_invoke)
 PULLING = ("ErrImagePull", "ImagePullBackOff")
-ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")  # hf's coloured error lines (k3d spike S5)
+ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")  # hf's coloured error lines
 # the aws CLI's, with no role, or one that can't read the prefix (HeadObject's bare 403)
 NO_IDENTITY = re.compile(r"Unable to locate credentials|AccessDenied|Forbidden|\(403\)")
 POD_IDENTITY_FIX = (
@@ -75,7 +75,7 @@ S3_FIX = (
     "read and the namespace's egress to S3, then gpubox deploy again"
 )
 CAUSE_MAX = 300
-GENERATION = "generation"  # the ledger setting record_generation writes (ruling 38)
+GENERATION = "generation"  # the ledger setting record_generation writes
 
 
 def sizes(rs: dict | None = None) -> str:
@@ -86,7 +86,7 @@ def sizes(rs: dict | None = None) -> str:
         req = worker["resources"]["requests"]
     except (KeyError, IndexError, TypeError):
         req = render.worker_resources(None, 0)["requests"]
-    try:  # M4g: the head's size follows [scale] max (render.head_size)
+    try:  # the head's size follows [scale] max (render.head_size)
         ray_head = rs["spec"]["rayClusterConfig"]["headGroupSpec"]["template"]["spec"]["containers"][0]  # pyrefly: ignore[unsupported-operation]  None raises TypeError
         head = ray_head["resources"]["requests"]
     except (KeyError, IndexError, TypeError):
@@ -164,7 +164,7 @@ HINTS = (  # what a FailedScheduling (or a pod create KubeRay was refused) says,
 
 def identity(live: dict | None) -> dict | None:
     """A live RayService as the plan hashes it: its uid, generation and gpubox/spec-sha256, never its resourceVersion
-    (ruling 12: KubeRay's status writes bump that)."""
+    (KubeRay's status writes bump that)."""
     if live is None:
         return None
     m = live["metadata"]
@@ -176,7 +176,7 @@ def identity(live: dict | None) -> dict | None:
 
 
 def record_generation(ledger: Ledger, rs: dict) -> None:
-    """Ruling 38, condition 2: the RayService's generation after gpubox's own apply of it (a deploy's once Ready; an
+    """The RayService's generation after gpubox's own apply of it (a deploy's once Ready; an
     idle's as soon as its apply returns, then once reconciled), which a later plan compares with the live one
     (plan.lifecycle.foreign_edit)."""
     m = rs["metadata"]
@@ -212,8 +212,8 @@ def _true(obj: dict, condition: str) -> bool:
 def foreign(
     manifests: list[dict], live: Mapping[tuple[str, str], dict | None], st: LedgerState, dep: str
 ) -> str | None:
-    """Ruling 13 (pure): the first object about to be applied that exists already and isn't this deployment's, or
-    None. Its own: the ledger shows it `created` with the live UID, or it is a killed apply's `intent` whose
+    """The first object about to be applied that exists already and isn't this deployment's, or None (pure). Its
+    own: the ledger shows it `created` with the live UID, or it is a killed apply's `intent` whose
     gpubox/deployment label names this deployment (adopted)."""
     for m in manifests:
         name = m["metadata"]["name"]
@@ -241,23 +241,23 @@ def _but_autoscaler(pod: dict) -> dict:
     return {**pod, "status": {**st, "containerStatuses": own}}
 
 
-HYPERPOD_TAINTS = "sagemaker.amazonaws.com/"  # the taints HyperPod's health checks put on a node (Facts H4)
+HYPERPOD_TAINTS = "sagemaker.amazonaws.com/"  # the taints HyperPod's health checks put on a node
 
 
 def unschedulable(
     events: list[dict], pods: Sequence[dict] = (), *, schedule_s: int | None = None, rs: dict | None = None
 ) -> GpuboxError:
-    """pods-scheduled's deadline (never before it: Karpenter may still be launching, SkyPilot's lesson): the newest
-    FailedScheduling of the pods, or KubeRay's refused pod create on the RayCluster (a namespace quota: the pod was never
-    made, review M7), as capacity/unschedulable with what the cluster lacks. With no such event, a scheduled head and
-    no worker pod at all: the head's own failure, else KubeRay's in-tree autoscaler never asked for the worker (M4b
-    ruling 27), which its log says why (a NetworkPolicy blocking the head's egress to the API server, say); but while
+    """pods-scheduled's deadline (never before it: Karpenter may still be launching): the newest
+    FailedScheduling of the pods, or KubeRay's refused pod create on the RayCluster (a namespace quota: the pod was
+    never made), as capacity/unschedulable with what the cluster lacks. With no such event, a scheduled head and
+    no worker pod at all: the head's own failure, else KubeRay's in-tree autoscaler never asked for the worker,
+    which its log says why (a NetworkPolicy blocking the head's egress to the API server, say); but while
     the head itself is still starting (pulling its image: minutes for the Ray CUDA one on a cold node), only that.
     `rs`: the plan's RayService request, whose sizes the fixes state."""
     schedule_s = schedule_s or SCHEDULE_S  # read at the call: tests set SCHEDULE_S
     took = f"{schedule_s // 60} min" if schedule_s >= 60 else f"{schedule_s} s"
     if box := next((e for e in events if e.get("reason") == "FailedCreatePodSandBox"), None):
-        # scheduled, but the node's CNI gave the pod no network (hyperpod try 3): not a capacity problem
+        # scheduled, but the node's CNI gave the pod no network: not a capacity problem
         name = (box.get("involvedObject") or {}).get("name")
         node = next(
             ((p.get("spec") or {}).get("nodeName") for p in pods if K8sObject(p).meta.get("name") == name), None
@@ -273,11 +273,11 @@ def unschedulable(
             "deploy again",
         )
     heads = [p for p in pods if (K8sObject(p).meta.get("labels") or {}).get("ray.io/node-type") == "head"]
-    # only a head, and it has its node: its FailedScheduling is stale, the head's own state says why (cluster try 3)
+    # only a head, and it has its node: its FailedScheduling is stale, the head's own state says why
     placed = bool(heads) and len(heads) == len(pods) and scheduled(heads, len(heads))
     # A capacity refusal wins over the scheduler's own newer message, because the scheduler then describes the
     # cluster as it is (one CPU node, with a taint the pod doesn't tolerate) while the cause is that EC2 gave
-    # Karpenter no node at all. Reading the newest event alone sent the probe of 2026-11-26 after a taint for 30 min.
+    # Karpenter no node at all. Reading the newest event alone sent a probe chasing a taint for 30 min.
     why = next(
         (str(e.get("message", "")) for e in events if e.get("reason") == NO_CAPACITY and not placed), ""
     ) or next(
@@ -368,13 +368,13 @@ CRASH_MAX = 300  # the runtime message a crash-loop failure quotes, about three 
 
 
 def pod_failure(pods: list[dict], *, pull_s: float = 0) -> GpuboxError | None:
-    """A container failure that won't heal (pure; review I15: `state` and `lastState`, of init containers too), or
+    """A container failure that won't heal (pure: `state` and `lastState`, of init containers too), or
     None. `pull_s`: how long a pull has been failing; ErrImagePull and ImagePullBackOff count after PULL_S."""
     return next((e for p in pods if (e := _pod_failure(p, pull_s))), None)
 
 
 def _pod_failure(pod: dict, pull_s: float) -> GpuboxError | None:
-    # an S3 mode copy (ruling 36) is an init container whose own command is the aws CLI's (fix round 1, M4)
+    # an S3 mode copy is an init container whose own command is the aws CLI's
     copies = {
         c.get("name")
         for c in (pod.get("spec") or {}).get("initContainers") or []
@@ -416,7 +416,7 @@ def _pod_failure(pod: dict, pull_s: float) -> GpuboxError | None:
                 "down and deploy again",
             )
         if reason == "CrashLoopBackOff":
-            # the runtime's own words (a StartError's: why the container couldn't even start; M4c try 2)
+            # the runtime's own words (a StartError's: why the container couldn't even start)
             said = " ".join(ANSI.sub("", str(last.get("message") or "")).split())
             told = f": {cut(scrub(said), CRASH_MAX)}" if said else ""
             return GpuboxError(
@@ -441,7 +441,7 @@ def running(pods: list[dict], want: int) -> bool:
 
 
 def _applications(rs: dict) -> dict:
-    """Serve's applications, the pending cluster's over the active one's (review I2: a new cluster's are pending)."""
+    """Serve's applications, the pending cluster's over the active one's (a new cluster's are pending)."""
     st = rs.get("status") or {}
     return {
         **((st.get("activeServiceStatus") or {}).get("applicationStatuses") or {}),
@@ -489,7 +489,7 @@ def switched(rs: dict, cluster: str | None) -> bool:
 
 
 def stuck(rs: dict | None, err: GpuboxError, dep: str) -> GpuboxError:
-    """A wait's deadline during a NewCluster upgrade (pure; ruling 31): upgrade-stuck, naming the old cluster that
+    """A wait's deadline during a NewCluster upgrade (pure): upgrade-stuck, naming the old cluster that
     KubeRay keeps serving, with the wait's own cause; any other deadline's error as it is."""
     st = (rs or {}).get("status") or {}
     active = (st.get("activeServiceStatus") or {}).get("rayClusterName")
@@ -506,14 +506,14 @@ def stuck(rs: dict | None, err: GpuboxError, dep: str) -> GpuboxError:
 
 
 def ready(rs: dict) -> bool:
-    """Ready=True on the generation KubeRay last saw; only then does it make the serve Service (review I7)."""
+    """Ready=True on the generation KubeRay last saw; only then does it make the serve Service."""
     return RayServiceView(rs).reconciled and _true(rs, "Ready")
 
 
 def proven(rs: dict | None, code: dict | None, plan: dict) -> str | None:
-    """Ruling 10's proof through the API (pure; M4b ruling 30 drops its pods): what differs from the plan, or None. The
+    """The proof through the API (pure): what differs from the plan, or None. The
     RayService carries the plan's spec hash on its reconciled generation, and the code ConfigMap the plan's bundle;
-    the smoke's answer then carries the bundle too (post_smoke). An LLM's plan holds no ConfigMap (ruling 35): its
+    the smoke's answer then carries the bundle too (post_smoke). An LLM's plan holds no ConfigMap: its
     proof is the RayService's alone, everything it serves being in that spec (env-only)."""
     cm = EksPlan(plan).find(Kind.CONFIGMAP)
     bundle = K8sObject(cm["request"]).annotation("gpubox/bundle") if cm else None
@@ -527,7 +527,7 @@ def proven(rs: dict | None, code: dict | None, plan: dict) -> str | None:
 
 
 def new_code(rs: dict, live: dict | None) -> bool:
-    """Whether the RayService `rs` gives its replicas a bundle the `live` one doesn't (pure; review I2): an in-place
+    """Whether the RayService `rs` gives its replicas a bundle the `live` one doesn't (pure): an in-place
     redeploy then waits MOUNT_SYNC_S and smokes strictly, a resumed one whose ConfigMap already landed included."""
     return bool(RayServiceView(rs).served_bundles - RayServiceView(live).served_bundles)
 
@@ -538,13 +538,13 @@ def post_smoke(
     """The plan's smoke request, POSTed to 127.0.0.1:`port` at its route (custom_attributes' route=, as the app's
     ingress reads it), until it answers 2xx from the plan's bundle: a loading answer (classify) and a refused or
     dropped connection are tried again on the SageMaker schedule (wait_served); a refused one first reopens the forward
-    (`reopen` gives the new port). Anything else, load-failed included, ends it at once. Ruling 30: a 2xx whose
+    (`reopen` gives the new port). Anything else, load-failed included, ends it at once. A 2xx whose
     stamp.HEADER isn't the plan's bundle is loading too (an old replica), and so is one with none in an in-place
     redeploy of new code, whose replicas all check their mount (eks-runtime-stale saw to it); elsewhere none is a
     runtime copy from before the check (`strict`: deploy's new_code). Past the deadline that is not-the-plan.
     {"http_status", "attempt", "seconds"}."""
     req, want = smoke_of(plan), EksPlan(plan).wanted_bundle
-    llm = EksPlan(plan).is_llm  # ruling 35: GET /v1/models lists the deployment before the POST
+    llm = EksPlan(plan).is_llm  # GET /v1/models lists the deployment before the POST
     body, at, last = base64.b64decode(req["body_base64"]), {"port": port}, {"stale": None}
     headers = {
         "Content-Type": req.get("content_type", "application/json"),
@@ -595,7 +595,7 @@ def post_smoke(
 
 
 def models_listed(r: httpx.Response, dep: str) -> None:
-    """An LLM's GET /v1/models answer (ruling 35): it lists `dep`, the one model the plan serves, else not-the-plan; a
+    """An LLM's GET /v1/models answer: it lists `dep`, the one model the plan serves, else not-the-plan; a
     failure is classified as the POST's is (a loading answer is waited on)."""
     if not r.is_success:
         raise classify(r.status_code, f"http-{r.status_code}", r.text, engine="ray")
@@ -650,7 +650,7 @@ def still_runs(dep: str) -> Callable[[GpuboxError], GpuboxError]:
 
 
 def before(res: Resource | None, obj: dict | None) -> list[str]:
-    """The ledger records an object takes before its apply (pure; ruling 25, review I9): none when the ledger already
+    """The ledger records an object takes before its apply (pure): none when the ledger already
     shows it `created` with the live UID, else an `intent`, after a `deleted` for a `created` one that is gone since."""
     if res is not None and res.status == "created":
         return [] if obj is not None and res.ref.get("uid") == K8sObject(obj).meta.get("uid") else ["deleted", "intent"]
@@ -659,7 +659,7 @@ def before(res: Resource | None, obj: dict | None) -> list[str]:
 
 def updated(r: dict, steps: list[str], obj: dict | None, changed: bool) -> bool:
     """Whether this apply updates the RayService gpubox made (the ledger's `created` with the live UID, so before()
-    adds no step; pure). Ruling 38: its generation is then recorded as soon as the apply lands, as idle's is, so a
+    adds no step; pure). Its generation is then recorded as soon as the apply lands, as idle's is, so a
     redeploy that fails before prove leaves no false foreign-edit. A create's waits for prove, after KubeRay's
     finalizer Update."""
     return r["kind"] == "rayservice" and changed and obj is not None and not steps
@@ -668,9 +668,9 @@ def updated(r: dict, steps: list[str], obj: dict | None, changed: bool) -> bool:
 def apply_objects(
     kube: Kube, ledger: Ledger, plan: dict, reqs: list[dict], live: dict, changed: bool, phases: Phases
 ) -> None:
-    """Each object in KINDS order under the write-ahead ledger: before()'s records; the apply (none for an unchanged
-    plan, ruling 12); the object read back; `created` with its UID (`adopted` when it was there already), or an
-    update's generation (updated). Only the RayService's apply is forced (kube.apply_args, ruling 38)."""
+    """Each object in KINDS order under the write-ahead ledger: before()'s records; the apply (none for an
+    unchanged plan); the object read back; `created` with its UID (`adopted` when it was there already), or an
+    update's generation (updated). Only the RayService's apply is forced (kube.apply_args)."""
     st = ledger.replay()
     for r in reqs:
         kind, name, obj = r["kind"], r["name"], live[r["kind"], r["name"]]
@@ -679,7 +679,7 @@ def apply_objects(
             ledger.append(step, resource_kind=kind, name=name)
         if changed:
             pin(plan["context"], plan)
-            hyperpod.pin(plan)  # ruling 41: each further write of the deploy, as the context's pin
+            hyperpod.pin(plan)  # each further write of the deploy, as the context's pin
             if kind == "rayservice":  # before the call: once the server takes it, a Ctrl-C mid-call leaves it running
                 phases.on_failure = still_runs(plan["deployment"])
             kube.apply([r["request"]])
@@ -707,8 +707,8 @@ def apply_objects(
 
 
 def check(kube: Kube, plan: dict, reqs: list[dict], live: dict, st: LedgerState, phases: Phases) -> bool:
-    """apply-check's refusals, before any write, the ledger's included; True when the plan changes something (ruling
-    12: all `none` applies nothing). Only a RayService that is this deployment's (foreign passed) still runs."""
+    """apply-check's refusals, before any write, the ledger's included; True when the plan changes something (all
+    `none` applies nothing). Only a RayService that is this deployment's (foreign passed) still runs."""
     dep, ns = plan["deployment"], plan["namespace"]
     if name := foreign([r["request"] for r in reqs], live, st, dep):
         raise GpuboxError(
@@ -754,8 +754,8 @@ def check(kube: Kube, plan: dict, reqs: list[dict], live: dict, st: LedgerState,
 
 def dry_run_refused(cause: str, ns: str) -> GpuboxError:
     """dry-run-refused for a dry run the cluster refused (pure): a missing namespace is named in the cause and the fix
-    (2026-11-02: the generic fix sent the person to their admin for a namespace nobody had made; trial 15: the
-    scrubbed cause showed it as <name>); else kubectl's cause says why."""
+    (the generic fix sent people to their admin for a namespace nobody had made, and the scrubbed cause showed it as
+    <name>); else kubectl's cause says why."""
     if "namespaces" in cause and "not found" in cause:
         return GpuboxError(
             "preflight",
@@ -794,8 +794,8 @@ def reconcile(kube: Kube, plan: dict, name: str) -> dict:
 def come_up(
     kube: Kube, plan: dict, step: Callable[[str], contextlib.AbstractContextManager], *, schedule_s: int | None = None
 ) -> None:
-    """The waits KubeRay reports nothing for, on the plan's pinned cluster, for the RayCluster KubeRay builds (ruling
-    31: target_cluster, the pending one in a NewCluster upgrade) and its pods: the operator's reconcile, the pods'
+    """The waits KubeRay reports nothing for, on the plan's pinned cluster, for the RayCluster KubeRay builds
+    (target_cluster, the pending one in a NewCluster upgrade) and its pods: the operator's reconcile, the pods'
     scheduling, their containers, then Serve's applications, Ready and the switch (serve_up). A deadline while the old
     cluster still serves is upgrade-stuck. Each runs inside step(its phase): a deploy's own phases (Phases.run), or a
     start's one `start` phase holding them all."""
@@ -874,7 +874,7 @@ def serve_up(kube: Kube, plan: dict, cluster: str | None, end: float, *, health_
 
 
 def at_zero(kube: Kube, rs: dict | None) -> bool:
-    """Whether the live RayService serves from one RayCluster alone, scaled to zero workers (status.counts, ruling 29):
+    """Whether the live RayService serves from one RayCluster alone, scaled to zero workers (status.counts):
     an unchanged deploy then waits for no pod, and its smoke wakes the worker, as a start's does at zero."""
     from gpubox.targets.eks import status  # status imports this module
 
@@ -920,14 +920,14 @@ def not_ready(workers: tuple[int, int] | None) -> GpuboxError:
 
 
 def in_place(kube: Kube, ledger: Ledger, plan: dict, reqs: list[dict], live: dict, phases: Phases) -> dict:
-    """eks-code-redeploy's apply (ruling 30): S3 mode's ServiceAccount when it changes, the code ConfigMap;
+    """eks-code-redeploy's apply: S3 mode's ServiceAccount when it changes, the code ConfigMap;
     MOUNT_SYNC_S for the kubelet to sync every pod's mount, the head's included (Serve's build task imports
     deployment.py there), skipped when the RayService gives the replicas no new bundle (new_code: a resumed redeploy
     whose ConfigMap already landed still waits); then the RayService, whose serveConfigV2 change makes Serve restart
     its replicas on the new files. The phase detail's mount_sync_s says how long it waited."""
     sa, cm = map(EksPlan({"requests": reqs}).find, (Kind.SERVICEACCOUNT, Kind.CONFIGMAP))
     rs = EksPlan(plan).request(Kind.RAYSERVICE)
-    for r in (x for x in (sa, cm) if x is not None):  # an LLM has no ConfigMap (ruling 35), ConfigMap mode no account
+    for r in (x for x in (sa, cm) if x is not None):  # an LLM has no ConfigMap, ConfigMap mode no account
         apply_objects(kube, ledger, plan, [r], live, r["action"] != "none", phases)
     wait = MOUNT_SYNC_S if cm is not None and new_code(rs["request"], live["rayservice", rs["name"]]) else 0
     time.sleep(wait)
@@ -936,8 +936,8 @@ def in_place(kube: Kube, ledger: Ledger, plan: dict, reqs: list[dict], live: dic
 
 
 def prove(kube: Kube, ledger: Ledger, plan: dict) -> None:
-    """Before a deploy's or a start's smoke, on the plan's pinned cluster: ruling 10's proof that what serves is the
-    plan's (proven), then the RayService's generation once Ready (record_generation, ruling 38): a first deploy's, a
+    """Before a deploy's or a start's smoke, on the plan's pinned cluster: the proof that what serves is the
+    plan's (proven), then the RayService's generation once Ready (record_generation): a first deploy's, a
     redeploy's, a forced take-back's and a start's alike."""
     dep = plan["deployment"]
     pin(plan["context"], plan)
@@ -1038,7 +1038,7 @@ class RayServiceWorkload:
         """The flow's `start` and `smoke` phases, after consent and the ledger's `plan` record. A stopped
         deployment's plan creates the RayService: the deploy's apply-check (the code ConfigMap it reuses must still be
         the ledger's), the apply of the RayService alone, and the deploy's waits, all in `start`; then, as a deploy's
-        smoke, the proof and the new object's generation (ruling 38: it replaces the deleted one's record, so a later
+        smoke, the proof and the new object's generation (it replaces the deleted one's record, so a later
         edit is still caught), then the smoke, then KubeRay's ready worker count (workers_ready), so a call right
         after it goes through. A resumed start's plan reuses the RayService a killed start made (action `none`): no
         apply, only its `created` record (apply_objects adopts it), the waits and the rest. Any other plan makes no
@@ -1103,7 +1103,7 @@ def stop_result(plan: dict, strangers: list[dict]) -> dict:
 
 
 def _scheduling_events(kube: Kube, pods: list[dict], rs_name: str) -> list[dict]:
-    """The pods' events, newest first, then the RayCluster's own (a refused pod create: review M7)."""
+    """The pods' events, newest first, then the RayCluster's own (a refused pod create)."""
     found = [e for p in pods for e in kube.events("Pod", K8sObject(p).meta["name"])]
     found.sort(key=lambda e: e.get("lastTimestamp") or e.get("eventTime") or "", reverse=True)
     cluster = RayServiceView(kube.get("rayservice", rs_name)).target_cluster

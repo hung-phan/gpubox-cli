@@ -65,8 +65,8 @@ from gpubox.templates.render import (
 TRAIN_REQUIREMENTS = REQUIREMENTS_TEXT.replace("app/deployment.py", "train/train.py")
 
 
-# A first-time reader has no context yet and the flags alone don't say where one comes from (first-day pass,
-# 2026-11-22): name both ways, the cluster gpubox can make and the contexts they already have.
+# A first-time reader has no context yet and the flags alone don't say where one comes from: name both ways, the
+# cluster gpubox can make and the contexts they already have.
 EKS_NEEDS_CONTEXT = (
     "--on eks needs --context <ctx> and -n <namespace>: `kubectl config get-contexts` lists the clusters you can "
     "reach, and `gpubox cluster create` makes a private one and prints its context"
@@ -76,14 +76,14 @@ EKS_NEEDS_CONTEXT = (
 def write_here(
     app_dir: Path, cfg: AppConfig, entry: dict, invoke: InvokeConfig | None = INVOKE_DEFAULTS, body: bytes = EXAMPLE
 ) -> list[str]:
-    """init writes into a project that can be someone else's (a cloned repo, R2), so every file is a new one made
-    through no-follow dir_fds (fsops). The path the person typed was resolved first (state.resolved, R6), so a link
+    """init writes into a project that can be someone else's (a cloned repo), so every file is a new one made
+    through no-follow dir_fds (fsops). The path the person typed was resolved first (state.resolved), so a link
     they named as the app dir is their choice and init writes into its target; a link inside the app dir, at app/ (or
     one file in it), at examples/ (or its example) or at gpubox.toml is refused, never written through. The app/ files
     (render_app, render_task_app: fsops too) and then the example request go first, through create_tree, which keeps
-    a regular file already there. gpubox.toml goes last (Task 5 review I1): a refused init leaves none behind, so once
+    a regular file already there. gpubox.toml goes last: a refused init leaves none behind, so once
     its cause is removed the same init runs again, and its O_EXCL is the claim of the one init (of two into one
-    directory) that goes on. Then the index `entry`: if that write fails, gpubox.toml goes again (audit core.4), so
+    directory) that goes on. Then the index `entry`: if that write fails, gpubox.toml goes again, so
     no gpubox.toml is left whose ID the index doesn't know. Returns what the example's create_tree made."""
     made = write_example(app_dir, invoke, body) if invoke else []  # a training run has no example request
     fsops.create_new_file(app_dir, APP_FILE, dump_app(cfg).encode())
@@ -164,7 +164,7 @@ def init_type(instance_type: str | None, target: str) -> str:
 
 
 def init_weights(pairs, *, target: str, task: str, engine: str, model: str) -> dict[str, dict]:
-    """--weights NAME=REPO (part C): each repo read at main and pinned, with the files plan stages for it, in order;
+    """--weights NAME=REPO: each repo read at main and pinned, with the files plan stages for it, in order;
     only for a custom Ray app (gpubox.toml's [weights] rule), on sagemaker or eks."""
     if pairs and (engine != "ray" or task != "custom" or target not in {TargetName.SAGEMAKER, TargetName.EKS}):
         raise UsageError(
@@ -214,8 +214,8 @@ class ModelInit:
     """init <model> or --blank (on sagemaker, eks, or bedrock through BedrockInit)."""
 
     def write(self, req: InitRequest) -> InitDoc:
-        """No model gets code of its own (human, 2026-10-13: "It is just a model, so we shouldn't have any thing
-        special"). init chooses the task and engine as plan does, from the Hub files (no AWS call). A vLLM or TEI task
+        """No model gets code of its own: it is just a model, so nothing special is written for it. init chooses the
+        task and engine as plan does, from the Hub files (no AWS call). A vLLM or TEI task
         gets gpubox.toml (with any [engine_args] the selection proposes from vendored data) and the catalog's example
         for its contract's primary route, and no app/. A Ray catalog task on SageMaker gets a complete app on the
         contract runtime (render_task_app: the task's default load and predict, an example per route; EDIT-marked load
@@ -279,7 +279,7 @@ class ModelInit:
                 )
             found = detect(
                 model_id or "", "main", target=target, init=True, source=source
-            )  # SageMaker's sizes refuse only a SageMaker init (M1)
+            )  # SageMaker's sizes refuse only a SageMaker init
             model_id = found.meta.repo  # a folder's or prefix's local/<name> or s3/<name> (ship.sources)
             app_dir = state.resolved(req.dir or Path.cwd() / ids.app_dir_name(model_id))
             gated = found.meta.gated
@@ -308,7 +308,7 @@ class ModelInit:
             )
             engine, proposed, mask = chosen.engine, chosen.proposed, found.files.tokenizer_config.get("mask_token")
             warnings += chosen.warnings
-            # The revision is pinned to the commit init read (I7): the agent writes load() for these files, and plan
+            # The revision is pinned to the commit init read: the agent writes load() for these files, and plan
             # stages exactly them, not a later main.
             app_name, model, revision, task, acc, files = (
                 ids.app_name(model_id),
@@ -331,7 +331,7 @@ class ModelInit:
             )
             trust = False
         code_repos = {}
-        if trust and model:  # spec E2: each repo auto_map names code in, pinned at the commit read, as [weights] are
+        if trust and model:  # each repo auto_map names code in, pinned at the commit read, as [weights] are
             from gpubox.detect.hub import fetch
             from gpubox.serve_runtime.remote_code import refs
 
@@ -340,7 +340,7 @@ class ModelInit:
                     code_repos[repo] = fetch(repo, "main").sha
         extras = init_weights(req.weights, target=target, task=task or "", engine=engine, model=model)
         models = []
-        for name, repo in pairs:  # part D: each repo read as the main one is, pinned to the commit read
+        for name, repo in pairs:  # each repo read as the main one is, pinned to the commit read
             extra = detect(repo, "main", target=target, init=True)
             picked = add_model_choice(
                 extra.meta,
@@ -364,18 +364,18 @@ class ModelInit:
             )
         dep = ids.new_id(app_name)
         preset = engine in ENGINE_PRESETS and bool(task)
-        # EKS too (2026-11-03, first-user trial 4: it wrote the blank skeleton for a catalog task): its render sets the
+        # EKS too (it used to write the blank skeleton for a catalog task): its render sets the
         # GPUBOX_WEIGHTS, GPUBOX_CPUS and GPUBOX_GPUS the task app reads
         task_app = engine == "ray" and target in {TargetName.SAGEMAKER, TargetName.EKS} and is_task_app(task or "")
         unfit = ""
         # The engine serves the model: no app/, the contract's route and its catalog example. write_invoke's two
-        # halves, in init's order: the example is written before gpubox.toml, which goes last (write_here, below; I1).
+        # halves, in init's order: the example is written before gpubox.toml, which goes last (write_here, below).
         if preset:
             invoke, example_bytes = init_invoke(task or "", engine, dep, mask)
             wrote: list[str] = []
-        elif task_app:  # a Ray catalog task: a complete app on the contract runtime (study 6.1), its primary route
+        elif task_app:  # a Ray catalog task: a complete app on the contract runtime, its primary route
             invoke, example_bytes = init_invoke(task or "", engine, dep, mask)
-            # Task 9's default-load-unfit: its reason, for the EDIT-marked load and predict init writes then
+            # default-load-unfit: its reason, for the EDIT-marked load and predict init writes then
             unfit = unfit_reason(warnings)
             wrote = render_task_app(app_dir, task=task or "", deployment=dep, mask=mask_token(mask), unfit=unfit)
         else:
@@ -415,12 +415,12 @@ class ModelInit:
         )
         entry = {
             **_entry(target, app_name, model, app_dir),
-            # plan refuses app-not-written while app/deployment.py's load() or predict() is still unwritten (I1): the
+            # plan refuses app-not-written while app/deployment.py's load() or predict() is still unwritten: the
             # skeleton's, or a task app's for a model its default can't load. None when init kept a deployment.py
             # that was already there, or wrote a complete task app (nothing to write).
             **({"skeleton_sha256": skeleton_sha256()} if CODE in wrote and (unfit or not task_app) else {}),
         }
-        write_here(app_dir, cfg, entry, invoke, example_bytes)  # the example, gpubox.toml, then the index (I1)
+        write_here(app_dir, cfg, entry, invoke, example_bytes)  # the example, gpubox.toml, then the index
         # --blank: plan uses task custom (blank_selection); gpubox.toml leaves it out, so init reports it here
         reported = task or ("custom" if blank else None)
         return InitDoc(
@@ -436,7 +436,7 @@ class ModelInit:
             engine=engine,
             routes=init_routes(reported or "", engine, dep),
             ui_routes=init_ui_routes(reported or "", engine, dep),
-            # docs M4: an unfit task app edits its deployment.py only; requirements.txt is for what the image lacks
+            # an unfit task app edits its deployment.py only; requirements.txt is for what the image lacks
             edit=[] if preset or (task_app and not unfit) else list(EDIT[:1] if task_app else EDIT),
             files=files,
             engine_args=dict(proposed),
@@ -446,11 +446,11 @@ class ModelInit:
 
 
 class BedrockInit:
-    """init --on bedrock (B3)."""
+    """init --on bedrock."""
 
     def write(self, req: InitRequest) -> InitDoc:
         """The model ID is data. gpubox.toml (v 3: target bedrock, task chat) and the catalog's chat example
-        (max_tokens 16), no app/, no Hub or AWS call: plan checks the model live (Task 5)."""
+        (max_tokens 16), no app/, no Hub or AWS call: plan checks the model live."""
         from gpubox.contracts import catalog
 
         model_id = req.model_id
@@ -504,7 +504,7 @@ class BedrockInit:
 
 
 class ImageInit:
-    """init --image <uri> [--model <id>] (spec 2.4)."""
+    """init --image <uri> [--model <id>]."""
 
     def write(self, req: InitRequest) -> InitDoc:
         """Your own container serves, so there is no app/ and no engine. gpubox.toml (v 3) records the image, the
@@ -548,7 +548,7 @@ class ImageInit:
             v=VERSION,
         )
         entry = _entry(TargetName.SAGEMAKER, app_name, model, app_dir)
-        write_here(app_dir, cfg, entry, invoke, EXAMPLE)  # the example, gpubox.toml, then the index (I1)
+        write_here(app_dir, cfg, entry, invoke, EXAMPLE)  # the example, gpubox.toml, then the index
         return InitDoc(
             deployment=dep,
             app_dir=str(app_dir),
@@ -577,7 +577,7 @@ class TrainInit:
         """Like init's generic skeleton (ModelInit), for a SageMaker training job: gpubox.toml (target
         sagemaker-training, [code] dir = "train", [train] defaults), train/train.py, requirements.txt, no example
         request and no data/ (anything there is uploaded as training data). A model ID is pinned to the commit read.
-        `target` eks (spec 2026-11-06 B): target eks-training, [eks] in S3 mode with --instance-type as its node type,
+        `target` eks: target eks-training, [eks] in S3 mode with --instance-type as its node type,
         on demand, and requirements.txt pins the pyarrow Ray Train needs."""
         model_id, instance_type = req.model_id, req.instance_type
         user = UserConfig.load()
@@ -635,7 +635,7 @@ class TrainInit:
             eks=eks,
             v=VERSION,
         )
-        write_here(app_dir, cfg, _entry(target, app_name, model, app_dir), None)  # gpubox.toml, then the index (I1)
+        write_here(app_dir, cfg, _entry(target, app_name, model, app_dir), None)  # gpubox.toml, then the index
         return InitDoc(
             deployment=dep,
             app_dir=str(app_dir),

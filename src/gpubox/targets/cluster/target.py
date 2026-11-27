@@ -1,5 +1,5 @@
-"""The `cluster` target: a gpubox-made private EKS Auto Mode cluster as a deployment (M4d rulings 50-56). Its plan
-reads what exists under the person's own session; the pure work is spec's."""
+"""The `cluster` target: a gpubox-made private EKS Auto Mode cluster as a deployment. Its plan reads what exists under
+the person's own session; the pure work is spec's."""
 
 from __future__ import annotations
 
@@ -82,8 +82,8 @@ def free_ips(session: boto3.Session, region: str) -> int | None:
 def quotas_of(session: boto3.Session, wanted: list[str], region: str) -> dict[str, tuple[str, float]]:
     """{name: (code, value)} of the quotas named `wanted`: EC2's vCPU quotas (the GPU pool's) and SageMaker's
     (HyperPod's): the applied values ListServiceQuotas lists, then AWS's default for one never changed (a HyperPod
-    type's cluster usage at its default 0 isn't listed; 2026-11-02 it went unchecked and CreateCluster refused it
-    17 minutes into the apply)."""
+    type's cluster usage at its default 0 isn't listed; while it went unchecked, CreateCluster refused it 17 minutes
+    into the apply)."""
     from botocore.exceptions import BotoCoreError, ClientError
 
     sq = session.client("service-quotas", region_name=region, config=aws_session.CONFIG)
@@ -186,8 +186,8 @@ def status_doc(
     describe_instances by EKS's cluster-name tag), its $/h, the tunnel and the kube context to use, and the
     observability add-on's status (`observability`, DescribeAddon's) with the HyperPod groups, and the CloudWatch
     add-on's (`cloudwatch`). `phase`: what a cluster with no stack yet is really in (apply_phase), instead of
-    `deleted`. `planned_usd`: the approved plan's $/h, what a `creating` cluster reports (trial 17: the saved spec had no
-    zones yet, so the status priced a third NAT gateway the plan had not)."""
+    `deleted`. `planned_usd`: the approved plan's $/h, what a `creating` cluster reports (the saved spec holds no
+    zones yet, so a price read from it counts a third NAT gateway the plan does not have)."""
     groups = [
         {
             "name": g,
@@ -238,7 +238,7 @@ def status_doc(
         "state": st,
         "stack": s,
         "eks": e,
-        **({"auto": auto} if st != "deleted" else {}),  # trial 22: a deleted cluster's pools are gone
+        **({"auto": auto} if st != "deleted" else {}),  # a deleted cluster's pools are gone
         **({"hyperpod": hp_doc} if hyperpod else {}),
         **({"cloudwatch": cloudwatch} if cloudwatch else {}),
         "usd_per_hour": 0
@@ -252,8 +252,8 @@ def status_doc(
 
 
 def with_receipt(doc: dict, dep: str) -> dict:
-    """A deleted cluster's status with the delete's receipt (receipt.json) in it (trial 17: the receipt event has counts
-    only, as every target's does; the receipt names what was deleted, kept and left)."""
+    """A deleted cluster's status with the delete's receipt (receipt.json) in it (the receipt event has counts only, as
+    every target's does; the receipt names what was deleted, kept and left)."""
     from gpubox.targets.sagemaker.teardown import existing_receipt
 
     return {**doc, "receipt": r} if doc["state"] == "deleted" and (r := existing_receipt(dep)) else doc
@@ -284,8 +284,8 @@ def namespaces_note(eks_arn: str | None) -> list[dict]:
 
 
 def apply_phase(dep: str) -> str | None:
-    """What a cluster with no stack and no HyperPod cluster is really in (trial 16: right after the create's approval
-    its status said `deleted`): `creating` or `deleting` while an apply holds the lock (it has not made the stack yet,
+    """What a cluster with no stack and no HyperPod cluster is really in (without this, its status said `deleted` right
+    after the create's approval): `creating` or `deleting` while an apply holds the lock (it has not made the stack yet,
     or has removed it and is verifying), `not-deployed` when no apply ever ran (no ledger header); None: it was
     deleted."""
     if consent.ApplyLock.held(dep):
@@ -311,7 +311,7 @@ class ClusterTarget:
         if ctx.command == "down":
             refuse_in_use(dep)  # at the plan too, so a person never approves a delete that would be refused
         region = sm_aws.check_region(doc["region"], "eks")
-        s = aws_session.source_session(ctx.user.aws.profile, region)  # the person's own session (ruling 57)
+        s = aws_session.source_session(ctx.user.aws.profile, region)  # the person's own session
         sm_aws.region_enabled(s, region)
         fields = {"account": sm_aws.caller(s, region)["Account"], "region": region}
         with aws_session.reads(f"read {region}'s rates from the AWS Price List"):
@@ -360,7 +360,7 @@ class ClusterTarget:
         )
 
     def config_for(self, command: str, deployment: str) -> AppConfig:
-        """Every command acts on the deployment's cluster.json (ruling 50)."""
+        """Every command acts on the deployment's cluster.json."""
         doc = spec.load(deployment, command)
         return AppConfig(
             deployment=deployment,
@@ -483,7 +483,7 @@ class ClusterTarget:
             return s
 
     def apply(self, plan: dict, approval, emit) -> dict:
-        """The approved create (ruling 53), on the person's own pinned session; the ledger's header first."""
+        """The approved create, on the person's own pinned session; the ledger's header first."""
         from gpubox import config
         from gpubox.targets.cluster import steps
 
@@ -501,7 +501,7 @@ class ClusterTarget:
                 region=plan["region"],
             )
         doc = next(r["request"] for r in plan["requests"] if r["kind"] == "cluster-spec")
-        spec.save(dep, doc, approved=True)  # the approved spec is now the cluster's (review item 7)
+        spec.save(dep, doc, approved=True)  # the approved spec is now the cluster's
         bucket = next(r["request"]["Parameters"]["Bucket"] for r in plan["requests"] if r["kind"] == "stack")
         state.update_deployment(dep, account=plan["account"], region=plan["region"], state="creating")
         t0 = time.monotonic()
@@ -525,8 +525,8 @@ class ClusterTarget:
         return {"deployment": dep, "command": "deploy", "target": TargetName.CLUSTER, **got}
 
     def teardown(self, plan: dict, approval, emit) -> dict:
-        """The approved delete (ruling 55): refused while an EKS deployment still runs on the cluster, then
-        steps.Delete in order, then the cluster's ~/.gpubox/kubeconfig entry."""
+        """The approved delete: refused while an EKS deployment still runs on the cluster, then steps.Delete in order,
+        then the cluster's ~/.gpubox/kubeconfig entry."""
         from gpubox.targets.cluster import steps
 
         s = self._approved(plan, approval, emit)
@@ -546,14 +546,14 @@ class ClusterTarget:
         receipt.update(fixed_cost(ledger.replay().header, plan.get("price_per_hour"), time.time()))
         state.atomic_write_json(state.receipt_path(dep), receipt)  # `gpubox status` of the deleted cluster lists it
         state.update_deployment(dep, state="deleted")
-        # the counts a model's down receipt has (trial 16): nothing left reads the same on every target
+        # the counts a model's down receipt has: nothing left reads the same on every target
         counts = {k: len(receipt[k]) for k in ("deleted", "kept", "leftovers")}
         emit.emit("receipt", "succeeded", {**counts, "billable": receipt["billable"]})
         return {"deployment": dep, "command": "down", "target": TargetName.CLUSTER, "receipt": receipt}
 
 
 def refuse_in_use(dep: str) -> None:
-    """cluster-in-use (ruling 55): refused while an EKS deployment this machine made still runs on the cluster."""
+    """cluster-in-use: refused while an EKS deployment this machine made still runs on the cluster."""
     eks_arn = Ledger(state.ledger_path(dep)).replay().settings.get("eks_arn")
     if eks_arn and (busy := spec.in_use(state.load_index(), eks_arn, eks_headers())):
         raise GpuboxError(
@@ -576,8 +576,8 @@ def eks_headers() -> dict[str, dict]:
 
 
 def fixed_cost(header: dict | None, price: dict | str | None, now: float) -> dict:
-    """The cluster's own parts' bill, from its creation (the ledger header) to this delete at the plan's $/h (first-user
-    trial 8: the receipt gave counts only); the nodes its node pools launched bill on top, at their EC2 rates."""
+    """The cluster's own parts' bill, from its creation (the ledger header) to this delete at the plan's $/h (the
+    receipt gave counts only before this); the nodes its node pools launched bill on top, at their EC2 rates."""
     if not header or not isinstance(price, dict):
         return {}
     from datetime import datetime

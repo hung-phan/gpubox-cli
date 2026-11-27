@@ -1,12 +1,11 @@
-"""Plan documents and the plan hash (spec section 4 `plan`, interfaces doc section 3).
+"""Plan documents and the plan hash.
 
 The hash covers exactly what consent approves: the target, the full request set (each shared blob's create or reuse
-excepted: hashed_requests), the instance type, the price, (P6
-design 5.4 step 3) the wake mode, the warm window, the idle setting and the app dir, the smoke request the apply
-sends (its headers, and its body through the body's sha256), the deployment's contract (the routes gpubox ui's /r/
-proxy serves, Task 8) and a deploy --from-run's eval gate verdict (R9). `template` is provenance and `task` a hint
-(deployment spec 2.2). The smoke body itself stays in the pending plan and plan.json: `plan --json`, the plan text and
-both consent surfaces show its summary (deployment spec 7.1).
+excepted: hashed_requests), the instance type, the price, the wake mode, the warm window, the idle setting and the app
+dir, the smoke request the apply sends (its headers, and its body through the body's sha256), the deployment's
+contract (the routes gpubox ui's /r/ proxy serves) and a deploy --from-run's eval gate verdict. `template` is
+provenance and `task` a hint. The smoke body itself stays in the pending plan and plan.json: `plan --json`, the plan
+text and both consent surfaces show its summary.
 """
 
 from __future__ import annotations
@@ -35,7 +34,7 @@ TARGET_FIELDS = (
     "cluster_ca_sha256",
     "namespace",
     "ship_mode",
-    "hyperpod_arn",  # M4c ruling 41: the HyperPod cluster that orchestrates the EKS cluster, when one does
+    "hyperpod_arn",  # the HyperPod cluster that orchestrates the EKS cluster, when one does
 )
 HASHED = (
     "v",
@@ -55,16 +54,16 @@ HASHED = (
     "requests",
     "smoke",
     "contract",
-    "quality_risk",  # the [engine_args] risks the human accepts (Task 10); `engine` and `selection` describe the rest
+    "quality_risk",  # the [engine_args] risks the person accepts; `engine` and `selection` describe the rest
     "benchmark",  # recommend --benchmark: what it runs on, its caps and its bound (bench.plan_benchmark)
-    "purge",  # down --purge of a training run: its outputs go too (M1c Task 10)
-    "gate",  # deploy --from-run: the run's eval gate verdict, which the person approves (R9; Task 11a)
-    "token_price",  # Bedrock's per-1K rates or unknown, which the card shows (B6)
-    "hub_access",  # a gated or private repo's gating, privacy and licence, which the card shows (M2b)
+    "purge",  # down --purge of a training run: its outputs go too
+    "gate",  # deploy --from-run: the run's eval gate verdict, which the person approves
+    "token_price",  # Bedrock's per-1K rates or unknown, which the card shows
+    "hub_access",  # a gated or private repo's gating, privacy and licence, which the card shows
     "per_instance",  # copies one instance runs, written only above 1 (fill the node): the requests' counts are in it
     "hold_s",  # [scale] hold or start --hold, written only when set: the hold's end (apply.idle_from_at)
     "idle_after_s",  # [scale] idle_after, written only when set: the idle alarm's periods are in the requests
-    "models",  # part D's [models], written only when set: each model's slot, smoke and contract
+    "models",  # the [models] tables, written only when set: each model's slot, smoke and contract
 )
 ACTIONS = ("create", "update", "delete", "none")
 BROWSER_FIELDS = (
@@ -83,14 +82,14 @@ BROWSER_FIELDS = (
     "warnings",
     "smoke",
 )  # no task, engine, selection, quality risk or contract: the page draws only the card (ConsentView.card, escaped), whose
-# engine section shows them (card.lines.EngineCard; merge review consent-3)
+# engine section shows them (card.lines.EngineCard)
 
 
 SMOKE_HEADERS = ("content_type", "accept", "custom_attributes")
 
 
 def smoke_digest(req: dict) -> dict:
-    """The smoke request as the plan hash covers it (N2): the headers, and the size and sha256 of the body's own
+    """The smoke request as the plan hash covers it: the headers, and the size and sha256 of the body's own
     bytes. It reads `body_base64` only (a missing one is the empty body the apply would send) and never trusts a
     `bytes` or `sha256` the record carries, so a body swapped for its summary can't keep the hash."""
     body = base64.b64decode(req.get("body_base64", ""))
@@ -109,7 +108,7 @@ def smoke_summary(req: dict) -> dict:
     return smoke_digest(req)
 
 
-# Shared blobs in the hash (worker's ruling, 2026-10-16, docs/product-decisions.md): a content-addressed weights prefix
+# Shared blobs in the hash (docs/product-decisions.md): a content-addressed weights prefix
 # or bundle is shared by every deployment of the same model and code, so whether a render creates it or reuses it is
 # the bucket's state at that moment, not what the person approves. Its kind, name (the destination, by its digest),
 # request (files, oids, sizes, lease) and a delete stay hashed; `create` and `none` hash as one value.
@@ -146,8 +145,8 @@ def plan_hash(doc: dict) -> str:
 
 def resource(req: dict) -> dict:
     """A request as the plan's `resources` list it: kind, name, action, and its `step` (start's hold and release,
-    which are updates like any other) when it has one (R3), and `wakes` on a deploy's hold that brings a copy up (it
-    found 0 copies: render._reconcile, fix 6 review M1), which the card says, and a log group's `retention_days`."""
+    which are updates like any other) when it has one, and `wakes` on a deploy's hold that brings a copy up (it
+    found 0 copies: render._reconcile), which the card says, and a log group's `retention_days`."""
     return {k: req[k] for k in ("kind", "name", "action", "step", "wakes", "retention_days") if k in req}
 
 
@@ -160,7 +159,7 @@ def build_plan(
     app_dir: str | Path | None = None,
     access: dict | None = None,
 ) -> dict:
-    """The plan document. `app_dir` is hashed as one absolute, lexically normal path (the CLI resolves --dir first, R6),
+    """The plan document. `app_dir` is hashed as one absolute, lexically normal path (the CLI resolves --dir first),
     so `--dir ./hero` and the absolute path hash the same, and another checkout path doesn't. `access`: a gated or
     private repo's (detect.hub.access_of), hashed; None leaves the plan as it was."""
     bad = [r for r in tp.requests if r.get("action") not in ACTIONS or not r.get("kind") or not r.get("name")]
@@ -169,7 +168,7 @@ def build_plan(
     extra = set(tp.target_fields) - set(TARGET_FIELDS)
     if extra:
         raise ValueError(f"unknown target fields: {sorted(extra)}")
-    ascii_name(app.deployment, "deployment ID")  # R167, R-T9: no look-alike names reach the consent view
+    ascii_name(app.deployment, "deployment ID")  # no look-alike names reach the consent view
     for r in tp.requests:
         ascii_name(r["name"], "resource name")
     src = next((r["request"] for r in tp.requests if r["kind"] == "weights" and "Source" in r.get("request", {})), None)
@@ -182,7 +181,7 @@ def build_plan(
         "model": app.model,
         "revision": revision_sha,
         "template": app.template,
-        # the task plan chose (Task 10), else gpubox.toml's: a hint, not hashed (the contract carries it, hashed)
+        # the task plan chose, else gpubox.toml's: a hint, not hashed (the contract carries it, hashed)
         **({"task": tp.selection["task"]} if tp.selection else ({"task": app.task} if app.task else {})),
         "resources": [resource(r) for r in tp.requests],
         "instance_type": tp.instance_type,
@@ -190,10 +189,10 @@ def build_plan(
         "idle_tail": tp.idle_tail,
         "quota_checks": list(tp.quota_checks),
         "warnings": list(tp.warnings),
-        "excluded": list(tp.excluded),  # commit 4135ac1: what the bundle left out; shown, never hashed
+        "excluded": list(tp.excluded),  # what the bundle left out; shown, never hashed
         "wake": tp.wake,
         "warm_s": tp.warm_s,
-        "idle": app.idle,  # "off": an always-warm copy, the one start wake with no window (N1); hashed with it
+        "idle": app.idle,  # "off": an always-warm copy, the one start wake with no window; hashed with it
         **({"purge": True} if app.purge else {}),  # only when set: every other plan hashes as before
         "app_dir": None if app_dir is None else os.path.abspath(app_dir),  # noqa: PTH100  lexical: never re-resolved
         "requests": list(tp.requests),
@@ -245,7 +244,7 @@ def public_view(doc: dict) -> dict:
 
 
 def browser_view(doc: dict) -> dict:
-    """What the consent page's item carries beside its card (spec section 6): where, what it costs, the warnings and
+    """What the consent page's item carries beside its card: where, what it costs, the warnings and
     the smoke request's summary. No names, no requests; what kind it is (task, engine, routes) is the card's."""
     out = {k: doc[k] for k in BROWSER_FIELDS if k in doc}
     if "smoke" in out:

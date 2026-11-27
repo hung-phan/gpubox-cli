@@ -1,5 +1,5 @@
-"""What an approval can cost, as the card says it (P6 design 5.5, first), and the plan doc readers the card's lines
-share. Pure: a plan doc is untrusted, so every read checks its type."""
+"""What an approval can cost, as the card says it first, and the plan doc readers the card's lines share. Pure: a
+plan doc is untrusted, so every read checks its type."""
 
 from __future__ import annotations
 
@@ -9,9 +9,9 @@ from decimal import Decimal
 from gpubox import targets
 from gpubox.escape import capped, spaced
 
-# A wake to the first 200, rounded UP to a 5-minute mark (human, 2026-11-23: measure, then set a figure that
-# makes sense): the raw runs were 364 s on ml.c6i.xlarge (M0 (b)) and 882 s on ml.g6.xlarge (M0 (j)). Up, because
-# this feeds the cost the card quotes before an approval, and over-quoting is the safe side.
+# A wake to the first 200, measured and then rounded UP to a 5-minute mark: the raw runs were 364 s on
+# ml.c6i.xlarge and 882 s on ml.g6.xlarge. Up, because this feeds the cost the card quotes before an approval,
+# and over-quoting is the safe side.
 WAKE_S = {"cpu": 600, "gpu": 900}
 HOURS_PER_MONTH = 730
 STOP_WINDOW_S = 120  # a training job's SIGTERM window after MaxRuntime (StopTrainingJob's 120 s), billed too
@@ -52,7 +52,7 @@ def request_of(reqs: list, kind: str) -> dict | None:
 
 def tail_of(p: dict) -> tuple[float, float] | None:
     """The plan's measured idle tail (seconds to 0 copies, to 0 instances), or None when either isn't known (an EKS
-    plan's instances are null: its node pool's consolidation decides, M4b)."""
+    plan's instances are null: its node pool's consolidation decides)."""
     tail = p.get("idle_tail")
     if not isinstance(tail, dict):
         return None
@@ -66,7 +66,7 @@ def per_of(doc: dict) -> int:
     from gpubox import instances
 
     n = doc.get("per_instance")
-    if doc.get("models"):  # part D: each model's copy shares the instance, one copy each
+    if doc.get("models"):  # each model's copy shares the instance, one copy each
         return 1
     whole = isinstance(n, int) or (isinstance(n, float) and math.isfinite(n) and n.is_integer())  # int: no float cast
     if isinstance(n, bool) or not whole or n < 2:
@@ -85,12 +85,12 @@ def span_of(doc: dict, key: str) -> str | None:
 
 
 def training_of(reqs: list) -> dict | None:
-    """A train plan's job and data (M1c), as the card shows them: escaped here, like the rest of the view. The data
+    """A train plan's job and data, as the card shows them: escaped here, like the rest of the view. The data
     by count and size only, never a row or a file's name. Only a job it creates: a stop's update names one, and runs
     nothing."""
     made = [r for r in reqs if isinstance(r, dict) and r.get("action") == "create"]
     job, data = request_of(made, "training-job"), request_of(reqs, "dataset") or {}
-    if job is None and (rj := request_of(made, "rayjob")) is not None:  # an EKS run's (spec 2026-11-06 B)
+    if job is None and (rj := request_of(made, "rayjob")) is not None:  # an EKS run's
         job = _rayjob_view(rj)
     if job is None:
         return None
@@ -127,11 +127,11 @@ def _rayjob_view(rj: dict) -> dict:
 
 
 def plan_cost(p: dict, reqs: list) -> dict:
-    """What this approval can cost (design 5.5, first): the rate; for a deploy or a start the window and, while S4's
-    gate puts one (the target's TargetCost.window_s), about what it costs: the measured time to the first 200
-    (`first_200_s`, WAKE_S: a measurement, not a bound, so the card says "about" and that a slower start costs more;
-    re-review N-3), then the window, then the release tail; a traffic wake's price per wake and per month; an
-    always-warm copy's (idle = "off") per month while deployed (R142). The copies, the instances and the window are
+    """What this approval can cost, which the card says first: the rate; for a deploy or a start the window and,
+    while the warm-window gate puts one (the target's TargetCost.window_s), about what it costs: the measured time to
+    the first 200 (`first_200_s`, WAKE_S: a measurement, not a bound, so the card says "about" and that a slower
+    start costs more), then the window, then the release tail; a traffic wake's price per wake and per month; an
+    always-warm copy's (idle = "off") per month while deployed. The copies, the instances and the window are
     the target's (CardRows.cost)."""
     price = p.get("price_per_hour")
     usd = number(price.get("usd")) if isinstance(price, dict) else None
@@ -153,7 +153,7 @@ def plan_cost(p: dict, reqs: list) -> dict:
     t = training_of(reqs)
     no_cap = "per-token spend, no cap"
     bedrock = None
-    if bedrock_target:  # B6: the dated rates, or no one exact rate
+    if bedrock_target:  # the dated rates, or no one exact rate
         bedrock = f"{no_cap}: {token_rate(tp)}" if isinstance(tp, dict) else f"{no_cap} (rate unknown)"
     itype = p.get("instance_type")
     return {
@@ -185,7 +185,7 @@ def plan_cost(p: dict, reqs: list) -> dict:
         else None,
         "per_month_max_usd": round(usd * nhi * HOURS_PER_MONTH, 2) if priced and always_on and nhi > floor else None,
         "always_on": always_on,
-        # keep-warm Task 5: a hold keeps one instance to max(hold, tail) after done, then its release (review L3)
+        # a hold keeps one instance to max(hold, tail) after done, then its release
         "hold_usd": round(usd * (max(hold_s, tail[0]) + tail[1] - tail[0]) / 3600, 2)
         if priced and isinstance(hold_s, int) and not isinstance(hold_s, bool) and tail
         else None,
@@ -229,12 +229,12 @@ def train_max_usd(usd: float, max_runtime_s: int) -> float:
 
 
 def _per_1k(x) -> str:
-    """P11: a rate as a plain decimal (0.00007, never 7e-05), escaped."""
+    """A rate as a plain decimal (0.00007, never 7e-05), escaped."""
     return format(Decimal(str(x)), "f") if number(x) is not None else _s(x)
 
 
 def token_rate(tp) -> str:
-    """A Bedrock plan's token price as the card says it (B6), escaped: the Pricing API's dated per-1K rates."""
+    """A Bedrock plan's token price as the card says it, escaped: the Pricing API's dated per-1K rates."""
     if not isinstance(tp, dict):
         return "per-token rate unknown"
     return (

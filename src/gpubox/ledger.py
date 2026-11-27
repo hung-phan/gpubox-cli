@@ -1,4 +1,5 @@
-"""Write-ahead ledger (interfaces doc 5.6). Each resource is recorded before its Create call, and every line is fsynced."""
+"""Write-ahead ledger (interfaces doc 5.6). Each resource is recorded before its Create call, and every line is
+fsynced."""
 
 from __future__ import annotations
 
@@ -47,14 +48,14 @@ REQUIRED: dict[str, tuple[str, ...]] = {  # every kind's fields
 HEADER_TARGET_FIELDS: dict[str, tuple[str, ...]] = {
     TargetName.SAGEMAKER: ("account", "region"),
     TargetName.SAGEMAKER_TRAINING: ("account", "region"),
-    TargetName.BEDROCK: ("account", "region"),  # M2a: its inference profile (W1)
+    TargetName.BEDROCK: ("account", "region"),  # its inference profile
     TargetName.EKS: (
         "context",
         "cluster_arn",
         "cluster_server",
         "cluster_ca_sha256",
         "namespace",
-    ),  # M4 ruling 25's pin
+    ),  # the cluster pin
     TargetName.EKS_TRAINING: (
         "context",
         "cluster_arn",
@@ -62,22 +63,22 @@ HEADER_TARGET_FIELDS: dict[str, tuple[str, ...]] = {
         "cluster_ca_sha256",
         "namespace",
     ),  # a run: the same
-    TargetName.CLUSTER: ("account", "region"),  # M4d ruling 56: a gpubox-made cluster (M4e ruling 60)
+    TargetName.CLUSTER: ("account", "region"),  # a gpubox-made cluster
 }
 REF_KEYS = ("arn", "uid", "k8s_name")
-# A SageMaker start's hold on its copy (min copies 1 through its smoke, N5): `held` before the hold's call, then
+# A SageMaker start's hold on its copy (min copies 1 through its smoke): `held` before the hold's call, then
 # `released`, or `release-failed` when no session could release it. Deleting the scalable target ends it (fold).
-# `held-update`: an update in place's hold (Task 17A), through the update and its smoke. `held-until`: a serving
-# apply's hold through the idle tail after it (human, 2026-10-17), which its scheduled action ends at done + the tail.
+# `held-update`: an update in place's hold, through the update and its smoke. `held-until`: a serving
+# apply's hold through the idle tail after it, which its scheduled action ends at done + the tail.
 HOLD_KEY = "scale_hold"
 TAIL_HOLD = "held-until"
 HOLDS = ("held", "held-update", "release-failed", TAIL_HOLD)
 # When that scheduled action (gpubox-<id>-idle-from) sets min copies back: the time of its last put, recorded after
-# the put (fix 6 review I2). Deleting the action forgets it (fold): then nothing ends the hold.
+# the put. Deleting the action forgets it (fold): then nothing ends the hold.
 IDLE_FROM_KEY = "idle_from"
 IDLE_FROM_SUFFIX = "-idle-from"
 
-RELEASED = "released:"  # setting key + model prefix = "done": a deploy removed that earlier model prefix (Task 15)
+RELEASED = "released:"  # setting key + model prefix = "done": a deploy removed that earlier model prefix
 
 
 class LedgerError(Exception):
@@ -130,7 +131,7 @@ class LedgerState:
                     and r["resource_kind"] == "scheduled-action"
                     and str(r["name"]).endswith(IDLE_FROM_SUFFIX)
                 ):
-                    if st.fired(r.get("ts")):  # fix 6 re-review N4: it had set min copies back, so the hold was over
+                    if st.fired(r.get("ts")):  # it had set min copies back, so the hold was over
                         st.settings[HOLD_KEY] = "released"
                     st.settings.pop(IDLE_FROM_KEY, None)  # the hold's end is gone: nothing sets min copies back now
             elif kind == "blob":
@@ -178,7 +179,7 @@ class LedgerState:
     def holds(self, now: datetime | None = None) -> bool:
         """Whether the ledger says a hold may still keep its copy (min copies 1): recorded, and neither released nor gone
         with its scalable target since. A hold through the idle tail is over once its end's time (hold_end) is past `now`
-        (the current time by default; fix 6 review I2): its scheduled action set min copies back then. With no end
+        (the current time by default): its scheduled action set min copies back then. With no end
         recorded it may still keep the copy."""
         if self.settings.get(HOLD_KEY) not in HOLDS:
             return False

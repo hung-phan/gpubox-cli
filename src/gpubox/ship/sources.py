@@ -1,5 +1,5 @@
 """Where a model's files come from (WeightsSource): a Hugging Face Hub repo, a folder on this machine, or an S3 prefix
-the account can read (human, 2026-11-13: deploy a model the person built or trained, with no Hub repo). Each gives
+the account can read (to deploy a model the person built or trained, with no Hub repo). Each gives
 the files' metadata as detection reads a Hub repo's (HubMeta), the small files detection parses, and puts the
 selected files into the account's gpubox bucket under the content-addressed weights layout (ship.weights.stage), so
 SageMaker and EKS read them as they read staged Hub weights.

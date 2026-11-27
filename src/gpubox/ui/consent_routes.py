@@ -1,4 +1,4 @@
-"""gpubox ui's consent page API (P6): the pending plans it lists, each from its own render of the plan (Renders), and
+"""gpubox ui's consent page API: the pending plans it lists, each from its own render of the plan (Renders), and
 a person's decision on one: approve (the apply runs in a worker thread, through consent.PendingPlan.run_claimed) or
 refuse; plus a plan's raw requests and the Retry of a render that failed."""
 
@@ -32,8 +32,8 @@ if TYPE_CHECKING:
 HASH_RE = re.compile(r"^[0-9a-f]{64}$")
 # GET /api/consent's item: what the page, `gpubox approve`'s tests and the T2 e2e tests read (pinned by
 # test_the_consent_item_schema_is_pinned). The listing holds pending and applying plans only (a plan that ended is
-# gone from pending/); `card` (ConsentView.card) is None for an applying one, which the page counts and never draws (N2-3).
-# P6 salvage T2: everything but the record's identity fields (deployment, command, plan hash, times, status, nonce)
+# gone from pending/); `card` (ConsentView.card) is None for an applying one, which the page counts and never draws.
+# Everything but the record's identity fields (deployment, command, plan hash, times, status, nonce)
 # comes from gpubox ui's own render of the plan (Renders); a pending plan it can't show has `problem` (the render's
 # error, or plan-changed) and no card, else `problem` is None.
 CONSENT_ITEM_KEYS = frozenset(
@@ -50,7 +50,7 @@ CONSENT_ITEM_KEYS = frozenset(
         "approvable",
         "nonce",
         "problem",
-        "rendered",  # fix 1, M5: false until this server has rendered the plan (a listing renders one at most)
+        "rendered",  # false until this server has rendered the plan (a listing renders one at most)
     }
 )
 ERROR_STATUS = {
@@ -59,9 +59,9 @@ ERROR_STATUS = {
     "superseded": 409,
     "plan-changed": 409,
     "applying": 409,
-    "stale-nonce": 409,  # the page's nonce isn't the plan's (filed again since it loaded): design 5.6, replay
+    "stale-nonce": 409,  # the page's nonce isn't the plan's (filed again since it loaded): a replay
     "too-many-pending": 409,
-    "damaged-record": 409,  # its identity fields fail consent.PendingPlan.check_record (P6 T2)
+    "damaged-record": 409,  # its identity fields fail consent.PendingPlan.check_record
     "target-unavailable": 503,
 }
 
@@ -73,13 +73,13 @@ def _run_apply(
     target, rec: dict, approval: consent.Approval, lock: consent.ApplyLock, ended: Callable[[], None] | None = None
 ) -> None:
     """Runs in the UI process after approval, through consent.PendingPlan.run_claimed, the one apply path `gpubox approve` runs
-    too (Task 13): `down` through Target.teardown, the others through Target.apply. `rec` is the claimed record with
-    the plan gpubox ui rendered and showed (P6 T2). The target re-renders and refuses a changed hash, pins the
+    too: `down` through Target.teardown, the others through Target.apply. `rec` is the claimed record with
+    the plan gpubox ui rendered and showed. The target re-renders and refuses a changed hash, pins the
     identity, and holds the operator-role session only for this apply. A failure ends with exactly one `failed`
     event, by the CLI's rule (terminal.end_failed): the phase's own or `consent`'s for an error already marked
     `emitted`, else one terminal event (a bug's with its traceback ID). A stop that isn't an Exception
     (KeyboardInterrupt, SystemExit) is `interrupted`, never a bug. The pending plan is consumed either way: a partial
-    apply needs a new consent (spec 7.6), and `ended` runs (its render goes). Whatever end_failed or that end raises is
+    apply needs a new consent, and `ended` runs (its render goes). Whatever end_failed or that end raises is
     logged redacted under a traceback ID (log_internal), never Python's thread hook: the thread always ends cleanly,
     uses the plan up and releases the lock."""
     dep = rec["deployment"]
@@ -113,8 +113,8 @@ class Render:
 
 def _render(rec: dict) -> Render:
     """consent.rendered, as gpubox ui keeps it: the plan, or its error scrubbed for the browser (a bug's traceback to
-    gpubox ui's terminal, under the ID its fix names). A plan-changed found here writes the plan's one event, via ui
-    (fix 1, I2)."""
+    gpubox ui's terminal, under the ID its fix names). A plan-changed found here writes the plan's one event,
+    via ui."""
     try:
         return Render(fresh=consent.rendered(rec, via="ui", log=log_internal))
     except GpuboxError as e:
@@ -137,7 +137,7 @@ RenderKey = tuple[str, str, str, str]
 
 
 def render_key(rec: dict) -> RenderKey:
-    """A render belongs to the filing it rendered (fix 1, M4): the deployment, the hash, and the record's created_at
+    """A render belongs to the filing it rendered: the deployment, the hash, and the record's created_at
     and nonce, so a plan filed again under the same hash (a new record, a new nonce) is rendered again: its warnings,
     quota checks and idle tail can differ though its hashed content can't, and so can a shared blob's create or reuse,
     which the hash doesn't bind (plan.hashed_requests). Planning again unchanged keeps the filing, so a kept render's
@@ -147,7 +147,7 @@ def render_key(rec: dict) -> RenderKey:
 
 
 class Renders:
-    """gpubox ui's own renders of the pending plans (P6 salvage section 3), one per filing (render_key), kept in this
+    """gpubox ui's own renders of the pending plans, one per filing (render_key), kept in this
     process's memory, so the page's 5 s poll calls neither AWS nor the Hub. The page shows a plan from its render
     alone, never from its record, and an approval applies that render. A failed render is kept too: its fix shows,
     with a Retry (drop_failed). An entry goes once its plan ends (forget, keep). Two requests never render one plan at
@@ -184,7 +184,7 @@ class Renders:
             return self._fill(key, rec)
 
     def try_get(self, rec: dict) -> Render | None:
-        """get, unless another request is rendering it now: then None (a listing doesn't wait on it; M5)."""
+        """get, unless another request is rendering it now: then None (a listing doesn't wait on it)."""
         key = render_key(rec)
         busy = self._busy_lock(key)
         if not busy.acquire(blocking=False):
@@ -195,10 +195,10 @@ class Renders:
             busy.release()
 
     def edited(self, rec: dict) -> Render:
-        """The filing's own plan no longer has its hash (fix 1, M3: checked on every poll, offline): its render
-        becomes plan-changed, with Approve off, and its one plan-changed event is written the first time (via ui;
-        I2). No render is made for it. Its cached plan-changed stands while the record carries its mark (fix 3,
-        M-b: consent.CHANGED_MARK, a hint); without it the finding is made, and noted, again."""
+        """The filing's own plan no longer has its hash (checked on every poll, offline): its render
+        becomes plan-changed, with Approve off, and its one plan-changed event is written the first time (via ui).
+        No render is made for it. Its cached plan-changed stands while the record carries its mark
+        (consent.CHANGED_MARK, a hint); without it the finding is made, and noted, again."""
         key = render_key(rec)
         with self._lock:
             done = self._done.get(key)
@@ -210,8 +210,8 @@ class Renders:
         return r
 
     def stale(self, rec: dict) -> None:
-        """A cached plan-changed render of this filing no longer stands once the record has lost its mark (fix 3,
-        M-b: the agent planned again, unchanged, so write_pending took the mark away; or the agent stripped it): it
+        """A cached plan-changed render of this filing no longer stands once the record has lost its mark (the agent
+        planned again, unchanged, so write_pending took the mark away; or the agent stripped it): it
         goes, so the next render checks the plan again. Plan-changed never stays stuck on a filing."""
         key = render_key(rec)
         with self._lock:
@@ -219,7 +219,7 @@ class Renders:
                 del self._done[key]
 
     def drop_failed(self, rec: dict) -> None:
-        """Retry: a render that failed in a way a Retry can help (`retry`, so never plan-changed: N1) goes, so the next
+        """Retry: a render that failed in a way a Retry can help (`retry`, so never plan-changed) goes, so the next
         get renders again; one that worked stays (once per filing)."""
         key = render_key(rec)
         with self._lock:
@@ -265,7 +265,7 @@ def _live(dep: str, h: str, *, live: frozenset[str] = consent.LIVE) -> dict:
     ended (`live`); else the error that says so."""
     rec = consent.PendingPlan(dep, h).load_checked()
     status = consent.PendingRecord.from_dict(rec).effective_status()
-    if status not in live:  # a plan that ended: nothing to show (Task 17 re-review N2-2)
+    if status not in live:  # a plan that ended: nothing to show
         raise GpuboxError("preflight", status, f"plan {h[:12]} is {status}", consent.FRESH_PLAN)
     return rec
 
@@ -286,12 +286,12 @@ class ConsentRoutes:
         ]
 
     def _item(self, rec: dict, now: datetime, lasts: dict, budget: list[int]) -> dict:
-        """One listed plan. Of its record only the identity fields show (P6 salvage section 3: the agent can write
+        """One listed plan. Of its record only the identity fields show (the agent can write
         the rest), with the expiry capped (consent.PendingRecord.expiry); everything else is from this server's own render of the
-        plan (Renders): where, the cost, the warnings, and the card (design 5.5, escaped). A plan it can't show as
+        plan (Renders): where, the cost, the warnings, and the card (escaped). A plan it can't show as
         rendered has `problem` instead: plan-changed (Approve stays off), or the render's error with its fix and a
-        Retry. An applying plan is a count, never a card (N2-3). The record's own plan is checked on every poll (fix
-        1, M3), offline. A plan not rendered yet is rendered only while the listing's `budget` lasts (M5: one, the
+        Retry. An applying plan is a count, never a card. The record's own plan is checked on every poll,
+        offline. A plan not rendered yet is rendered only while the listing's `budget` lasts (one, the
         oldest first); until then it lists with `rendered` false, no card and no problem."""
         renders = self.ctx.renders
         held = consent.PendingRecord.from_dict(rec)
@@ -306,7 +306,7 @@ class ConsentRoutes:
             "expires_at": now_ts(held.expiry()),
             "status": status,
             "approvable": False,
-            "nonce": rec["nonce"],  # P6 design 5.4 step 7: what the page approves with
+            "nonce": rec["nonce"],  # what the page approves with
             "card": None,
             "problem": None,
             "rendered": False,
@@ -314,7 +314,7 @@ class ConsentRoutes:
         if status != consent.RecordStatus.PENDING:
             return item
         if held.intact():
-            renders.stale(rec)  # fix 3, M-b: a plan-changed render whose mark went is checked again
+            renders.stale(rec)  # a plan-changed render whose mark went is checked again
             r = renders.peek(rec)
         else:
             r = renders.edited(rec)
@@ -331,15 +331,15 @@ class ConsentRoutes:
         return {**item, **browser_view(r.fresh), "approvable": True, "card": card, "rendered": True}
 
     def _listing(self) -> Response:
-        """GET /api/consent's answer, built in a worker thread (Task 17 review M-7: a big plan's card is no work for
-        the event loop; P6 T2: nor is a render, which only a plan not rendered yet needs). A record that fails its
+        """GET /api/consent's answer, built in a worker thread (a big plan's card is no work for
+        the event loop, and nor is a render, which only a plan not rendered yet needs). A record that fails its
         identity checks (consent.list_records) is listed under `damaged`, by its folder and file name and why; one
-        whose card can't be built (review M-11) by its bug's traceback ID (the traceback to gpubox ui's terminal).
+        whose card can't be built by its bug's traceback ID (the traceback to gpubox ui's terminal).
         The other plans still list."""
         now = datetime.now(timezone.utc)
         recs, bad = consent.list_records(now)
         self.ctx.renders.keep({render_key(r) for r in recs})
-        budget = [1]  # renders this listing may make (fix 1, M5): the oldest plan not rendered yet; later polls, more
+        budget = [1]  # renders this listing may make: the oldest plan not rendered yet; later polls, more
         lasts: dict[str, object] = {}  # each deployment's plan.json and last deploy (state.last_deploy), read once
         for rec in recs:
             dep = rec["deployment"]
@@ -357,9 +357,9 @@ class ConsentRoutes:
         for d in bad:
             err = GpuboxError("preflight", "damaged-record", consent.damaged_cause(d["cause"]), consent.DAMAGED_FIX)
             where = {"deployment": shown(d["deployment"]), "plan_hash": shown(d["plan_hash"])}
-            # fix 3, M-a: the person can refuse it by its folder and file name (consent.PendingPlan.refuse, with no nonce)
+            # the person can refuse it by its folder and file name (consent.PendingPlan.refuse, with no nonce)
             damaged.append({**where, "error": browser_error(err), "refusable": d["refusable"]})
-        # fix 4, Nit 1: an agent's loop of bad files lists DAMAGED_SHOWN of them (each a Refuse), and counts the rest
+        # an agent's loop of bad files lists DAMAGED_SHOWN of them (each a Refuse), and counts the rest
         shown_part, more = damaged[: consent.DAMAGED_SHOWN], max(0, len(damaged) - consent.DAMAGED_SHOWN)
         return JSONResponse({"v": 1, "pending": items, "damaged": shown_part, "damaged_more": more})
 
@@ -371,14 +371,14 @@ class ConsentRoutes:
             rec = _live(dep, h)
         except GpuboxError as e:
             return _refused(e)
-        r = self.ctx.renders.get(rec)  # the plan this server rendered and shows, never the record's own (P6 T2)
+        r = self.ctx.renders.get(rec)  # the plan this server rendered and shows, never the record's own
         if r.fresh is None:
             return JSONResponse({"error": r.problem}, status_code=r.status)
         return JSONResponse({"v": 1, "plan_hash": shown(rec["plan_hash"]), "raw_text": raw_text(r.fresh)})
 
     async def raw_route(self, request: Request) -> Response:
-        """GET /api/consent/<id>/<H>/raw: the card's "Show raw requests", for that one plan (Task 17 review M-7: the
-        listing the page polls holds no raw requests). The rendered plan's requests as sent, printable ASCII."""
+        """GET /api/consent/<id>/<H>/raw: the card's "Show raw requests", for that one plan (the listing the page
+        polls holds no raw requests). The rendered plan's requests as sent, printable ASCII."""
         found = _valid(request)
         if found is None:
             return _no_such_plan()
@@ -398,7 +398,7 @@ class ConsentRoutes:
         return JSONResponse({"v": 1, "deployment": dep, "plan_hash": h, "status": status})
 
     async def retry_route(self, request: Request) -> Response:
-        """POST /api/consent/<id>/<H>/retry: the Retry of a plan whose render failed (P6 salvage section 3): it is
+        """POST /api/consent/<id>/<H>/retry: the Retry of a plan whose render failed: it is
         rendered again, now; a render that worked stays as it was. The listing then shows the outcome."""
         found = _valid(request)
         if found is None:
@@ -412,7 +412,7 @@ class ConsentRoutes:
         """An approval on the page: the record checked under the lock with the page's nonce (a stale tab renders
         nothing), then the render the page showed (Renders: plan-changed or the render's error refuse it), its target,
         the apply lock and the claim (begin_apply re-validates under the pending-dir lock: a plan that ended since is
-        gone; Task 17 re-review N3-5). The apply runs that render, in a worker thread."""
+        gone). The apply runs that render, in a worker thread."""
         renders = self.ctx.renders
         lock, pending = None, consent.PendingPlan(dep, h)
         try:
@@ -420,7 +420,7 @@ class ConsentRoutes:
             r = renders.get(rec)
             if r.fresh is None:
                 return JSONResponse({"error": r.problem}, status_code=r.status)
-            if not gate.passed(r.fresh.get("gate")):  # R9: only the words typed in gpubox approve apply it
+            if not gate.passed(r.fresh.get("gate")):  # only the words typed in gpubox approve apply it
                 return _refused(
                     GpuboxError(
                         "preflight",

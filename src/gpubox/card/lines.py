@@ -1,6 +1,6 @@
-"""The card's text lines (P6 design 5.5): the notes, the resource rows and the engine section, as gpubox plan prints
-them and the card both consent surfaces show (card.view.ConsentView). Every field a project, the Hub or an agent
-controls is escaped here (_s)."""
+"""The card's text lines: the notes, the resource rows and the engine section, as gpubox plan prints them and the
+card both consent surfaces show (card.view.ConsentView). Every field a project, the Hub or an agent controls is
+escaped here (_s)."""
 
 from __future__ import annotations
 
@@ -47,8 +47,8 @@ def bench_line(doc: dict) -> str | None:
 
 
 def run_of(doc: dict, a: dict) -> tuple[float, float] | None:
-    """A first deploy's likely total if left to scale to zero (trial 2, 2026-11-03), and the minutes it bills after
-    the deploy is done (trial 21: the idle tail line's number): one instance at the plan's $/h for the deploy's
+    """A first deploy's likely total if left to scale to zero, and the minutes it bills after
+    the deploy is done (the idle tail line's number): one instance at the plan's $/h for the deploy's
     minutes (deploy_min, else the cold start), then the hold or idle tail to 0 instances. None without a rate, a
     measured tail or scale to zero."""
     price, tail, hold = doc.get("price_per_hour"), doc.get("idle_tail"), doc.get("hold_s")
@@ -69,7 +69,7 @@ def quiet_of(doc: dict, rows: CardRows) -> str:
     return span_of(doc, "idle_after_s") or f"{rows.idle_minutes} min"
 
 
-# Trial 2026-11-03: a first deploy's rows read like a bug ("update scheduled-action" for something not made yet, and
+# A first deploy's rows read like a bug ("update scheduled-action" for something not made yet, and
 # "update scalable-target" twice). The hold and its releases are the scalable target's updates at set points of the
 # apply (render.HOLD, RELEASE, RELEASE_AT); PutScheduledAction is an upsert, so it reads "update" when it makes the
 # action too; a down lists both log groups SageMaker can make, and the receipt counts only the ones it found.
@@ -90,9 +90,9 @@ def row_note(r: dict) -> str:
         note = "if SageMaker made it"
     if note is None and r.get("kind") == "log-group" and r.get("retention_days"):  # [logs] retention_days
         note = f"CloudWatch keeps its logs {_s(r['retention_days'])} days"
-    if note is None and r.get("kind") == "jobs" and r.get("action") == "delete":  # audit 2026-11-17
+    if note is None and r.get("kind") == "jobs" and r.get("action") == "delete":
         note = "any job result left here: a job that ended normally already removed its own"
-    if note is None and r.get("kind") == "weights" and r.get("action") == "delete":  # trial 3: a redeploy re-stages
+    if note is None and r.get("kind") == "weights" and r.get("action") == "delete":  # a redeploy re-stages
         note = (
             "the staged weights: kept if another deployment (a training run too) holds a lease on them; "
             "the next deploy stages them again, which takes time"
@@ -106,14 +106,14 @@ def warning_line(w: dict) -> str:
     return f"warning {_s(w['code'])}: {_s(w['message'])}"
 
 
-HEADER_SHOWN = 64  # the most of a smoke header the card and gpubox plan show (main-sec review M2)
+HEADER_SHOWN = 64  # the most of a smoke header the card and gpubox plan show
 
 
 def _header(value) -> str:
     """A smoke header as the card shows it: escaped, and past HEADER_SHOWN characters its start, its end and its
-    length, as every long value (escape.cut; Task 17 re-review N-9). A header can hold 1024 printable characters,
-    spaces included, and a run of them could lay out lines that read as the card's own when the terminal wraps
-    (main-sec review M2): none is left raw now (escape.spaced), so its end can show too. One of HEADER_SHOWN
+    length, as every long value (escape.cut). A header can hold 1024 printable characters,
+    spaces included, and a run of them could lay out lines that read as the card's own when the terminal wraps:
+    none is left raw now (escape.spaced), so its end can show too. One of HEADER_SHOWN
     characters or fewer shows whole, every escape in it."""
     v = str(value)
     return _s(v) if len(v) <= HEADER_SHOWN else cut(v, HEADER_SHOWN)
@@ -121,9 +121,9 @@ def _header(value) -> str:
 
 def smoke_line(doc: dict) -> str | None:
     """The smoke request the apply sends, as its summary (plan.smoke_summary): never the body. None without one, and
-    for a stop, which carries the deployed one forward for the next start but sends nothing (N4). Its headers come
-    from what the project writes (playground.json's route), so each is escaped (merge review C1) and shown shortened
-    past HEADER_SHOWN characters (main-sec review M2)."""
+    for a stop, which carries the deployed one forward for the next start but sends nothing. Its headers come
+    from what the project writes (playground.json's route), so each is escaped and shown shortened
+    past HEADER_SHOWN characters."""
     if not doc.get("smoke") or doc.get("command") == "stop":
         return None
     s = smoke_summary(doc["smoke"])
@@ -139,7 +139,7 @@ NETWORK_WORDS = {"isolated": "isolated (no egress)", "open": "open (egress)"}  #
 
 
 def deps_line(d: dict) -> str:
-    """The card's deps line (spec 4.6): what ships and from where, every field escaped. A package index other than
+    """The card's deps line: what ships and from where, every field escaped. A package index other than
     PyPI (the person's UV_DEFAULT_INDEX or UV_INDEX_URL, which a project's README can ask them to set) is named, so
     where every shipped wheel comes from is part of what they approve."""
     action = "reused" if d["action"] == "none" else "new"
@@ -152,7 +152,7 @@ def deps_line(d: dict) -> str:
 
 
 def image_line(d: dict) -> str:
-    """The card's image line (spec 3.4): the repository and the digest plan pinned, and what is known of the push; every
+    """The card's image line: the repository and the digest plan pinned, and what is known of the push; every
     field escaped (the tag is the user's, the rest ECR's)."""
     repo, _, digest = str(d["uri"]).split("/", 1)[-1].partition("@")
     tag = f"tag {_s(d['tag'])}" if d.get("tag") else "by digest"
@@ -182,7 +182,7 @@ SGLANG_AUTO = (
 
 
 def sglang_lines(lay: dict, copy_gpus: int, *, user_mode: bool) -> list[str]:
-    """SGLang's layout and placement lines (target.engine_doc's layout; I9, N3): the copy, its replicas, why, whether
+    """SGLang's layout and placement lines (target.engine_doc's layout): the copy, its replicas, why, whether
     the weights fit on the GPUs, and where SGLang's performance mode puts the components (`user_mode`: [engine_args]
     set it). Every field escaped."""
     n, r = lay["gpus"], lay["replicas"]
@@ -227,7 +227,7 @@ def jobs_line(jobs: dict) -> str:
 
 
 def partition_lines(parts, itype) -> list[str]:
-    """MIG (spec 2026-11-09): each IC's partition, its units and GB of the GPU's, and the layout per GPU with the
+    """MIG: each IC's partition, its units and GB of the GPU's, and the layout per GPU with the
     partitions of each type an instance has (models.partition_doc); [] without one. Names escaped."""
     from gpubox import instances
 
@@ -251,7 +251,7 @@ def partition_lines(parts, itype) -> list[str]:
 
 @dataclass(frozen=True)
 class EngineCard:
-    """A deploy plan's engine section (Task 10): its task, engine and layout, routes, sizing, notes and availability
+    """A deploy plan's engine section: its task, engine and layout, routes, sizing, notes and availability
     lines, as gpubox plan prints them and the card both consent surfaces show (ConsentView's engine section: gpubox
     approve and gpubox ui). Every field escaped: the task reason and the notes come from the Hub and the project.
     `rows`: the plan's target's facts the lines quote (its reply cap, its idle window)."""
@@ -273,7 +273,7 @@ class EngineCard:
 
     def lines(self) -> list[str]:
         """Every line, in the card's order. A plan without a selection or an engine (stop, start, down) has none but
-        its vendored deps' (a train plan's: first-user trial 6)."""
+        its vendored deps' (a train plan's)."""
         if not (self.sel or self.eng):
             return [deps_line(self.doc["deps"])] if self.doc.get("deps") else []
         return [
@@ -333,7 +333,7 @@ class EngineCard:
             why = f"; {_s(sel['engine_reason'])}" if sel else ""
             g = eng.get("gpus") if isinstance(eng.get("gpus"), dict) else None  # a multi-GPU type (target.engine_doc)
             lay: dict | None = eng.get("layout")
-            # part D: one copy of each model an instance (per_of), so no other copy counts
+            # one copy of each model an instance (per_of), so no other copy counts
             if lay and doc.get("models"):
                 lay = {**lay, "copies": 1, "close": []}
             many = bool(g) and g.get("reserved", 1) != 1
@@ -391,7 +391,7 @@ class EngineCard:
                     f"{_s(rec['quota'])}, {start}; this plan deploys {_s(doc.get('instance_type'))}"
                 )
             ]
-        if rec:  # trial 2: the plan's type is the recommender's top row, which ranks by $/h on the task's accelerator
+        if rec:  # the plan's type is the recommender's top row, which ranks by $/h on the task's accelerator
             return [
                 (
                     f"pick:     the cheapest {_s(rec.get('accelerator', '')).upper()} type that fits; gpubox recommend "
@@ -411,7 +411,7 @@ class EngineCard:
         line = f"routes:   {', '.join(direct)}"
         if contract["engine"] == "tei":
             line += " (TEI-native over InvokeEndpoint: one route, no route=)"
-        elif eng and eng.get("family") == "image":  # first-user trial 7: /predict read as the image's own path
+        elif eng and eng.get("family") == "image":  # a user reads /predict as the image's own path
             line = "routes:   your image's /invocations: gpubox invoke sends the body as is"
         if proxied:
             line += f"; gpubox ui's /r/ also serves {', '.join(proxied)}, translated"
@@ -434,11 +434,11 @@ class EngineCard:
             out.append(f"vLLM:     max_model_len {_s(eng['max_model_len'])}, {kv}{cap}")
         if eng and eng.get("tei_batch"):
             reply_cap_s = self.rows.reply_cap_s
-            # trial 2 (2026-11-03): what a first user needs; the 413/422 split and the queue's seconds stay in --json
+            # what a first user needs; the 413/422 split and the queue's seconds stay in --json
             at = f" of up to {_s(eng['tei_input_tokens'])} tokens" if eng.get("tei_input_tokens") else ""
             slow = ""
-            if eng.get("tei_input_s"):  # SEL-RR-1: one maximum-length input alone outlasts the queue
-                # NEW-1: QUEUE_S..REPLY_CAP_S is close; decided on the rounded seconds plan prints, as the warning is
+            if eng.get("tei_input_s"):  # one maximum-length input alone outlasts the queue
+                # QUEUE_S..REPLY_CAP_S is close; decided on the rounded seconds plan prints, as the warning is
                 said = eng["tei_input_s"]
                 past = isinstance(said, (int, float)) and round(said) > reply_cap_s
                 slow = (
@@ -453,7 +453,7 @@ class EngineCard:
         return out
 
     def notes_lines(self) -> list[str]:
-        """Detailed observability (Task 20, when on), reachable routes, [engine_args], accepted quality risk, prompts
+        """Detailed observability (when on), reachable routes, [engine_args], accepted quality risk, prompts
         and the selection's notes."""
         doc, sel, eng, out = self.doc, self.sel, self.eng, []
         # [metrics] detailed (render.METRICS_CONFIG); no estimate: varies by GPUs
@@ -525,7 +525,7 @@ class EngineCard:
                     f"then {then}"
                 )
             elif {r.get("action") for r in doc.get("resources", []) if r.get("kind") == "endpoint"} == {"create"}:
-                # first-user trial 7: no weights to move (an own image, or reused ones), so the deploy is the cold start
+                # no weights to move (an own image, or reused ones), so the deploy is the cold start
                 out.append(
                     f"time:     this deploy takes about {_s(a['cold_start_min'])} min, an estimate: a cold start, "
                     "with no weights to move"
@@ -533,25 +533,25 @@ class EngineCard:
         acts = {r.get("action") for r in doc.get("resources", []) if r.get("kind") == "endpoint"}
         # a replaced endpoint (delete, then create) has an update warning that names this line
         first = acts == {"create"}
-        if a and first and (run := run_of(doc, a)) is not None:  # trial 2 (2026-11-03): a run's likely total
+        if a and first and (run := run_of(doc, a)) is not None:  # a run's likely total
             out.append(
                 f"run cost: about ${run[0]:.2f} if left to scale to zero ({_s(a.get('deploy_min', a['cold_start_min']))} min "
                 f"to deploy, then billing stops {run[1]:.0f} min after it is done); "
                 "gpubox down right after use stops it sooner"
             )
-        # trial 2026-11-03: the expected time first, then the timeout and what a start that fails bills, each labelled
+        # the expected time first, then the timeout and what a start that fails bills, each labelled
         if eng and eng.get("start_bound_min"):
             out.append(
                 f"timeout:  a copy not started in {_s(eng['startup_s'] // 60)} min has failed; at worst it bills "
                 f"{_s(eng['start_bound_min'])} min before gpubox reports it"
             )
-        # how a later update goes: nothing to update on a first deploy (trial 2026-11-03)
+        # how a later update goes: nothing to update on a first deploy
         if a and not first:
             out.append(f"update:   {update_clause(a)}")
         return out
 
 
-# Task 17A: the update line's words for each reason an update recreates the IC (update.UPDATE_REASONS)
+# the update line's words for each reason an update recreates the IC (update.UPDATE_REASONS)
 UPDATE_WHY = {
     "stack-too-old": "the gpubox stack predates zero-downtime updates",
     "ic-failed": "its inference component failed",
@@ -569,11 +569,11 @@ def carried_note(a: dict) -> str:
 
 
 def update_clause(a: dict) -> str:
-    """The update line's words (Task 17A): kept serving while a copy runs (a demo deployment often sits at 0
+    """The update line's words: kept serving while a copy runs (a demo deployment often sits at 0
     copies, where an update recreates), with the surge instance's estimate; or down for the family's minutes and why;
-    or, at 0 copies, replaced with nothing serving to take down (review R2-13, as ZERO_COPIES says). A plan from
-    before this task has no `update`: today's words."""
-    estimate = " (an estimate)" if a.get("update_down_estimate") else ""  # no measured IC start yet (review I4)
+    or, at 0 copies, replaced with nothing serving to take down (as ZERO_COPIES says). An older plan
+    has no `update`: today's words."""
+    estimate = " (an estimate)" if a.get("update_down_estimate") else ""  # no measured IC start yet
     minutes = f"{_s(a['update_down_min'])} min{estimate}{carried_note(a)}"
     down = f"an update takes it down for about {minutes} and doesn't roll back"
     if a.get("update") == "rolling":

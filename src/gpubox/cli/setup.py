@@ -96,7 +96,7 @@ def bootstrap_print(
     from gpubox.targets.sagemaker import bootstrap
 
     with handle(g, "bootstrap print") as run:
-        if eks:  # M4b ruling 36: from the deployment's [eks] context alone, no AWS call
+        if eks:  # from the deployment's [eks] context alone, no AWS call
             _bootstrap_eks(run)
             return
         doc = bootstrap.print_doc_for(
@@ -227,9 +227,9 @@ def _recommend_lines(doc: dict) -> list[str]:
             f"{s(doc['deployment'])}, goal {s(doc['goal'])}: prices are {s(rows[0]['price_source'])} (as of "
             f"{s(rows[0]['price_as_of'])})"
         )
-        # Measured 2026-11-22, by following this ranking by hand: every row it put first was a type the account's
-        # gpubox stack leaves out of AllowedInstanceTypes, so plan then refused it with instance-not-allowed. The
-        # ranking makes no AWS call by design (W10), so it cannot know that list; it can say so.
+        # Measured by following this ranking by hand: every row it put first was a type the account's gpubox
+        # stack leaves out of AllowedInstanceTypes, so plan then refused it with instance-not-allowed. The ranking
+        # makes no AWS call by design, so it cannot know that list; it can say so.
         out.append(
             "  these rows are ranked offline: gpubox makes no AWS call here, so it reads neither your quotas nor "
             "your gpubox stack's AllowedInstanceTypes. gpubox plan reads both, and names the types your stack "
@@ -245,7 +245,6 @@ def _recommend_lines(doc: dict) -> list[str]:
             f", ~${s(r['idle_usd_per_month'])}/month [{s(r['idle_month_evidence'])}]" if r["preset"] == "warm" else ""
         )
         start += f"; idle ${s(r['idle_usd_per_hour'])}/h [{s(r['idle_hour_evidence'])}]{month} ({s(r['idle_basis'])})"
-        # trial 2 (2026-11-03): plain preset words, and a tie with the pick said as one
         same = r is not rows[0] and r["preset"] == "demo" and r["usd_per_hour"] == rows[0]["usd_per_hour"]
         tie = f" (same price as {s(rows[0]['instance_type'])})" if same else ""
         out.append(
@@ -303,14 +302,14 @@ def recommend_cmd(
         if cfg.target == TargetName.EKS:  # no rows: the node pool picks the node; a deployment's benchmark still runs
             rows, note = [], "the rows rank SageMaker instance types; on EKS the node pool picks the node"
         else:
-            # W10: no AWS call, the rates of the region plan uses
+            # no AWS call, the rates of the region plan uses
             region = resolve_region(g.region, cfg, UserConfig.load(), g.profile)
             region = check_region(region) if region else instances.HINT_REGION  # before any Hub read
             # A region gpubox ships no rates for used to refuse here and send the reader to `gpubox plan`, which
             # needs the credentials and the account stack this command exists to work without: a loop with no way
-            # out for anyone outside us-east-1 and us-west-2 (cold-start trial, 2026-11-19). So it prices from the
-            # reference region instead and says so. An estimate from the wrong region is worth more than no number
-            # to someone deciding whether to set an AWS account up at all, as long as nothing hides which it is.
+            # out for anyone outside us-east-1 and us-west-2. So it prices from the reference region instead and
+            # says so. An estimate from the wrong region is worth more than no number to someone deciding whether
+            # to set an AWS account up at all, as long as nothing hides which it is.
             priced, substituted = instances.hint_region(region), not instances.rates(region)
             src = targets.weights_source(cfg, UserConfig.load(), region=priced, profile=None, app_dir=None)
             found = (
@@ -321,9 +320,9 @@ def recommend_cmd(
             rows, note = recommend_for(cfg, found, priced)
             if substituted:
                 note = " ".join(filter(None, (substituted_region(region, priced), note)))
-        if benchmark:  # R7: after recommend's own checks, so none can refuse after a paid run
+        if benchmark:  # after recommend's own checks, so none can refuse after a paid run
             targets.config_for("invoke", cfg.deployment)  # never deployed or taken down: not-deployed, no AWS call
-            # R7, before _gated takes the apply lock, which status reads as `updating` (busy_state)
+            # before _gated takes the apply lock, which status reads as `updating` (busy_state)
             max_s = (bench.cost_of(cfg.deployment) or {}).get("max_s", bench.MAX_S)
             why = bench.refusal(targets.get(cfg.target).status(cfg.deployment), datetime.now(timezone.utc), max_s)
             if why is not None:
@@ -366,7 +365,7 @@ def request_cmd(ctx: typer.Context) -> None:
 
     It changes nothing in your account until you run gpubox approve. It takes deploy, stop, start, down, idle on|off,
     train run, cluster create|delete and recommend --benchmark, with their own options."""
-    # first-user trials 6, 7 and 9: an agent's permission check read `gpubox deploy` as an apply and refused it
+    # an agent's permission check read `gpubox deploy` as an apply and refused it
     args = list(ctx.args)
     if not args or args[0] in {"--help", "-h"}:
         typer.echo(ctx.get_help())

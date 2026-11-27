@@ -1,10 +1,10 @@
-"""SigV4 calls to a SageMaker inference component (part 2 S3). `gpubox invoke`, the smoke request, the UI's invoke
+"""SigV4 calls to a SageMaker inference component. `gpubox invoke`, the smoke request, the UI's invoke
 route and the /r/ proxy share it.
 
 It reads CurrentCopyCount first and never calls InvokeEndpoint at 0 copies: with wake = "traffic" even a refused call
-fires the wake alarm and starts billing (M0 (b)); with the default wake = "start" nothing wakes, and the call would
+fires the wake alarm and starts billing; with the default wake = "start" nothing wakes, and the call would
 only fail. One classifier maps SageMaker's answers to gpubox errors: 424 ModelError with the app's {"error":"loading"}
-body is "still loading" (M0 (d)), SageMaker's 60 s container timeout on an endpoint whose engine is known
+body is "still loading", SageMaker's 60 s container timeout on an endpoint whose engine is known
 (STILL_STARTING) is `timeout` (StillStartingError: the smoke waits on it only from a Ray copy), and 400 "has no
 capacity" is zero copies. The proxy's raw path (call_raw) gives a container's own error back as the container sent it
 instead (restore).
@@ -45,18 +45,18 @@ if TYPE_CHECKING:
     from gpubox.invoke.output import Sink
     from gpubox.serve_runtime.contract import Contract, RouteSpec
 
-# One attempt in total (R66): botocore's `max_attempts` counts retries, so `max_attempts: 1` sends a request twice, and a
-# retried InvokeEndpoint runs the inference again (spike R).
+# One attempt in total: botocore's `max_attempts` counts retries, so `max_attempts: 1` sends a request twice, and a
+# retried InvokeEndpoint runs the inference again.
 RUNTIME = Config(
     read_timeout=70,
     connect_timeout=10,
-    # One attempt in all (R66): botocore's max_attempts counts retries, so 1 would send an InvokeEndpoint twice.
+    # One attempt in all: botocore's max_attempts counts retries, so 1 would send an InvokeEndpoint twice.
     retries={"mode": "standard", "total_max_attempts": 1},
     user_agent_extra=f"gpubox/{__version__}",
 )
-# A stream's first PayloadPart may wait behind a queue and a prefill (spike R: 70 s, where a buffered call gives up at
+# A stream's first PayloadPart may wait behind a queue and a prefill (measured 70 s, where a buffered call gives up at
 # 60), and a stream may run STREAM_S (SageMaker's own limit): botocore's read timeout must outlast both. One attempt in
-# total too (R66): a retry would run the generation again.
+# total too: a retry would run the generation again.
 STREAM = Config(
     read_timeout=STREAM_S,
     connect_timeout=10,
@@ -64,7 +64,7 @@ STREAM = Config(
     user_agent_extra=f"gpubox/{__version__}",
 )
 # The proxy's copy-count read (DescribeInferenceComponent) is in every /r/ call's path: a few tries with short
-# timeouts, so a throttled or hanging read doesn't hold a call slot and a worker thread for minutes (M7).
+# timeouts, so a throttled or hanging read doesn't hold a call slot and a worker thread for minutes.
 CONTROL = Config(
     connect_timeout=5,
     read_timeout=10,
@@ -74,7 +74,7 @@ CONTROL = Config(
 # SageMaker's own busy answers: retrying can help (gpubox.invoke's INVOKE_STATUS and RETRY_AFTER answer them).
 BUSY = {"ThrottlingException", "ServiceUnavailable", "ModelNotReadyException"}
 # The smoke waits while the app is still loading for as long as the copy may take to start (the IC's startup
-# timeouts, render.STARTUP_S): the skeleton loads in a thread, so InService doesn't mean loaded (M0 (d)), and a multi-GB
+# timeouts, render.STARTUP_S): the skeleton loads in a thread, so InService doesn't mean loaded, and a multi-GB
 # model can take minutes. Between tries it backs off, then tries every 30 s.
 SMOKE_DEADLINE_S = STARTUP_S
 
@@ -84,8 +84,7 @@ class Endpoint:
     endpoint: str
     ic: str
     # The deployed engine (ray | vllm | tei), which decides what the still-starting answer is (StillStartingError), so
-    # every Endpoint names it (ruling I1); "" (not known) keeps the answers before Task 14: a ModelError, and the
-    # container's message restored as a 502.
+    # every Endpoint names it; "" (not known) gives a ModelError, with the container's message restored as a 502.
     engine: str
     # What a call at 0 copies may do (Wake.of: the deployment's approved wake, and "traffic" only while it is whole):
     # "traffic" asks for one billed instance's copies (at_zero); the default wakes nothing (the smokes, status, a
@@ -121,8 +120,8 @@ WAKE_SPAN_S = 2 * (WAKE.connect_timeout + WAKE.read_timeout) + WAKE_MARGIN_S  # 
 
 
 def wake(sm, ic: str, copies: int) -> None:
-    """An explicit wake (PS1: 233.5 s to the first 200, against 437.1 s from today's alarm): one instance's copies asked
-    for.
+    """An explicit wake (measured 233.5 s to the first 200, against 437.1 s when only the alarm wakes it): one
+    instance's copies asked for.
     Called only when wants_wake says so: the cap was read first, because this API doesn't honour it. `sm` is a client
     built with WAKE."""
     sm.update_inference_component_runtime_config(InferenceComponentName=ic, DesiredRuntimeConfig={"CopyCount": copies})
@@ -221,10 +220,10 @@ def aws_failure(e: Exception, *, stream: bool = False, engine: str = "") -> Gpub
 
 def restore(response: dict, *, engine: str = "") -> Reply | None:
     """A container's error as the container sent it: SageMaker wraps every container 4xx and 5xx in a 424 ModelError
-    with OriginalStatusCode and OriginalMessage (study 4.4; spikes V and R recorded both keys). None for SageMaker's
+    with OriginalStatusCode and OriginalMessage (real replies carried both keys). None for SageMaker's
     own errors, and, on an endpoint whose `engine` is known, for the still-starting answer (STILL_STARTING:
     SageMaker's container timeout, or the Ray adapter's 504 Request timeout), which is gpubox's `timeout` (classify,
-    StillStartingError), answered from the shared tables (R42) as `gpubox invoke` and the UI's invoke route answer
+    StillStartingError), answered from the shared tables as `gpubox invoke` and the UI's invoke route answer
     it. Any other OriginalStatusCode outside 400 to 599 is a 502. LogStreamArn (an ARN) is never returned."""
     error = response.get("Error", {})
     if error.get("Code") != "ModelError" or (engine and STILL_STARTING.search(str(error.get("Message", "")))):
@@ -272,7 +271,7 @@ class Clients:
 
 @dataclass(frozen=True)
 class CopyCount:
-    """The copy-count rule for one IC behind its clients: InvokeEndpoint is never called at 0 copies (M0 (b): even a
+    """The copy-count rule for one IC behind its clients: InvokeEndpoint is never called at 0 copies (even a
     refused call wakes it). A positive count is trusted for the clients' copies_ttl_s (Clients.copies_ok_until); a
     zero is never cached, and a no-capacity answer drops the cache (recount)."""
 
@@ -330,7 +329,7 @@ class CopyCount:
     def recount(self, failure: GpuboxError) -> GpuboxError:
         """After a no-capacity answer: waking or zero-copies as DesiredCopyCount says, never a cached positive count.
         CurrentCopyCount lags a scale-in, so a count above zero here mustn't reopen the window: the next call would go
-        to InvokeEndpoint again, and each refused call fires the wake alarm (M0 (b)). The no-capacity answer stands
+        to InvokeEndpoint again, and each refused call fires the wake alarm. The no-capacity answer stands
         when the count can't be read."""
         self.clients.copies_ok_until = 0.0
         try:
@@ -341,7 +340,7 @@ class CopyCount:
 
     def recounted(self, failure: GpuboxError) -> GpuboxError:
         """A call's failure as its caller gets it: a no-capacity answer (zero-copies) drops the copy-count cache and
-        says waking or zero-copies as DesiredCopyCount does (recount, M3); any other failure as it is."""
+        says waking or zero-copies as DesiredCopyCount does (recount); any other failure as it is."""
         return self.recount(failure) if failure.code == "zero-copies" else failure
 
 
@@ -412,7 +411,7 @@ class SageMakerCaller:
         return CopyCount(self.clients, self.ep)
 
     def call(self, req: InvokeRequest) -> Reply:
-        """The buffered call of the page, `gpubox invoke` and the smoke (final review PU-1): the cached copy count and
+        """The buffered call of the page, `gpubox invoke` and the smoke: the cached copy count and
         CONTROL's short timeouts (CopyCount.ready), then InvokeEndpoint with classify's gpubox errors (call). At 0
         copies it fails before InvokeEndpoint (after at_zero's wake under wake = "traffic"), and a no-capacity answer
         drops the cache (recounted)."""
@@ -453,12 +452,12 @@ class SageMakerCaller:
     def stream(self, req: InvokeRequest, family: str = "openai") -> Stream | Reply:
         """The streaming call, after the zero-copy check (at_zero), on the deployment's stream client (STREAM's
         timeouts), with the raw request. An error before the first event is the container's own status and body
-        (restore: spike V's stream error came at the start, as a ModelError), or a gpubox error for SageMaker's own (a
+        (restore: a stream error at the start arrives as a ModelError), or a gpubox error for SageMaker's own (a
         no-capacity answer recounted, as call_raw does)."""
         count = self.copies
         count.ready()
         kw = req.to_kwargs(self.ep, raw=True)
-        started = time.monotonic()  # SageMaker's 8 minutes count from the call, not from its first part (N1)
+        started = time.monotonic()  # SageMaker's 8 minutes count from the call, not from its first part
         try:
             r = self.clients.stream.invoke_endpoint_with_response_stream(**kw)
         except ClientError as e:  # AWS-only: no offline call reaches SageMaker's answer (T2: test_t2_vllm.py)
@@ -521,7 +520,7 @@ def run_job(
     fetch every part, check their bytes against status's, write them to `out` (nothing is written unless every byte
     came) and delete the job (a failed delete is the result's warning: the copy's sweep removes it). `send` is one
     call: the request's JSON in, the reply's JSON out (SageMakerCaller.call). `submitted` hears a new job's ID as soon as the
-    submit answers. `held` (SGLang on Ray Serve, research 2026-11-13): the submit is one call held open for the whole
+    submit answers. `held` (SGLang on Ray Serve): the submit is one call held open for the whole
     job, under the body's "id" or a new one, said before the call, so the job stays findable in S3 if the call drops.
     A failed job raises its error (job-failed); Ctrl-C or the deadline, once the job has an ID, raises with the line
     that fetches it later."""

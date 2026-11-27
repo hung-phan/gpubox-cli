@@ -1,6 +1,6 @@
-"""`gpubox bootstrap print` and `bootstrap status` (interfaces doc section 7). gpubox never applies the stack: an
-admin runs the printed command once per account and region, and again to add a Bedrock model. `print --eks` prints an
-EKS deployment's S3 mode Pod Identity role and association (M4b ruling 36), for an admin. All are read-only."""
+"""`gpubox bootstrap print` and `bootstrap status`. gpubox never applies the stack: an admin runs the printed command
+once per account and region, and again to add a Bedrock model. `print --eks` prints an EKS deployment's S3 mode Pod
+Identity role and association, for an admin. All are read-only."""
 
 from __future__ import annotations
 
@@ -104,7 +104,7 @@ def stack_commands(
     stack: str, region: str, principal: str, current: dict | None, bedrock_arns: list[str] | None
 ) -> tuple[list[str], list[str]]:
     """The admin's command and the DeployPrincipals it sets (pure). A new stack: `deploy` of this gpubox's template
-    with the caller alone. An existing one (trial 23): the stack's principals and regions kept, the caller and this
+    with the caller alone. An existing one: the stack's principals and regions kept, the caller and this
     region added, never a list that drops one: the stack's own template where it is this gpubox's version or newer
     (update-stack --use-previous-template, so no local path), else `deploy` of this gpubox's template (an upgrade),
     which keeps every parameter it doesn't name."""
@@ -163,7 +163,7 @@ def print_doc(
     unread: str = "",
 ) -> dict:
     """`role` is iam:GetRole's answer for an assumed-role caller (None when it was denied: the doc warns). The account
-    root is refused as a DeployPrincipal (P6 design 3.3). `instance_types`: quota_types' answer. `current`: the
+    root is refused as a DeployPrincipal. `instance_types`: quota_types' answer. `current`: the
     stack's DescribeStacks entry (None: no stack yet); `unread`: why it couldn't be read (stack_commands)."""
     principal = principal_arn(caller_arn, role)
     if ROOT.match(principal):
@@ -272,8 +272,8 @@ def render_text(doc: dict) -> str:
 
 
 def bedrock_arns(source, models: list[str], *, account: str, region: str) -> list[str]:
-    """BedrockModelArns for these model IDs (B2, W10): a foundation model's ARN; a geographic profile's own ARN and its
-    destination models', read live with the person's source session (spike a1-a2)."""
+    """BedrockModelArns for these model IDs: a foundation model's ARN; a geographic profile's own ARN and its
+    destination models', read live with the person's source session."""
     from gpubox.targets.bedrock.target import needed_arns
 
     out: list[str] = []
@@ -370,7 +370,7 @@ def status_doc_for(user, *, profile: str | None, region: str | None) -> dict:
 def eks_reads(cfg) -> tuple[str | None, list[str]]:
     """The weights prefixes an EKS deployment's Pod Identity role reads (pure; eks_print's `weights` and `extras`):
     the model's pinned revision (every staged digest of a folder's or prefix's model), each [weights.<name>]'s and
-    each code repo's (spec E2)."""
+    each code repo's."""
     weights = f"weights/{ids.app_dir_name(cfg.model)}/{cfg.revision}" if cfg.model and cfg.revision else None
     if cfg.model and cfg.source:  # a folder's or prefix's digest moves with its files: every staged digest of it
         weights = f"weights/{ids.app_dir_name(cfg.model)}/"
@@ -391,15 +391,15 @@ def eks_print(
     *,
     train: bool = False,
 ) -> dict:
-    """S3 mode's Pod Identity role for one EKS deployment (pure; M4b ruling 36, scoped in Task 9's fix round): trusted
+    """S3 mode's Pod Identity role for one EKS deployment (pure): trusted
     by EKS Pod Identity for this cluster, namespace and ServiceAccount alone, it reads this deployment's own prefix,
     bundles/eks/<dep>/* (render.s3_prefix), and `weights`, the model's pinned revision as staged
-    (weights/<org>--<name>/<sha>, whose prefixes start so: human 2026-10-30, no second copy), listing those alone
+    (weights/<org>--<name>/<sha>, whose prefixes start so, with no second copy), listing those alone
     (`aws s3 cp --recursive` lists); then the three lines an admin runs: the role, its policy, and the association for
-    gpubox-<dep> in `namespace`. `extras`: each [weights.<name>]'s pinned revision, read the same way (part C). `train`: an
-    eks-training run's, which also writes its output under runs/<dep>/ (spec 2026-11-06 B); a serving deployment's
-    writes, reads and deletes its jobs under jobs/<dep>/ (render.jobs_prefix: SGLang on Ray Serve, research
-    2026-11-13), and lists them too, so a missing job is a 404, not a 403."""
+    gpubox-<dep> in `namespace`. `extras`: each [weights.<name>]'s pinned revision, read the same way. `train`: an
+    eks-training run's, which also writes its output under runs/<dep>/; a serving deployment's
+    writes, reads and deletes its jobs under jobs/<dep>/ (render.jobs_prefix: SGLang on Ray Serve), and lists them
+    too, so a missing job is a 404, not a 403."""
     from gpubox.targets.eks.render import EKS_PREFIX, eks_role, jobs_prefix
 
     role, sa, own = eks_role(dep), f"gpubox-{dep}", f"{EKS_PREFIX}{dep}/"

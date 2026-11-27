@@ -33,8 +33,6 @@ from gpubox.events import (
 )
 from gpubox.views import log_line, log_reader, ls_doc, no_lines_note, status_lines
 
-# ---- wired in Part A ---------------------------------------------------------------------------------------
-
 
 @with_globals
 def ls_cmd(
@@ -54,7 +52,7 @@ def ls_cmd(
             return
         # The ID is what every other command takes as -d, so it is the one column that must survive a narrow
         # terminal: min_width holds its full width and the rest ellipsise around it. At 80 columns the old table cut
-        # the IDs themselves (measured 2026-11-22), leaving nothing to copy into the next command.
+        # the IDs themselves, leaving nothing to copy into the next command.
         rows = doc["deployments"]
         wide = max((len(d["id"]) for d in rows), default=2)
         state = max((len(d["state"]) for d in rows), default=5)  # the plain word, never the awaiting-approval tail
@@ -65,9 +63,8 @@ def ls_cmd(
         table.add_column("STATE", min_width=state, overflow="ellipsis")
         table.add_column("DIR", overflow="ellipsis")
         for d in doc["deployments"]:
-            # Text cells, never markup (merge re-review N4): an app_dir is wherever the project was put (a cloned repo's
-            # name included). Each escaped with shown() (merge re-review 2, nit b): two app dirs never print alike, a
-            # typed \\u{XXXX} included
+            # Text cells, never markup: an app_dir is wherever the project was put (a cloned repo's name
+            # included). Each escaped with shown(): two app dirs never print alike, a typed \\u{XXXX} included
             waits = ", ".join(w["command"] for w in d.get("awaiting_approval", []))
             st = f"{d['state']} (waiting for approval: {waits})" if waits else d["state"]
             cells = (d["id"], d["target"], d.get("app", ""), st, d.get("app_dir", ""))
@@ -92,7 +89,7 @@ def events(
         out = g.console()
 
         def idle() -> None:
-            consent.expire_due(res.deployment)  # an expired plan ends the wait (spec 7.4, R7)
+            consent.expire_due(res.deployment)  # an expired plan ends the wait
             consent.end_dead_apply(res.deployment)  # so does an apply killed outright (SIGKILL): one failed event
 
         stream = (
@@ -168,9 +165,8 @@ def logs(
             _print_log_entry(g, entry)
             seen += 1
         # An empty read printed nothing at all, so a person could not tell "no lines" from "the command did nothing"
-        # (read by hand 2026-11-22, on a deployment taken down: its log groups went with the down). The note goes to
-        # stderr, never stdout, so piping the lines to a file still gets only lines; --json stays a bare stream, as
-        # gpubox events is.
+        # (on a deployment taken down, its log groups went with the down). The note goes to stderr, never stdout, so
+        # piping the lines to a file still gets only lines; --json stays a bare stream, as gpubox events is.
         if not seen and not g.json_out:
             was = str((state.get_deployment(res.deployment) or {}).get("state") or "")
             g.console(stderr=True).print(no_lines_note(was), markup=False)
@@ -232,7 +228,7 @@ def _print_log_entry(g: Globals, entry: dict, marked: bool | None = None) -> Non
     line. `marked` (--request-id): whether the line holds the call's ID, as a leading `*` or `carries_request_id`."""
     if g.json_out:
         print_json({"v": 1, **entry, **({"carries_request_id": marked} if marked is not None else {})})
-    else:  # the app's own output (the project's code): escaped, one line (merge re-review N3, R3)
+    else:  # the app's own output (the project's code): escaped, one line
         mark = "" if marked is None else ("* " if marked else "  ")
         typer.echo(printable(mark + log_line(entry)))
 
@@ -261,7 +257,7 @@ def forget(*, g: Globals) -> None:
                 raise bad
             want = [dep]
         else:
-            # the folders no record names go too: the human's complaint named the folder as well as the index
+            # the folders no record names go too, not only the index
             # A record whose plan is still filed is not "already gone": forgetting it drops the plan the person is
             # about to approve, and the folder holds that filing. `gpubox ls` never hides such a deployment either
             # (views.ls keeps it whatever its state). Found in use: a sweep took an app that was `initialized` with

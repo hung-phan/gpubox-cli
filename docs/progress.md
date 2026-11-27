@@ -2,6 +2,31 @@
 
 Newest first. Each entry gives the work, the decisions and what is next.
 
+## 2026-11-27 — The testing document becomes a verification document
+
+`docs/testing.md` was 1572 lines, and much of it prescribed our solution: milestone narratives, the reaper's
+resource list and delete order, the selector's internals, every variable's comment, and commands that `make help`
+already prints. It is now `docs/verification.md`, 367 lines, and it answers one question: how does an agent prove a
+change works?
+
+The order is the order a reader needs: what counts as evidence and the three questions that find it, a ladder of
+tiers cheapest first with what each one proves and what it costs, a map from what a change touches to what proves
+it, how to read a failure, the rules that make evidence trustworthy, what each cloud tier proves, the mandatory
+rules of a real-cloud run, coverage as a floor rather than as evidence, what verification needs configured, and a
+table of where the detail lives. A reader follows a name, never a line number.
+
+Seven agents drafted the sections that needed the old text, and they reported 29 claims in it that had stopped
+being true. Two were outside the document, so this change fixes them: `make help` called the plain cluster's GPU
+rung a `g6.xlarge`, which has been a `p4d.24xlarge` since every GPU test moved there, and it called each tier's
+figure a cap, which no code enforces. The session-policy test's refusal pointed at a section this rewrite drops, so
+it states the rule itself now.
+
+Every reference follows the rename, including the ones in the record under `docs/plans/` and in this log, so an old
+link still resolves. In the live files each section name is corrected, and a check proves that every section a live
+file names exists in the new document.
+
+Next: the comment sweep over the 345 test files, and over the helper docstrings under `src/gpubox/cli/`.
+
 ## 2026-11-27 — Every comment states a why
 
 The comments in `src/` carried a second history: dates, trial and run numbers, review and audit rounds, spike

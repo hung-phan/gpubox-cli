@@ -153,7 +153,7 @@ def _plan(
     g = run.g
     res, cfg = run.app_config(gated=False)
     _check_on(cfg, on)
-    # No events file (audit core.0): a `plan started` there would retarget the follow of an apply in flight.
+    # No events file: a `plan started` there would retarget the follow of an apply in flight.
     em = Emitter(cfg.deployment, path=None, json_out=g.json_out, echo=not g.json_out, console=g.console())
     try:
         opts = PlanOptions(instance_type=instance_type, accept_quality_risk=accept_quality_risk)
@@ -196,7 +196,7 @@ def _plan_lines(doc: dict) -> list[str]:
 
     price = doc["price_per_hour"]
     rate = "$" + s(price["usd"]) + "/h" if isinstance(price, dict) else "$/h unknown"
-    if doc["target"] == TargetName.BEDROCK:  # billed per token (B6): the plan's dated rates, or no one rate
+    if doc["target"] == TargetName.BEDROCK:  # billed per token: the plan's dated rates, or no one rate
         rate = token_rate(tp) if isinstance(tp := doc.get("token_price"), dict) else "per-token spend, no cap"
     # a run's jobs have ended: no rate
     elif doc["command"] == "down" and doc["target"] == TargetName.SAGEMAKER_TRAINING:
@@ -208,7 +208,7 @@ def _plan_lines(doc: dict) -> list[str]:
     idle = idle_line(doc)  # when billing stops (the measured idle tail)
     hold = hold_line(doc)  # start's hold on its copy through the smoke, or a deploy's release of one
     smoke = smoke_line(doc)  # what the apply sends: its summary, never the body
-    access = access_text(doc.get("hub_access"))  # a gated or private repo's (M2b)
+    access = access_text(doc.get("hub_access"))  # a gated or private repo's
     total = instances.gpu_count(doc["instance_type"]) if doc.get("models") else 0
     return [
         (
@@ -218,14 +218,14 @@ def _plan_lines(doc: dict) -> list[str]:
         *(
             [f"  parts:    {s(price['parts'])}"] if isinstance(price, dict) and price.get("parts") else []
         ),  # a cluster's
-        *([f"  eval gate: {s(gate.line(doc['gate']))}"] if doc.get("gate") else []),  # deploy --from-run's (R9)
+        *([f"  eval gate: {s(gate.line(doc['gate']))}"] if doc.get("gate") else []),  # deploy --from-run's
         *([f"  access:   {access}"] if access else []),
         *(f"  {x}" for x in EngineCard.of(doc).lines()),
         *[
             f"  model:    {s(m['name'])}: {s(m['model'])}, {s(m['engine'])}, {s(m['gpus'])} of {s(total)} GPUs"
-            + (f", {s(m['min_copies'])} to {s(m['max_copies'])} copies" if "max_copies" in m else "")  # F2's own
+            + (f", {s(m['min_copies'])} to {s(m['max_copies'])} copies" if "max_copies" in m else "")
             for m in doc.get("models", [])
-        ],  # part D: the main model's lines are the engine lines above
+        ],  # the main model's lines are the engine lines above
         *[f"  {s(r['action']):<7} {s(r['kind']):<24} {s(r['name'])}{row_note(r)}" for r in doc["resources"]],
         *([idle] if idle else []),
         *([hold] if hold else []),
@@ -274,7 +274,7 @@ def _gated(run: Run, command: str, opts: PlanOptions) -> NoReturn:
         # each one once); needs-approval is the run's outcome, not a failure.
         try:
             doc = _make_plan(run, res, command, em, opts=opts)
-            # trial 8: a cluster has no `gpubox plan` to show its price
+            # a cluster has no `gpubox plan` to show its price
             if doc["target"] == TargetName.CLUSTER and not g.json_out:
                 g.say(*_plan_lines(doc))
             consent.gate(doc, emitter=em, listed=doc["target"] == TargetName.CLUSTER)  # no read-only plan to list them
@@ -477,7 +477,7 @@ def down(
         return
     with handle(g, "down") as run:
         res = run.resolve(gated=True)
-        if _never_applied(res.deployment):  # trial 8: nothing in the cloud, so nothing to approve; ls drops it
+        if _never_applied(res.deployment):  # nothing in the cloud, so nothing to approve; ls drops it
             state.update_deployment(res.deployment, state="deleted")
             g.say(
                 f"{res.deployment} had nothing in the cloud: removed from gpubox ls, its folder kept.",
@@ -622,18 +622,19 @@ def _approve(g: Globals, rec: dict, more: int, note: str | None = None) -> tuple
     began, refused = False, None
     with terminal.interrupt_on_hangup():  # SIGHUP and SIGTERM end it as Ctrl-C does
         try:
-            # plan-changed (its one event, via approve: fix 1, I2), or the render's own error, before anything shows
+            # plan-changed (its one event, via approve), or the render's own error, before anything shows
             fresh = consent.rendered(rec, via="approve")
             lines, recap = card_lines(fresh, state.last_plan(dep), state.last_deploy(dep))
             sys.stderr.write("\n".join(lines) + "\n")
             expires = consent.PendingRecord.from_dict(rec).expiry()  # the record's, capped at 30 minutes
             sys.stderr.write(f"  expires:   {now_ts(expires)}\n")
             if more:
-                sys.stderr.write(f"  ({more} more waiting)\n")  # the design's words (fix 1, N4)
+                # tests/integration/local/test_approve.py pins these words
+                sys.stderr.write(f"  ({more} more waiting)\n")
             if note:
                 sys.stderr.write(printable(note) + "\n")
-            sys.stderr.write(recap + "\n")  # the cost and the deletes again, right above the prompt (review I-1)
-            words = "yes" if gate.passed(fresh.get("gate")) else gate.OVERRIDE  # R9: the human types the override
+            sys.stderr.write(recap + "\n")  # the cost and the deletes again, right above the prompt
+            words = "yes" if gate.passed(fresh.get("gate")) else gate.OVERRIDE  # the person types the override
             sys.stderr.write(f'Type "{words}" to apply this plan, "no" to refuse it: ')
             sys.stderr.flush()
             answer = sys.stdin.readline().strip()
@@ -662,7 +663,7 @@ def _approve(g: Globals, rec: dict, more: int, note: str | None = None) -> tuple
             with terminal.deferred_interrupts():
                 approval, claimed = pending.begin_apply(via="approve", nonce=rec["nonce"], emitter=em)
                 began = True
-            em.show_unshown()  # `consent succeeded`, once the pending-dir lock is gone (review minor 3)
+            em.show_unshown()  # `consent succeeded`, once the pending-dir lock is gone
             # The plan rendered and shown here, under the hash the claim bound; the target's approval gate renders it once more
             result = pending.run_claimed(target, {**claimed, "plan": fresh}, approval, em, lock, bug=_log_bug)
         except BaseException as e:
@@ -677,7 +678,7 @@ def _approve(g: Globals, rec: dict, more: int, note: str | None = None) -> tuple
                 with contextlib.suppress(OSError):  # on a line of its own, never read as the prompt's
                     sys.stderr.write("\n")
             if isinstance(e, GpuboxError) and not g.json_out and em.last and em.last.get("error") == e.to_dict():
-                raise typer.Exit(e.exit_code) from None  # its event printed the cause and fix here: once (trial 23)
+                raise typer.Exit(e.exit_code) from None  # its event printed the cause and fix here: once
             raise
         finally:
             if lock is not None:
@@ -691,7 +692,7 @@ def _ended_before_apply(em: Emitter, e: BaseException, command: str, h: str) -> 
     signal inside the claim or right after it): its one terminal event (terminal.interrupted's before-apply words),
     and the plan used up, claimed or not yet, since its approval is spent."""
     terminal.end_failed(em, TERMINAL_PHASE.get(command, "ready"), e, step="before-apply")
-    try:  # consume's own unlink takes a record that is gone already; finding its folder can fail too (review T-3)
+    try:  # consume's own unlink takes a record that is gone already; finding its folder can fail too
         consent.PendingPlan(em.deployment, h).consume()
     except Exception as bad:  # the record can't be removed: the run's own outcome stands
         _log_bug(bad)
@@ -726,7 +727,7 @@ def approve(
                 "gpubox approve asks a person to type yes, so it runs only in a person's terminal",
                 "run it in your own terminal, not through your agent (and not with Claude Code's `!`)",
             )
-        with terminal.interrupt_on_hangup():  # --refuse-damaged's refusals (fix 4, N-1): SIGHUP and SIGTERM as Ctrl-C
+        with terminal.interrupt_on_hangup():  # --refuse-damaged's refusals: SIGHUP and SIGTERM as Ctrl-C
             try:
                 which = command.value if command else None
                 rec, more, note = _oldest_waiting(g, g.deployment, which, refuse_damaged=refuse_damaged)
@@ -735,7 +736,7 @@ def approve(
                 with contextlib.suppress(OSError):  # on a line of its own, never read as the prompt's
                     sys.stderr.write("\n")
                 raise
-        # Every result line names the plan's own command, the success's and each failure's (review important d)
+        # Every result line names the plan's own command, the success's and each failure's
         run.deployment, run.detail = rec["deployment"], {"command": rec["command"], "via": "approve"}
         _done(g, *_approve(g, rec, more, note))
 

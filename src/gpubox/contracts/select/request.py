@@ -23,7 +23,7 @@ CLASSIFIER_SUFFIXES = ("ForSequenceClassification", "ForTokenClassification")
 SEQ_HEAD = "ForSequenceClassification"
 POOLING_TASKS = frozenset({"embeddings", "text-ranking"})  # vLLM's pooling runner; decision D6's tasks
 NOT_HERE = "not-this-engine"  # an engine the model isn't for (an encoder on vLLM): the next engine is tried
-# E1: an embedder or a reranker goes to the Ray app only when an engine can't run the model (CANT_RUN) and none
+# An embedder or a reranker goes to the Ray app only when an engine can't run the model (CANT_RUN) and none
 # refused it otherwise; one every engine only declined (not-this-engine) keeps its refusal, which names a fix
 CANT_RUN = frozenset({"remote-code", "architecture-unsupported"})
 CONFIG_CLASS = "AutoConfig"  # the auto_map entry that must load before any architecture is chosen
@@ -43,10 +43,10 @@ def remote_code_fix(task: str) -> str:
     return f"run {INIT_CUSTOM} (add --trust-remote-code if the human agrees to run the repo's code)"
 
 
-# Speech weights above this, in the float32 bytes a CPU copy runs (sizing.cpu_bytes), go to a GPU. From Task 16's T1
-# measurement (docs/spikes/te/ray-cpu.json), 60 s of audio transcribed inside a 50 s target on 2 cores (5 s of headroom
-# in the stubs' 55 s deadline); tests/unit/test_select_ray.py pins it to the slowest record (T1's `asr`, and the IC's
-# `asr_ic` once Task 19 has measured it)
+# Speech weights above this, in the float32 bytes a CPU copy runs (sizing.cpu_bytes), go to a GPU. From the T1
+# measurement in docs/spikes/te/ray-cpu.json, 60 s of audio transcribed inside a 50 s target on 2 cores (5 s of
+# headroom in the stubs' 55 s deadline); tests/unit/test_select_ray.py pins it to the slowest record (T1's `asr`, and
+# the IC's `asr_ic` once it is measured)
 ASR_GPU_BYTES = 400_000_000
 
 
@@ -64,12 +64,12 @@ class Selection:
     proposed_args: tuple[tuple[str, str], ...] = ()  # [engine_args] init writes (key, value): data matches only
     warnings: tuple[dict, ...] = ()
     notes: tuple[str, ...] = ()  # TaskChoice.notes, then select's: a cheaper engine, why not the goal's
-    # Output changes select accepted under --accept-quality-risk that [engine_args] alone doesn't show (Task 10 review
-    # I1: TEI's pooling against the repo's own): plan records them with engine_args.quality_risks in quality_risk
+    # Output changes select accepted under --accept-quality-risk that [engine_args] alone doesn't show (TEI's pooling
+    # against the repo's own): plan records them with engine_args.quality_risks in quality_risk
     accepted_risks: tuple[str, ...] = ()
 
 
-class SelectionRefused(GpuboxError):  # noqa: N818  the interface's name (Task 10 catches it by it)
+class SelectionRefused(GpuboxError):  # noqa: N818  the interface's name: callers catch it by it
     """A refusal, with the engine whose check refused (init writes that engine's contract, so a later fix such as
     [engine_args] hf_overrides keeps the routes and the example it wrote). "" for a task no engine serves."""
 
@@ -83,7 +83,7 @@ def _names(xs: list[str] | tuple[str, ...]) -> str:
 
 
 def _as_loaded(files: RepoFiles, args: dict) -> RepoFiles:
-    """The repo as vLLM loads it (I3): config.json after [engine_args] hf_overrides (engine_args.overridden)."""
+    """The repo as vLLM loads it: config.json after [engine_args] hf_overrides (engine_args.overridden)."""
     config = files.config
     loaded = knobs.overridden(config, args)
     return files if loaded is config else replace(files, docs={**files.docs, "config.json": loaded})
@@ -109,7 +109,7 @@ def _gpu_has(instance_type: str, cc: tuple[int, ...]) -> str:
 
 @dataclass(frozen=True)
 class Sizes:
-    """The weights' sizes select's CPU-side checks read (Task 16 review I1): what plan stages (rules.staged_bytes) and
+    """The weights' sizes select's CPU-side checks read: what plan stages (rules.staged_bytes) and
     the float32 bytes a CPU copy runs (sizing.cpu_bytes). The speech bound reads `cpu`; a CPU type's fit reads both
     (rules.cpu_fits: instances.run_bytes)."""
 
@@ -120,7 +120,7 @@ class Sizes:
 def _staged(files: RepoFiles) -> frozenset[str]:
     """The repo's files as plan stages them for an engine (ship.weights.select with code=False, what vLLM and TEI read
     from their model dir): their weight checks read these, never the Hub listing alone, so a file staging leaves out
-    never passes one (final review F1)."""
+    never passes one."""
     from gpubox.ship import weights
 
     return frozenset(n for n, _ in weights.select([(p, 0) for p in files.present], code=False))
@@ -150,7 +150,7 @@ class SelectionRequest:
         """Whether speech (ASR, a task with a Ray CPU row too) goes to a GPU, vLLM's or Ray's: a GPU instance, a GPU
         goal, weights above ASR_GPU_BYTES as the CPU copy runs them (sizes.cpu: sizing.cpu_bytes, the unit the bound is
         measured in), or a model the size rule puts on a GPU. vLLM takes it when it transcribes the architecture; else
-        Ray serves it on a GPU (final review F2). (engine = "vllm" in gpubox.toml skips this check.)"""
+        Ray serves it on a GPU. (engine = "vllm" in gpubox.toml skips this check.)"""
         if instance_type:
             return instances.load()[instance_type].has_gpu
         sizes = self.sizes

@@ -1,5 +1,5 @@
 """`gpubox expose`: the manifest that puts an EKS deployment behind an AWS load balancer, printed for the person to
-review and apply themselves (human, 2026-11-17). gpubox never applies it and never makes a LoadBalancer or Ingress.
+review and apply themselves. gpubox never applies it and never makes a LoadBalancer or Ingress.
 
 The defaults are private: an internal load balancer, TLS on 443, inbound only from source ranges the person fills in
 (a placeholder, which the API server or the controller refuses until it is replaced, so an unedited file opens nothing).

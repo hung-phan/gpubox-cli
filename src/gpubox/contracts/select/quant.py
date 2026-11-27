@@ -35,7 +35,7 @@ MODELOPT_METHODS = {
     "FP8_PB_WO": "modelopt",
     "NVFP4": "modelopt_fp4",
 }
-# FP4 schemes inside an allowed method (I2, per the pinned vLLM 0.31.1). W4A4 (4-bit float activations too) has native
+# FP4 schemes inside an allowed method, per the pinned vLLM 0.31.1. W4A4 (4-bit float activations too) has native
 # kernels on compute capability 10.0 and later (vLLM's SM100 and SM120 CUTLASS FP4 kernels, 12.0 included); on less,
 # vLLM runs it with weight-only kernels, so the activations aren't the FP4 the checkpoint was made for. Weight-only FP4
 # (W4A16) runs as made on Marlin: NVFP4 from 7.5 (compressed_tensors_w4a4_nvfp4.py with use_a16, modelopt.py's
@@ -43,8 +43,8 @@ MODELOPT_METHODS = {
 W4A4 = "w4a4-fp4"
 SCHEME_MIN_CC = {W4A4: (10, 0), "w4a16-mxfp4": (8, 0), "w4a16-nvfp4": (7, 5)}
 # vLLM runs bfloat16 from compute capability 8.0 (vllm/platforms/cuda.py at the pinned commit): below it, dtype auto
-# serves a bfloat16 checkpoint as float16 (a quality change gpubox never makes silently) and an explicit bfloat16 doesn't
-# start (research 2026-10-22-instance-types 4(a)). TEI never serves bfloat16 (engine_env.tei_dtype), so the rule is vLLM's.
+# serves a bfloat16 checkpoint as float16 (a quality change gpubox never makes silently) and an explicit bfloat16
+# doesn't start. TEI never serves bfloat16 (engine_env.tei_dtype), so the rule is vLLM's.
 BF16_CC = (8, 0)
 BF16_FIX = (
     'set dtype = "float16" in [engine_args] (a quality change: plan with --accept-quality-risk), or "float32" '
@@ -61,10 +61,10 @@ MXFP4_GROUP = 32  # compressed_tensors.py _is_mxfp4; NVFP4's group is 16
 
 
 def _quant(files: RepoFiles) -> object:
-    """The quantization config as the pinned vLLM 0.31.1 finds it (re-review N2; its config utilities' get_config,
+    """The quantization config as the pinned vLLM 0.31.1 finds it (its config utilities' get_config,
     model_arch_config_convertor.py _normalize_quantization_config): config.json's quantization_config, else
     hf_quant_config.json (ModelOpt 0.29 and before), else the older compressed-tensors compression_config; a
-    multimodal config's under text_config last (gpubox's rule since phase 1)."""
+    multimodal config's under text_config last (gpubox's own rule)."""
     config = files.config
     for q in (
         config.get("quantization_config"),
@@ -141,7 +141,7 @@ def quant_scheme(files: RepoFiles) -> str:
 
 
 def _quant_dtype(method: str, dtype: str, version: str) -> None:
-    """Re-review 2 M-b: vLLM refuses to start when the served dtype isn't one the quantization method's kernels take
+    """vLLM refuses to start when the served dtype isn't one the quantization method's kernels take
     (config/vllm.py, sizing.QUANT_ACT_DTYPES), so a declared [engine_args] dtype outside them is refused at plan."""
     takes = QUANT_ACT_DTYPES.get(method)
     if takes is not None and dtype and dtype != AUTO and dtype not in takes:

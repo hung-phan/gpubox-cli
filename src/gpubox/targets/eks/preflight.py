@@ -1,7 +1,7 @@
-"""The EKS plan's checks (M4 plan Task 4). `read` makes reads only, under the person's own kube identity: the cluster
+"""The EKS plan's checks. `read` makes reads only, under the person's own kube identity: the cluster
 answers, KubeRay's CRD is there, that identity holds the rights a deploy, an invoke and a down use in the namespace,
-and the namespace's ResourceQuotas. The rest is pure: what M4a doesn't serve on EKS (refusals), the private-only
-quota (private_quota), and the ledger's identity (ruling 25). Fix texts name what the person's own access lacks; gpubox
+and the namespace's ResourceQuotas. The rest is pure: what EKS doesn't serve (refusals), the private-only
+quota (private_quota), and the ledger's identity. Fix texts name what the person's own access lacks; gpubox
 prints no RBAC (privacy is no ingress)."""
 
 from __future__ import annotations
@@ -42,16 +42,16 @@ RIGHTS = (
     *((verb, "pods") for verb in ("get", "list", "watch")),
     ("get", "services"),
     ("create", "pods/portforward"),
-    ("get", "pods/log"),  # gpubox logs (ruling 32)
+    ("get", "pods/log"),  # gpubox logs
     ("list", "events"),
 )
-# A training run's (spec 2026-11-06 B): its RayJob for the RayService, and no port-forward
+# A training run's: its RayJob for the RayService, and no port-forward
 TRAIN_RIGHTS = tuple(
     (verb, "rayjobs.ray.io" if kind == "rayservices.ray.io" else kind)
     for verb, kind in RIGHTS
     if kind != "pods/portforward"
 )
-# S3 mode's ServiceAccount (M4b ruling 36), checked only in S3 mode: the apply's create and patch, down's delete, and
+# S3 mode's ServiceAccount, checked only in S3 mode: the apply's create and patch, down's delete, and
 # the get and list of the plan, start and down's sweep
 RIGHTS_S3 = tuple((verb, "serviceaccounts") for verb in ("get", "list", "create", "patch", "delete"))
 # A plan's identity probe (pod_role.PROBE_API, on a gpubox-made cluster): its create and delete, down's delete of a
@@ -68,10 +68,10 @@ KUBERAY_INSTALL = (
 )
 PRIVATE_LIMITS = ("services.loadbalancers", "services.nodeports")  # product-decisions' EKS guard
 IDENTITY = HEADER_TARGET_FIELDS[TargetName.EKS]  # what the ledger header pins
-EKS_LLM_TASKS = frozenset({"chat", "completion"})  # ruling 35's vLLM tasks on Ray Serve LLM: text only, as eks.md says
-EKS_SGLANG_TASKS = frozenset(SGLANG_OUTPUT)  # SGLang diffusion on one node, outside Ray (EKS step 1, 2026-11-11)
+EKS_LLM_TASKS = frozenset({"chat", "completion"})  # the vLLM tasks on Ray Serve LLM: text only, as eks.md says
+EKS_SGLANG_TASKS = frozenset(SGLANG_OUTPUT)  # SGLang diffusion on one node, outside Ray
 EKS_TASKS = {"vllm": EKS_LLM_TASKS, "sglang": EKS_SGLANG_TASKS}  # the engines EKS serves, but a Ray app's
-# An SGLang deployment's (EKS step 1): its StatefulSet and headless Service for the RayService, no KubeRay object
+# An SGLang deployment's: its StatefulSet and headless Service for the RayService, no KubeRay object
 SGLANG_RIGHTS = (
     *(
         (verb, kind)
@@ -147,7 +147,7 @@ SUFFIX = {
     "Pi": 2**50,
     "Ei": 2**60,
 }
-# Ruling 31: what a second RayCluster asks of a quota; CPU in millicores, memory in bytes. A quota's bare cpu and
+# What a second RayCluster asks of a quota; CPU in millicores, memory in bytes. A quota's bare cpu and
 # memory are requests (Kubernetes' own aliases).
 QUOTA_KEYS = ("requests.cpu", "requests.memory", "limits.memory", "requests.nvidia.com/gpu", "pods")
 ALIASES = {"requests.cpu": ("requests.cpu", "cpu"), "requests.memory": ("requests.memory", "memory")}
@@ -173,7 +173,7 @@ def ask(c: dict) -> dict[str, Fraction]:
 
 
 def need(rs: dict) -> dict[str, int]:
-    """What KubeRay's second RayCluster of the rendered RayService asks of the namespace's quota (pure; ruling 31):
+    """What KubeRay's second RayCluster of the rendered RayService asks of the namespace's quota (pure):
     the head pod, with the autoscaler's container KubeRay adds to it, and each worker group at its maxReplicas. A
     pod's ask is Kubernetes' own: the larger of the sum of its containers' and the biggest init container's."""
     cluster = rs["spec"].get("rayClusterConfig") or rs["spec"]["rayClusterSpec"]  # a RayService's, or a RayJob's
@@ -187,7 +187,7 @@ def need(rs: dict) -> dict[str, int]:
     zero = ask({})  # the resource keys, and what a pod with no init container asks before its containers start
     for containers, inits, n in pods:
         total["pods"] += n
-        # audit 2026-11-17: the weights fetch's own limit (render.FETCH_LIMIT) tops a small GPU worker's, so the pod's
+        # the weights fetch's own limit (render.FETCH_LIMIT) tops a small GPU worker's, so the pod's
         # effective limits.memory is the fetch's, and the quota must hold that
         first = [zero, *(ask(c) for c in inits)]
         for key in zero:
@@ -209,10 +209,11 @@ def headroom(quotas: list[dict], need: dict[str, int]) -> str | None:
 
 
 def namespace_missing(kube: Kube) -> GpuboxError | None:
-    """namespace-missing when the namespace isn't on the cluster (trial 15: the deploy failed its dry run after the
-    approval); None when it is, or when the kube identity may not read namespaces (the dry run then says). On a cluster
-    gpubox made the plan makes it instead (read's `made`); the fix here is for any other: the person's own kubectl,
-    with the context and the kubeconfig file spelled out (trial 16: placeholders cost the agent a round)."""
+    """namespace-missing when the namespace isn't on the cluster (without this check the deploy fails its dry
+    run after the approval); None when it is, or when the kube identity may not read namespaces (the dry run then
+    says). On a cluster gpubox made the plan makes it instead (read's `made`); the fix here is for any other: the
+    person's own kubectl, with the context and the kubeconfig file spelled out, since placeholders cost a reader a
+    round."""
     try:
         if kube.get("namespace", kube.namespace) is not None:
             return None
@@ -289,7 +290,7 @@ def _rights(kube: Kube, rights: tuple[tuple[str, str], ...]) -> tuple[list[dict]
 
 
 def priority_class(kube: Kube, name: str | None) -> list[dict]:
-    """[eks] priority_class_name's one cluster-scoped read (ruling 34): refused when the cluster has no such
+    """[eks] priority_class_name's one cluster-scoped read: refused when the cluster has no such
     PriorityClass, a warning when the person's kube identity can't read it; gpubox never creates one."""
     if not name:
         return []
@@ -325,7 +326,7 @@ _KUEUE_COST = (
 
 
 def kueue_of(found: dict | None, error: GpuboxError | None) -> str:
-    """What the LocalQueue read says (pure; M4c ruling 43): "queue" (the namespace's queue exists), "served" (Kueue
+    """What the LocalQueue read says (pure): "queue" (the namespace's queue exists), "served" (Kueue
     runs, no queue here), "none" (the cluster serves no Kueue) or "unread" (Forbidden); any other error re-raises."""
     if error is None:
         return "queue" if found is not None else "served"
@@ -360,7 +361,7 @@ def kueue_lines(state: str, namespace: str) -> list[dict]:
 
 
 def kueue_note(kube: Kube) -> tuple[list[dict], str]:
-    """HyperPod's one optional namespaced read (ruling 43): the warnings and kueue_of's state."""
+    """HyperPod's one optional namespaced read: the warnings and kueue_of's state."""
     try:
         found, error = kube.get(LOCALQUEUE, f"{kube.namespace}-localqueue"), None
     except GpuboxError as e:
@@ -437,7 +438,7 @@ def slices(kube: Kube) -> dict[str, dict[str, int]] | None:
 
 def node_room(nodes: list[dict], pods: list[dict], *, dep: str, ns: str) -> tuple[tuple[int, int, int], ...]:
     """Each schedulable node's free room, (whole CPUs, whole GiB, GPUs) (pure): its allocatable less what its running
-    pods ask (pod_requests), leaving out this deployment's own (the new cluster replaces them, ruling 31)."""
+    pods ask (pod_requests), leaving out this deployment's own (the new cluster replaces them)."""
     used: dict[str, dict[str, Fraction]] = {}
     for p in pods:
         meta = p.get("metadata") or {}
@@ -510,10 +511,9 @@ def room_refusal(
 
 
 def refusals(cfg: AppConfig, p: DeployPrepared, gated: bool, *, s3: bool = False) -> None:
-    """What EKS doesn't serve (pure): one worker (CPU or GPU, ruling 34) running a Ray app's own app/, or a vLLM
-    selection that generates on Ray Serve LLM (M4b ruling 35); in ConfigMap mode with an ungated model fetched in the
-    pod and no vendored deps, which S3 mode (`s3`, ruling 36) ships. `image` first: an own image's selection is engine
-    `image`."""
+    """What EKS doesn't serve (pure): one worker (CPU or GPU) running a Ray app's own app/, or a vLLM selection
+    that generates on Ray Serve LLM; in ConfigMap mode with an ungated model fetched in the pod and no vendored deps,
+    which S3 mode (`s3`) ships. `image` first: an own image's selection is engine `image`."""
     if cfg.image:
         raise GpuboxError(
             "preflight", "image-not-on-eks", "gpubox.toml sets `image`", "own images on EKS land later; remove `image`"
@@ -525,7 +525,7 @@ def refusals(cfg: AppConfig, p: DeployPrepared, gated: bool, *, s3: bool = False
             f"gpubox.toml is v {cfg.v}; the EKS target needs v {config.VERSION}",
             "run gpubox init --upgrade",
         )
-    if not on_eks(p.sel.engine, p.sel.task):  # M4b ruling 35; SGLang diffusion (EKS step 1)
+    if not on_eks(p.sel.engine, p.sel.task):
         raise GpuboxError(
             "preflight",
             "engine-not-on-eks",
@@ -559,7 +559,7 @@ def refusals(cfg: AppConfig, p: DeployPrepared, gated: bool, *, s3: bool = False
             "ConfigMap mode downloads the weights from the Hub in the pod; S3 mode stages them from there: remove "
             '[eks] ship = "configmap" (gpubox bootstrap print --eks says what an admin applies)',
         )
-    for repo in [cfg.model] * gated + [e.repo for e in p.extras if e.gated]:  # [weights.<name>]'s too (part C)
+    for repo in [cfg.model] * gated + [e.repo for e in p.extras if e.gated]:  # [weights.<name>]'s too
         raise GpuboxError(
             "preflight",
             "gated-on-eks",
@@ -570,7 +570,7 @@ def refusals(cfg: AppConfig, p: DeployPrepared, gated: bool, *, s3: bool = False
 
 
 def ledger_identity(st: LedgerState, fields: dict) -> None:
-    """Ruling 25: while the ledger's generation has live objects, they sit under its header's context, cluster and
+    """While the ledger's generation has live objects, they sit under its header's context, cluster and
     namespace, so a plan for any other one is refused (pure). A finished generation (down) passes."""
     h = st.header
     if h is None or not st.live():

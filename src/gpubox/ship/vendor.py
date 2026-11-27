@@ -1,5 +1,5 @@
-"""Vendored deps (deployment spec 4.2-4.6): requirements resolved against the pinned Ray image's measured freeze, on
-this machine, with the pinned uv, wheels only and hash-locked. Only what the image lacks is shipped. The CLI's only
+"""Vendored deps: requirements resolved against the pinned Ray image's measured freeze, on this machine, with the
+pinned uv, wheels only and hash-locked. Only what the image lacks is shipped. The CLI's only
 subprocess (uv), with a scrubbed environment and no project config (UV_NO_CONFIG): a cloned project can't point it
 at another index or run a build. The one index uv is given comes from the person's own environment, and the lock and
 the card name it (index_source)."""
@@ -69,7 +69,7 @@ BECAUSE = re.compile(r"(?:Because|because|and) ([A-Za-z0-9][A-Za-z0-9._-]*)(?:==
 UNSUPPORTED_FIX = "list packages by name and version only (gpubox resolves and hash-locks them itself)"
 # The one shape of a lock block: what uv 0.12.13 writes for `pip compile --generate-hashes --no-annotate --no-header`
 # (name==version, then one --hash=sha256 line or more), and all install() may hand to `uv pip install -r`. split_lock
-# refuses anything else from uv; reuse() resolves again on anything else in a committed gpubox.lock (Review Focus 1).
+# refuses anything else from uv; reuse() resolves again on anything else in a committed gpubox.lock.
 LOCK_BLOCK = re.compile(
     r"(?P<name>[A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[A-Za-z0-9,._-]*\])?==(?P<version>[A-Za-z0-9][A-Za-z0-9.+!_-]*)"
     r"(?: \\\n +--hash=sha256:[0-9a-f]{64})+"
@@ -100,16 +100,16 @@ class Freeze:
     text: str
     python: str
     platform: str
-    thirdparty: tuple[str, ...] = ()  # name==version of what Ray's thirdparty_files hold (spike B): it runs first
+    thirdparty: tuple[str, ...] = ()  # name==version of what Ray's thirdparty_files hold: it runs first
 
     @property
     def constraints(self) -> str:
         """What uv resolves against (-c): the freeze, with Ray's thirdparty versions in place of the freeze's own for
-        those names, because thirdparty_files precede site-packages and the deps channel on sys.path (spike B)."""
+        those names, because thirdparty_files precede site-packages and the deps channel on sys.path."""
         third = {norm(t.split("==", 1)[0]) for t in self.thirdparty}
         kept = [ln for ln in self.text.splitlines() if not ("==" in ln and norm(ln.split("==", 1)[0].strip()) in third)]
-        # a local label (torch==2.11.0+cu130) is on no index, so nothing that needs torch resolved (skill check
-        # 2026-11-08); without it PEP 440's == takes the index's 2.11.0 as the image's build, which stays provided
+        # a local label (torch==2.11.0+cu130) is on no index, so nothing that needs torch resolved; without it
+        # PEP 440's == takes the index's 2.11.0 as the image's build, which stays provided
         return "\n".join(LOCAL_LABEL.sub("", ln) for ln in [*kept, *self.thirdparty]) + "\n"
 
     @property
@@ -167,8 +167,8 @@ class Lock:
 
 
 def find_requirements(where: Path, code: CodeConfig) -> Input | None:
-    """`[code] requirements`, else requirements.txt beside gpubox.toml, else <dir>/requirements.txt (spec 2.2), read
-    no-follow under the small cap (safe_read). None when there is none: nothing to vendor."""
+    """`[code] requirements`, else requirements.txt beside gpubox.toml, else <dir>/requirements.txt, read no-follow
+    under the small cap (safe_read). None when there is none: nothing to vendor."""
     root, rel = safe_read.split(where)
     names = [code.requirements] if code.requirements else ["requirements.txt", f"{code.dir}/requirements.txt"]
     for name in names:
@@ -189,7 +189,7 @@ def requirement_lines(inp: Input) -> list[str]:
     canonical text: requirements.in gets these, never the raw text, so nothing but a name, extras, a version and a
     marker reaches uv. Anything else (options before or after a requirement, includes, URLs, paths, VCS, hash pins,
     a second line hidden in one pyproject string, a continuation, ${VAR}) is refused by line or entry number: gpubox
-    resolves and hash-locks itself, and never builds or fetches from a place the project names (Review Focus 1)."""
+    resolves and hash-locks itself, and never builds or fetches from a place the project names."""
     if b"\x00" in inp.data:
         raise GpuboxError(
             "preflight", "deps-bad-input", f"{shown(inp.rel)} holds a NUL byte", "save it as plain UTF-8 text"
@@ -360,10 +360,10 @@ def classify(stderr: str, freeze: Freeze) -> GpuboxError:
 
 
 def split_lock(lock_text: str, freeze: Freeze) -> tuple[tuple[Pin, ...], tuple[str, ...]]:
-    """uv's hashed output split into what to ship and what the image (or Ray's thirdparty_files) provides (pure; the
-    spike's tests/spike/ds/ds.py split_lock). Every block must be LOCK_BLOCK's shape, the one reuse() trusts later.
-    freeze.pins holds the thirdparty versions too, and uv resolved against them as constraints, so a thirdparty
-    package is always `provided` at the version Ray's copy has (the one that runs), never shipped."""
+    """uv's hashed output split into what to ship and what the image (or Ray's thirdparty_files) provides (pure; a
+    stricter split_lock than tests/spike/ds/ds.py's). Every block must be LOCK_BLOCK's shape, the one reuse()
+    trusts later. freeze.pins holds the thirdparty versions too, and uv resolved against them as constraints, so a
+    thirdparty package is always `provided` at the version Ray's copy has (the one that runs), never shipped."""
     if not lock_text.strip():  # every line's marker failed on the image's platform: uv locked nothing
         return (), ()
     keep, image = [], []
@@ -386,7 +386,7 @@ def split_lock(lock_text: str, freeze: Freeze) -> tuple[tuple[Pin, ...], tuple[s
 
 def resolve(inp: Input, freeze: Freeze, *, work: Path, index: Sequence[str] = ()) -> Lock:
     """`uv pip compile` against the freeze (Ray's thirdparty versions in place) as constraints, for the image's Python
-    and platform, wheels only, hashes generated (spec 4.2 step 3). `--only-binary :all:` alone forbids every source
+    and platform, wheels only, hashes generated. `--only-binary :all:` alone forbids every source
     build (uv 0.12.13 refuses it beside `--no-build`). requirements.in holds requirement_lines' canonical text only. `index`: extra uv flags (tests pass a local offline index); the index the environment gives uv is
     recorded as the Lock's source. `--python` names this interpreter, so uv never searches PATH for one."""
     lines = requirement_lines(inp)
@@ -437,7 +437,7 @@ def resolve(inp: Input, freeze: Freeze, *, work: Path, index: Sequence[str] = ()
 def lock_doc(where: Path) -> dict | None:
     """gpubox.lock as a v1 doc, or None: missing, over LOCK_CAP, not JSON (a merge conflict's markers), or another
     `v`. A broken lock is rebuilt (write_lock replaces it), never trusted. A link there, or anything but a file, is
-    refused (bundle-symlink), never followed: Review Focus 4."""
+    refused (bundle-symlink), never followed."""
     root, rel = safe_read.split(where)
     try:
         data = safe_read.read_file(root, rel / LOCK_FILE, shown=LOCK_FILE, cap=LOCK_CAP)
@@ -455,7 +455,7 @@ def lock_doc(where: Path) -> dict | None:
 
 
 def write_lock(where: Path, lock: Lock, deps_sha256: str) -> None:
-    """gpubox.lock beside gpubox.toml (spec 4.5): one entry per engine freeze, for the input it was resolved from.
+    """gpubox.lock beside gpubox.toml: one entry per engine freeze, for the input it was resolved from.
     Written locally at plan, like `uv lock`; the user commits it. Whether to create or replace is whether a file is
     there (create_new_file's O_EXCL|O_NOFOLLOW answers file-exists), never whether it parsed: a lock lock_doc
     rejected is replaced, and a link there is refused by both calls, never written through."""
@@ -502,10 +502,10 @@ def _pin(p: object, freeze: Freeze) -> Pin | None:
 
 
 def reuse(where: Path, inp: Input, freeze: Freeze, *, source: str | None = None) -> Lock | None:
-    """The locked resolution for this input and freeze, when gpubox.lock has it (spec 4.5: reused when the inputs
-    match); None means resolve again. A committed gpubox.lock is project input (a clone carries it, and its two
-    hashes are easy to recompute), so each entry must pass _pin, the same rule as requirement_lines (Review Focus 1:
-    nothing reaches uv from a place the project names), and it must have been resolved for this freeze's Python and
+    """The locked resolution for this input and freeze, when gpubox.lock has it (reused when the inputs match); None
+    means resolve again. A committed gpubox.lock is project input (a clone carries it, and its two
+    hashes are easy to recompute), so each entry must pass _pin, the same rule as requirement_lines (nothing reaches
+    uv from a place the project names), and it must have been resolved for this freeze's Python and
     platform and from the index uv is given now (`source`, default index_source of the environment). Its
     deps_sha256 is never read: the artifact cache is keyed by this Lock's own sha256 (deps.cached)."""
     source = source or index_source(os.environ)
@@ -575,8 +575,8 @@ def _trim_records(tree: Path) -> None:
 def install(lock: Lock, tree: Path, *, work: Path, index: Sequence[str] = ()) -> None:
     """`uv pip install --target` of the vendored pins only, by hash, wheels only (`--only-binary :all:`, never with
     `--no-build`, which uv 0.12.13 refuses beside it), no deps (the lock holds them all), then bin/ dropped (its
-    shebangs name this machine's Python: spike A) with the RECORD lines naming it (_trim_records), and any .pth
-    refused (spike B). A full disk (uv's `(os error 28)`, or an OSError from the local writes here) is ship_error's
+    shebangs name this machine's Python) with the RECORD lines naming it (_trim_records), and any .pth
+    refused. A full disk (uv's `(os error 28)`, or an OSError from the local writes here) is ship_error's
     local-disk, never deps-install."""
     try:
         (work / "vendored.txt").write_text("\n".join(p.block for p in lock.vendored) + "\n", encoding="utf-8")
@@ -632,8 +632,8 @@ def install(lock: Lock, tree: Path, *, work: Path, index: Sequence[str] = ()) ->
         )
 
 
-# A tree of this many files takes minutes to extract at every copy start (spec 4.4's opinion; no spike measured a tree
-# near it: the T1 and spike E record real trees, far smaller)
+# A tree of this many files takes minutes to extract at every copy start. The cap is an estimate: no real tree
+# measured so far comes near it
 MAX_TREE_FILES = 200_000
 
 

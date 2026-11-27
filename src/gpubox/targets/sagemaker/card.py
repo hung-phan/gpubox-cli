@@ -20,13 +20,14 @@ DONE_WORDS = {
 
 
 def idle_line(doc: dict) -> str | None:
-    """When billing stops, in words, from a plan's measured idle tail (M0 (b) on CPU, (j) on GPU); None when the tail
-    isn't known. A stop releases the copy at once and managed instance scaling releases its instance later. Human,
-    2026-10-17: the tail counts from when the apply is done (the deployment serving), whatever came before it: a
-    serving apply holds its copy until then (render.tail_hold). A deploy or a start at a floor of 0 always holds (at a
-    floor of 1 the card shows no tail); `gpubox idle on` holds only from always-warm, else the tail is "within"."""
+    """When billing stops, in words, from a plan's measured idle tail (lifecycle.idle_tail_for, one measurement per
+    accelerator); None when the tail isn't known. A stop releases the copy at once and managed instance scaling
+    releases its instance later. The tail counts from when the apply is done (the deployment serving), whatever came
+    before it: a serving apply holds its copy until then (render.tail_hold). A deploy or a start at a floor of 0 always
+    holds (at a floor of 1 the card shows no tail); `gpubox idle on` holds only from always-warm, else the tail is
+    "within"."""
     tail = doc.get("idle_tail")
-    if not isinstance(tail, dict) or tail.get("to_zero_instances_s") is None:  # EKS's: the node pool's (M4b)
+    if not isinstance(tail, dict) or tail.get("to_zero_instances_s") is None:  # EKS's: the node pool's
         return None
     copies, instances = tail["to_zero_copies_s"] / 60, tail["to_zero_instances_s"] / 60
     basis = f" ({_s(tail['basis'])})" if tail.get("basis") else ""  # a type the tail wasn't measured on
@@ -51,8 +52,8 @@ def idle_line(doc: dict) -> str | None:
 
 def burst_words(doc: dict) -> str:
     """idle_after's money and its limit, for the idle tail line: what each burst of calls bills (one instance through
-    idle_after and its release, card.cost.plan_cost's tail_usd), and that a wake = "start" window still ends the deployment
-    (review M1). Empty without idle_after."""
+    idle_after and its release, card.cost.plan_cost's tail_usd), and that a wake = "start" window still ends the
+    deployment. Empty without idle_after."""
     after = span_of(doc, "idle_after_s")
     if not after:
         return ""
@@ -71,10 +72,10 @@ def burst_words(doc: dict) -> str:
 
 
 WAKE_WORDS = {
-    # S5 passed (render.WAKE_START_HOLDS_AT_ZERO): with no wake alarm a call at 0 copies leaves the copies at 0.
+    # render.WAKE_START_HOLDS_AT_ZERO true: with no wake alarm a call at 0 copies leaves the copies at 0.
     "start": "wake: start: a call at 0 copies gets 400 and wakes nothing; only an approved gpubox start brings a copy "
     "back",
-    # S5 failed (Task 0's table, C14): target tracking alone can wake it inside the window, which still ends it.
+    # render.WAKE_START_HOLDS_AT_ZERO false: target tracking alone can wake it inside the window, which still ends it.
     "start-s5-failed": "wake: start: inside its window, a call can bring a copy back; the window still ends it",
     "traffic": "wake: traffic: anyone who can invoke it, your agent included, can wake it at 0 copies, and each wake "
     "bills",
@@ -82,11 +83,11 @@ WAKE_WORDS = {
 
 
 def wake_line(doc: dict) -> str | None:
-    """What a call at 0 copies does, and when the warm window ends the copy (P6 design 3.6), for a SageMaker deploy
-    or start; None for the rest. The `wake = "start"` words follow S5's committed evidence
-    (render.WAKE_START_HOLDS_AT_ZERO, C14), and the window S4's (render.WINDOW_ENABLED: with the gate off no window is
-    put, so the card promises none, M-6). The window counts from the end of the smoke request, a deploy's and a
-    start's alike (N-3: start's first window, put before the copy is asked for, covers the wait and the smoke). A
+    """What a call at 0 copies does, and when the warm window ends the copy, for a SageMaker deploy
+    or start; None for the rest. The `wake = "start"` words follow render.WAKE_START_HOLDS_AT_ZERO, and the window
+    render.WINDOW_ENABLED (with the gate off no window is put, so the card promises none). The window counts from the
+    end of the smoke request, a deploy's and a start's alike (start's first window, put before the copy is asked for,
+    covers the wait and the smoke). A
     stored window gpubox can't show in whole minutes is shown in seconds, never a crash of the card."""
     wake = doc.get("wake")
     if (
@@ -120,7 +121,7 @@ HOLD_LINES = {  # the card's hold note (hold_line, in SageMakerRows.extra_lines)
         "release: a start's hold on {the} (min copies {n}) is still in place; this deploy sets min copies back to 0 "
         "after its smoke request"
     ),
-    # Task 17A (review R2-4): an update in place's hold, never start's
+    # an update in place's hold, never start's
     "update": (
         "hold: this update keeps the current copies (min copies at least {n}, and never below the current floor) through "
         "the update in place and its smoke request, then sets min copies to what this plan approves, or back to what "
@@ -133,7 +134,7 @@ WARM_HOLD_LINE = (
     "hold: start holds {one} through its smoke request (min copies {n}); this deployment is always warm "
     "(idle = off), so min copies stays {n} after it and {the} bill{s} around the clock"
 )
-# Human, 2026-10-17: a serving apply's hold through the idle tail (render.tail_hold), by command; {until} is when it
+# A serving apply's hold through the idle tail (render.tail_hold), by command; {until} is when it
 # ends (hold_line: "until 14.7 min after the deploy is done (the idle tail)", or a start --hold's own), and {m} the
 # min copies it holds from done (hold_words)
 TAIL_HOLD_LINES = {
@@ -150,7 +151,7 @@ TAIL_HOLD_LINES = {
         "hold: start holds {one} (min copies {n}) through its smoke request and {until}, when a scheduled action sets "
         "min copies back to 0, so scale to zero is armed again"
     ),
-    # start --hold (keep-warm Task 5): hold_line puts the hold, its price and what comes after it in this line
+    # start --hold: hold_line puts the hold, its price and what comes after it in this line
     "start-held": (
         "hold: min copies stays {n} {until}: start holds {one} through its smoke request and until then, when a "
         "scheduled action sets min copies back to 0"
@@ -159,7 +160,7 @@ TAIL_HOLD_LINES = {
         "hold: min copies stays {n} {until}, when a scheduled action sets it to 0, so {the} never scale{s} to zero "
         "before then"
     ),
-    # Fix 6 review M1: a deploy that changes something at 0 copies (a wake path, say) is not refused, and its hold
+    # a deploy that changes something at 0 copies (a wake path, say) is not refused, and its hold
     # (min copies 1 before the smoke) brings a copy up
     "wakes": (
         "hold: this deploy found 0 copies, so its hold (min copies {n}, from before its smoke request) wakes {one}, "
@@ -197,10 +198,10 @@ def hold_words(doc: dict) -> dict:
 
 def hold_line(doc: dict) -> str | None:
     """What a plan's hold or release does, in words (the resources only say `update scalable-target`); None
-    without one. start's plan has both; a deploy has a release when a killed start left its hold (N5), and both
-    around an update in place, whose `rollback` step only it has (Task 17A: its own words, never start's)."""
+    without one. start's plan has both; a deploy has a release when a killed start left its hold, and both
+    around an update in place, whose `rollback` step only it has (its own words, never start's)."""
     steps_all, words = {r.get("step") for r in doc.get("resources", [])}, hold_words(doc)
-    if "release-at" in steps_all:  # a hold through the idle tail (2026-10-17)
+    if "release-at" in steps_all:  # a hold through the idle tail
         tail = doc.get("idle_tail")
         mins = f"{tail['to_zero_copies_s'] / 60:.0f} min" if isinstance(tail, dict) else "the measured minutes"
         wakes = any(r.get("step") == "hold" and r.get("wakes") is True for r in doc.get("resources", []))
@@ -218,7 +219,7 @@ def hold_line(doc: dict) -> str | None:
         return f"{line}; then it scales to zero once it has had no calls for {quiet_of(doc, ROWS)}"
     if "rollback" in steps_all:
         return HOLD_LINES["update"].format(**words)
-    # the hold and its release are updates of the scalable target; a model prefix's release is another step (Task 15)
+    # the hold and its release are updates of the scalable target; a model prefix's release is another step
     steps = {r.get("step") for r in doc.get("resources", []) if r.get("kind") == "scalable-target"}
     if "hold" in steps and doc.get("idle") == "off":  # the warm preset: its release keeps min copies 1, never 0
         return WARM_HOLD_LINE.format(**words)
@@ -228,7 +229,7 @@ def hold_line(doc: dict) -> str | None:
 def _model_rows(p: dict, reqs: list) -> list[tuple]:
     """Each [models] model's (name, engine, GPUs, min copies, max copies), the main model's first; [] for a
     single-model plan or an unknown type. The copies are what the plan sets on the model's own scalable target, else
-    its plan doc entry's own bounds (F2), else the main model's."""
+    its plan doc entry's own bounds, else the main model's."""
     models = [m for m in p.get("models") or [] if isinstance(m, dict)]
     from gpubox import instances
 
@@ -269,7 +270,7 @@ def _model_rows(p: dict, reqs: list) -> list[tuple]:
 
 
 def _partitions(p: dict, reqs: list) -> tuple[str, list[str], dict[int, str]] | None:
-    """MIG (spec 2026-11-09): the instance type, the partitions on each GPU and each IC's partition by slot (0 for one
+    """MIG: the instance type, the partitions on each GPU and each IC's partition by slot (0 for one
     model), read from the requests; None without a layout, or with a profile the type's GPU doesn't have."""
     from gpubox import instances
 
@@ -303,8 +304,8 @@ def _partitions(p: dict, reqs: list) -> tuple[str, list[str], dict[int, str]] | 
 
 
 def _models(p: dict, reqs: list) -> list[tuple[str, str]]:
-    """Part D's [models] lines (escaped): each model's engine and GPUs out of the instance's, with each model's copies
-    when one has its own `scale` (F2), then the one instance's rate, billed whole, split by GPUs with the unused share
+    """The [models] lines (escaped): each model's engine and GPUs out of the instance's, with each model's copies
+    when one has its own `scale`, then the one instance's rate, billed whole, split by GPUs with the unused share
     (by partitions' compute units with MIG, an estimate; card.lines.partition_lines has the layout). None for a
     single-model plan."""
     from gpubox import instances
@@ -342,8 +343,8 @@ def _models(p: dict, reqs: list) -> list[tuple[str, str]]:
 
 
 class SageMakerRows:
-    """SageMaker's CardRows: the copies its scalable target sets and the instances they take, its warm window (S4's
-    gate, render.WINDOW_ENABLED), its [models] shares, and its idle, wake and hold notes."""
+    """SageMaker's CardRows: the copies its scalable target sets and the instances they take, its warm window
+    (render.WINDOW_ENABLED), its [models] shares, and its idle, wake and hold notes."""
 
     reply_cap_s = REPLY_CAP_S
     idle_minutes = render.IDLE_PERIODS_DEFAULT
@@ -372,7 +373,7 @@ class SageMakerRows:
         if any(isinstance(m, dict) and "max_copies" in m for m in p.get("models") or []) and (
             rows := _model_rows(p, reqs)
         ):
-            count = instances.gpu_count(str(itype))  # F2: the models' own copies by GPUs (render.models_nodes)
+            count = instances.gpu_count(str(itype))  # the models' own copies by GPUs (render.models_nodes)
             nlo = render.models_nodes([(a, g) for *_, g, a, _ in rows], count)
             nhi = render.models_nodes([(b, g) for *_, g, _, b in rows], count)
         return TargetCost(
@@ -386,7 +387,7 @@ class SageMakerRows:
 
     def extra_lines(self, p: dict) -> list[str]:
         """The idle tail (none for an always-warm copy: idle = off, never released on a tail), the wake and its
-        window (S5's and S4's committed evidence, C14), and a hold or a release."""
+        window, and a hold or a release."""
         always = p.get("idle") == "off" and p.get("command") in {"deploy", "start", "idle", "benchmark"}
         lines = [idle_line(p) if tail_of(p) and not always else None, wake_line(p), hold_line(p)]
         return [x for x in lines if x]

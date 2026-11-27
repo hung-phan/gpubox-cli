@@ -16,7 +16,7 @@ class BedrockView:
         rec = result["receipt"]  # down: tokens, no endpoint hours or upper bound
         tin, tout, usd = rec["input_tokens"], rec["output_tokens"], rec["usd"]
         tokens = f"{tin} input and {tout} output tokens" if tin is not None else "tokens unknown"
-        # trial 9: the round-up and the deploy's own test call read as an overstated bill; say both
+        # the round-up and the deploy's own test call read as an overstated bill; say both
         cost = (
             f"at most ${usd:.4f} at the plan's rates, rounded up, the deploy's test call included"
             if usd is not None

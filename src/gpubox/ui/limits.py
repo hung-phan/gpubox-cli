@@ -1,4 +1,4 @@
-"""The per-deployment and across-every-deployment caps on gpubox ui's calls, streams and jobs (R28, R32)."""
+"""The per-deployment and across-every-deployment caps on gpubox ui's calls, streams and jobs."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 class Limits:
     """Per-deployment caps on the proxy's calls and streams, and one on each across every deployment (`streams_total`,
-    `calls_total`: final review PU-2). A call holds a worker thread for its whole life, and a stream one while it
+    `calls_total`). A call holds a worker thread for its whole life, and a stream one while it
     waits for its next part, so without caps a burst would take every thread and stall the other deployments and the
     UI (UiServer raises AnyIO's pool to 128 for them all; streams get half, calls 48, the page the rest). Full: 429
     proxy-busy with Retry-After, never a queue (the SDKs retry 429 themselves). A job (the page's video or image job)

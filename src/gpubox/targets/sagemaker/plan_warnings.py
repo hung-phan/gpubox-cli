@@ -37,18 +37,18 @@ if TYPE_CHECKING:
     from gpubox.engines.planners import EngineRender
 
 
-CORES_FOR_VLLM = 3  # physical cores vLLM 0.31.1 wants for one GPU: API server, engine core, worker (perf study 3.2)
+CORES_FOR_VLLM = 3  # physical cores vLLM 0.31.1 wants for one GPU: API server, engine core, worker
 
 
-# Spike V's aggregate decode at 8 streams on ml.g6.xlarge, tokens/s, by reserved vCPU (docs/spikes/te/v.json a, a2):
+# Measured aggregate decode at 8 streams on ml.g6.xlarge, tokens/s, by reserved vCPU (docs/spikes/te/v.json a, a2):
 # the reservation didn't change it. The penalty of g6.xlarge's 2 physical cores against g6.2xlarge's 4 isn't measured.
-V_DECODE = {1: 1000, 3: 990}  # spike V's 1017.5 and 989.3 tok/s, rounded DOWN to 10 tok/s (human, 2026-11-23)
+V_DECODE = {1: 1000, 3: 990}  # the measured 1017.5 and 989.3 tok/s, rounded DOWN to 10 tok/s
 
 
-# R67 (spike R, docs/spikes/te/r.json): a Ray copy's /ping is healthy about 85 s before its app has loaded, at the IC's
+# Measured (docs/spikes/te/r.json): a Ray copy's /ping is healthy about 85 s before its app has loaded, at the IC's
 # start and at every wake alike (1 of 24 calls got a 424 at IC start). Structural, so on for every Ray deployment. It
-# names the still-starting answer (invoke.errors.STILL_STARTING, Task 14): the two 424s spike R2 recorded (r2.
-# start_errors and, with RAYSERVE_BACKEND_TIMEOUT=58, r2.backend_58.start_errors), and the `timeout` gpubox reports.
+# names the still-starting answer (invoke.errors.STILL_STARTING): the two recorded 424s (r2.start_errors and, with
+# RAYSERVE_BACKEND_TIMEOUT=58, r2.backend_58.start_errors), and the `timeout` gpubox reports.
 COPY_START_ERRORS = {
     "code": "copy-start-errors",
     "message": "a Ray copy answers SageMaker's health check about 85 s before its app has loaded, so a request that "
@@ -70,7 +70,7 @@ def not_enabled_warning(
     usd, code = rates[instance_type], instances.load()[instance_type].quota_code
     cost = (
         f"costs ${rates[pick] - usd:.2f}/h less than {pick}"
-        if usd < rates[pick]  # trial 3: say how much
+        if usd < rates[pick]  # say how much
         else f"costs the same as {pick}"
         if usd == rates[pick]
         else f"costs ${usd - rates[pick]:.4f}/h more than {pick}, for a copy that meets the goal's KV target"
@@ -138,8 +138,8 @@ def _direct(c: Contract) -> list[str]:
 
 
 def contract_warning(dep: str, new: Contract) -> dict | None:
-    """A change of engine or routes against what is deployed (Review Focus 5): contract_change against the last
-    approved plan's contract; none when nothing is deployed."""
+    """A change of engine or routes against what is deployed: contract_change against the last approved plan's
+    contract; none when nothing is deployed."""
     old = DeployedRecord(dep).facts().get("contract")
     return contract_change(Contract.from_dict(old), new) if old else None
 
@@ -161,7 +161,7 @@ def contract_change(before: Contract, new: Contract) -> dict | None:
 
 
 def rolling_warning(u: dict, accelerator: str, family: str = "") -> dict:  # u["instance"]: the type, for the label
-    """Task 17A, spike K: an update in place keeps serving. At one copy calls move in one step (no bake, no time when
+    """An update in place keeps serving. At one copy calls move in one step (no bake, no time when
     both answer); at 2 or more, a copy at a time after a 2 min bake. The surge instance's cost (an estimate), what
     happens when the new version can't start, and gpubox's rollback after a failed smoke."""
     per = u.get("per_instance", 1)
@@ -202,11 +202,11 @@ def rolling_warning(u: dict, accelerator: str, family: str = "") -> dict:  # u["
 def update_warning(
     reqs: list[dict], family: str, accelerator: str, update: dict | None = None, instance: str | None = None
 ) -> dict | None:
-    """R11, D3: a plan that recreates the live IC (its delete is among the requests) takes the deployment down for one
-    IC start, and a failed start doesn't roll back (one instance; quota 1 on g6). Task 17A: an update in place keeps
-    serving (rolling_warning); a recreate says why one doesn't apply, and at 0 copies that nothing serving goes down
-    (ZERO_COPIES). `update` (update_facts) None gives the words from before this task."""
-    if any(r["kind"] == "endpoint" and r["action"] == "delete" for r in reqs):  # d1: render._reconcile's replace
+    """D3: a plan that recreates the live IC (its delete is among the requests) takes the deployment down for one IC
+    start, and a failed start doesn't roll back (one instance; quota 1 on g6). An update in place keeps serving
+    (rolling_warning); a recreate says why one doesn't apply, and at 0 copies that nothing serving goes down
+    (ZERO_COPIES). `update` (update_facts) None gives the wording from before zero-downtime updates."""
+    if any(r["kind"] == "endpoint" and r["action"] == "delete" for r in reqs):  # render._reconcile's replace
         return {
             "code": "update-downtime",
             "message": "this update replaces the endpoint (the instance type or endpoint settings changed): gpubox "
@@ -283,7 +283,7 @@ def cores_warning(
         return out | {"recommended_not_enabled": {"type": t, "usd_per_hour": usd, "quota_code": code}}
     try:
         check = quota_of(t)
-    except (ClientError, BotoCoreError):  # advice: a failed read leaves it out, as the walk's alternatives do
+    except (ClientError, BotoCoreError):  # a failed read leaves it out, as the walk's alternatives do
         check = None
     if check and check["ok"]:
         return out | {
@@ -299,24 +299,24 @@ def cores_warning(
     return out | {"recommended_not_enabled": {"type": t, "usd_per_hour": usd, "quota_code": code}}
 
 
-EP_RUN_ON = frozenset({"p4d"})  # the families a T2 has served expert parallel on (the p4d benchmark: EP 8 and EP 2)
+EP_RUN_ON = frozenset({"p4d"})  # the families gpubox has served expert parallel on (measured on p4d: EP 8 and EP 2)
 
 
 def quality_risk(sel: selecting.Selection, engine_args: dict) -> tuple[str, ...]:
-    """What the plan records as accepted unevaluated (quality_risk, hashed; R9's re-render accepts again when it isn't
-    empty): the [engine_args] that change outputs, and what select accepted against the repo (Task 10 review I1)."""
+    """What the plan records as accepted unevaluated (quality_risk, hashed; a re-render accepts again when it isn't
+    empty): the [engine_args] that change outputs, and what select accepted against the repo."""
     risks = knobs.quality_risks(sel.engine, engine_args)
     return (*risks, *(r for r in sel.accepted_risks if r not in risks))
 
 
 def tei_slow_warning(eng: EngineRender, accelerator: str) -> dict | None:
-    """Final re-review SEL-RR-1: a TEI copy whose one maximum-length input outlasts QUEUE_S (engine_env.tei_input_s),
-    where the CPU was forced (goal cost, a CPU instance type, a head only the CPU loads) or a GPU is that slow too:
-    the per-input estimate, and the options. None for any other copy."""
+    """A TEI copy whose one maximum-length input outlasts QUEUE_S (engine_env.tei_input_s), where the CPU was forced
+    (goal cost, a CPU instance type, a head only the CPU loads) or a GPU is that slow too: the per-input estimate,
+    and the options. None for any other copy."""
     if eng.engine.family != "tei" or eng.input_s <= engine_env.QUEUE_S:
         return None
     gpu = 'set [scale] goal = "latency" or "throughput" (TEI on a GPU), or ' if accelerator == "cpu" else ""
-    cap = engine_env.REPLY_CAP_S  # decided on the seconds it prints (and engine_doc's tei_input_s): consent-init-2
+    cap = engine_env.REPLY_CAP_S  # decided on the seconds it prints (and engine_doc's tei_input_s)
     where = (
         f"past SageMaker's {cap} s reply cap, so inputs that long time out"
         if round(eng.input_s) > cap
@@ -359,7 +359,7 @@ def billed_whole_warning(instance: str, eng: EngineRender, region: str) -> dict 
     }
 
 
-OPEN_WARNING = {  # the one runtime role's reach, whole: S3 (ReadArtifacts), ECR (Task 12's PullOwnImages), Logs
+OPEN_WARNING = {  # the one runtime role's reach, whole: S3 (ReadArtifacts), ECR (PullOwnImages), Logs
     "code": "network-open",
     "message": "network open: the container can reach the internet, and it holds gpubox-runtime's credentials, which "
     "read every gpubox app's weights, bundles and deps in the bucket, pull every gpubox/* image, and write to any "
@@ -384,7 +384,7 @@ def open_warning(v: int) -> dict:
     }
 
 
-S3_STANDARD_GB_MONTH = 0.023  # shortcut: S3 Standard's first 50 TB in us-east-1 and us-west-2 (one rate, M2c Task 2); a region with another one moves it into instances.json
+S3_STANDARD_GB_MONTH = 0.023  # shortcut: S3 Standard's first 50 TB in us-east-1 and us-west-2 (one rate); a region with another one moves it into instances.json
 
 
 def staged_bytes(reqs: list[dict], action: str | None = None) -> int:
@@ -398,7 +398,7 @@ def staged_bytes(reqs: list[dict], action: str | None = None) -> int:
 
 
 def layout_copy_warning(reqs: list[dict]) -> dict | None:
-    """Task 15: the one S3 prefix holds a server-side copy of the weights (weights/ stays the shared source), so they
+    """The one S3 prefix holds a server-side copy of the weights (weights/ stays the shared source), so they
     are stored twice while the prefix exists. Said at plan, with the GB and S3's rate; None with no model-dir or no
     weights."""
     if not any(r["kind"] == "model-dir" for r in reqs):
@@ -459,8 +459,8 @@ def routing_warning(reqs: list[dict]) -> dict | None:
 
 
 def idle_differs(dep: str, idle: str | None) -> dict | None:
-    """gpubox.toml's idle setting against the one the ledger recorded as applied (a deploy's or an idle verb's, since
-    M1b: its `min_copies` setting marks them), so a redeploy that changes the floor says so on the card."""
+    """gpubox.toml's idle setting against the one the ledger recorded as applied (a deploy's or an idle verb's: its
+    `min_copies` setting marks them), so a redeploy that changes the floor says so on the card."""
     settings = Ledger(state.ledger_path(dep)).replay().settings
     applied = settings.get("idle")
     if idle is None or applied is None or "min_copies" not in settings or applied == idle:
@@ -488,9 +488,9 @@ def plan_warnings(
     idle: str | None = None,
     update: dict | None = None,
 ) -> list[dict]:
-    """The selection's warnings, vLLM's sizing notes and its KV shortfall against `goal`'s target (N7), the CPU-core,
-    contract-change and update-downtime (or, Task 17A, `update`'s update-rolling) warnings, and the quality risks the
-    plan accepts; for an own image its shared-role, keep-the-digest and contract-check ones."""
+    """The selection's warnings, vLLM's sizing notes and its KV shortfall against `goal`'s target, the CPU-core,
+    contract-change and update-downtime (or `update`'s update-rolling) warnings, and the quality risks the plan
+    accepts; for an own image its shared-role, keep-the-digest and contract-check ones."""
     out = [dict(w) for w in sel.warnings]
     if eng.size is not None:
         out += [{"code": "vllm-max-model-len", "message": n} for n in eng.size.notes]

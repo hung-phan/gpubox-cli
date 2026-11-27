@@ -1,5 +1,5 @@
-"""The one escaper for agent-controlled strings (P6 design N6, R-T9, 6 change 5): the consent page's JSON, the
-`gpubox approve` card and every error that names a file. Out comes printable ASCII only."""
+"""The one escaper for agent-controlled strings: the consent page's JSON, the `gpubox approve` card and every error
+that names a file. Out comes printable ASCII only, which tests/unit/test_escape.py pins."""
 
 from __future__ import annotations
 
@@ -53,8 +53,8 @@ def _spaced_parts(s: str) -> list[str]:
 
 
 def spaced(s: str) -> str:
-    """shown(s), and each space that follows a space shown escaped too (Task 17 review I-1), and a space at either
-    edge (re-review N-1): a value keeps its single inner spaces but never a run of them, nor a space that could meet
+    """shown(s), and each space that follows a space shown escaped too, and a space at either
+    edge: a value keeps its single inner spaces but never a run of them, nor a space that could meet
     one of the card's own (`accept `, ` on `) in a run of two. So wherever a terminal or the page wraps it, no row of
     it starts with a card label's two-space indent or carries a label's padding (`  cost:      `), at any width."""
     return "".join(_spaced_parts(s))
@@ -64,7 +64,7 @@ TAB_SHOWN = "\\u{0009}"
 
 
 def no_runs(text: str) -> str:
-    """A composed card row's text after its label (Task 17 re-review N-1), with each raw space that follows a raw space
+    """A composed card row's text after its label, with each raw space that follows a raw space
     shown as \\u{0020}, and each raw tab as \\u{0009}: no run of spaces, wherever the values and gpubox's own words
     meet. Text already escaped stays as it is (an escape ends in `}`, never a space)."""
     out, prev = [], ""
@@ -98,8 +98,8 @@ _SHOWN_PART = re.compile(r"\\u\{[0-9A-F]+\}|.", re.DOTALL)  # one escape as show
 
 def cut_shown(s: str, limit: int, n: int) -> str:
     """Text already escaped (printable(), shown()) as cut() shows a value past `limit` characters: its start, its end
-    and the length `n` of what it was, never split inside an escape and nothing escaped again (salvage T2 re-review
-    1, Nit 1: cut() of escaped text escapes its backslashes twice). Within the limit, it is returned as it is."""
+    and the length `n` of what it was, never split inside an escape and nothing escaped again (cut() of escaped text
+    would escape its backslashes twice). Within the limit, it is returned as it is."""
     return s if len(s) <= limit else _cut(_SHOWN_PART.findall(s), limit, n)
 
 
@@ -107,7 +107,7 @@ def capped(s: str, limit: int) -> str:
     """spaced(s), and when the value holds a space and what it shows runs past `limit` characters, its start, its end
     (what tells two projects' paths apart) and its length, each half up to limit // 2 (as card.lines._header keeps a long
     header short). A value with no space is shown whole up to NAME_SHOWN characters, so two long names that differ
-    only at their ends never look the same, and is cut so past it (Task 17 re-review N-2: the card and the page's
+    only at their ends never look the same, and is cut so past it (the card and the page's
     listing carry every file name). A cut never splits an escape."""
     parts = _spaced_parts(s)
     out = "".join(parts)
@@ -124,17 +124,17 @@ def _u(m: re.Match[str]) -> str:
 
 
 def printable(s: str) -> str:
-    """What a terminal may be handed (merge re-review N3): `s` with every character outside printable ASCII written as
-    shown() writes it (\\u{XXXX}), backslashes kept, so it is one line: a line break is escaped too (R3). Text shown()
+    """What a terminal may be handed: `s` with every character outside printable ASCII written as
+    shown() writes it (\\u{XXXX}), backslashes kept, so it is one line: a line break is escaped too. Text shown()
     already escaped passes unchanged, so a sink can run it over anything without escaping a name twice. For sinks only
     (it isn't reversible): names, the consent card and ls use shown(). A substitution, not a per-character join: plain
-    ASCII text costs no copy (merge re-review 2, nit a)."""
+    ASCII text costs no copy."""
     return _NOT_PRINTABLE.sub(_u, s)
 
 
 def printable_lines(s: str) -> str:
     """printable(), one line at a time: a text's own line breaks (any of them, CR included) stay line breaks. For a
-    sink that shows a whole text (a reply, a traceback), never one that is a line of gpubox's own (R3)."""
+    sink that shows a whole text (a reply, a traceback), never one that is a line of gpubox's own."""
     return "\n".join(printable(line) for line in s.splitlines())
 
 
@@ -156,7 +156,7 @@ def bad_filename(name: str) -> bool:
 
 
 def ascii_name(s: str, what: str) -> str:
-    """Deployment IDs, resource names and env var names are ASCII with no spaces, against look-alikes (R-T9)."""
+    """Deployment IDs, resource names and env var names are ASCII with no spaces, against look-alikes."""
     if not s or not all("!" <= ch <= "~" for ch in s):
         raise GpuboxError(
             "preflight",

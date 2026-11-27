@@ -1,8 +1,8 @@
-"""The cluster stack's template, synthesized at `gpubox cluster create` in the person's own account and region (human
-2026-10-28: "can we make synth work in our favor. we have access to the account anyway"): infra/'s CDK app run with
-Node.js, the zones the plan picked passed as CDK's own availability-zones context, so ec2.Vpc's defaults work as in
-an environment-bound app. No CDK CLI, bootstrap, assets or lookups; gpubox deploys the result with plain
-CloudFormation. Everything the synth writes stays under ~/.gpubox/cache/infra, never the working directory."""
+"""The cluster stack's template, synthesized at `gpubox cluster create` in the person's own account and region (gpubox
+has that account's session anyway): infra/'s CDK app run with Node.js, the zones the plan picked passed as CDK's own
+availability-zones context, so ec2.Vpc's defaults work as in an environment-bound app. No CDK CLI, bootstrap, assets
+or lookups; gpubox deploys the result with plain CloudFormation. Everything the synth writes stays under
+~/.gpubox/cache/infra, never the working directory."""
 
 from __future__ import annotations
 

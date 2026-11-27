@@ -34,7 +34,7 @@ def deny(status: int, code: str, cause: str, fix: str = "open the link that gpub
 def csp(nonce: str, media: bool = False) -> str:
     """The pages' CSP. `media`: the deployment page's, whose reply views show a raster image or audio from a blob: URL
     the page makes of the reply's bytes; it loads no media from anywhere else, a URL in a reply included. The consent
-    page shows none (Task 17 review N5)."""
+    page shows none."""
     img = "img-src 'self' data: blob:; media-src blob:" if media else "img-src 'self' data:"
     return (
         f"default-src 'none'; script-src 'nonce-{nonce}'; style-src 'nonce-{nonce}'; {img}; connect-src 'self'; "
@@ -47,9 +47,9 @@ def page(text: str, port: int, media: bool = False) -> HTMLResponse:
 
     `port` is gpubox ui's port, which the page cannot work out for itself: behind a local port forward the browser's
     `location.port` is the forward's, and the cookie names carry the server's (Launch.csrf_cookie, whose port keeps
-    two launches on one host apart, audit ui.1). The page read `location.port`, so every POST from a forwarded page
-    sent no CSRF token and was refused 403 csrf -- `gpubox approve` in an agent's browser panel, for one (human,
-    2026-11-17)."""
+    two launches on one host apart). A page that reads `location.port` instead sends no CSRF token from behind a
+    forward, and the server refuses its POST with 403 csrf -- `gpubox approve` in an agent's browser panel, for
+    one."""
     nonce = secrets.token_urlsafe(16)
     filled = text.replace("{{nonce}}", nonce).replace("{{port}}", str(port))
     return HTMLResponse(filled, headers={"content-security-policy": csp(nonce, media)})
@@ -67,17 +67,17 @@ def host_part(value: str | None) -> str:
 
 
 def host_allowed(req: Request, hosts: frozenset[str] | set[str]) -> bool:
-    """The Host check every request passes, the page's and /r/'s alike (R29): one of the launch's Host names,
+    """The Host check every request passes, the page's and /r/'s alike: one of the launch's Host names,
     compared lowercased (a name is case-insensitive).
 
-    The port in the header is not compared (human, 2026-11-17). A browser reaching gpubox ui through a local port
-    forward sends the port it connected to, which is the forward's and not this server's: one agent's browser panel sends
+    The port in the header is not compared. A browser reaching gpubox ui through a local port forward sends the port
+    it connected to, which is the forward's and not this server's: one agent's browser panel sends
     `Host: 127.0.0.1:<its own ephemeral port>`, and VS Code's forwarding and `ssh -L` with a different local port do
-    the same, so every such request was refused. What the check defends against is DNS rebinding, and that turns on
-    the NAME: a hostile page's resolver can point its own name at 127.0.0.1, but it cannot make the browser send a
-    name this launch never printed. Dropping the port therefore keeps that defence, and the token, the CSRF header
-    and the Sec-Fetch-Site rules are unchanged. The cost, accepted: a name allowed with --allow-host is answered on
-    any port reaching this server, not only its own."""
+    the same. A check that compared the port would refuse every such request. What the check defends against is DNS
+    rebinding, and that turns on the NAME: a hostile page's resolver can point its own name at 127.0.0.1, but it
+    cannot make the browser send a name this launch never printed. Leaving the port out therefore keeps that defence,
+    and the token, the CSRF header and the Sec-Fetch-Site rules are unchanged. The cost, accepted: a name allowed
+    with --allow-host is answered on any port reaching this server, not only its own."""
     return host_part(req.headers.get("host")) in hosts
 
 

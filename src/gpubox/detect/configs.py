@@ -1,5 +1,5 @@
-"""The small files of a Hub repo that decide its task, contract and engine (task-endpoints study 2.2 and 6.3), read at
-the commit plan pins, never the weights. Files are read only when the repo's file list has them, at most 8 MiB each.
+"""The small files of a Hub repo that decide its task, contract and engine, read at the commit plan pins, never the
+weights. Files are read only when the repo's file list has them, at most 8 MiB each.
 
 The files are untrusted input: they are size-capped before any parse, only parsed as JSON or kept as text (nothing
 is evaluated, no remote code runs), read only through a path that stays inside the Hub cache, and every string from
@@ -25,7 +25,7 @@ if TYPE_CHECKING:
     from gpubox.detect.hub import HubMeta
 
 TEI_ENCODER_CONFIG = "sentence_bert_config.json"  # the sentence-encoder config whose max_seq_length TEI reads
-CROSS_ENCODER_KEY = "sbert_ce_default_activation_function"  # config.json: the cross-encoder signal (study 2.2)
+CROSS_ENCODER_KEY = "sbert_ce_default_activation_function"  # config.json: the cross-encoder signal
 DIT_CONFIG = "transformer/config.json"  # a diffusion pipeline's DiT (its quantization_config is here)
 JSON_FILES = (
     "config.json",
@@ -52,9 +52,9 @@ MAX_FILE = 8 * 2**20
 def module_prefix(path: str) -> str:
     """A modules.json module's folder in the Hub's own form, ready for a file name to be joined on: "./x", "x" and
     "x/" all give "x/", and the repo root gives "". A model's own modules.json writes the path any of those ways (the
-    library that writes that file does not canonicalize it), and every reader looked it up raw, so a ./-prefixed
-    module's files were asked of the Hub under one name and looked up under another, and were never found (audit
-    2026-11-17)."""
+    library that writes that file does not canonicalize it), so every reader joins its file names onto this prefix:
+    a ./-prefixed module's files are otherwise asked of the Hub under one name, looked up under another, and never
+    found."""
     folder = str(PurePosixPath(path or "."))
     return "" if folder == "." else f"{folder}/"
 
@@ -112,10 +112,10 @@ class RepoFiles:
 
     @property
     def tei_encoder_config(self) -> dict:
-        """The sentence-encoder config whose max_seq_length sizes TEI's queue (engine_env.tei_input_tokens: F3). Only
+        """The sentence-encoder config whose max_seq_length sizes TEI's queue (engine_env.tei_input_tokens). Only
         TEI_ENCODER_CONFIG is read: TEI 1.9.4 reads the first of several such names, falls back to
         max_trained_positions and subtracts a padding offset for some model types, so its length is at most the one
-        gpubox reads and the estimate errs safe (final re-review SEL-RR-5)."""
+        gpubox reads and the estimate errs safe."""
         return self._doc(TEI_ENCODER_CONFIG)
 
     @property
@@ -286,7 +286,7 @@ def _download(meta: HubMeta, path: str, tries: int = 3) -> bytes:
                 f"{shown(meta.repo)} or its {shown(path)} at {shown(meta.sha)} isn't on the Hugging Face Hub",
                 f"check the model ID and revision; {PRIVATE_FIX}",
             ) from e
-        except HUB_ERRORS as e:  # F4: hub.fetch's rule, so a dropped download is hub-unavailable, never a traceback
+        except HUB_ERRORS as e:  # hub.fetch's rule, so a dropped download is hub-unavailable, never a traceback
             if not retryable(e) or attempt + 1 == tries:
                 cause = f"couldn't read {shown(meta.repo)}'s {shown(path)}: {type(e).__name__}"
                 listed = f"the Hub listed it at {shown(meta.sha[:12])}; plan again, and if it repeats the repo changed"

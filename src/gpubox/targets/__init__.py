@@ -37,7 +37,7 @@ FROM_DEPLOYED = (
     "start",
     "idle",
     "benchmark",
-)  # they plan what is deployed, never gpubox.toml (spec 8.3; Tasks 9-11)
+)  # they plan what is deployed, never gpubox.toml
 # each target's card rows (card.rows.CardRows); every other plan's card reads SageMaker's, whose lines check the plan's
 # own target, as the card always did
 CARD_ROWS: dict[str, str] = {TargetName.CLUSTER: "gpubox.targets.cluster.spec"}
@@ -102,7 +102,7 @@ def config_for(command: str, deployment: str) -> AppConfig:
 
 def last_window(deployment: str) -> dict:
     """{"wake", "warm_s"} (and "idle" and a hold's "hold_s", once recorded) as the human last approved them for a
-    deploy or a start of this deployment (Q4/R5), or {}:
+    deploy or a start of this deployment, or {}:
     from the ledger's plan records (LedgeredWriter.record_plan writes each applied plan's), newest first, else from plan.json
     when it is a deploy or start plan (a ledger from before the window was recorded). A stop warms nothing, so its own
     window is None, and a down has no wake: neither one hides the window or the wake the next start or deploy keeps."""
@@ -118,7 +118,7 @@ def last_window(deployment: str) -> dict:
 
 
 def deploy_choices(cfg: AppConfig, last: dict | None) -> dict:
-    """Q4/R5: the person's "Will others call this?" answer is the last approved deploy's or start's wake (`last`, from
+    """The person's "Will others call this?" answer is the last approved deploy's or start's wake (`last`, from
     last_window: the ledger and plan.json, which the approving process writes). A deploy whose gpubox.toml doesn't
     name `wake` carries it, so a deployment switched to traffic wake keeps it, and its alarm, on the next deploy, a
     `down` between them included. gpubox.toml's own `wake` decides otherwise; either is in the hashed plan the person
@@ -168,8 +168,7 @@ def make_plan(
     and the library tests all plan through here. `app_dir` is the directory being planned (where gpubox.toml was
     found): when it isn't the indexed one, the plan stops with `app-dir-moved` before the Hub read (and the target
     checks it again before it bundles app/); a deploy's or a train's is hashed (build_plan). `accept_quality_risk`:
-    gpubox plan|deploy --accept-quality-risk, and the approval's re-render of a plan that took the risk (preflight
-    R9)."""
+    gpubox plan|deploy --accept-quality-risk, and the approval's re-render of a plan that took the risk."""
     import dataclasses
 
     from gpubox import state
@@ -198,7 +197,7 @@ def make_plan(
         state.indexed_app_dir(cfg.deployment, app_dir)
     found, model_reads = None, ()
     # the Hub read is the right verb's only: deploy of a training run, or train of an endpoint, is the target's refusal.
-    # A Bedrock ID is no Hub repo (B3): its plan checks the model live.
+    # A Bedrock ID is no Hub repo: its plan checks the model live.
     if cfg.model and cfg.target != TargetName.BEDROCK and command == ("train" if cfg.target in TRAININGS else "deploy"):
         found = detect(
             cfg.model,
@@ -206,14 +205,14 @@ def make_plan(
             target=cfg.target,
             patterns=cfg.model_files,
             source=weights_source(cfg, user, region=region, profile=profile, app_dir=app_dir),
-        )  # the task kind, the refusals and the reader's own access (M2b); no code
+        )  # the task kind, the refusals and the reader's own access; no code
         sha = found.meta.sha
-        # part D: one Hub read per [models] repo, each with the reader's own access checks
+        # one Hub read per [models] repo, each with the reader's own access checks
         model_reads = tuple(detect(m.model, m.revision, target=cfg.target, patterns=m.model_files) for m in cfg.models)
     else:
         sha = (state.last_plan(cfg.deployment) or {}).get("revision", "")
     extras = {}
-    if command == "deploy":  # part C: each repo read, and its own access checked, as the model is
+    if command == "deploy":  # each repo read, and its own access checked, as the model is
         for name, w in cfg.weights.items():
             extras[name] = detect(w.model, w.revision or "main", target=cfg.target, patterns=w.model_files)
             if not w.revision:
@@ -224,7 +223,7 @@ def make_plan(
                     f'add revision = "{extras[name].meta.sha}" to [weights.{name}] in gpubox.toml (its main today)',
                 )
     code = {}
-    if command == "deploy" and cfg.trust_remote_code:  # E2: each repo auto_map names code in, read and pinned
+    if command == "deploy" and cfg.trust_remote_code:  # each repo auto_map names code in, read and pinned
         from gpubox import ids
         from gpubox.detect.hub import fetch
         from gpubox.escape import shown
@@ -277,10 +276,10 @@ def make_plan(
 
 
 def rerender(rec: dict) -> dict:
-    """A pending plan rendered again by the process that approves it (P6 salvage section 3), as gpubox plan renders
+    """A pending plan rendered again by the process that approves it, as gpubox plan renders
     it: the deployment's target's config_for, then make_plan. `rec` is a pending record (consent.PendingPlan.check_record passed)
     or anything shaped like one: its `deployment` and `command`, and its `plan`. From that plan it takes only the app
-    dir, the region, the instance type, whether it took a quality risk (`quality_risk`, preflight R9: the render
+    dir, the region, the instance type, whether it took a quality risk (`quality_risk`: the render
     takes the same --accept-quality-risk the plan was made with), a down's --purge and a start's --hold; the card
     shows each one, and nothing else in it is read, since a process the agent controls wrote it. `gpubox approve` and
     gpubox ui show this render's card and compare its hash with the one the plan was filed under;
@@ -290,7 +289,7 @@ def rerender(rec: dict) -> dict:
     from gpubox.config import UserConfig
 
     dep, command, p = rec["deployment"], rec["command"], rec["plan"]
-    cfg = config_for(command, dep)  # down, stop and start: what is deployed (spec 8.3); deploy: gpubox.toml
+    cfg = config_for(command, dep)  # down, stop and start: what is deployed; deploy: gpubox.toml
     if p.get("instance_type"):
         cfg.instance_type = p["instance_type"]  # consent covers exactly this type
     if command == "idle":  # the verb is the plan's: on or off (the only other thing read from a pending record's plan)
@@ -302,6 +301,6 @@ def rerender(rec: dict) -> dict:
     if command == "start":  # --hold is the plan's too (hashed; the schema bounds it); never a bool's True
         hold = p.get("hold_s")
         cfg.hold_s = hold if isinstance(hold, int) and not isinstance(hold, bool) else None
-    here = Path(p["app_dir"]) if p.get("app_dir") else None  # G9: the plan's own app dir (app-dir-moved otherwise)
+    here = Path(p["app_dir"]) if p.get("app_dir") else None  # the plan's own app dir (app-dir-moved otherwise)
     risk = bool(p.get("quality_risk"))  # the risks it names are hashed, and the fresh card shows them (consent)
     return make_plan(command, cfg, UserConfig.load(), region=p.get("region"), app_dir=here, accept_quality_risk=risk)

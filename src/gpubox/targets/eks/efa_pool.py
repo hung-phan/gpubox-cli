@@ -1,12 +1,12 @@
-"""The managed node group that runs one deployment's multi-node EFA workers (human 2026-11-18: Auto Mode by default,
-a node group for the EFA case).
+"""The managed node group that runs one deployment's multi-node EFA workers: Auto Mode is the default, and a node
+group serves the EFA case.
 
 Why a node group at all, when Auto Mode provisions everything else for free. Three things only a launch template can
 give, and all three matter above one node:
 
 1. **The AMI.** Auto Mode runs Bottlerocket, which attaches the EFA interface and never gives it an address, so the
    node monitoring agent reports `NetworkingReady: False` / `InterfaceNotUp` and EKS replaces the node 30 minutes
-   later -- deleting the job's pods with a minimal grace period, PodDisruptionBudgets ignored. Measured 2026-11-18:
+   later -- deleting the job's pods with a minimal grace period, PodDisruptionBudgets ignored. Measured:
    AL2023 configures the same interface, and the condition never appears (`nvidia.com/gpu` 8 and
    `vpc.amazonaws.com/efa` 4 on a p4d, with no condition at all). Auto Mode takes no AMI choice and no repair
    configuration, so this is the only way to stop that clock.
@@ -47,18 +47,18 @@ if TYPE_CHECKING:
 LT, NODEGROUP, ADDON = "launchtemplate", "nodegroup", "eks-addon"
 # What an AL2023 node needs on an Auto Mode cluster, which serves all of this to its own nodes internally, outside the
 # Kubernetes API's view. This list is gpubox's own ADDONS (what a HyperPod cluster installs, for the same reason: its
-# nodes are not Auto Mode's) plus the node monitoring agent. Each one was measured 2026-11-18 by its absence:
+# nodes are not Auto Mode's) plus the node monitoring agent. Each one was measured by its absence:
 #   vpc-cni, kube-proxy  -- a node without them stays NotReady, and NotReady is itself a repair condition
 #   eks-pod-identity-agent -- nothing serves the credential endpoint, so S3 mode's weights copy fails with
 #                             "Error when retrieving credentials from container-role ... Connect timeout"
 #   coredns -- an Auto Mode cluster has no CoreDNS at all: no kube-dns Service, no pods, nothing behind the
 #              172.20.0.10 the kubelet puts in every pod's resolv.conf, so a node group's pods resolve nothing
 #              (connect to its port 53 is refused outright) and every call by name fails
-#   eks-node-monitoring-agent -- what reports a node that is genuinely broken The human's 2026-10-27 ruling keeps a
-# plain Auto Mode cluster free of networking add-ons, so the deploy that needs them installs them, and a cluster that
-# never runs a multi-node deployment stays exactly as it was. Measured 2026-11-18: on Auto Mode nodes all three sit at
-# 0 desired (their DaemonSets match no node) and change nothing; the monitoring agent is what reports a node that is
-# genuinely broken. They stay after a down: the next multi-node deploy needs them, and they cost nothing.
+#   eks-node-monitoring-agent -- what reports a node that is genuinely broken
+# A plain Auto Mode cluster stays free of networking add-ons, so the deploy that needs them installs them, and a
+# cluster that never runs a multi-node deployment stays exactly as it was. Measured: on Auto Mode nodes all three sit
+# at 0 desired (their DaemonSets match no node) and change nothing; the monitoring agent is what reports a node that
+# is genuinely broken. They stay after a down: the next multi-node deploy needs them, and they cost nothing.
 NODE_ADDONS = ("vpc-cni", "kube-proxy", "coredns", "eks-pod-identity-agent", "eks-node-monitoring-agent")
 AMI_TYPE = "AL2023_x86_64_NVIDIA"  # the driver, the container toolkit and the EFA kernel module; no device plugins
 # Exactly the gpubox-gpu Karpenter pool's taints, so the workers' own tolerations already fit and nothing else lands on
@@ -72,12 +72,12 @@ TAINTS = (
 # back, though no run has had to exercise it. 10 is the API's minimum wait.
 REPAIR_REASONS = ("InterfaceNotUp", "InterfaceNotRunning")
 MIN_WAIT_MINS = 10
-# Measured 2026-11-18: a 2-node p4d group reached ACTIVE in 2 min 41 s, and its delete took over 15 minutes with its
+# Measured: a 2-node p4d group reached ACTIVE in 2 min 41 s, and its delete took over 15 minutes with its
 # nodes already terminated -- EKS drains the group, then deletes its scaling group and instance profile. So the delete
 # gets twice the wait of the create, and the create's own is generous for a bigger group pulling the AMI on more nodes.
 READY_S, GONE_S, POLL_S = 900, 1800, 15
 ROOT_DEVICE = "/dev/xvda"  # the EKS AL2023 AMI's root volume
-# Measured 2026-11-18: the AMI default is 20 GiB, which DiskPressures the node before the engine image is even
+# Measured: the AMI default is 20 GiB, which DiskPressures the node before the engine image is even
 # unpacked. The floor carries the OS, the engine image and the adapter (about 25 GiB of images); the headroom carries
 # the weights copy, which lands in an emptyDir on the node. gp3 at its top throughput, because the copy is the one
 # thing a deploy waits on: 1000 MiB/s instead of the 125 MiB/s default turns a 144 GiB copy from 20 minutes into 3.
@@ -101,7 +101,7 @@ spec:
 
 --//--
 """
-# A measured create of a 2-node p4d group took about 5 minutes to ACTIVE (2026-11-18); a bigger group pulls its AMI on
+# A measured create of a 2-node p4d group took about 5 minutes to ACTIVE; a bigger group pulls its AMI on
 # more nodes. GONE_S: a delete drains and terminates them.
 READY_S, GONE_S, POLL_S = 900, 900, 15
 
@@ -158,7 +158,7 @@ def older_cluster(cluster: str) -> GpuboxError:
         "eks-cluster-before-efa",
         f"{cluster} was made before gpubox's EFA node group, so its stack holds no node role for one, and above one "
         "node the pods would wait for a node group gpubox can't make",
-        # measured 2026-11-18: a second `cluster create` resumes and reports `stack: none`. It updates an existing
+        # measured: a second `cluster create` resumes and reports `stack: none`. It updates an existing
         # stack only to add HyperPod observability, and a general update needs its own confirmation step, because it
         # also replaces the cluster's SSM host (the AL2023 AMI parameter re-resolves on every update).
         "remove nodes from [eks] to serve on one node; or make a cluster with this gpubox version "
@@ -244,7 +244,7 @@ class EfaPool:
 
     @property
     def root_gib(self) -> int:
-        """The node's root volume (pure). Measured 2026-11-18: without this the node takes the AMI default of 20 GiB,
+        """The node's root volume (pure). Measured: without this the node takes the AMI default of 20 GiB,
         the engine image alone does not fit, and the kubelet reports DiskPressure; Auto Mode hid it because
         Bottlerocket puts both on the instance store by itself. With LOCAL_STORAGE below, a type with NVMe disks uses
         those for containerd and the kubelet instead, so this volume carries the OS alone; a type without them falls
@@ -271,7 +271,7 @@ class EfaPool:
                 "NetworkCardIndex": card,
                 "InterfaceType": "efa-only",
                 "DeleteOnTermination": True,
-                # The same pair as card 0, measured 2026-11-18: EFA's RDMA traffic carries no IP header, so a group
+                # The same pair as card 0, measured: EFA's RDMA traffic carries no IP header, so a group
                 # whose egress is only `0.0.0.0/0` does not permit it, and a card in such a group alone failed the
                 # NCCL handshake (libfabric prov_errno 4126, "reachable by EFA device but handshake failed") while
                 # card 0 carried its channels. The cluster's own group always holds EFA's self-referencing egress

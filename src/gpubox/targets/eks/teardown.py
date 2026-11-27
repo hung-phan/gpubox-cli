@@ -1,4 +1,4 @@
-"""The EKS down (M4 plan Task 7), from the ledger alone: the RayService, then S3 mode's ServiceAccount (only once the
+"""The EKS down, from the ledger alone: the RayService, then S3 mode's ServiceAccount (only once the
 RayService's pods are gone, which run as it), then the code ConfigMap, each deleted and verified NotFound before its
 `deleted` record, under the plan's pinned context; then S3 mode's blobs, released as SageMaker's down releases them
 (its leases first, a blob only when no other holder is left), under the operator session. A RayService KubeRay can't
@@ -45,14 +45,14 @@ ORDER = (
     "configmap",
     *pod_role.KINDS,
 )
-# a StatefulSet: SGLang's pods (EKS step 1); a node group: the EFA nodes those pods run on, which bill by the
+# a StatefulSet: SGLang's pods; a node group: the EFA nodes those pods run on, which bill by the
 # hour whether a pod is on them or not
 BILLABLE = ("rayjob", "rayservice", "raycluster", "statefulset", efa_pool.NODEGROUP)
 API = "kubectl:delete"
 DEADLINE_S = 600  # interfaces 5.9: object deletes in down
-# kube.run's timeout for an apply. A SIGKILLed gpubox leaves its `kubectl apply` running (review M3); its
+# kube.run's timeout for an apply. A SIGKILLed gpubox leaves its `kubectl apply` running; its
 # --request-timeout (50 s, kube.apply_args) bounds each request, not the command, so this covers the common case.
-# shortcut: an update's apply (idle; Task 4's redeploys) writes no intent (the ledger takes none for a live object), so
+# shortcut: an update's apply (idle; a redeploy) writes no intent (the ledger takes none for a live object), so
 # down waits for none, and one orphaned past down's deletes would make the RayService again (a later down's sweep lists
 # it); upgrade if updates get a ledger record down can wait on
 LANDS_S = 60
@@ -95,7 +95,7 @@ def runs_requests(reqs: list[dict]) -> list[dict]:
 def jobs_name(where: dict, dep: str) -> str:
     """Where an SGLang Ray Serve deployment's job results land (render.jobs_prefix, in the gpubox bucket of the
     cluster's own account). A job that ends normally deletes its own; one that failed, timed out or was interrupted
-    leaves it, and before this nothing removed it (audit 2026-11-17)."""
+    leaves it, and before this nothing removed it."""
     return f"s3://gpubox-{where['account']}-{where['region']}/{render.jobs_prefix(dep)}"
 
 
@@ -179,7 +179,7 @@ def sweep_selectors(
     ConfigMap mode down needs no right beyond preflight.RIGHTS, which have no ServiceAccount read. A benchmark's client
     pod (bench.client_pod) is named only if a killed run left it (its deadline stopped it; the next run replaces it).
     `jobs`: a training run's, whose RayJobs and their RayClusters carry its label (KubeRay copies the RayJob's).
-    `sglang`: an SGLang deployment's (EKS step 1): its StatefulSet, pods and headless Service, no KubeRay object."""
+    `sglang`: an SGLang deployment's: its StatefulSet, pods and headless Service, no KubeRay object."""
     if sglang:
         return (
             ("statefulset", f"gpubox/deployment={dep}"),
@@ -231,7 +231,7 @@ def receipt_args(last: dict | None, plan: dict, st: LedgerState) -> dict:
 def receipt(st: LedgerState, left: list[dict], *, gpus: int = 0, hyperpod: bool = False) -> dict:
     """The receipt document (pure): everything the generation's ledger shows deleted, what the sweep found, no price
     (the nodes are the cluster's), and the window from the header's time to now. On HyperPod with a GPU worker,
-    `gpu_hours`: an upper bound, the window's hours x the worker's `gpus` (workers scale to zero; M4c ruling 44)."""
+    `gpu_hours`: an upper bound, the window's hours x the worker's `gpus` (workers scale to zero)."""
     deleted = [{"kind": r.resource_kind, "name": r.name} for r in st.resources.values() if r.status == "deleted"]
     start, end = (st.header or {}).get("ts"), now_ts()
     rec: dict = {"v": 1, "deleted": deleted, "leftovers": left, "usd": "unknown", "window": {"from": start, "to": end}}
@@ -251,8 +251,8 @@ def detail(rec: dict) -> dict:
 
 def ours_left(clusters: list[dict], pods: list[dict], stranger: str | None) -> list[dict]:
     """The RayClusters and pods a RayService delete still waits on (pure): with `stranger` (the UID of a same-named
-    RayService that isn't the ledger's), none that it owns, nor their pods, though they carry the same names (review
-    M4: down would wait out its deadline on them, and gpubox deleted nothing of theirs)."""
+    RayService that isn't the ledger's), none that it owns, nor their pods, though they carry the same names (down
+    would wait out its deadline on them, and gpubox deleted nothing of theirs)."""
     theirs = {
         _name(c)
         for c in clusters
@@ -338,8 +338,8 @@ def settle(fresh: dict, old: dict | None, nothing_to_do: bool) -> dict | None:
 
 def admin_role_note(plan: dict) -> dict | None:
     """S3 mode on a cluster gpubox didn't make (no Pod Identity requests in the down): the role, its policy and its
-    association are an admin's (bootstrap print --eks), so down leaves them and gives the admin's lines (pure; trial
-    23). None otherwise."""
+    association are an admin's (bootstrap print --eks), so down leaves them and gives the admin's lines (pure).
+    None otherwise."""
     m = ARN_RE.match(str(plan.get("cluster_arn", "")))
     if m is None or not blob_requests(plan["requests"]) or pod_role.planned(plan):
         return None

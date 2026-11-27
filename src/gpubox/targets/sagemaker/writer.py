@@ -36,7 +36,7 @@ ARN_KEYS = (
     "TrainingJobArn",
     "inferenceProfileArn",  # Bedrock's CreateInferenceProfile and ListInferenceProfiles
 )
-LOOKED_UP = ("inference-profile",)  # spike b3: Bedrock takes a second Create of a name, so create() looks first (P12)
+LOOKED_UP = ("inference-profile",)  # Bedrock takes a second Create of a name, so create() looks first
 
 
 def call(aws, req: dict) -> dict:
@@ -53,7 +53,7 @@ def busy(e: ClientError) -> bool:
 def retry_busy(attempt: Callable[[], T], *, deadline: float, poll_s: float = POLL_S) -> T:
     """Run `attempt` until it returns. A refusal that is only `busy` is retried every `poll_s` until `deadline` (a
     time.monotonic() value), then raised; any other error is raised at once. The one busy-retry for every write that
-    can meet an Updating IC or endpoint: apply's deletes here, `stop` and `start` (Task 10)."""
+    can meet an Updating IC or endpoint: apply's deletes here, `stop` and `start`."""
     while True:
         try:
             return attempt()
@@ -63,10 +63,10 @@ def retry_busy(attempt: Callable[[], T], *, deadline: float, poll_s: float = POL
         time.sleep(poll_s)
 
 
-# T2 (2026-10-13): DeleteEndpointConfig on a config created seconds before was refused AccessDenied, "no
-# identity-based policy allows" it: the deletes are allowed on aws:ResourceTag/gpubox:app, which IAM may not see on a
-# new resource yet. A denial on what the ledger recorded created this recently is retried until then; past it, or on
-# anything older, it's a real permission gap and raised at once.
+# DeleteEndpointConfig on a config created seconds before was refused AccessDenied, "no identity-based policy
+# allows" it: the deletes are allowed on aws:ResourceTag/gpubox:app, which IAM may not see on a new resource yet.
+# A denial on what the ledger recorded created this recently is retried until then; past it, or on anything older,
+# it's a real permission gap and raised at once.
 NEW_DENIED_S, NEW_DENIED_POLL_S = 120, 10
 
 
@@ -78,7 +78,7 @@ def created_ago(ledger: Ledger, kind: str, name: str, *, now: Callable[[], float
     """Seconds since the ledger last recorded (kind, name) `created`; None when it never did. A record that adopted
     what a killed run made (`adopted`: a resume) is aged from the last `intent` before it instead, the killed run's
     write-ahead record, which came before its create call: never less than the resource's own age, so an old resource
-    reads as old and a fresh adoption as fresh (N-1)."""
+    reads as old and a fresh adoption as fresh."""
     mine = [r for r in ledger.records() if (r.get("resource_kind"), r.get("name")) == (kind, name)]
     last = next((i for i in range(len(mine) - 1, -1, -1) if mine[i]["kind"] == "created"), None)
     if last is None:
@@ -128,8 +128,8 @@ def same_identity(aws, st) -> bool:
 
 
 def check_identity(aws, st) -> None:
-    """Final review item 5: Describe's "not found" counts as gone only under the identity the ledger records (design
-    7, identity pin), so create() never writes `deleted` for a resource that lives in another account."""
+    """Describe's "not found" counts as gone only under the identity the ledger records (the identity pin), so
+    create() never writes `deleted` for a resource that lives in another account."""
     if not same_identity(aws, st):
         raise GpuboxError(
             "preflight",
@@ -147,7 +147,7 @@ def already_exists(e: ClientError) -> bool:
 def adopts(e: ClientError, *, fresh: bool) -> bool:
     """Whether a create refused as "already exists" counts as created. On a resumed apply it does: the ledger's
     intent made it. Right after gpubox deleted its namesake (a GPU placement retry, a redeploy's IC) it doesn't:
-    the old IC may still hold the name `gpubox-<id>`, which interfaces 5.7 keeps across redeploys."""
+    the old IC may still hold the name `gpubox-<id>`, which gpubox keeps across redeploys."""
     return not fresh and already_exists(e)
 
 
@@ -162,14 +162,14 @@ def _deleting(d: dict) -> bool:
     return "Deleting" in {d.get("EndpointStatus"), d.get("InferenceComponentStatus"), d.get("TrainingJobStatus")}
 
 
-STUCK_IC = ("Creating", "Updating")  # refused: DeleteInferenceComponent while Creating (M0 (f)); Updating, M0 (h) #4
+STUCK_IC = ("Creating", "Updating")  # refused: DeleteInferenceComponent while the IC is Creating, or Updating
 
 
 def sends_delete(d: dict, *, rechecking: bool, endpoint_gone: bool = False) -> bool:
     """Whether this pass of delete() sends the Delete call (pure, T0-tested): not on the look again right after one,
     and not while the resource is already Deleting. With endpoint_gone (the stuck IC's re-check, once `down` deleted
-    its endpoint), not while the IC is still Creating or Updating either: the endpoint's removal usually takes it along
-    (M0 (f)), but in T2 (2026-10-12) one went InService 2 min after its endpoint was gone, and the operator's Delete was
+    its endpoint), not while the IC is still Creating or Updating either: the endpoint's removal usually takes it
+    along, but in one real run an IC went InService 2 min after its endpoint was gone, and the operator's Delete was
     then accepted. So the re-check sends it once the IC has settled."""
     if rechecking or _deleting(d):
         return False
@@ -178,7 +178,7 @@ def sends_delete(d: dict, *, rechecking: bool, endpoint_gone: bool = False) -> b
 
 def settling(e: ClientError) -> bool:
     """A refusal the stuck IC's re-check waits out rather than raising (pure, T0-tested): busy, or AccessDenied, which
-    an earlier T2 run's Delete got in the window right after the endpoint went. It's retried on each poll; at the
+    a real run's Delete got in the window right after the endpoint went. It's retried on each poll; at the
     deadline the last one is raised, so a real IAM gap still shows as AccessDenied."""
     return busy(e) or e.response.get("Error", {}).get("Code", "").startswith("AccessDenied")
 
@@ -204,21 +204,21 @@ class LedgeredWriter:
     ledger: Ledger
 
     def session_record(self) -> dict:
-        """The digest of the session policy `aws` was assumed with, for an apply's ledger record (M-7); nothing for a
+        """The digest of the session policy `aws` was assumed with, for an apply's ledger record; nothing for a
         session gpubox didn't assume as the operator."""
         digest = getattr(self.aws, "session_policy", None)
         return {"session_policy": digest} if digest is not None else {}
 
     def record_plan(self, plan: dict) -> None:
         """The ledger's header for a first plan (with the plan's target), else a `plan` record. A deploy or a train over a
-        finished generation (final review item 5) starts a new one, so its header pins the account and region it deploys
+        finished generation starts a new one, so its header pins the account and region it deploys
         to. A deploy's or a start's also records the wake, window, idle and hold it was approved with, so the next start
         re-arms them (targets.last_window), whatever a stop wrote to plan.json since. A deploy's records its `price` (the plan's
-        price_per_hour) too: the receipt prices the endpoint windows after it at that rate, since d1 can change the type in
-        one ledger. Each records the session policy its session `aws` ran under (M-7). In the same account and region the
-        new generation lists the old one's blobs, except model prefixes whose release completed: a deploy that failed
-        before ready, or a down cut short before its S3 step, left them, and no later down or plan reads
-        ledger.<n>.ndjson (down's holder rule still keeps one in use)."""
+        price_per_hour) too: the receipt prices the endpoint windows after it at that rate, since a deploy onto another
+        instance type replaces the endpoint in the same ledger. Each records the session policy its session `aws` ran
+        under. In the same account and region the new generation lists the old one's blobs, except model prefixes
+        whose release completed: a deploy that failed before ready, or a down cut short before its S3 step, left them,
+        and no later down or plan reads ledger.<n>.ndjson (down's holder rule still keeps one in use)."""
         carried = []
         if (
             plan["command"] in {"deploy", "train"}
@@ -295,14 +295,14 @@ class LedgeredWriter:
         status = cur.status if cur else None
         if cur is not None and status == "created":
             check_identity(self.aws, st)  # "not found" counts as gone only in the account and region the ledger records
-            # b3: a LOOKED_UP kind is read by the ledger's ARN, so a namesake is never taken for it
+            # a LOOKED_UP kind is read by the ledger's ARN, so a namesake is never taken for it
             if describe(self.aws, kind, (cur.ref.get("arn") if kind in LOOKED_UP else None) or name) is not None:
                 return {}
             self.ledger.append("deleted", resource_kind=kind, name=name)  # gone since: Describe said "not found"
             status = "deleted"
         if status != "intent":
             self.ledger.append("intent", resource_kind=kind, name=name)
-        found = describe(self.aws, kind, name) if kind in LOOKED_UP else None  # P12: one there is adopted, with its ARN
+        found = describe(self.aws, kind, name) if kind in LOOKED_UP else None  # one there is adopted, with its ARN
         adopted = {} if found is None else {"adopted": True}
         try:
             resp = call(self.aws, req) if found is None else found
@@ -319,7 +319,7 @@ class LedgeredWriter:
 
     def create_fresh(self, req: dict, *, deadline_s: int = DELETE_DEADLINE_S) -> dict:
         """Create the IC again under its old name, once `delete` has confirmed the old one gone (Describe said "not
-        found", as M0's create_ic_placed waited for). A create still refused as "already exists" means SageMaker hasn't
+        found"). A create still refused as "already exists" means SageMaker hasn't
         released the name yet: it's retried until the deadline, never taken as created."""
         t0 = time.monotonic()
         while True:
@@ -341,7 +341,7 @@ class LedgeredWriter:
         """Delete, then wait for Describe to say "not found" (only then is it `deleted` in the ledger). Calls refused
         because the resource is busy are retried (retry_busy), and so is an AccessDenied on one gpubox created moments ago
         (retry_new_denied). endpoint_gone is the stuck IC's re-check (sends_delete, settling). `ident` is what Describe
-        reads in place of the name: a Bedrock profile's ARN (b2, b3: by name it is the listing, which refuses namesakes).
+        reads in place of the name: a Bedrock profile's ARN (by name it is the listing, which refuses namesakes).
         Returns whether the resource existed."""
         kind, name, existed = req["kind"], req["name"], False
         deadline = time.monotonic() + deadline_s

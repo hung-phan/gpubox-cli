@@ -1,12 +1,13 @@
-"""`gpubox ui`, on this machine's loopbacks unless `--host` opts in to more (spec section 6; where it listens is
+"""`gpubox ui`, on this machine's loopbacks unless `--host` opts in to more (where it listens is
 listen.py): the security shell, the consent endpoint, the SigV4 invoke proxy, one playground page for any model (a
 request editor, the raw response, and copy-paste code for a script of your own), and the /r/ surface for scripts and
 SDKs (proxy.py), and the dashboard (the React app built into static/app, and its reads, GET only: the deployment list,
-and a deployment's status, events and logs). Every request passes the Guard first: Host (with the port) against the
-launch's allowlist, then for the page and its API Origin, Sec-Fetch-Site, the per-launch token cookie, and on POST an
-Origin, Sec-Fetch-Site: same-origin (P6 Task 17) and double-submit CSRF; for /r/ a loopback peer and the bearer key
-(proxy.refuse). build_app puts the routes together, in order: PageRoutes (here), ConsentRoutes (consent_routes.py),
-DeploymentRoutes (deployment_routes.py), PlaygroundInvoke (playground.py) and /r/, all on one UiContext (context.py).
+and a deployment's status, events and logs). Every request passes the Guard first: the Host name (not its port,
+host_allowed) against the launch's allowlist, then for the page and its API Origin, Sec-Fetch-Site, the per-launch
+token cookie, and on POST an Origin, Sec-Fetch-Site: same-origin and double-submit CSRF; for /r/ a loopback peer and
+the bearer key (proxy.refuse). build_app puts the routes together, in order: PageRoutes (here), ConsentRoutes
+(consent_routes.py), DeploymentRoutes (deployment_routes.py), PlaygroundInvoke (playground.py) and /r/, all on one
+UiContext (context.py).
 """
 
 from __future__ import annotations
@@ -59,9 +60,9 @@ SECURITY_HEADERS = [
     (b"cross-origin-opener-policy", b"same-origin"),
     (b"cross-origin-resource-policy", b"same-origin"),
 ]
-# The invoke route's and /r/'s statuses are gpubox.invoke's (status_of: one rule, R42).
+# The invoke route's and /r/'s statuses are gpubox.invoke's (status_of: one rule for both).
 # AnyIO's worker threads (its default is 40), so /r/'s caps (calls and streams per deployment) and the UI's own
-# handlers fit side by side (R28)
+# handlers fit side by side
 THREAD_TOKENS = 128
 # The token exchange's answer: it sets the session cookies, then moves to / from this origin (a same-origin hop).
 EXCHANGED = (
@@ -89,7 +90,7 @@ class Guard:
         if scope["type"] == "lifespan":
             await self.app(scope, receive, send)
             return
-        if scope["type"] != "http":  # no websockets in M1a
+        if scope["type"] != "http":  # gpubox ui serves no websockets
             return
 
         async def send_with_headers(message):
@@ -270,7 +271,7 @@ class UiServer:
                 lifespan="off",
                 access_log=False,
                 server_header=False,
-                # te Task 8 review I1: never X-Forwarded-For or -Proto, whatever FORWARDED_ALLOW_IPS says (by default
+                # never X-Forwarded-For or -Proto, whatever FORWARDED_ALLOW_IPS says (by default
                 # the loopbacks, which every local process shares), so request.client is always the socket's peer
                 # (/r/'s loopback check reads it)
                 proxy_headers=False,
@@ -296,7 +297,7 @@ class UiServer:
 
     async def _serve(self) -> None:
         """uvicorn's serve, in an event loop whose AnyIO thread pool is THREAD_TOKENS wide (the limiter is per loop,
-        and with lifespan off there is no startup hook to set it in: R28)."""
+        and with lifespan off there is no startup hook to set it in)."""
         self.loop = asyncio.get_running_loop()
         anyio.to_thread.current_default_thread_limiter().total_tokens = THREAD_TOKENS
         await self.server.serve(sockets=self.socks)

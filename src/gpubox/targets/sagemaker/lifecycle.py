@@ -1,12 +1,12 @@
-"""`gpubox stop` and `gpubox start` for SageMaker (spec section 4, Idle), after consent only.
+"""`gpubox stop` and `gpubox start` for SageMaker, after consent only.
 
-After any copy-count change the IC is Updating and refuses further updates until it's InService again (M0 (g)
-and (h)), so every IC update waits for InService first. A call refused only because the IC or its scalable target is
-busy (Application Auto Scaling may be changing it too) is retried with apply's one busy-retry. `stop` caps the
-scalable target before it waits for anything; `start` checks that scale to zero is still armed before it adds a copy
-(steps), then holds that copy for its smoke and releases it after (held_smoke, N5), or, once the smoke passed at a
-floor of 0, at done plus the idle tail (human, 2026-10-17). M0 (h) measured stop at 159 s and start at 217 s.
-It also plans stop, start, idle and down (plan_lifecycle, plan_down) and holds the idle tails.
+After any copy-count change the IC is Updating and refuses further updates until it's InService again, so every IC
+update waits for InService first. A call refused only because the IC or its scalable target is busy (Application
+Auto Scaling may be changing it too) is retried with apply's one busy-retry. `stop` caps the scalable target before
+it waits for anything; `start` checks that scale to zero is still armed before it adds a copy (steps), then holds
+that copy for its smoke and releases it after (held_smoke), or, once the smoke passed at a floor of 0, at done plus
+the idle tail. The measured times are 159 s for a stop and 217 s for a start. It also plans stop, start, idle and
+down (plan_lifecycle, plan_down) and holds the idle tails.
 """
 
 from __future__ import annotations
@@ -72,15 +72,15 @@ if TYPE_CHECKING:
 
 from gpubox.targets.sagemaker.update import MEASURED_ON
 
-# start may wait for a new instance: 6.1 min on CPU (M0 (b)), 27 min for a g6 endpoint (M0 (e)); interfaces 5.9
+# start may wait for a new instance: 6.1 min measured on CPU, 27 min for a g6 endpoint
 DEADLINE_S = {"stop": 900, "start": 3600}
 # The fixes fit a stop or start that went wrong (a deploy's "another instance type" doesn't); the billing note follows.
 IC_FIX = "gpubox status and gpubox logs show why; if it stays failed, run gpubox down"
 WAIT_FIX = "gpubox status shows where it is; run the command again once it has settled, or gpubox down"
 UNARMED_FIX = "run gpubox deploy to arm it again, then gpubox start; or gpubox down"
 NOT_AGAIN = ("ic-failed", "scaling-not-armed", "not-deployed")  # running the command again meets the same refusal
-# N5: start holds the copy it woke (min copies 1) while its smoke waits, so the smoke has the startup deadline (the
-# hold keeps the copy, so no scale-in window caps it: O3, N6), and releases the hold after it, whatever the outcome.
+# start holds the copy it woke (min copies 1) while its smoke waits, so the smoke has the startup deadline (the hold
+# keeps the copy, so no scale-in window caps it), and releases the hold after it, whatever the outcome.
 RELEASE_MARGIN_S = 180  # the hold's own call, retried while Application Auto Scaling is busy
 NOTHING_BILLS = {
     "code": "nothing-bills",
@@ -92,7 +92,7 @@ AGAIN_PREFIXES = ("Throttling", "ExpiredToken", "RequestExpired")  # AWS codes f
 
 
 def start_fix(e: GpuboxError, dep: str) -> str:
-    """What actually helps after start's smoke failed (N5, pure). `gpubox start` again only where it works: a
+    """What actually helps after start's smoke failed (pure). `gpubox start` again only where it works: a
     session or the network that went, or a copy that was still waking. The app's own failure needs the app changed,
     which a deploy ships (a changed app replaces the copy). A load still going at the startup deadline can't finish
     in any smoke: start again would wait the same 30 min."""
@@ -125,7 +125,7 @@ def start_billing(err: GpuboxError, price) -> GpuboxError:
 
 
 def hold_error(e: ClientError | BotoCoreError, dep: str) -> GpuboxError:
-    """The hold's own call failed (N5): the copy is up and scale to zero armed, so another start can hold it."""
+    """The hold's own call failed: the copy is up and scale to zero armed, so another start can hold it."""
     if isinstance(e, ClientError):
         err = from_client_error("smoke", e)
         first = (
@@ -140,11 +140,11 @@ def hold_error(e: ClientError | BotoCoreError, dep: str) -> GpuboxError:
 
 
 def rewindow(sessions, ledger: Ledger, plan: dict, first_until: str | None) -> str | None:
-    """N-3: once start's smoke passed, the warm window again, counted from now, as a deploy's counts from its smoke
-    (the first window, put before the cap, covered the wait and the smoke). N-2: with each session in turn, as the
-    hold's release is (the apply's, then a fresh one where gpubox can make one), so a session that failed during a
-    long load still gets it set. Returns the window's end; None without a window. When every session fails, the
-    error says scale to zero is armed and when the first window (`first_until`) still ends the copy."""
+    """Once start's smoke passed, the warm window again, counted from now, as a deploy's counts from its smoke (the
+    first window, put before the cap, covered the wait and the smoke). With each session in turn, as the hold's
+    release is (the apply's, then a fresh one where gpubox can make one), so a session that failed during a long
+    load still gets it set. Returns the window's end; None without a window. When every session fails, the error
+    says scale to zero is armed and when the first window (`first_until`) still ends the copy."""
     reqs = window_of(plan)
     if not reqs:
         return None
@@ -160,27 +160,27 @@ def rewindow(sessions, ledger: Ledger, plan: dict, first_until: str | None) -> s
 def held_smoke(
     aws, ledger: Ledger, phases: Phases, plan: dict, *, reconnect=None, first_until: str | None = None
 ) -> list[dict]:
-    """N5: start holds the copy it woke (min copies 1) for its smoke, then releases it (min copies 0), whatever the
+    """start holds the copy it woke (min copies 1) for its smoke, then releases it (min copies 0), whatever the
     outcome, so target tracking can't take the copy while its model loads, and scale to zero is armed after exactly
     as before. The hold is recorded before its call (`scale_hold=held`) and the release after (`released`): a start
     killed in between leaves the record, and the next start or stop (whose cap sets min copies 0), down (which
     deregisters the target), a deploy (render.reconcile), status and the dead apply's event all see it. The smoke
-    starts once the hold is in place (R4), with the startup deadline. The release tries the apply's session, then a
+    starts once the hold is in place, with the startup deadline. The release tries the apply's session, then a
     fresh one where gpubox can make one (after a Ctrl-C, SIGTERM or SIGHUP, the apply's only). The smoke's one failed
     event carries the fix for its outcome (start_fix), then what still bills and whether the hold was released. Once
     released, the warm window is put again from now (rewindow, with the same sessions); `first_until` is when the
-    first one ends. Human, 2026-10-17: a start at a floor of 0 (render.tail_hold) whose smoke passed keeps the hold
-    and puts its end at done plus the idle tail (render.release_at), so the copy it woke never scales to zero before
-    the tail the card states; the end goes first before the hold too, past the smoke's deadline, so no earlier one
-    drops min copies during the smoke and a killed start's hold still ends. A smoke that fails releases at once. Returns
-    the result's warnings: idle-tail-not-held when no end could be put after the smoke (re-review concern 3)."""
+    first one ends. A start at a floor of 0 (render.tail_hold) whose smoke passed keeps the hold and puts its end at
+    done plus the idle tail (render.release_at), so the copy it woke never scales to zero before the tail the card
+    states; the end goes first before the hold too, past the smoke's deadline, so no earlier one drops min copies
+    during the smoke and a killed start's hold still ends. A smoke that fails releases at once. Returns the result's
+    warnings: idle-tail-not-held when no end could be put after the smoke."""
     dep, n = plan["deployment"], render.ResourceNames.of(plan["deployment"], plan.get("slot"))
     hold, release = render.step_of(plan["requests"], render.HOLD), render.step_of(plan["requests"], render.RELEASE)
     at = render.step_of(plan["requests"], render.RELEASE_AT)
     sessions = [lambda: aws, *([reconnect] if reconnect is not None else [])]
     price = plan["price_per_hour"]
 
-    ends: list[str] = []  # the hold's end once put (fix 6 review I2: a note says until then)
+    ends: list[str] = []  # the hold's end once put (until then a note says so)
 
     def notes(released: bool, why: str | None = None) -> None:
         note = (
@@ -205,7 +205,7 @@ def held_smoke(
                     if at is None:
                         ledger.append("setting", key=HOLD_KEY, value="held")  # before the call: a kill leaves it
                     else:  # the end first, past the smoke's deadline (the end put once it passed replaces it), then
-                        # the record, then the call (fix 6 review I1's order)
+                        # the record, then the call, in that order
                         later = datetime.now(timezone.utc) + timedelta(seconds=SMOKE_DEADLINE_S + RELEASE_MARGIN_S)
                         ends.append(put_idle_from(aws, ledger, at, idle_from_at(plan, later)))
                         tail_held(ledger)
@@ -213,7 +213,7 @@ def held_smoke(
                     retry_busy(lambda: call(aws, hold), deadline=time.monotonic() + RELEASE_MARGIN_S)
                 except (ClientError, BotoCoreError) as e:
                     raise hold_error(e, dep) from e
-            smoking = True  # once the hold is in place (its busy retry may have taken minutes: R4)
+            smoking = True  # once the hold is in place (its busy retry may have taken minutes)
             out.update(
                 smoke(
                     aws,
@@ -250,12 +250,12 @@ def held_smoke(
             raise
         if until is not None:
             out["warm_until"] = until
-    # re-review concern 3: released at once since no end could be put, so the result warns, as a deploy's does
+    # released at once since no end could be put, so the result warns, as a deploy's does
     return [unheld_warning(plan, unheld)] if held_until is None and unheld is not None else []
 
 
 def tail_end(sessions, ledger: Ledger, plan: dict, at: dict) -> tuple[str | None, str]:
-    """A start whose smoke passed: its hold's end at done plus the idle tail (human, 2026-10-17), with each session in
+    """A start whose smoke passed: its hold's end at done plus the idle tail, with each session in
     turn, as the release is; the hold stays (`held-until`). Returns the end's time, and why none, when no session
     could put it (held_smoke then releases at once, as before, and warns)."""
     why = "no session to put it with"
@@ -275,10 +275,10 @@ def settled(
 ) -> TypeGuard[dict]:
     """Whether a DescribeInferenceComponent answer is settled: InService, with `copies` current copies when given
     (pure, T0-tested). A missing IC is preflight/not-deployed; a Failed one capacity/ic-failed, its AWS reason
-    scrubbed (causes reach events, spec 6). `converged`: no copy is draining (a traffic stop's wait), and copies asked
+    scrubbed (causes reach events). `converged`: no copy is draining (a traffic stop's wait), and copies asked
     for settle at any status, for late_wake's check: a stop's own drain never asks for one, so only a late wake does,
     and the undo then waits for its copy under UNDO_DEADLINE_S (a copy starting from 0 instances can take most of the
-    stop's 900 s), never as a stop timeout (R1). `at_least`: `copies` is a floor, for a waking hold's wait (a wake step
+    stop's 900 s), never as a stop timeout. `at_least`: `copies` is a floor, for a waking hold's wait (a wake step
     or target tracking may take the IC above the hold's Min meanwhile); a scale-down or stop wait matches exactly.
     `asked`: start asked for the copies itself, so a desired count of 0 means something took them back (copies-taken)."""
     if d is None:
@@ -313,8 +313,8 @@ def late_wake(plan: dict, d: dict | None) -> bool:
 LATE_WAKE_FIX = "a call woke the deployment just as the stop capped it, and gpubox couldn't set that copy back to 0"
 LATE_WAKE_UNDONE = "a call woke the deployment just as the stop capped it; gpubox set that copy back to 0"
 LATE_WAKE = "late-wake"  # the undo's phase, within stop (events.FLOWS), as rollback-ic is within the smoke
-# The undo waits for a copy that may be starting from 0 instances (14.7 min on a GPU, M0 (j)): a start's deadline from
-# its own start, not what is left of the stop's.
+# The undo waits for a copy that may be starting from 0 instances (14.7 min measured on a GPU): a start's deadline
+# from its own start, not what is left of the stop's.
 UNDO_DEADLINE_S = DEADLINE_S["start"]
 
 
@@ -322,7 +322,7 @@ def final_copies(plan: dict, want: int) -> int | None:
     """The copy count a command's last settle waits for (pure): none for a traffic stop, so a wake landing during that
     settle (the IC Updating with a copy) still settles and meets late_wake's check, instead of timing out. A start's is
     one copy, a floor (run's `at_least`): the IC is InService only once every copy asked for is up, and a scale-in
-    before the k-th loads would never match k (final review M1); its hold then asks for k again. A stop's is exact."""
+    before the k-th loads would never match k; its hold then asks for k again. A stop's is exact."""
     if plan["command"] == "start":
         return min(want, 1)
     return None if plan["command"] == "stop" and plan.get("wake") == "traffic" else want
@@ -340,7 +340,7 @@ def undo_failure(e: Exception) -> GpuboxError:
 def undo_late_wake(aws, ic: str, phases: Phases, progress: Callable[[str], None] | None = None) -> None:
     """Set a late wake's copy back to 0 (the IC refuses updates while Updating, so update_ic waits for InService
     first), and wait for it to settle there, for UNDO_DEADLINE_S from now. Reported on every output, not only a TTY's
-    progress lines (R3): its LATE_WAKE phase's `started` event before the wait, `succeeded` with the seconds once the
+    progress lines: its LATE_WAKE phase's `started` event before the wait, `succeeded` with the seconds once the
     copy is back to 0. A failure adds no event of its own: it is raised (undo_failure) into stop's phase, whose one
     `failed` event says it, as rollback-ic's failure is the smoke's."""
     t0 = time.monotonic()
@@ -418,13 +418,13 @@ def check_armed(aws, dep: str, slot: int | None = None) -> None:
 
 def steps(plan: dict) -> list[tuple[str, dict]]:
     """run's order (pure, T0-tested). `stop` caps the scalable target first, before anything waits, so nothing adds
-    a copy while it drains, and a wake in progress (a GPU wake from 0 instances took 14.7 min, M0 (j)) can't eat its
-    15 min deadline before anything is written; then it sets 0 copies and deletes the warm window. `start` waits for
-    InService, reads that scale to zero is still armed, removes a legacy wake path (G11) or an old window it has none
-    for (I-2), puts a first window before it lifts the cap (M-3: max copies is never 1 without one), then asks for the
-    copy (M0 (h)'s order, plus design 3.6). That first window covers the wait and the smoke; the window is put again
-    once the smoke passed, counted from then, as a deploy's is (N-3: rewindow, in held_smoke). Its hold and release
-    run around the smoke (held_smoke); at a floor of 0 the hold also goes before the copy ("hold", early_hold)."""
+    a copy while it drains, and a wake in progress (a GPU wake from 0 instances took 14.7 min) can't eat its 15 min
+    deadline before anything is written; then it sets 0 copies and deletes the warm window. `start` waits for
+    InService, reads that scale to zero is still armed, removes a legacy wake path or an old window it has none for,
+    puts a first window before it lifts the cap (max copies is never 1 without one), then asks for the copy. That
+    first window covers the wait and the smoke; the window is put again once the smoke passed, counted from then, as
+    a deploy's is (rewindow, in held_smoke). Its hold and release run around the smoke (held_smoke); at a floor of 0
+    the hold also goes before the copy ("hold", early_hold)."""
     reqs = plan["requests"]
     cap = [("cap", r) for r in reqs if r["kind"] == "scalable-target" and not r.get("step")]
     copies = [("copies", r) for r in reqs if r["kind"] == "inference-component"]
@@ -434,10 +434,10 @@ def steps(plan: dict) -> list[tuple[str, dict]]:
         return [*cap, *copies, *deletes, ("wait", {"at_least": False, "asked": False})]  # 0 copies, exactly
     first = [("window", {"requests": window, "first": True})] if window else []
     hold = render.step_of(reqs, render.HOLD)
-    # T2 2026-10-25: at a floor of 0 the copy is held before it's asked for, as a deploy's waking hold is: a scale-in
-    # alarm still in ALARM from the last idle tail took it back while it loaded at min copies 0
+    # at a floor of 0 the copy is held before it's asked for, as a deploy's waking hold is: a scale-in alarm still in
+    # ALARM from the last idle tail took it back while it loaded at min copies 0
     early = [("hold", hold)] if hold is not None and holds_early(reqs) else []
-    # the last wait settles at one copy or more: InService with no scale-in still waits for all k (final review M1)
+    # the last wait settles at one copy or more: InService with no scale-in still waits for all k
     wait = ("wait", {"at_least": True, "asked": True})
     return [("settle", {}), ("armed", {}), *deletes, *first, *cap, *early, *copies, wait]
 
@@ -450,8 +450,8 @@ def holds_early(reqs: list[dict]) -> bool:
 def first_window_from(deadline: float, *, wall: datetime, mono: float) -> datetime:
     """When start's first window (put before the cap) counts from (pure): its deadline (a time.monotonic() value),
     the latest the copy can be up, as a wall-clock time, so it never ends a copy that is still waking (a GPU wake from
-    0 instances took 14.7 min, M0 (j)); `wall` once the deadline has passed. The window put once the copy is up
-    replaces it."""
+    0 instances took 14.7 min); `wall` once the deadline has passed. The window put once the copy is up replaces
+    it."""
     return wall + timedelta(seconds=max(0.0, deadline - mono))
 
 
@@ -468,8 +468,8 @@ def running_copies(plan: dict) -> int:
 
 def outcome(plan: dict, seconds: float, *, late_wake_undone: bool = False, warnings: list[dict] | None = None) -> dict:
     """The result (pure). A stop's says when the instance goes: managed instance scaling releases it a measured
-    while after 0 copies (M0 (b) on CPU, (j) on GPU: about 12.7 min), and that's when billing stops; and, with
-    `late_wake_undone`, that a call's wake got in as it capped the target and was set back to 0 (R3). `warnings`: a
+    while after 0 copies (about 12.7 min, on CPU and on GPU), and that's when billing stops; and, with
+    `late_wake_undone`, that a call's wake got in as it capped the target and was set back to 0. `warnings`: a
     start's (held_smoke: its copy not held through the idle tail)."""
     tail = plan.get("idle_tail", "unknown")
     out = {
@@ -490,8 +490,8 @@ def outcome(plan: dict, seconds: float, *, late_wake_undone: bool = False, warni
 
 
 def billing(err: GpuboxError, price, command: str) -> GpuboxError:
-    """A stop or start that fails leaves the endpoint up: its fix says so, with the rate, and names gpubox down
-    (Global Constraints, billing after a failure). Running the command again is named only where it can work."""
+    """A stop or start that fails leaves the endpoint up: its fix says so, with the rate, and names gpubox down.
+    Running the command again is named only where it can work."""
     if BILLING_NOTE not in err.fix:
         again = "" if err.code in NOT_AGAIN else f"run `gpubox {command}` again, or "
         err.fix = (
@@ -533,20 +533,20 @@ def run(plan: dict, emit, *, aws: OperatorAws, reconnect=None) -> dict:
         with phases.run(command) as out:
             try:
                 for step, r in steps(sub):
-                    if step == "settle":  # an IC that is changing refuses updates (M0 (g))
+                    if step == "settle":  # an IC that is changing refuses updates
                         settle(aws, n.ic, deadline, progress=progress)
                     elif step == "armed":
                         check_armed(aws, dep, sub.get("slot"))
                     elif step == "cap":
                         retry_busy(lambda r=r: call(aws, r), deadline=deadline)
-                        mark_released(ledger)  # min copies 0: a hold a killed start left is gone (N5)
+                        mark_released(ledger)  # min copies 0: a hold a killed start left is gone
                         capped_at = time.monotonic()
                     elif step == "hold":
                         held = True  # from its call on, the hold may be in place (a lost answer, a Ctrl-C)
                         early_hold(aws, ledger, sub, r, deadline)
                     elif step == "copies":
                         update_ic(aws, r, deadline, progress)
-                    elif step == "delete":  # stop's window, or a legacy wake path a start removes (G11)
+                    elif step == "delete":  # stop's window, or a legacy wake path a start removes
                         LedgeredWriter(aws, ledger).delete(r)
                     elif step == "window":  # before the cap: it outlasts the wait and the smoke (first_window_from)
                         begin = first_window_from(deadline, wall=datetime.now(timezone.utc), mono=time.monotonic())
@@ -590,7 +590,7 @@ def run(plan: dict, emit, *, aws: OperatorAws, reconnect=None) -> dict:
         return undone, warnings
 
     undone, warnings = False, []
-    # part D: each [models] slot's IC in turn, as a plan of its own (render.slot_plan)
+    # each [models] slot's IC in turn, as a plan of its own (render.slot_plan)
     for s in render.live_slots(dep, [(r["kind"], r["name"]) for r in plan["requests"]]):
         late, warned = run_slot(plan if s is None else render.slot_plan(plan, s))
         undone, warnings = undone or late, warnings + warned
@@ -601,21 +601,22 @@ def run(plan: dict, emit, *, aws: OperatorAws, reconnect=None) -> dict:
 
 
 # How long SageMaker takes to drop an idle copy, then to release its instance (billing stops with the instance).
-# Each figure is the measurement rounded UP to a 5-minute mark, never the raw run (human, 2026-11-23): one run on
+# Each figure is the measurement rounded UP to a 5-minute mark, never the raw run: one run on
 # one instance type does not justify a figure to the second, 5, 10, 15, 20 and 30 minutes are what a person
 # thinks in, and rounding up keeps the card from promising that billing stops sooner than it does. Both
 # accelerators measured inside the same marks, so both carry the same pair; each keeps its own run below, and a
 # later measurement on another type can part them again. The runs are in docs/spikes/m0/.
-IDLE_TAIL_CPU = {"to_zero_copies_s": 900, "to_zero_instances_s": 1800}  # M0 (b) on ml.c6i.xlarge: 883 s, 1644 s
+IDLE_TAIL_CPU = {"to_zero_copies_s": 900, "to_zero_instances_s": 1800}  # measured on ml.c6i.xlarge: 883 s, 1644 s
 
 
-IDLE_TAIL_GPU = {"to_zero_copies_s": 900, "to_zero_instances_s": 1800}  # M0 (j) on ml.g6.xlarge: 762.1 s, 1522.6 s
+IDLE_TAIL_GPU = {"to_zero_copies_s": 900, "to_zero_instances_s": 1800}  # measured on ml.g6.xlarge: 762.1 s, 1522.6 s
 
 
-# Run 4 (2026-10-23): the idle alarm reached ALARM 178 s after its 15 periods, and its policy set 0 copies 19 s
-# after the floor dropped, so 197 s. Rounded up to the 5-minute mark, like every tail above, so an explicit
+# Measured: the idle alarm reaches ALARM 178 s after its 15 periods, and its policy sets 0 copies 19 s
+# after the floor drops, so 197 s in all. Rounded up to the 5-minute mark, like every tail above, so an explicit
 # idle_after (always whole minutes) plus this lag stays on a mark too, and it is never shorter than measured.
-# T2-I measures it at k = 1. (Task 0's FILL alarm going OK 145 s after zero is the wake side, not this lag.)
+# tests/integration/aws/test_t2_keep_warm.py measures it at k = 1. (The FILL alarm going OK 145 s after zero is the
+# wake side, not this lag.)
 IDLE_ALARM_LAG_S = 300
 
 
@@ -628,7 +629,7 @@ def idle_tail_for(instance_type: str | None, idle_after_s: int | None = None, pe
     `per_instance` is the plan's k. Above 1 the deploy renders the idle pair with render.IDLE_PERIODS_DEFAULT periods
     (render.idle_periods), and that alarm, not target tracking, is what releases the copy — so the tail is the same
     shape as an explicit idle_after's. Without it this returned the k = 1 target-tracking measurement and the card
-    promised billing stopped sooner than it does (audit 2026-11-17)."""
+    promised billing stopped sooner than it does."""
     if instance_type not in instances.load():
         return "unknown"
     idle_after_s = idle_after_s or (render.IDLE_PERIODS_DEFAULT * 60 if per_instance > 1 else None)
@@ -650,7 +651,7 @@ def idle_tail_for(instance_type: str | None, idle_after_s: int | None = None, pe
 
 
 def fresh_session(plan: dict, approval):
-    """N1: how a failed smoke (or start's release of its hold) gets a new operator session to arm scale to zero with,
+    """How a failed smoke (or start's release of its hold) gets a new operator session to arm scale to zero with,
     when the apply's own is gone (it ran out, or the network dropped). It is the same session for the same approved
     plan (connect_operator: its name, tags and session policy), handed out only by SageMakerTarget.apply once
     approve_operator's checks passed."""
@@ -710,7 +711,7 @@ def plan_lifecycle(ctx: PlanContext) -> TargetPlan:
     st = record.ledger()
     view = LedgerView(st)
     live = {(r.resource_kind, r.name) for r in st.live()}
-    slots = render.live_slots(dep, live)  # part D: each [models] slot's IC, else [None]
+    slots = render.live_slots(dep, live)  # each [models] slot's IC, else [None]
     if not any(("inference-component", render.ResourceNames.of(dep, s).ic) in live for s in slots):
         raise GpuboxError("preflight", "not-deployed", f"{dep} has no inference component", "run gpubox deploy")
     from gpubox.targets.sagemaker.wake import scaling_armed
@@ -726,8 +727,8 @@ def plan_lifecycle(ctx: PlanContext) -> TargetPlan:
         )
     start = ctx.command == "start"
     min_copies = view.bounds()[0]
-    if start and ctx.app.hold_s is not None:  # start --hold (Task 4): config's [scale] hold rules, for the deployed app
-        if all(view.bounds(s)[0] >= 1 for s in slots):  # F2: a slot at 0 still has a copy to hold
+    if start and ctx.app.hold_s is not None:  # start --hold: config's [scale] hold rules, for the deployed app
+        if all(view.bounds(s)[0] >= 1 for s in slots):  # a slot at 0 still has a copy to hold
             raise GpuboxError(
                 "preflight",
                 "hold-on-warm",
@@ -743,7 +744,7 @@ def plan_lifecycle(ctx: PlanContext) -> TargetPlan:
                 "warm_window in gpubox.toml and deploy",
             )
     # shortcut: a k change whose arming failed before its settings writes leaves the old k and bounds here for a start
-    # before the next deploy (final review M5); upgrade when arming writes its settings before the risky puts
+    # before the next deploy; upgrade when arming writes its settings before the risky puts
     per = view.per_instance
     reqs = []
     for s in slots:
@@ -775,11 +776,11 @@ def plan_lifecycle(ctx: PlanContext) -> TargetPlan:
         # when the instance, and its billing, goes: after the deployed idle_after, if any
         idle_tail=idle_tail_for(facts.get("instance_type"), facts.get("idle_after_s"), per),
         idle_after_s=facts.get("idle_after_s"),
-        hold_s=ctx.app.hold_s if start else None,  # only start --hold holds (Q3); deployed_config leaves it None
+        hold_s=ctx.app.hold_s if start else None,  # only start --hold holds; deployed_config leaves it None
         wake=ctx.app.wake,
         warm_s=ctx.app.warm_s if start else None,  # only a start warms a copy up
         # start sends it. A stop sends nothing: it carries the recorded one forward for the next start, or the generic
-        # one, and never reads the app dir, so an edit there can't make its approval plan-changed (M2).
+        # one, and never reads the app dir, so an edit there can't make its approval plan-changed.
         smoke=record.smoke() if start else facts.get("smoke", GENERIC_SMOKE),
         contract=facts.get("contract"),  # what /r/ serves after the stop or start: the deploy's, carried forward
         per_instance=per,

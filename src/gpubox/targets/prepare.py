@@ -39,19 +39,19 @@ if TYPE_CHECKING:
     from gpubox.targets.base import PlanContext
 
 
-EMBED_BYTES_PER_VALUE = 20  # an embedding's float as JSON, worst case (perf study 4.6: 12-20 B per value)
+EMBED_BYTES_PER_VALUE = 20  # an embedding's float as JSON, worst case (12-20 B per value)
 
 
-SPEECH_CPU_SECONDS = 60  # a seq2seq speech decoder on 2 vCPU: the most audio one request may carry (opinion)
+SPEECH_CPU_SECONDS = 60  # a seq2seq speech decoder on 2 vCPU: the most audio one request may carry (a judgement call)
 
 
 REQUIREMENTS = PurePosixPath("app/code/requirements.txt")
 
 
 def installs(where: Path) -> bool:
-    """Whether the app dir's app/code/requirements.txt lists a package (final review S4): a line that isn't blank or
+    """Whether the app dir's app/code/requirements.txt lists a package: a line that isn't blank or
     a comment. One that lists nothing (the skeleton's header) installs nothing; one gpubox can't read whole, no-follow
-    from the app dir (safe_read, under its small cap: merge review init-2), counts as listing one."""
+    from the app dir (safe_read, under its small cap), counts as listing one."""
     from gpubox import safe_read
 
     root, rel = safe_read.split(where)
@@ -67,8 +67,8 @@ def installs(where: Path) -> bool:
 
 def isolated_for(sel: selecting.Selection, where: Path, cfg: AppConfig) -> bool:
     """No egress (EnableNetworkIsolation): every engine deployment; every v 3 deployment unless gpubox.toml says
-    network = "open" (its deps are vendored, so nothing needs the network at start: ruling R4); for v1 and v2 files
-    today's rule, every Ray catalog app with no app/code/requirements.txt (deployment spec 9.1)."""
+    network = "open" (its deps are vendored, so nothing needs the network at start); for v1 and v2 files
+    today's rule, every Ray catalog app with no app/code/requirements.txt."""
     if sel.engine not in {"ray", "image"}:
         return True
     if cfg.v >= config.VERSION:
@@ -89,7 +89,7 @@ def offered_like(instance_type: str, region: str, n: int = 3) -> list[str]:
 def not_offered(instance_type: str, region: str) -> GpuboxError:
     # The fix used to say "pick a type offered in <region>" and name none, while the command that lists them
     # (`gpubox recommend`) is itself down in a region gpubox has no rates for -- two refusals each pointing at the
-    # other (cold-start trial, 2026-11-19). So it names what it knows is offered there, cheapest first.
+    # other. So it names what it knows is offered there, cheapest first.
     instead = offered_like(instance_type, region)
     pick = f"pick one of: {', '.join(instead)}" if instead else f"pick a type offered in {region}"
     return GpuboxError(
@@ -102,15 +102,13 @@ def not_offered(instance_type: str, region: str) -> GpuboxError:
 
 def embedding_limits(contract: Contract, files: RepoFiles) -> dict[str, dict]:
     """vLLM's /v1/embeddings batch limit from the model's dimension, so the float worst case stays under the 6 MiB
-    reply cap (perf study 4.6): 256 inputs is about 21 MB of JSON at 4096 dimensions."""
+    reply cap: 256 inputs is about 21 MB of JSON at 4096 dimensions."""
     route = contract.route("/v1/embeddings")
     dim = sizing.text_config(files.config).get("hidden_size")
-    for (
-        m
-    ) in files.modules:  # F12: the last Dense layer vLLM applies sets the vector's size (select.pooling._dense_loads)
+    for m in files.modules:  # the last Dense layer vLLM applies sets the vector's size (select.pooling._dense_loads)
         # the same normalized folder the file was fetched under (configs.module_prefix): a "./2_Dense" module's
         # config.json is in docs under "2_Dense/config.json", so the raw path found nothing and the vector's size
-        # fell back to hidden_size (audit 2026-11-17)
+        # fell back to hidden_size
         cfg = files.docs.get(module_prefix(str(m["path"])) + "config.json") if m.get("path") else None
         # the class is the type's last dotted part, so a repo's own `MyDense` doesn't set the vector's size here
         dense = str(m.get("type", "")).rsplit(".", 1)[-1] == "Dense"
@@ -132,7 +130,7 @@ def tei_limits(contract: Contract, env: dict) -> dict[str, dict]:
 
 
 def plan_contract(sel: selecting.Selection, cfg: AppConfig, files: RepoFiles, env: dict, smoke: dict) -> Contract:
-    """The deployment's contract (Task 8's, hashed): the catalog's row for the task and engine, with the limits plan
+    """The deployment's contract (hashed): the catalog's row for the task and engine, with the limits plan
     sized (vLLM's embedding batch from the dimension, TEI's from its env, a CPU speech decoder's audio length) and, for
     custom, the [invoke] routes and the smoke's own. vLLM answers to the deployment ID and the model ID."""
     models = (cfg.deployment, cfg.model) if sel.engine == "vllm" else ()
@@ -186,11 +184,11 @@ def select_engine(
 
 
 def check_written(cfg: AppConfig, where: Path, route: str | None = None) -> None:
-    """I1, N7: the skeleton init wrote, with its load() (or the predict() the smoke's `route` reaches) unwritten, can
+    """The skeleton init wrote, with its load() (or the predict() the smoke's `route` reaches) unwritten, can
     only fail its smoke after the endpoint, the staging and the copy bill: refused before any AWS call."""
     if config.code_of(cfg).dir != "app":  # the skeleton init wrote lives in app/; another dir is the user's own
         return
-    module = code_file(cfg)  # the module the runtime imports (final review surface.5)
+    module = code_file(cfg)  # the module the runtime imports
     names = unwritten(
         where, (state.get_deployment(cfg.deployment) or {}).get("skeleton_sha256"), route, code_file=module
     )
@@ -220,17 +218,17 @@ class DeployPrepared:
     bundle: bundles.Bundle | None  # a Ray app's code bundle, or SGLang's adapter; None for vLLM and TEI
     selected: list[tuple[str, int]]  # the files staged (ship.weights.select)
     size: int  # their bytes
-    contract: Contract | None = None  # a Ray app's contract, built before its bundle holds it (R26); None otherwise
+    contract: Contract | None = None  # a Ray app's contract, built before its bundle holds it; None otherwise
     warnings: tuple[dict, ...] = ()  # a Ray app's runtime-changed
     deps: vendor.Vendored | None = None  # a v 3 Ray app's vendored deps (vendored_for); None: nothing to vendor
-    extras: tuple[render.Extra, ...] = ()  # [weights.<name>] (part C); `size` counts their bytes too
+    extras: tuple[render.Extra, ...] = ()  # [weights.<name>]; `size` counts their bytes too
 
 
 RUNTIME_MISSING_FIX = "re-run gpubox init into a new directory and copy your load and predict over"
 
 
 # The one runtime_env key a config.yaml keeps: every other one installs, fetches or swaps code at each start (pip,
-# uv, conda, working_dir, py_modules, image_uri, container, and any key a later Ray adds), spec 2.3.
+# uv, conda, working_dir, py_modules, image_uri, container, and any key a later Ray adds).
 RUNTIME_ENV_KEPT = frozenset({"env_vars"})
 
 
@@ -280,10 +278,10 @@ def code_root(cfg: AppConfig, where: Path) -> Path:
 
 def entrypoint_for(cfg: AppConfig, root: Path) -> str | None:
     """SM_RAYSERVE_APP for a v 3 file: None when <dir>/config.yaml exists (the Ray image reads it, and prefers it),
-    else `[code] entrypoint` or deployment:app (spec 2.2). config.yaml with an entrypoint, or with a runtime_env key
-    other than env_vars (it installs or fetches at every start: runtime_env_installs), is refused (spec 2.3). A v1
+    else `[code] entrypoint` or deployment:app. config.yaml with an entrypoint, or with a runtime_env key
+    other than env_vars (it installs or fetches at every start: runtime_env_installs), is refused. A v1
     or v2 file gets None and no check: it renders as today (the image runs config.yaml, else deployment:app, and a
-    runtime_env may still pip-install with the network open: Review Focus 3)."""
+    runtime_env may still pip-install with the network open)."""
     from gpubox import safe_read
 
     if cfg.v < config.VERSION:
@@ -333,7 +331,7 @@ SERVE_AUTO_MAX = 100  # Serve's max_replicas for num_replicas "auto"; a hand-wri
 
 
 def pipeline_fit(cfg: AppConfig, root: Path, ic: dict) -> list[dict]:
-    """F1 (pure but for the read): a pipeline-replicas line per Serve deployment config.yaml lists, once one scales on
+    """Pure but for the read: a pipeline-replicas line per Serve deployment config.yaml lists, once one scales on
     its own (autoscaling_config, or num_replicas "auto"), with the bounds Serve reads (its defaults where unset);
     pipeline-dont-fit when their max replicas times the literal num_gpus (or num_cpus) in ray_actor_options pass the
     copy's (`ic`'s) GPUs or CPU cores. Values set in Python aren't counted. A v1 or v2 file: entrypoint_for's []."""
@@ -401,11 +399,11 @@ def code_file(cfg: AppConfig) -> str:
 
 
 def ray_bundle(sel: selecting.Selection, cfg: AppConfig, files: RepoFiles, where: Path, smoke: dict):
-    """A Ray app's contract and the bundle that holds it as contract.json (Task 15), so the runtime enforces exactly
+    """A Ray app's contract and the bundle that holds it as contract.json, so the runtime enforces exactly
     the contract plan shows and consent approves; refused runtime-missing when app/deployment.py runs on the runtime
     and app/gpubox_serve/ isn't there, and warned runtime-changed when that copy differs from this gpubox's. A Ray
-    contract needs no engine env: plan_contract's TEI limits stay where Task 10 put them (R26). The bundle is built
-    first (merge review init-2), so its safe-read walk and caps refuse a hostile app/ before the runtime checks read
+    contract needs no engine env: plan_contract holds its TEI limits. The bundle is built
+    first, so its safe-read walk and caps refuse a hostile app/ before the runtime checks read
     the copy (themselves no-follow and capped: templates.render._copy_files)."""
     contract = plan_contract(sel, cfg, files, {}, smoke)
     code_dir, module = config.code_of(cfg).dir, code_file(cfg)
@@ -421,7 +419,7 @@ def ray_bundle(sel: selecting.Selection, cfg: AppConfig, files: RepoFiles, where
             else f"copy app/{RUNTIME_DIR}/ from a new gpubox init's directory into {code_dir}/, or stop importing it",
         )
     if uses:
-        outgrown = runtime_too_old(where, contract, code_dir=code_dir)  # RT-7: a kept copy the contract outgrew
+        outgrown = runtime_too_old(where, contract, code_dir=code_dir)  # a kept copy the contract outgrew
         if outgrown is not None:
             raise outgrown
     changed = runtime_warning(where, code_dir=code_dir)
@@ -436,17 +434,17 @@ def ray_bundle(sel: selecting.Selection, cfg: AppConfig, files: RepoFiles, where
 
 
 def vendored_for(cfg: AppConfig, sel: selecting.Selection, where: Path) -> vendor.Vendored | None:
-    """The vendored deps of a v 3 Ray app (spec 4.2). A v1 or v2 file vendors nothing and uv never runs: its
-    app/code/requirements.txt ships in the bundle and the Ray image pip-installs it at start, as today (Review
-    Focus 3, tests/unit/test_v2_pip_at_start.py)."""
+    """The vendored deps of a v 3 Ray app. A v1 or v2 file vendors nothing and uv never runs: its
+    app/code/requirements.txt ships in the bundle and the Ray image pip-installs it at start, as today
+    (tests/unit/test_v2_pip_at_start.py)."""
     if sel.engine != "ray" or cfg.v < config.VERSION:
         return None
     return vendor.vendor(where, config.code_of(cfg), images.variant("ray", sel.accelerator))
 
 
 def deps_doc(v: vendor.Vendored, action: str, *, isolated: bool, artifact: str) -> dict:
-    """Spec 4.6's block (not hashed: the model-dir request is). `artifact`: where the deps sit, under the model's one
-    S3 prefix (Task 15)."""
+    """The deps block (not hashed: the model-dir request is). `artifact`: where the deps sit, under the model's one
+    S3 prefix."""
     return {
         "input": v.input.rel,
         "input_sha256": v.input.sha256,
@@ -478,7 +476,7 @@ BLANK_REASON = "own code: init --blank, no model"
 
 def blank_selection(cfg: AppConfig) -> selecting.Selection:
     """An app with no model runs its own code on the Ray image (task custom), on the instance type's accelerator: CPU
-    unless gpubox.toml names a GPU type (spec 3.2). Nothing is detected: there is no repo."""
+    unless gpubox.toml names a GPU type. Nothing is detected: there is no repo."""
     gpu = bool(cfg.instance_type) and instances.load()[cfg.instance_type].gpu is not None
     return selecting.Selection(
         task="custom",
@@ -491,7 +489,7 @@ def blank_selection(cfg: AppConfig) -> selecting.Selection:
 
 def image_selection(cfg: AppConfig) -> selecting.Selection:
     """An app with `image =` runs the user's own image (task custom, engine image), on the instance type's accelerator:
-    CPU unless gpubox.toml names a GPU type (spec 3.2)."""
+    CPU unless gpubox.toml names a GPU type."""
     gpu = bool(cfg.instance_type) and instances.load()[cfg.instance_type].gpu is not None
     return selecting.Selection(
         task="custom",
@@ -505,7 +503,7 @@ def image_selection(cfg: AppConfig) -> selecting.Selection:
 def image_prepare(ctx: PlanContext) -> DeployPrepared:
     """prepare for `image =`: no check_written, no vendoring ([code] requirements is refused with image at load). A
     bundle only when [code] names a dir; the weights, if any, with code=False (the image may run anything it finds
-    at /opt/ml/model, so gpubox stages no repo code: R53's rule for engines)."""
+    at /opt/ml/model, so gpubox stages no repo code)."""
     cfg = ctx.app
     where = state.indexed_app_dir(cfg.deployment, ctx.app_dir)
     smoke = smoke_request(for_app(where))  # the app's own default call (safe reads): consent covers it
@@ -552,7 +550,7 @@ def repo_code(
 ) -> list[dict]:
     """trust_remote_code's checks before any AWS call, and the warnings that name the repo code the copy runs: the
     modules auto_map names, then how many other .py are staged, naming up to 5, then each other repo's code auto_map
-    names (`code`: plan's [code_repos] extras, spec E2), which the runtime copies beside the weights, so no two may
+    names (`code`: plan's [code_repos] extras), which the runtime copies beside the weights, so no two may
     give one name. An `extra` ([weights.<name>]) repo with no code gets no warning; the main model's always says what
     the opt-in does."""
     refs = sorted({r for d in files.docs.values() for r in remote_code.refs(d)})
@@ -642,8 +640,8 @@ def repo_code(
 
 
 def extras_of(ctx: PlanContext) -> tuple[render.Extra, ...]:
-    """[weights.<name>]'s staged files, chosen as a Ray app's model's are (code too), and their oids (part C); then,
-    with trust_remote_code, each repo auto_map names code in (spec E2) as code-1, code-2, ... by repo, its .py alone."""
+    """[weights.<name>]'s staged files, chosen as a Ray app's model's are (code too), and their oids; then,
+    with trust_remote_code, each repo auto_map names code in as code-1, code-2, ... by repo, its .py alone."""
     reads = [(name, ctx.extras[name].meta, w.model_files, False) for name, w in ctx.app.weights.items()]
     if ctx.app.trust_remote_code:
         reads += [
@@ -670,8 +668,8 @@ def extras_of(ctx: PlanContext) -> tuple[render.Extra, ...]:
 
 def prepare(ctx: PlanContext) -> DeployPrepared:
     """The refusals and choices of a deploy plan that need no AWS call: the model, the task and engine (select), the
-    smoke request, and for a Ray app the written-code gate (N7, in today's order: smoke, then check_written), its
-    contract and its bundle (ray_bundle). A vLLM or TEI deployment stages no file the image runs as code (R53)."""
+    smoke request, and for a Ray app the written-code gate (in today's order: smoke, then check_written), its
+    contract and its bundle (ray_bundle). A vLLM or TEI deployment stages no file the image runs as code."""
     cfg = ctx.app
     if cfg.instance_type and cfg.instance_type not in instances.load():
         raise GpuboxError(
@@ -721,7 +719,7 @@ def prepare(ctx: PlanContext) -> DeployPrepared:
         smoke = smoke_request(for_app(where))  # the app's own default call (safe reads): consent covers it
         # own code, no model (init --blank): no Hub read, nothing to stage, the Ray image (blank_selection)
         sel = blank_selection(cfg)
-        check_written(cfg, where, routes.route_of(smoke.get("custom_attributes")))  # the route the smoke reaches (N7)
+        check_written(cfg, where, routes.route_of(smoke.get("custom_attributes")))  # the route the smoke reaches
         contract, bundle, warned = ray_bundle(sel, cfg, RepoFiles.EMPTY, where, smoke)
         return DeployPrepared(
             sel,
@@ -797,7 +795,7 @@ def prepare(ctx: PlanContext) -> DeployPrepared:
     smoke = smoke_request(for_app(where))  # the app's own default call (safe reads): consent covers it
     bundle, contract, warned = None, None, ()
     if sel.engine == "ray":
-        check_written(cfg, where, routes.route_of(smoke.get("custom_attributes")))  # the route the smoke reaches (N7)
+        check_written(cfg, where, routes.route_of(smoke.get("custom_attributes")))  # the route the smoke reaches
         contract, bundle, warned = ray_bundle(sel, cfg, files, where, smoke)
     if (
         cfg.model_files and sel.engine != "ray"

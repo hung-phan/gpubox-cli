@@ -1,8 +1,8 @@
-"""Default load and predict per Ray task (task-endpoints study 6.3): generic code keyed by the task, used for every
+"""Default load and predict per Ray task: generic code keyed by the task, used for every
 model of that task. It reads only the model's own files and generic metadata, never a model ID. The library is the
-Hub's standard model library, the one way weights load generically (study 2.1); only this module names it.
+Hub's standard model library, the one way weights load generically; only this module names it.
 
-What every stub holds to (study 6.3, the contract plan showed):
+What every stub holds to (the contract that `plan` showed):
 - a head is loaded with its Auto class and checked (checked_load; for a task the library's pipeline serves, the class
   that pipeline would pick, checked_pipeline): weights that lack it fail `load-failed` at once, never a randomly
   initialised head answering;
@@ -44,26 +44,26 @@ MAX_TOP_K = 32
 # values, 12 GB) would exhaust memory. Every common rate is far inside it (44.1 kHz to 16 kHz is 160 / 441); past it,
 # the runtime's own bounded resampler (media.resample) takes the audio to the model's rate first.
 RATIO_MAX = 1000
-COUNTERS = (".num_batches_tracked",)  # BatchNorm's training-step counter: a buffer eval never reads (N3)
+COUNTERS = (".num_batches_tracked",)  # BatchNorm's training-step counter: a buffer eval never reads
 MAPPINGS = re.compile(r"MODEL_FOR_\w+_MAPPING_NAMES")  # how the library names a task's model-class mapping
 # A tokenizer's model_max_length at or past this is the library's "no limit recorded" (it writes 1e30)
 UNBOUNDED = 100_000
 # How the library's encoders name their learned position table (embeddings.position_embeddings): the structure
-# position_limit reads when the tokenizer records no length (RT2-A)
+# position_limit reads when the tokenizer records no length
 POSITIONS = "position_embeddings"
-# One rule for every text task's long input (final review RT-2, RT-5): cut to the model's length by default (the
+# One rule for every text task's long input: cut to the model's length by default (the
 # app's README says so), or, with the HF spec's "truncation": "do_not_truncate", a 400 input-too-long. The values the
 # spec's truncation takes for one text: there is no second sequence to cut.
 TRUNCATION = ("do_not_truncate", "longest_first", "only_first")
 NO_CUT = "do_not_truncate"
-# RT-3: a call with less than this left of its deadline when the model thread takes it is refused (504) rather than
+# A call with less than this left of its deadline when the model thread takes it is refused (504) rather than
 # run for a caller whose adapter answers 504 at 58 s anyway
 DEADLINE_FLOOR_S = 2.0
-# RT-4: how an answer the deadline cut is marked: SageMaker returns this one container header to the caller, as
+# How an answer the deadline cut is marked: SageMaker returns this one container header to the caller, as
 # InvokeEndpoint's CustomAttributes
 CUT_HEADER = "X-Amzn-SageMaker-Custom-Attributes"
 CUT_VALUE = "gpubox-cut=max_time"
-# gpubox.toml's trust_remote_code (the human's opt-in): every load here may run the repo's own code (auto_map)
+# gpubox.toml's trust_remote_code (the person's opt-in): every load here may run the repo's own code (auto_map)
 TRUST = {"trust_remote_code": True} if os.environ.get("GPUBOX_TRUST_REMOTE_CODE") == "1" else {}
 # The Auto classes the stubs load by name; a pipeline task's head is the class its pipeline would pick
 # (checked_pipeline). The Hub tier checks each is in the pinned library (test_pipeline_tasks.py).
@@ -96,7 +96,7 @@ def missing_weights(info: dict) -> list[str]:
 
 def checked_load(auto: str, weights: str, **kw):
     """Load with the task's Auto class and refuse weights that lack its head: the library would attach a randomly
-    initialised one with only a warning, and answer with plausible noise (study 2.2, Architecture)."""
+    initialised one with only a warning, and answer with plausible noise."""
     model, info = getattr(library(), auto).from_pretrained(weights, output_loading_info=True, **TRUST, **kw)
     missing = missing_weights(info)
     if missing:  # permanent: no retry or replica restart loads a head the files don't have
@@ -162,10 +162,10 @@ def max_time_of(own, ours: float) -> float:
 
 
 def started_at(call: Call, seconds: float, now: Callable[[], float] = time.time) -> float:
-    """When a call's deadline started (final review RT-3): its arrival at the replica (Call.arrived, which
+    """When a call's deadline started: its arrival at the replica (Call.arrived, which
     Runtime.handle stamps first), so a call that waited for the model thread gets only what is left of `seconds`,
     never a full max_time past the adapter's 58 s for a caller already gone. Under DEADLINE_FLOOR_S left: 504 timeout,
-    before it runs. A generation app's calls wait in the replica (its max_queued_requests is 1: RT3-A), so only the
+    before it runs. A generation app's calls wait in the replica (its max_queued_requests is 1), so only the
     one call Serve's own queue holds waits before the stamp. time.time(), the clock the library's
     MaxTimeCriteria reads; now for a call built outside the runtime."""
     t = now()
@@ -189,7 +189,7 @@ def time_bound(started: float, seconds: float) -> dict:
 
 
 def marked(result, call: Call, *, started: float, seconds: float, now: Callable[[], float] = time.time):
-    """`result` as answered, marked when the deadline cut it (final review RT-4): generation that reached max_time
+    """`result` as answered, marked when the deadline cut it: generation that reached max_time
     answers what it made, a 200 with CUT_HEADER (InvokeEndpoint's CustomAttributes for a SageMaker caller) and one
     JSON line on stderr; an answer inside its deadline is untouched."""
     if now() < started + seconds:
@@ -202,7 +202,7 @@ def marked(result, call: Call, *, started: float, seconds: float, now: Callable[
 
 
 def position_limit(model) -> int | None:
-    """The positions the model's learned position table holds (final re-review RT2-A), found by its structure, never
+    """The positions the model's learned position table holds, found by its structure, never
     by a model name: the first embedding table whose module name ends in POSITIONS. A table with a padding index p
     numbers its positions from p + 1 (a table of 514 rows with p = 1 reads 512 tokens), so it holds
     num_embeddings - p - 1; without one, num_embeddings. None for a model with no such table (relative or rotary
@@ -219,8 +219,8 @@ def position_limit(model) -> int | None:
 
 
 def model_length(tok, model=None) -> int | None:
-    """The most tokens the model reads (RT-2, one rule for every text task): its tokenizer's model_max_length where it
-    records one (under UNBOUNDED), else what its position table holds (position_limit: RT2-A), else its config's
+    """The most tokens the model reads (one rule for every text task): its tokenizer's model_max_length where it
+    records one (under UNBOUNDED), else what its position table holds (position_limit), else its config's
     max_position_embeddings, else None. `model`: the loaded model (its modules and its config)."""
     n = getattr(tok, "model_max_length", None)
     if isinstance(n, int) and not isinstance(n, bool) and 0 < n < UNBOUNDED:
@@ -241,7 +241,7 @@ def bound_tokenizer(tok, model) -> None:
 
 
 def no_cut(p: dict) -> bool:
-    """Whether the caller asked not to truncate (RT-2): `truncation` taken out of the parameters, one of TRUNCATION
+    """Whether the caller asked not to truncate: `truncation` taken out of the parameters, one of TRUNCATION
     (else 400 unsupported-parameter), and True for do_not_truncate."""
     cut = p.pop("truncation", TRUNCATION[1])
     if cut not in TRUNCATION:
@@ -290,7 +290,7 @@ def on_device(model, gpus: int):
 
 def weights_dtype(gpus: int):
     """The dtype the weights load in: the checkpoint's own on a GPU ("auto"), float32 on a CPU copy, where half
-    precision is slow or unsupported for many kernels (consensus)."""
+    precision is slow or unsupported for many kernels."""
     if gpus:
         return "auto"
     import torch
@@ -363,7 +363,7 @@ def simple_ratio(rate: int, target: int) -> bool:
 def audio_input(call: Call, target: int) -> dict:
     """The request's audio as the library's audio pipelines take it, {"raw", "sampling_rate"}: the runtime decodes it
     (media.audio_of, with the route's caps), and it keeps its own rate, so the pipeline resamples it with its own
-    resampler, as its reference does (Task 14 review: never resampled twice). A rate whose ratio to the model's isn't
+    resampler, as its reference does (never resampled twice). A rate whose ratio to the model's isn't
     simple (RATIO_MAX) is decoded again at the model's rate by the runtime's bounded resampler instead."""
     samples, rate = call.audio()
     if not simple_ratio(rate, target):

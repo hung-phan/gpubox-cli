@@ -1,7 +1,7 @@
-"""The EKS target (M4 plan Tasks 4 to 7): the same generic Ray app gpubox ships to SageMaker, as a KubeRay RayService
-in the person's own namespace, private because nothing has ingress. Task 4: the plan, read-only (rulings 6, 7, 8, 12,
-14, 24 and 25): the context's cluster entry, the ledger's identity, prepare's selection and bundle, preflight's
-refusals, the render and its linter, preflight's cluster reads, and the live objects, as one request per manifest."""
+"""The EKS target: the same generic Ray app gpubox ships to SageMaker, as a KubeRay RayService
+in the person's own namespace, private because nothing has ingress. The plan is read-only: the context's cluster
+entry, the ledger's identity, prepare's selection and bundle, preflight's refusals, the render and its linter,
+preflight's cluster reads, and the live objects, as one request per manifest."""
 
 from __future__ import annotations
 
@@ -38,11 +38,11 @@ def not_built(command: str, milestone: str = "M4b") -> GpuboxError:
     )
 
 
-PINNED = frozenset({"deploy", "start", "idle"})  # the applies that pin the plan's HyperPod cluster (review I2)
+PINNED = frozenset({"deploy", "start", "idle"})  # the applies that pin the plan's HyperPod cluster
 
 
 def same_place(dep: str, context: str | None, namespace: str | None) -> None:
-    """Ruling 7 for every command but plan and deploy (review M1): they act where the ledger header says the
+    """For every command but plan and deploy: they act where the ledger header says the
     deployment lives, so a --context or -n naming anywhere else is refused rather than silently ignored."""
     h = Ledger(state.ledger_path(dep)).replay().header
     if h is None or (context or h["context"], namespace or h["namespace"]) == (h["context"], h["namespace"]):
@@ -57,14 +57,14 @@ def same_place(dep: str, context: str | None, namespace: str | None) -> None:
 
 
 def pin_consent(plan: dict, emit) -> None:
-    """hyperpod.pin, its refusal filed as the approval's `consent` failure (ruling 41; KubeConsent.pinned's)."""
+    """hyperpod.pin, its refusal filed as the approval's `consent` failure (KubeConsent.pinned's)."""
     with consent_failures(plan, emit):
         hyperpod.pin(plan)
 
 
 @dataclasses.dataclass(frozen=True)
 class KubeConsent:
-    """One approved EKS apply's checks before any write (P6; review I5), each refusal a `consent` failure: approved()
+    """One approved EKS apply's checks before any write, each refusal a `consent` failure: approved()
     for the cluster, pinned() for the plan's HyperPod cluster too, operator() for S3 mode's AWS session."""
 
     plan: dict
@@ -77,14 +77,14 @@ class KubeConsent:
         plan, check = self.plan, ApprovalCheck(self.plan, self.approval)
         with consent_failures(plan, self.emit):
             check.bound()
-            smoke_of(plan)  # a smoke request with no body is refused before any write (N2)
+            smoke_of(plan)  # a smoke request with no body is refused before any write
             pin(plan["context"], plan)
             check.fresh()
             return Kube(plan["context"], plan["namespace"])
 
     def pinned(self) -> Kube:
         """approved(), then (deploy, start and idle only: PINNED) the plan's HyperPod cluster still orchestrates its
-        EKS cluster (ruling 41)."""
+        EKS cluster."""
         kube = self.approved()
         if self.plan["command"] in PINNED:
             pin_consent(self.plan, self.emit)
@@ -109,7 +109,7 @@ def approved_down(plan: dict, approval: Approval, emit: Emitter) -> dict:
 
 
 class EksTarget:
-    """The EKS target: the deploy plan and its approved apply, idle, stop and start (M4b), status and down."""
+    """The EKS target: the deploy plan and its approved apply, idle, stop and start, status and down."""
 
     name = TargetName.EKS
     logs = staticmethod(eks_logs.read)

@@ -47,7 +47,8 @@ def init_choice(
     (contracts/select/). A refused selection keeps the engine whose check refused, so init writes the contract and
     example a later fix (such as [engine_args] hf_overrides) keeps; plan refuses it too until then. A task gpubox
     refuses gets no engine. Bedrock gets no selection, and EKS keeps the Ray app but for a text chat or completion
-    LLM (vLLM on Ray Serve LLM, M4b ruling 35) and video or image generation (SGLang, EKS step 1); a task with no Ray app is engine-not-on-eks here, as plan's. `accelerator`
+    LLM (vLLM on Ray Serve LLM) and video or image generation (SGLang); a task with no Ray app is
+    engine-not-on-eks here, as plan's. `accelerator`
     is detection's hint, or the named type's; `instance_type` (--instance-type) runs the selection for that type, as
     plan's does (select_engine), so a selection the type can't serve is a warning here, never a silent mismatch.
     `custom` (--custom): task custom on Ray for any model, as a gpubox.toml that sets it. `trust`
@@ -158,9 +159,9 @@ def no_region_warning() -> dict:
 
     `init` writes the region it resolves -- --region, `[aws] region`, AWS_REGION, AWS_DEFAULT_REGION, or the
     profile's -- and used to write nothing, silently, when none of them had one. The next command then refused
-    `no-region`, which reads as a bug in that command rather than a gap left at init (cold-start trial, 2026-11-19:
-    an agent following the skill verbatim died at `gpubox plan` and could not tell why). It names both ways out,
-    and whose each is: the person's is durable, the agent's is one command.
+    `no-region`, which reads as a bug in that command rather than a gap left at init: an agent that followed the
+    skill verbatim died at `gpubox plan` and could not tell why. It names both ways out, and whose each is: the
+    person's is durable, the agent's is one command.
     """
     return {
         "code": "no-region",
@@ -174,8 +175,8 @@ def blank_cpu_warning() -> dict:
     """What init says when an app with no model and no named instance type will be placed on a CPU (pure).
 
     A model's files say how much memory it needs, so plan sizes it; code with no model says nothing, and plan picks
-    the cheapest type, which is a CPU one. Code that needs a GPU then gets none, with nothing said at init: the
-    cold-start trial of 2026-11-19 asked for a GPU in the request and only found the CPU default by reading a
+    the cheapest type, which is a CPU one. Code that needs a GPU then gets none, with nothing said at init: an agent
+    that followed the skill verbatim asked for a GPU in its request and found the CPU default only by reading a
     reference page. `recommend` ranks CPU rows for the same reason, so it does not correct the impression either.
     """
     return {

@@ -3,8 +3,8 @@
 Shared by the cluster target (which installs the plugins once per cluster) and the EKS target (which makes the node
 group that carries the labels), so neither has to import the other.
 
-Both plugins are needed and neither is a managed add-on, which was measured rather than assumed (2026-11-18:
-`describe-addon-versions` lists none for NVIDIA or EFA). So gpubox vendors them: the EKS-optimized AL2023 NVIDIA AMI
+Both plugins are needed and neither is a managed add-on, which was measured rather than assumed
+(`describe-addon-versions` lists none for NVIDIA or EFA). So gpubox vendors them: the EKS-optimized AL2023 NVIDIA AMI
 ships the driver, the container toolkit and the EFA kernel module, but no device plugin, and without the plugins a
 pod cannot ask for `nvidia.com/gpu` or `vpc.amazonaws.com/efa` at all. Pinned by tag and confined by `nodeSelector`
 to gpubox's own EFA nodes, so they never schedule on an Auto Mode node (which has its own, built in).

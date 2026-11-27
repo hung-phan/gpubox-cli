@@ -1,4 +1,4 @@
-"""The recommender v0 (perf design 9; pd:121; design 3.3): 3-4 instance rows for a deployment, ranked in code with no AWS
+"""The recommender v0: 3-4 instance rows for a deployment, ranked in code with no AWS
 call, every number labelled. Non-LLM: vLLM's sizing stays in contracts/sizing.py. `gpubox recommend --benchmark` files
 a consent-gated plan that measures what is deployed with gpubox's own client-side load (bench.py; AWS Inference
 Recommender is a no-go): its numbers go in the document's `benchmark` block, never in these rows.
@@ -15,7 +15,7 @@ from dataclasses import asdict, dataclass
 from typing import TYPE_CHECKING
 
 from gpubox import instances
-from gpubox.card.cost import (  # WAKE_S: M0 (b) on ml.c6i.xlarge (TEI), M0 (j) on ml.g6.xlarge (vLLM)
+from gpubox.card.cost import (  # WAKE_S: measured on ml.c6i.xlarge (TEI) and on ml.g6.xlarge (vLLM)
     HOURS_PER_MONTH,
     WAKE_S,
 )
@@ -26,16 +26,16 @@ if TYPE_CHECKING:
 
 EVIDENCE = ("measured", "AWS-published", "estimate", "unknown")
 # The (instance type, engine) pairs whose first 200 was timed on real SageMaker, and where (docs/spikes/
-# 2026-10-11-m0-results.md): M0 (b) is TEI's CPU image on ml.c6i.xlarge (a small embedding model, through the 60 s wake alarm), M0 (j)
-# the vLLM image on ml.g6.xlarge. Any other pair (another type, another engine, an app's own code) is an estimate: the
-# same accelerator's number carried over, and the row's `start_basis` says so. A T2 or spike that times another pair
-# adds it here.
+# 2026-10-11-m0-results.md): TEI's CPU image on ml.c6i.xlarge (a small embedding model, through the 60 s wake alarm),
+# and the vLLM image on ml.g6.xlarge. Any other pair (another type, another engine, an app's own code) is an estimate:
+# the same accelerator's number carried over, and the row's `start_basis` says so. A real-AWS run that times another
+# pair adds it here.
 MEASURED_SOURCES = {
     ("ml.c6i.xlarge", "tei"): "timed with TEI on ml.c6i.xlarge",
     ("ml.g6.xlarge", "vllm"): "timed with vLLM on ml.g6.xlarge",
 }
 MEASURED = frozenset(MEASURED_SOURCES)
-# user-facing (trial 2, 2026-11-03): no milestone names; the sources are in the comment above
+# user-facing: no milestone names; the sources are in the comment above
 BASIS = {"cpu": "timed with TEI on ml.c6i.xlarge", "gpu": "timed with vLLM on ml.g6.xlarge"}
 DEMO_IDLE = "$0 once billing stops, about {} min after the last call (the idle tail); calls bill the rate"
 WARM_IDLE = "AWS's list rate while it stays up; per month, that rate x 730 hours (it never scales to zero)"
@@ -44,7 +44,7 @@ WARM_REASON = "the pick, kept warm: no cold start, and it bills every hour"
 
 @dataclass(frozen=True)
 class Row:
-    """One instance row. Each number has its own label (pd:121): the price is AWS's list price, the fit an estimate
+    """One instance row. Each number has its own label: the price is AWS's list price, the fit an estimate
     (unknown with no model to size), the time to the first 200 measured only for a (type, engine) in `measured`. A warm
     row has no first 200 to time (None, no label) and carries what keeping it up bills instead."""
 
@@ -89,7 +89,7 @@ def rank(
     types: Sequence[str] | None = None,
 ) -> list[Row]:
     """The catalog's types plan may pick with nothing named (instances.picks: a GPU below compute capability 8.0 is
-    plan's only when gpubox.toml or --instance-type names it, decision B, and only vLLM's Graviton image runs on an
+    plan's only when gpubox.toml or --instance-type names it, and only vLLM's Graviton image runs on an
     arm64 host, which the recommender doesn't rank), so neither is a row the recommender offers.
     Pure: no AWS call. `engine_problem(type)` is "" when the type serves the deployment's engine, else why not;
     `quota_of(type)` is the quota check plan read for it (preflight.quota_check) or None. `types`: the ones plan's walk
@@ -176,9 +176,9 @@ def with_other_accelerator(ranked: list[Row]) -> list[Row]:
     (pure, order otherwise kept).
 
     The rows the person sees used to be the first four, and the sort puts the hinted accelerator first, so four cheap
-    CPU rows hid every GPU row. A cold-start trial (2026-11-19) asked for an image model "it needs a GPU", `init`
-    chose CPU for it, and the ranking tool then showed four CPU types and no note -- the one question it exists to
-    answer. The last shown slot goes to the other class instead, so the choice is visible and priced; where that
+    CPU rows hid every GPU row. A cold-start trial asked for an image model "it needs a GPU", `init` chose CPU for it,
+    and the ranking tool then showed four CPU types and no note -- the one question it exists to answer. The last
+    shown slot goes to the other class instead, so the choice is visible and priced; where that
     class cannot serve the deployment at all (vLLM has no CPU image) its rows are infeasible, so nothing changes.
     """
     shown = ranked[:ROWS_SHOWN]

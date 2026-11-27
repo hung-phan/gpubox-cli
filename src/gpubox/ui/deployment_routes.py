@@ -70,7 +70,7 @@ def page_defaults(d: Defaults) -> dict:
 def page_routes(contract: Contract) -> list[dict]:
     """The route picker's routes: the ones the page can send through InvokeEndpoint, each once. A proxy-only route
     is /r/'s to translate (DeployedRecord.route refuses it here). An alias (Ray's /predict) is its route's other name: it is
-    listed under that route's `aliases`, so [invoke] naming it selects its route (Task 17 review N1)."""
+    listed under that route's `aliases`, so [invoke] naming it selects its route."""
     return [
         {
             "path": r.path,
@@ -89,7 +89,7 @@ def page_routes(contract: Contract) -> list[dict]:
 def _playground(dep: str) -> dict:
     """GET /api/d/<id>/playground's answer: the editor's defaults, the deployed contract's routes (what is deployed,
     never gpubox.toml; TEI takes no route=), and the request cap, which the page holds a chosen file to before it
-    sends one (Task 17 review M1)."""
+    sends one."""
 
     doc = page_defaults(invoke_target(dep)[1])
     contract = DeployedRecord(dep).contract()
@@ -133,7 +133,7 @@ def _cost(dep: str, doc: dict) -> dict | None:
     final = doc.get("receipt")
     if isinstance(final, dict):
         usd = final.get("usd_upper_bound")
-        # Bedrock's receipt prices its tokens in `usd`; audit 2026-11-17: a cluster's its own parts in `usd_fixed`
+        # Bedrock's receipt prices its tokens in `usd`; a cluster's own parts in `usd_fixed`
         fixed = usd is None and "usd" not in final and final.get("usd_fixed") is not None
         usd = final.get("usd", final.get("usd_fixed")) if usd is None else usd
         # the basis goes with the number: a cluster's own parts bound nothing (its nodes billed too), so the page must
@@ -150,7 +150,7 @@ def _cost(dep: str, doc: dict) -> dict | None:
 
 def _status(dep: str) -> dict:
     """GET /api/d/<id>/status: gpubox status's document (never --serving: that read is traffic) by STATUS_KEYS, so no
-    account, with its plain lines escaped and scrubbed (spec 6) and the cost so far."""
+    account, with its plain lines escaped and scrubbed and the cost so far."""
     from gpubox.targets.aws_session import scrub
 
     doc = targets.get(_entry(dep).get("target", "sagemaker")).status(dep)
@@ -255,7 +255,7 @@ class DeploymentRoutes:
         )
 
     async def playground_json(self, request: Request) -> Response:
-        # off the event loop (main-sec review I1): invoke_target reads the app dir's gpubox.toml and playground.json
+        # off the event loop: invoke_target reads the app dir's gpubox.toml and playground.json
         return await _answer(_playground, request.path_params["deployment"])
 
     async def deployments_json(self, request: Request) -> Response:
@@ -275,7 +275,7 @@ class DeploymentRoutes:
         with the Content-Type that sends it. The route picker loads it; a raw-media one is sent as a file."""
         dep, name = request.path_params["deployment"], request.path_params["name"]
         try:
-            found = await run_in_threadpool(_example, dep, name)  # off the event loop: it reads files (I1)
+            found = await run_in_threadpool(_example, dep, name)  # off the event loop: it reads files
         except GpuboxError as e:
             return invoke_error(e)
         except Exception as e:

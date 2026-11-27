@@ -1,8 +1,8 @@
 """Hub metadata to a generic task kind and a hardware hint, and the refusals that are real constraints.
 
-No model and no model library gets code of its own (human, 2026-10-13: "gpubox should be generic enough and allow us
-to deploy any model in production grade"). The task kind is the Hub's pipeline_tag, as Hugging Face Inference
-Endpoints reads it. It is recorded and printed as a hint, and it sizes the hardware; it never selects model code.
+No model and no model library gets code of its own: gpubox stays generic enough to deploy any model in production
+grade. The task kind is the Hub's pipeline_tag, as Hugging Face Inference Endpoints reads it. It is recorded and
+printed as a hint, and it sizes the hardware; it never selects model code.
 """
 
 from __future__ import annotations
@@ -124,7 +124,7 @@ def staged_bytes(m: HubMeta, patterns: Sequence[str] = ()) -> int:
 
 
 def check_model_files(repo: str, files, patterns: Sequence[str], *, code: bool = True, engine: bool = False) -> None:
-    """Spec 2.3: each model_files glob matches a file at the pinned sha, or plan lists the repo's files; without
+    """Each model_files glob matches a file at the pinned sha, or plan lists the repo's files; without
     globs, a repo whose only weights are formats the default selection drops is refused naming them. `engine` (a vLLM
     or TEI deploy): the globs must stage .safetensors or .bin weights, what those engines load."""
     from gpubox.ship.weights import ALWAYS_DROP, OTHER_WEIGHTS, WEIGHT_SUFFIXES, dropped_formats, select, unmatched
@@ -211,7 +211,7 @@ def check(
     target) weights too large for every allowlisted instance type, each as a copy there holds them
     (instances.run_bytes: on a CPU type the float32 bytes, from the Hub's count or `config`'s dtype, and never less
     than the staged ones). Other targets have their own limits: Bedrock and the providers host models no ml.* type
-    fits. A gated or private repo the reader's login can't read never gets here (hub.fetch, M2b). `patterns`
+    fits. A gated or private repo the reader's login can't read never gets here (hub.fetch). `patterns`
     (gpubox.toml model_files) replace the default selection in the gate and the size; `init` lets a repo of dropped
     formats through (init warns, plan refuses)."""
     from gpubox.ship.weights import dropped_formats, has_weights, select, weight_formats
@@ -234,7 +234,7 @@ def check(
     if not sized:
         return
     size = staged_bytes(m, patterns)  # the size check sizes the selection that will be staged
-    cpu_size = cpu_bytes(dict(m.dtypes), config or {}, size)  # what a CPU type holds: float32 (review I1)
+    cpu_size = cpu_bytes(dict(m.dtypes), config or {}, size)  # what a CPU type holds: float32
     # the most a copy there holds: every GPU of the type (vLLM's tensor parallel, instances.max_gpus); plan's own
     # check (instance_walk.check_fit) holds the engine it selects to its own share
     fits = {
@@ -314,7 +314,7 @@ def _derived(meta: HubMeta) -> bool:
 
 
 def _from_tag(tag: str, meta: HubMeta, files: RepoFiles, where: str) -> TaskChoice:
-    """A Hub pipeline tag (from the Hub, or a gpubox.toml an older init wrote) to its catalog task, with the study's
+    """A Hub pipeline tag (from the Hub, or a gpubox.toml an older init wrote) to its catalog task, with these
     promotions: the chat template decides chat or completion and vision chat, an embedding library's
     sentence-similarity is embeddings, and cross-encoder metadata makes a text classifier a reranker."""
     cat, template = catalog.load(), bool(files.chat_template)
@@ -352,13 +352,13 @@ def _from_tag(tag: str, meta: HubMeta, files: RepoFiles, where: str) -> TaskChoi
 
 
 def choose_task(meta: HubMeta, files: RepoFiles, declared: str = "", *, hint: bool = False) -> TaskChoice:
-    """The study's detection order (2.2): gpubox.toml's task, a sparse encoder, the Hub tag with its promotions, the
+    """The detection order: gpubox.toml's task, a sparse encoder, the Hub tag with its promotions, the
     1-label rule and the library family without a tag, else custom. A declared value that isn't a catalog task, or a
-    `hint` (an older init wrote the Hub's tag: gpubox.toml v 1, Task 7 M5) that is that tag, is read as the tag; a v 1
+    `hint` (an older init wrote the Hub's tag: gpubox.toml v 1) that is that tag, is read as the tag; a v 1
     catalog task other than the tag was set by hand, so it is a choice. A declared task the detection agrees with keeps
     the detection's reason and notes."""
     cat = catalog.load()
-    # Task 10 review M12: a v 1 init wrote task_of(meta); a catalog task there that isn't it was set by hand
+    # a v 1 init wrote task_of(meta); a catalog task there that isn't it was set by hand
     by_hand = hint and declared in cat.tasks and declared != task_of(meta)
     if declared and (not hint or by_hand) and (declared in cat.tasks or declared in cat.refused):
         found = choose_task(meta, files)

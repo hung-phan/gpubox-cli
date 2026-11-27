@@ -45,7 +45,7 @@ class Launch:
     @property
     def token_cookie(self) -> str:
         """Its cookies' names carry its port: browsers don't keep cookies apart by port, so two launches on one host
-        would overwrite each other's session (audit ui.1). The pages read `gpubox_csrf_<their port>`."""
+        would overwrite each other's session. The pages read `gpubox_csrf_<their port>`."""
         return f"{TOKEN_COOKIE}_{self.port}"
 
     @property
@@ -56,7 +56,7 @@ class Launch:
         return f"http://{name or self.listen.links[0]}:{self.port}"
 
     def proxy_base(self) -> str | None:
-        """Where scripts and SDKs call /r/ (R30, R31: it answers loopback peers only): this launch's loopback, or None
+        """Where scripts and SDKs call /r/ (it answers loopback peers only): this launch's loopback, or None
         under an opt-in bind to one address of this machine, which listens on none."""
         if not ipaddress.ip_address(self.listen.local.strip("[]")).is_loopback:
             return None
@@ -75,7 +75,7 @@ class Launch:
 
 class Sessions:
     """Operator-role sessions for the invoke proxy, one per deployment (and its account and region), held in this
-    process's memory only (spec 7), and for /r/ the botocore clients built from each. A session that refreshes itself
+    process's memory only, and for /r/ the botocore clients built from each. A session that refreshes itself
     is kept; one that failed is dropped, with its clients."""
 
     def __init__(self):
@@ -186,8 +186,8 @@ class Pages:
 @dataclass(frozen=True)
 class UiContext:
     """What one app's routes share: the launch, the invoke sessions, the caps (one Limits per app: they are per
-    deployment, every surface, R32), the EKS forwards, the page's job runs, this server's renders of the pending plans (P6 T2) and the
-    pages."""
+    deployment, every surface), the EKS forwards, the page's job runs, this server's renders of the pending plans
+    and the pages."""
 
     launch: Launch
     sessions: Sessions

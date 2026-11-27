@@ -1,5 +1,6 @@
 """Phase events for the SageMaker flows (interfaces doc section 4): `started`, then `succeeded` with counts and
-timings, or `failed` with one structured error whose class follows the interfaces doc's phase-to-class table."""
+timings, or `failed` with one structured error whose class follows the interfaces doc's phase-to-class table
+(CLASS_OF)."""
 
 from __future__ import annotations
 
@@ -29,7 +30,7 @@ CLASS_OF = {
     "create-endpoint-config": "preflight",
     "create-endpoint": "capacity",
     "create-ic": "capacity",
-    "update-ic": "capacity",  # Task 17A: the surge instance's launch
+    "update-ic": "capacity",  # the surge instance's launch
     "rollback-ic": "capacity",
     "container-start": "container",
     "model-load": "model-load",
@@ -38,15 +39,15 @@ CLASS_OF = {
     "scaling-armed": "preflight",
     "ready": "health",
     "stop": "capacity",
-    "late-wake": "capacity",  # Task 18: a stop setting a late wake's copy back to 0
+    "late-wake": "capacity",  # a stop setting a late wake's copy back to 0
     "start": "capacity",
     "down-stop-billing": "teardown",
     "down-delete": "teardown",
     "down-sweep": "teardown",
     "receipt": "teardown",
-    "stage-dataset": "ship",  # M1c: a train apply's data upload
+    "stage-dataset": "ship",  # a train apply's data upload
     "create-training-job": "capacity",
-    "apply-check": "preflight",  # M4: the EKS deploy (events.FLOWS["eks-deploy"])
+    "apply-check": "preflight",  # the EKS deploy (events.FLOWS["eks-deploy"])
     "apply": "preflight",
     "operator-reconcile": "preflight",
     "pods-scheduled": "capacity",
@@ -67,9 +68,9 @@ DOWN_DENIED_FIX = (
     "check the gpubox role's rights (gpubox bootstrap status), then run `gpubox down` again; it resumes from the ledger"
 )
 CAPACITY_CODES = ("ResourceLimitExceeded", "InsufficientCapacity", "InsufficientInstanceCapacity")
-PLACEMENT = ("not enough memory", "not enough hardware")  # M0 (c)/(e)/(c0): a GPU copy that doesn't fit yet
+PLACEMENT = ("not enough memory", "not enough hardware")  # a GPU copy that doesn't fit yet
 # Refusals that only mean "busy right now": an IC or endpoint that is Creating or Updating refuses deletes and updates
-# until it settles (M0 (f), (g), (h) attempt 4), and Application Auto Scaling may be changing it concurrently.
+# until it settles, and Application Auto Scaling may be changing it concurrently.
 BUSY = ("in-progress", "in progress", "IN_PROGRESS", "while it is in state", "ResourceInUse", "ConcurrentUpdate")
 INVALID_FIX = "AWS rejected the request as invalid: this is a gpubox render bug, so report it with this cause"
 
@@ -77,7 +78,7 @@ INVALID_FIX = "AWS rejected the request as invalid: this is a gpubox render bug,
 def from_client_error(phase: str, e: ClientError) -> GpuboxError:
     """AWS's code stays; its message is scrubbed of ARNs, URLs, gpubox-* names and account IDs (spec 6: events never
     carry them, and an AccessDenied names the role and the resource). A ValidationException that isn't about capacity,
-    placement or a busy resource is a request gpubox rendered wrong (Task 8's first T2 deploy: DataCacheConfig next to
+    placement or a busy resource is a request gpubox rendered wrong (one real deploy put DataCacheConfig next to
     AdditionalModelDataSources at create-ic), so it's preflight with no advice to retry."""
     err = e.response.get("Error", {})
     code, message = err.get("Code") or "ClientError", err.get("Message", "")
@@ -103,7 +104,7 @@ NOT_IC_TYPE = "is not supported for an inference component supported endpoint"  
 
 def with_alternative(err: GpuboxError, alternatives: Sequence[str], region: str, family: str) -> GpuboxError:
     """SageMaker's refusal of the type (NOT_IC_TYPE) or InsufficientCapacity, with a fix that names the plan's next
-    alternative (Task 5's `alternatives`, not hashed), its rate in `region`, and "not run by gpubox" where the row's
+    alternative (the plan's `alternatives`, not hashed), its rate in `region`, and "not run by gpubox" where the row's
     `tested` lacks the plan's engine `family` there. Pure; any other error comes back as it was. Nothing is deleted."""
     if err.cls == "capacity" and err.code in SHORTAGE:
         cls, code = "capacity", err.code
@@ -112,10 +113,10 @@ def with_alternative(err: GpuboxError, alternatives: Sequence[str], region: str,
     else:
         return err
     fix = "name another instance type in gpubox.toml (instance_type), then run gpubox deploy"
-    # audit 2026-11-17: `alternatives` isn't hashed, and these were raw lookups, so a type this build's catalog or
-    # this region's rates don't hold raised KeyError here — inside the mapper, while it was turning ANOTHER error
-    # into advice. The person then got the internal-error "report a bug" instead of the capacity error's own fix,
-    # with the endpoint still billing. Keep only the types both tables know; a non-list counts as none.
+    # `alternatives` isn't hashed, so a raw lookup of a type this build's catalog or this region's rates don't hold
+    # raises KeyError here — inside the mapper, while it turns ANOTHER error into advice. The person then gets the
+    # internal-error "report a bug" instead of the capacity error's own fix, with the endpoint still billing. Keep
+    # only the types both tables know; a non-list counts as none.
     rates = instances.rates(region)
     known = [
         t
@@ -162,8 +163,8 @@ NOT_ARMED = (
 
 
 def warm_note(bounds: tuple[int, int], per_instance: int = 1) -> str:
-    """What keeps an always-on deployment's copies billing and what ends it, in its preset's words (pure; final
-    review lifecycle.3): a fixed count of 2 or more instances has no `gpubox idle on` (idle.check_bounds refuses it)."""
+    """What keeps an always-on deployment's copies billing and what ends it, in its preset's words (pure): a fixed
+    count of 2 or more instances has no `gpubox idle on` (idle.check_bounds refuses it)."""
     lo = bounds[0]
     held = "the copy stays up and bills" if lo == 1 else f"{lo} copies stay up and bill"
     until = (
@@ -176,13 +177,13 @@ def warm_note(bounds: tuple[int, int], per_instance: int = 1) -> str:
 
 def armed_note(tail, *, bounds: tuple[int, int] = (0, 1), per_instance: int = 1) -> str:
     """After a failed smoke that armed scale to zero: when the idle copy, and then its instance, go, at the latest: a
-    failed apply holds nothing (only a serving one holds its copy through the idle tail, 2026-10-17), and the scale-in
+    failed apply holds nothing (only a serving one holds its copy through the idle tail), and the scale-in
     alarm counts from the IC's first copy. A floor (`bounds`' min) of 1 or more: nothing releases the copy; the note
     says what does (warm_note)."""
     if bounds[0] > 0:
         return warm_note(bounds, per_instance)
     # `idle_tail` isn't hashed either, and these were raw lookups on a dict whose values were assumed numeric, so a
-    # plan from another build (or any other shape) raised here and lost the note (audit 2026-11-17).
+    # plan from another build (or any other shape) raised here and lost the note.
     if isinstance(tail, dict):
         copies, instances_s = (cost.number(tail.get(k)) for k in ("to_zero_copies_s", "to_zero_instances_s"))
         if copies is not None and instances_s is not None:
@@ -196,10 +197,10 @@ def armed_note(tail, *, bounds: tuple[int, int] = (0, 1), per_instance: int = 1)
 def not_armed_note(
     dep: str, why: str, when: str = "after the failed smoke", *, window_only: bool = False, until: str | None = None
 ) -> str:
-    """After a smoke whose arming failed (N1, O-b): the copy bills around the clock, and what releases it. With
-    `window_only`, target tracking is armed and only the warm window's put failed (M-9): an idle copy is released,
+    """After a smoke whose arming failed: the copy bills around the clock, and what releases it. With
+    `window_only`, target tracking is armed and only the warm window's put failed: an idle copy is released,
     but one that traffic keeps warm has nothing to end it, unless an earlier window still ends it at `until` (start's
-    first, put before the copy was asked for, N-2)."""
+    first, put before the copy was asked for)."""
     if window_only and until is not None:
         return (
             f"Scale to zero is armed, but setting its warm window {when} failed ({why}): the window put before the "
@@ -225,12 +226,12 @@ def held_note(
     what: str = "min 1 copy, for start's smoke",
     until: str | None = None,
 ) -> str:
-    """N5: start's hold on its copy (min 1 copy, for its smoke) that wasn't released: target tracking can't take the
+    """start's hold on its copy (min 1 copy, for its smoke) that wasn't released: target tracking can't take the
     copy below 1, so it bills around the clock. `gpubox stop` sets min copies to 0 (and 0 copies). `why`: why the
-    release failed; None: `by` (start, or a deploy releasing a killed start's hold, or an update in place's own: Task
-    17A) ended before it sent it. `what`: the hold's words (an update's says its own, review R1-12). `until`: the
-    hold has a scheduled end (gpubox-<id>-idle-from, human 2026-10-17) at that time, so it keeps the copy up until
-    then, not around the clock (fix 6 review I2): its own words, which never say "may still be in place"."""
+    release failed; None: `by` (start, or a deploy releasing a killed start's hold, or an update in place's own)
+    ended before it sent it. `what`: the hold's words (an update's says its own). `until`: the
+    hold has a scheduled end (gpubox-<id>-idle-from) at that time, so it keeps the copy up until
+    then, not around the clock: its own words, which never say "may still be in place"."""
     reason = f"releasing it failed ({why})" if why else f"{by} ended before releasing it"
     if until is not None:
         return (
@@ -276,8 +277,8 @@ class Phases:
         self.on_stop = None  # the same for a Ctrl-C or a bug inside a phase; None: on_failure
 
     def progress(self, phase: str, message: str) -> None:
-        """A line for the human on long waits (M0 (e): a g6 endpoint took 27 min). Not an event: it goes to stderr,
-        and only when that is a TTY (Global Constraints), never with --json or to an agent's pipe."""
+        """A line for the human on long waits (a g6 endpoint took 27 min). Not an event: it goes to stderr,
+        and only when that is a TTY, never with --json or to an agent's pipe."""
         out = self.stderr or sys.stderr
         if self.emit.echo and not self.emit.json_out and out.isatty():
             out.write(f"  {phase}: {message}\n")

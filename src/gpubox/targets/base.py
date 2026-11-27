@@ -1,4 +1,4 @@
-"""The target protocol. M1a part B registers SageMaker here; providers follow in M2 and EKS in M4."""
+"""The target protocol."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ class PlanOptions:
     """A command's flags that change its plan (the cli passes them to the planning step; the plan records what it
     takes, this object is never hashed). `accept_quality_risk`: --accept-quality-risk, which the plan records
     (quality_risk, hashed) and consent shows. `idle`: gpubox idle on|off, the plan's setting. `purge`: down --purge, a
-    training run's only. `hold_s`: start --hold, the plan's hold (hashed); a plain start never holds (Q3)."""
+    training run's only. `hold_s`: start --hold, the plan's hold (hashed); a plain start never holds."""
 
     instance_type: str | None = None
     accept_quality_risk: bool = False
@@ -63,11 +63,11 @@ class PlanContext:
     context: str | None = None
     namespace: str | None = None
     app_dir: Path | None = None  # the directory being planned (where gpubox.toml was found)
-    # gpubox plan|deploy --accept-quality-risk, or the approved plan's own quality_risk on its re-render (R9)
+    # gpubox plan|deploy --accept-quality-risk, or the approved plan's own quality_risk on its re-render
     accept_quality_risk: bool = False
-    extras: dict[str, Detection] = field(default_factory=dict)  # [weights.<name>]'s Hub reads, by name (part C)
-    model_reads: tuple[Detection, ...] = ()  # part D: each [models.<name>] table's Hub read, in declared order
-    code_repos: dict[str, HubMeta] = field(default_factory=dict)  # E2: each repo auto_map names code in, read pinned
+    extras: dict[str, Detection] = field(default_factory=dict)  # [weights.<name>]'s Hub reads, by name
+    model_reads: tuple[Detection, ...] = ()  # each [models.<name>] table's Hub read, in declared order
+    code_repos: dict[str, HubMeta] = field(default_factory=dict)  # each repo auto_map names code in, read pinned
 
 
 @dataclass
@@ -80,12 +80,12 @@ class TargetPlan:
     quota_checks: list[dict] = field(default_factory=list)
     warnings: list[dict] = field(default_factory=list)
     excluded: list[dict] = field(default_factory=list)  # [{path, pattern}]: files the code bundle left out
-    wake: str | None = None  # SageMaker: "start" or "traffic" (P6 design 3.6)
+    wake: str | None = None  # SageMaker: "start" or "traffic"
     warm_s: int | None = None  # the warm window, relative; the apply fills in the absolute time
     # The one real request the apply sends before it reports success (deploy and start; invoke/defaults.py): hashed.
     smoke: dict | None = None  # {content_type, accept?, custom_attributes?, body_base64}
     contract: dict | None = None  # the deployment's contract (Contract.to_dict): routes, engine, served names; hashed
-    # Not hashed: what they describe is in `requests` and `contract`, which are (Task 10)
+    # Not hashed: what they describe is in `requests` and `contract`, which are
     engine: dict | None = None  # family, version, image_tag, accelerator, network, engine_args, sizing, availability
     selection: dict | None = None  # task, task_reason, engine_reason, goal, pooling, prompts, notes
     quality_risk: tuple[str, ...] = ()  # the [engine_args] quality risks the plan accepts: hashed (what is approved)
@@ -97,17 +97,17 @@ class TargetPlan:
     )
     # recommend --benchmark (bench.plan_benchmark): what it runs on, its caps and its bound; hashed, the card shows it
     benchmark: dict | None = None
-    # deploy --from-run: the run's eval gate (gate.verdict), computed once per render; hashed (R9: it is approved),
+    # deploy --from-run: the run's eval gate (gate.verdict), computed once per render; hashed (it is approved),
     # and a failed one shows first on the card and takes `gpubox approve`'s override words
     gate: dict | None = None
-    # Bedrock (B6): {input_per_1k, output_per_1k, source, as_of} or "unknown"; hashed
+    # Bedrock: {input_per_1k, output_per_1k, source, as_of} or "unknown"; hashed
     token_price: dict | str | None = None
     per_instance: int = (
         1  # copies one instance runs (render.per_instance); hashed when above 1, the requests count in it
     )
     hold_s: int | None = None  # [scale] hold or start --hold: the hold's length; hashed when set (apply.idle_from_at)
     idle_after_s: int | None = None  # [scale] idle_after, carried by stop, start and idle; hashed when set
-    # part D: each [models.<name>] model, {name, slot, model, revision, engine, gpus, ic, smoke, contract}; hashed
+    # each [models.<name>] model, {name, slot, model, revision, engine, gpus, ic, smoke, contract}; hashed
     # when set, and carried by stop, start and idle
     models: list[dict] = field(default_factory=list)
 
@@ -158,14 +158,14 @@ class ResultView(Protocol):
 
 @dataclass(frozen=True)
 class ApprovalCheck:
-    """The checks each target's apply runs before any write, in the order the target needs (spec 7, hand-off step 2):
+    """The checks each target's apply runs before any write, in the order the target needs:
     bound() before anything else, fresh() once the target's own pins have passed."""
 
     plan: dict
     approval: Approval
 
     def bound(self) -> None:
-        """The approval names this plan, and the plan's contents still hash to its plan_hash (M3: the requests run
+        """The approval names this plan, and the plan's contents still hash to its plan_hash (the requests run
         are the ones the hash covers)."""
         if (self.approval.deployment, self.approval.plan_hash) != (self.plan["deployment"], self.plan["plan_hash"]):
             raise GpuboxError("preflight", "plan-changed", "the approval is for another plan", "plan again")

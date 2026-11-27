@@ -1,14 +1,14 @@
-"""The environment of the engine containers (deployment spec 2.3; performance study 4.1-4.2). AWS's vLLM image turns
+"""The environment of the engine containers. AWS's vLLM image turns
 each SM_VLLM_<NAME> into --<name> ("true" a bare flag, "false" no flag, a JSON array one token per item); TEI reads
 its own variables, and binds /invocations to one route at startup (TASK, POOLING and the model type decide which:
 router/src/http/server.rs). The weights are the Model's primary data source, at /opt/ml/model.
 
-The env is allowlist-only (preflight R58): ENGINE_ENV_NAMES is every name gpubox writes, render.lint refuses any other
-on an engine container, and nothing passes through from gpubox.toml ([engine_args] keys are on the per-engine
-allowlist, contracts/engine_args.py). It is never a security setting: render.lint refuses FORBIDDEN_ENV on every
-container (Global Constraints, R53, R55). render.lint's secret-name check exempts ENGINE_ENV_NAMES (MAX_BATCH_TOKENS
-holds "TOKEN" and is no secret). The keys gpubox derives from [engine_args] (max_model_len, the generation config's
-output cap, dtype, TEI's pooling) are written once, by engine_args.merge."""
+The env is allowlist-only: ENGINE_ENV_NAMES is every name gpubox writes, render.lint refuses any other on an engine
+container, and nothing passes through from gpubox.toml ([engine_args] keys are on the per-engine allowlist,
+contracts/engine_args.py). It is never a security setting: render.lint refuses FORBIDDEN_ENV on every container
+(R53, R55). render.lint's secret-name check exempts ENGINE_ENV_NAMES (MAX_BATCH_TOKENS holds "TOKEN" and is no
+secret). The keys gpubox derives from [engine_args] (max_model_len, the generation config's output cap, dtype, TEI's
+pooling) are written once, by engine_args.merge."""
 
 from __future__ import annotations
 
@@ -26,10 +26,10 @@ if TYPE_CHECKING:
     from gpubox.contracts.sizing import SglangLayout, Sizing
 
 WEIGHTS_DIR = "/opt/ml/model"
-# R53 final: the vLLM image's hosting library imports <SAGEMAKER_MODEL_PATH>/model.py at start whatever
+# R53: the vLLM image's hosting library imports <SAGEMAKER_MODEL_PATH>/model.py at start whatever
 # --trust-remote-code says, and its standard-supervisor pip-installs <dir>/requirements.txt (STANDARD_AUTO_INSTALL_REQ,
-# default true). Spike V: pointed at this empty directory of the pinned image, a planted model.py didn't run and the copy
-# served; STANDARD_AUTO_INSTALL_REQ=false stopped the install (docs/spikes/te/v.json r53.verdict). Staging ships no
+# default true). With the path at this empty directory, the pinned image runs no planted model.py and the copy serves,
+# and STANDARD_AUTO_INSTALL_REQ=false stops the install (docs/spikes/te/v.json r53.verdict). Staging ships no
 # *.py and no requirements* to an engine model dir either (ship/weights), which is what covers TEI.
 EMPTY_MODEL_PATH = "/srv"
 NO_MODEL_CODE = {"SAGEMAKER_MODEL_PATH": EMPTY_MODEL_PATH, "STANDARD_AUTO_INSTALL_REQ": "false"}
@@ -42,8 +42,8 @@ PERFORMANCE_MODE = {"latency": "interactivity", "throughput": "throughput"}
 # vLLM's size equals the devices it has (wiki: ml-libraries/vllm, Gotchas 5). gpubox writes it only above 1 (vLLM's
 # default), so a one-GPU copy renders as before; [engine_args] can't set it (not on engine_args.VLLM).
 TENSOR_PARALLEL = "SM_VLLM_TENSOR_PARALLEL_SIZE"
-# vllm-cpu on a Graviton type (decision C): the KV cache's GiB (the arm64 image's default is 40% of host RAM, past the
-# copy's reservation), and one OpenMP thread a reserved core, CPU_POOLS' lesson (the image sets
+# vllm-cpu on a Graviton type (decision C): the KV cache's GiB (the arm64 image's default is 40% of host RAM, past
+# the copy's reservation), and one OpenMP thread a reserved core, CPU_POOLS' lesson (the image sets
 # VLLM_CPU_OMP_THREADS_BIND=nobind, docs/spikes/te/r0.json, so vLLM takes OMP_NUM_THREADS). Untested.
 CPU_KVCACHE = "VLLM_CPU_KVCACHE_SPACE"
 TEI_DEFAULTS = {
@@ -52,7 +52,7 @@ TEI_DEFAULTS = {
     "AUTO_TRUNCATE": "true",
 }
 CPU_THREADS = "2"  # the IC's 2-vCPU CPU reservation (render.CPU_IC)
-# Every compute pool of TEI's CPU image gets CPU_THREADS (Task 13 review I2): candle's own kernels follow
+# Every compute pool of TEI's CPU image gets CPU_THREADS: candle's own kernels follow
 # RAYON_NUM_THREADS (the image bakes in 8), and MKL, its GEMM, sizes its OpenMP team to the CPUs the container sees,
 # never the IC's CFS quota, unless MKL_NUM_THREADS (MKL's own, which wins) and OMP_NUM_THREADS bound it (the image
 # sets neither). T1's first run, with 32 CPUs visible under a 2-CPU quota: 40 threads, throttled in 5146 of 5153 periods.
@@ -62,20 +62,19 @@ CPU_POOLS = ("RAYON_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS")
 # a rerank), so MAX_CONCURRENT_REQUESTS counts inputs, and it is never below one full client batch (else a full batch
 # would always get 429). REF_IPS: inputs per second at REF_TOKENS, the fixture's maximum length (the worst case, so
 # the cap holds for any input) for a model of REF_BYTES; the estimate scales inversely with the weights and, by
-# REF_TOKENS / the length TEI runs (tei_input_tokens), with the input length (final review F3: linearly, a lower bound
-# of the work, since attention grows faster at long lengths). Task 13 measures them and tests/unit/test_engine_env.py
-# pins them to the evidence.
+# REF_TOKENS / the length TEI runs (tei_input_tokens), with the input length (linearly, a lower bound of the work,
+# since attention grows faster at long lengths). tests/unit/test_engine_env.py pins them to the measured evidence.
 QUEUE_S = 50
 REPLY_CAP_S = 60  # SageMaker's reply cap for a real-time invocation: one input between QUEUE_S and this is close to it
 REF_TOKENS = 512  # tests/harness/engines_local.py: "maximum length (truncated at 512 tokens)"
-# The CPU fixture Task 13 measures, in the bytes a copy computes with: on a CPU type, float32 (sizing.cpu_bytes, what
-# plan_deploy passes for a CPU copy: Task 16 review I1); a float32 checkpoint's, so its staged files' size too
+# The measured CPU fixture, in the bytes a copy computes with: on a CPU type, float32 (sizing.cpu_bytes, what
+# plan_deploy passes for a CPU copy); a float32 checkpoint's, so its staged files' size too
 REF_BYTES = 133_000_000
-# Task 13's rates (docs/spikes/te/tei-throughput.json). CPU: Task 19's T2 on the IC (ml.c6i.xlarge through /r/ and
-# SageMaker, 2026-10-16) ran twice: rerun 1 measured 1.885 inputs/s, rounded to this 1.89, and rerun 2 measured 1.966,
+# The measured rates (docs/spikes/te/tei-throughput.json). CPU: the T2 on the IC (ml.c6i.xlarge through /r/ and
+# SageMaker) ran twice: rerun 1 measured 1.885 inputs/s, rounded to this 1.89, and rerun 2 measured 1.966,
 # which is what the record's "cpu" holds now. The pin stays the lower of the two runs, so it errs safe: a rate that
 # errs low makes the queue answer 429 early rather than SageMaker's 60 s timeout (an overestimate queues requests past
-# it), as T1 local's provisional 1.39 did. GPU: the T2 on ml.g6.xlarge (2026-11-01) measured 223.65 inputs/s for its
+# it), as T1 local's provisional 1.39 did. GPU: the T2 on ml.g6.xlarge measured 223.65 inputs/s for its
 # 91.6 MB fixture, 154.04 at REF_BYTES, pinned here as 154 (the estimate before it, 400, overstated it 2.6x); the A100
 # run records under "gpu ml.p4d.24xlarge" (589.632) and only checks it isn't an overestimate there.
 REF_IPS = {"cpu": 1.8, "gpu": 150.0}  # the measured 1.885 and 154.04 rounded DOWN: a rate may not over-claim
@@ -83,11 +82,10 @@ TEI_QUEUE_MIN, TEI_QUEUE_MAX = int(TEI_DEFAULTS["MAX_CLIENT_BATCH_SIZE"]), 512  
 TEI_FLOAT16, TEI_FLOAT32 = "float16", "float32"  # TEI's only dtypes (backends/candle/src/lib.rs: any other refused)
 SIMILARITY = "sentence-similarity"  # TEI's TASK value that binds /invocations to /similarity
 # TEI ships its Turing build (compute capability 7.5) with flash attention off, for its precision issues (TEI's
-# supported_models page); AWS's image turns it on for every GPU, so gpubox turns it back off there (research
-# 2026-10-22-instance-types 4(b)).
+# supported_models page); AWS's image turns it on for every GPU, so gpubox turns it back off there.
 NO_FLASH = {"USE_FLASH_ATTENTION": "false"}
 FLASH_CC = (8, 0)
-# SGLang's copy (plan Task 4): gpubox's adapter bundle is the primary data source at /opt/ml/model, where the DLC's
+# SGLang's copy: gpubox's adapter bundle is the primary data source at /opt/ml/model, where the DLC's
 # launch_server finds its plugin (SGLANG_PLUGINS names the `gpubox` entry point) and runs the adapter in that process
 # (sglang_adapter.hook); the weights are on their channel (render.WEIGHTS_MOUNT). render.lint passes SGLANG_PLUGIN's
 # names on sglang's container only, at these values. GPUBOX_SGLANG_BIND and GPUBOX_SGLANG_PORT are the adapter's test
@@ -102,7 +100,7 @@ _VLLM_FORBIDDEN = frozenset(f"SM_VLLM_{k.upper()}" for k in engine_args.FORBIDDE
 # Security settings and code paths, used with fullmatch: vLLM's dev, LoRA, profiler, plugin and Cohere switches (R55),
 # credentials, and every family r0.json records as changing what the image runs (R53: CUSTOM_ handlers, PROCESS_,
 # SUPERVISOR_ programs, STANDARD_ installs, SAGEMAKER_ paths). NO_MODEL_CODE's two names pass only with its values.
-# A credential is refused under any prefix (\w*), not only its bare name. Measured on the v2.8 image 2026-11-18: its
+# A credential is refused under any prefix (\w*), not only its bare name. Measured on the v2.8 image: its
 # entrypoint exports SM_VLLM_HF_TOKEN and SM_VLLM_API_KEY under the names vLLM and the Hub read natively, so a
 # container could carry the same credential this check exists to refuse, under a name the bare list did not match.
 # No ENGINE_ENV_NAMES entry ends in either name, so nothing gpubox writes moves.
@@ -156,7 +154,7 @@ def _positive_int(v: object) -> int:
 
 
 def tei_input_tokens(config: dict, st_config: dict, args: dict) -> int:
-    """The longest input TEI runs (final review F3; router/src/lib.rs at v1.9.4): the sentence-encoder config's
+    """The longest input TEI runs (router/src/lib.rs at v1.9.4): the sentence-encoder config's
     max_seq_length (RepoFiles.tei_encoder_config), else config.json's max_position_embeddings (text_config's for a
     multimodal config), never past MAX_BATCH_TOKENS (TEI_DEFAULTS', or the user's [engine_args] max_batch_tokens), at
     which AUTO_TRUNCATE cuts. An unrecorded length is MAX_BATCH_TOKENS, the worst case."""
@@ -172,8 +170,8 @@ def tei_sizes(weights_bytes: int, accelerator: str, input_tokens: int = REF_TOKE
     queue, each about QUEUE_S of work at the estimated rate, so a request TEI accepts ends inside the 60 s reply cap
     and the rest get TEI's 429 at once (a big encoder on 2 vCPU gets a batch under 32: 32 long texts would take
     longer than 60 s there). `weights_bytes`: the bytes the copy computes with, as REF_BYTES is (on a CPU type,
-    sizing.cpu_bytes: TEI's CPU image runs float32, Task 16 review I1). `input_tokens`: the length TEI runs
-    (tei_input_tokens); the rate scales by REF_TOKENS / it (F3). At least one input is always taken: a model whose one
+    sizing.cpu_bytes: TEI's CPU image runs float32). `input_tokens`: the length TEI runs
+    (tei_input_tokens); the rate scales by REF_TOKENS / it. At least one input is always taken: a model whose one
     maximum-length input takes longer than QUEUE_S still gets a batch and a queue of 1, and its inputs that long don't
     end inside the reply cap: select puts it on a GPU by default, and plan warns where the CPU is forced (tei_input_s)."""
     work = int(REF_IPS[accelerator] * REF_BYTES / max(weights_bytes, 1) * REF_TOKENS / max(input_tokens, 1) * QUEUE_S)
@@ -182,14 +180,14 @@ def tei_sizes(weights_bytes: int, accelerator: str, input_tokens: int = REF_TOKE
 
 
 def tei_input_s(weights_bytes: int, accelerator: str, input_tokens: int = REF_TOKENS) -> float:
-    """The seconds one input of `input_tokens` takes at tei_sizes' estimated rate (final re-review SEL-RR-1). Over
+    """The seconds one input of `input_tokens` takes at tei_sizes' estimated rate. Over
     QUEUE_S, tei_sizes' floor of one input still outlasts the queue: select moves such an encoder to a GPU by default,
     and where the CPU is forced, plan warns (plan_warnings.plan_warnings) and consent gives this estimate."""
     return max(weights_bytes, 1) * max(input_tokens, 1) / (REF_IPS[accelerator] * REF_BYTES * REF_TOKENS)
 
 
 def tei_fit_tokens(weights_bytes: int, accelerator: str) -> int:
-    """The longest input whose one copy runs inside QUEUE_S at tei_sizes' rate (SEL-RR-1): the length cap
+    """The longest input whose one copy runs inside QUEUE_S at tei_sizes' rate: the length cap
     ([engine_args] max_batch_tokens, at which AUTO_TRUNCATE cuts) the plan warning offers."""
     return max(1, int(QUEUE_S * REF_IPS[accelerator] * REF_BYTES * REF_TOKENS / max(weights_bytes, 1)))
 
@@ -228,7 +226,7 @@ def vllm_env(
         derived["override_generation_config"] = json.dumps({"max_new_tokens": max_new_tokens}, separators=(",", ":"))
     env = {
         "SM_VLLM_MODEL": WEIGHTS_DIR,
-        "SM_VLLM_SERVED_MODEL_NAME": json.dumps([deployment, model]),  # both names work as `model` (spike V)
+        "SM_VLLM_SERVED_MODEL_NAME": json.dumps([deployment, model]),  # both names work as `model`
         **(
             {CPU_KVCACHE: str(cpu[1]), "OMP_NUM_THREADS": str(cpu[0])}
             if cpu
@@ -253,7 +251,7 @@ def vllm_env(
 
 
 def tei_dtype(dtype: str, accelerator: str, model_type: str = "") -> str:
-    """TEI's DTYPE (preflight R39): none on CPU, where TEI runs float32; on CUDA, where TEI defaults to float16,
+    """TEI's DTYPE: none on CPU, where TEI runs float32; on CUDA, where TEI defaults to float16,
     float16 for a float16 checkpoint and float32 for any other, so no output changes without the user's opt-in
     (product-decisions, quality-changing knobs), and float32 for a model type TEI runs only at float32 (tei.json
     fp32_types). `dtype` is the checkpoint's (sizing.checkpoint_dtype)."""
@@ -263,7 +261,7 @@ def tei_dtype(dtype: str, accelerator: str, model_type: str = "") -> str:
     if model_type in caps.fp32_only(accelerator):
         return TEI_FLOAT32
     if model_type and model_type in caps.model_types("gpu") - caps.model_types("cpu"):
-        return TEI_FLOAT16  # R57: TEI runs a CUDA-only type in fp16 only (select allows another checkpoint as a risk)
+        return TEI_FLOAT16  # TEI runs a CUDA-only type in fp16 only (select allows another checkpoint as a risk)
     return TEI_FLOAT16 if dtype == TEI_FLOAT16 else TEI_FLOAT32
 
 
@@ -320,7 +318,7 @@ def sglang_env(
         flags["--dp-size"] = str(layout.replicas)
     if layout.split:
         flags |= {"--ulysses-degree": str(layout.split[0]), "--ring-degree": str(layout.split[1])}
-    if layout.fsdp or layout.replicas > 1:  # said beside --dp-size too: SGLang's auto mode would turn FSDP on (I5)
+    if layout.fsdp or layout.replicas > 1:  # said beside --dp-size too: SGLang's auto mode would turn FSDP on
         flags["--use-fsdp-inference"] = "true" if layout.fsdp else "false"
     flags |= {"--performance-mode": layout.mode, "--served-model-name": deployment}
     flags |= {f"--{k.replace('_', '-')}": v for k, v in sorted(args.items()) if k != "cache_dit"}

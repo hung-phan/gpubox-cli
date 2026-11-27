@@ -1,4 +1,4 @@
-"""SGLang diffusion on Ray Serve ([eks] nodes = 1, research 2026-11-13): the Serve app an EKS deployment's RayService
+"""SGLang diffusion on Ray Serve ([eks] nodes = 1): the Serve app an EKS deployment's RayService
 runs as gpubox_serve.sglang_jobs:app, beside the `sglang` container gpubox's adapter fronts on 127.0.0.1 in the same
 worker pod. Two deployments: Engine, one replica a node (max_ongoing_requests 1), runs one job inside its request and
 puts the result in S3 at <prefix><job id>; Ops, on the head (no GPU, never queued behind a job), answers ping and
@@ -28,7 +28,7 @@ WAIT_MAX_S = 50  # the longest status long-poll, as the adapter's
 READY_S = 45 * 60  # a cold node's weights copy and SGLang's load, which the replica's constructor waits out
 POLL_S = 2
 # A held call idle this long gets a space: a load balancer or NAT in its path (the EKS API's, under kubectl
-# port-forward) drops a connection idle for 350 s, which cancelled queued jobs in the first real run (2026-11-14)
+# port-forward) drops a connection idle for 350 s, which cancels queued jobs
 KEEPALIVE_S = 20
 ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
 RUNNING, FAILED = ".running", ".failed"  # the markers beside a job's result
@@ -68,7 +68,7 @@ class Store:
     def from_env(cls) -> Store:
         import boto3  # in the pinned Ray images
 
-        env = os.environ  # read here, never at import: a module's globals are the Serve controller's (spike trap 3)
+        env = os.environ  # read here, never at import: a module's globals are the Serve controller's
         client = boto3.client("s3", region_name=env["GPUBOX_JOBS_REGION"])
         return cls(client, env["GPUBOX_JOBS_BUCKET"], env["GPUBOX_JOBS_PREFIX"])
 

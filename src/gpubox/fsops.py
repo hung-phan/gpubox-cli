@@ -1,4 +1,4 @@
-"""`gpubox init`'s writes into a project (P6 salvage R2). A project can be someone else's (a cloned repo), which can
+"""`gpubox init`'s writes into a project. A project can be someone else's (a cloned repo), which can
 hold a link planted where init writes: a dangling one at gpubox.toml or in app/ that aims at ~/.bashrc, say. So init
 only ever creates new files, with O_CREAT|O_EXCL|O_NOFOLLOW under no-follow dir_fds from the app dir's trusted root
 (safe_read.split), and refuses a symlink (or anything but a folder or a file) wherever it meets one. Nothing is ever
@@ -65,7 +65,7 @@ def make_dir_at(parent_fd: int, name: str, *, what: str | None = None) -> int:
 
 def make_app_dir(app_dir: Path) -> None:
     """`gpubox init`'s app dir, and each folder missing on the way to it, made with make_dir_at from its parent's
-    no-follow fd (Task 4 I2): a link planted at the app dir is refused, never followed, and nothing already there is
+    no-follow fd: a link planted at the app dir is refused, never followed, and nothing already there is
     changed. The walk starts at the trusted root (safe_read.split), or, while that realpath is still missing, at the
     deepest folder above it that exists."""
     root, rel = safe_read.split(app_dir)

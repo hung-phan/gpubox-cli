@@ -1,6 +1,6 @@
-"""Event contract v1 (interfaces doc section 4) and the --json document schemas (section 3).
+"""Event contract v1 and the --json document schemas.
 
-The skills' events.md and cli.md references are generated from these schemas (M3).
+The skills' events.md and cli.md references are generated from these schemas.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from gpubox.errors import GpuboxError, UsageError
 from gpubox.escape import on_terminal, printable
 from gpubox.ids import ID_RE
 
-LICENCE_MAX = 200  # M2b: the longest licence a plan carries (detect.hub.licence_of cuts the card's)
+LICENCE_MAX = 200  # the longest licence a plan carries (detect.hub.licence_of cuts the card's)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -60,7 +60,7 @@ FLOWS = {
         "scaling-armed",
         "ready",
     ],
-    # Task 17A: a serving IC updated in place (a first deploy keeps its own flow exactly); rollback-ic only after a
+    # a serving IC updated in place (a first deploy keeps its own flow exactly); rollback-ic only after a
     # failed smoke, inside it (its events come before the smoke's failed one)
     "sagemaker-update": [
         "plan",
@@ -76,9 +76,9 @@ FLOWS = {
         "scaling-armed",
         "ready",
     ],
-    # Ruling 6: plan and consent first, as every target's; the read-only preflight and render are steps inside `plan`,
-    # and `kubectl diff --server-side` runs after consent, in apply-check, before S3 mode stages (2026-11-02); ConfigMap
-    # mode's stage-weights says it was skipped (the worker fetches)
+    # plan and consent first, as every target's; the read-only preflight and render are steps inside `plan`, and
+    # `kubectl diff --server-side` runs after consent, in apply-check, before S3 mode stages; ConfigMap mode's
+    # stage-weights says it was skipped (the worker fetches)
     "eks-deploy": [
         "plan",
         "consent",
@@ -94,7 +94,7 @@ FLOWS = {
         "ready",
     ],
     "provider-deploy": ["validate-key", "validate-access", "smoke", "ready"],
-    "bedrock-deploy": ["plan", "consent", "validate-access", "create-inference-profile", "smoke", "ready"],  # M2a: B4
+    "bedrock-deploy": ["plan", "consent", "validate-access", "create-inference-profile", "smoke", "ready"],
     "sagemaker-redeploy-swap": [
         "plan",
         "consent",
@@ -108,7 +108,7 @@ FLOWS = {
         "scaling-resumed",
         "ready",
     ],
-    "eks-code-redeploy": [  # M4b
+    "eks-code-redeploy": [
         "plan",
         "consent",
         "bundle",
@@ -118,14 +118,14 @@ FLOWS = {
         "smoke",
         "ready",
     ],
-    # Task 18: late-wake only when a call woke a wake = "traffic" deployment just as the stop capped it, and within
-    # stop: its events come before stop's own terminal one (as rollback-ic's come before the smoke's failed one)
+    # late-wake only when a call woke a wake = "traffic" deployment just as the stop capped it, and within stop: its
+    # events come before stop's own terminal one (as rollback-ic's come before the smoke's failed one)
     "stop": ["plan", "consent", "stop", "late-wake"],
     "start": ["plan", "consent", "start", "smoke"],
     "idle": ["plan", "consent", "idle"],
     "benchmark": ["plan", "consent", "benchmark"],  # the approved run, bench.run
-    "sagemaker-train": ["plan", "consent", "stage-weights", "bundle", "stage-dataset", "create-training-job"],  # M1c
-    # spec 2026-11-06 B: a run on EKS, its RayJob last; create-training-job ends it, as SageMaker's
+    "sagemaker-train": ["plan", "consent", "stage-weights", "bundle", "stage-dataset", "create-training-job"],
+    # a run on EKS, its RayJob last; create-training-job ends it, as SageMaker's
     "eks-train": ["plan", "consent", "bundle", "apply-check", "stage-weights", "stage-dataset", "create-training-job"],
     "down": ["plan", "consent", "down-stop-billing", "down-delete", "down-sweep", "receipt"],
 }
@@ -144,7 +144,7 @@ HASH_PATTERN = r"^[0-9a-f]{64}\Z"
 LINK_PATTERN = r"^http://[^/?#]+/\Z"
 ID_PATTERN = ID_RE.pattern
 # Where a filed plan is approved: the page of a gpubox ui the person started, or `gpubox approve` in their own
-# terminal. consent.APPROVE_AT is this list, and both schemas below take only its items, so they stay in step (P6 T2).
+# terminal. consent.APPROVE_AT is this list, and both schemas below take only its items, so they stay in step.
 APPROVE_AT = ("gpubox ui", "gpubox approve")
 
 ERROR_SCHEMA = {
@@ -187,8 +187,8 @@ _INT, _NUM, _BOOL = {"type": "integer", "minimum": 0}, {"type": "number", "minim
 # detail still holds no name or body.
 BUNDLE_SKIPPED = "the engine serves the model with no app code"
 WEIGHTS_SKIPPED = "no model: nothing to stage"
-CONFIGMAP_SKIPPED = "ConfigMap mode: the worker fetches the weights itself"  # EKS (M4b ruling 36)
-# gpubox cluster create's steps (ruling 53) and delete's (ruling 55), as its apply events name them
+CONFIGMAP_SKIPPED = "ConfigMap mode: the worker fetches the weights itself"  # EKS
+# gpubox cluster create's steps and delete's, as its apply events name them
 HYPERPOD_STEPS = (
     "app_signals",
     "stack",
@@ -212,7 +212,7 @@ HYPERPOD_STEPS = (
     "logs",
     "verify",
 )
-PHASE_DETAIL = {  # the SageMaker phases' detail (M1a part B): counts and timings only, never names or bodies
+PHASE_DETAIL = {  # the SageMaker phases' detail: counts and timings only, never names or bodies
     "type": "object",
     "additionalProperties": False,
     "properties": {
@@ -228,13 +228,13 @@ PHASE_DETAIL = {  # the SageMaker phases' detail (M1a part B): counts and timing
         "log_groups_again": _INT,  # down-delete: log groups deleted again after late log delivery made them again
         "min_copies": _INT,  # idle: the scalable target's bounds after `gpubox idle on|off`
         "max_copies": _INT,
-        "held": _BOOL,  # start's smoke: it held its copy (min 1 copy) and released it after (N5)
+        "held": _BOOL,  # start's smoke: it held its copy (min 1 copy) and released it after
         "instances": _INT,  # update-ic, rollback-ic: the most instances the endpoint had (the surge's)
         "rolling": _BOOL,  # update-ic, rollback-ic: the rolling policy went (2 or more copies), else blue/green
-        # When the warm window ends (P6 design 3.6): scaling-armed's; start's first one; start's smoke's, from its end
+        # When the warm window ends: scaling-armed's; start's first one; start's smoke's, from its end
         "warm_until": {"type": "string"},
-        # When the hold after a serving apply ends (human, 2026-10-17): its done plus the idle tail to 0 copies, so no
-        # copy scales to zero before; scaling-armed's, start's smoke's and idle's
+        # When the hold after a serving apply ends: its done plus the idle tail to 0 copies, so no copy scales to zero
+        # before; scaling-armed's, start's smoke's and idle's
         "idle_from": {"type": "string"},
         "legacy_wake_left": _BOOL,  # scaling-armed: a legacy wake path's best-effort delete failed (status warns)
         "deleted": _INT,
@@ -242,7 +242,7 @@ PHASE_DETAIL = {  # the SageMaker phases' detail (M1a part B): counts and timing
         "released": _INT,  # ready: the earlier model prefixes the deploy removed (kept: held by another deployment)
         "left": _INT,  # ready: the ones it could not remove (the result names them)
         "leftovers": _INT,
-        "mount_sync_s": _INT,  # an EKS in-place redeploy's apply: its wait for the kubelet's mount sync (M4b ruling 30)
+        "mount_sync_s": _INT,  # an EKS in-place redeploy's apply: its wait for the kubelet's mount sync
         "pod_identity_writes": _INT,  # an EKS deploy's apply on a gpubox-made cluster: its role, policy, association writes
         # an EKS deploy's apply above one node: its EFA launch template and node group writes (efa_pool)
         "efa_pool_writes": _INT,
@@ -254,8 +254,8 @@ PHASE_DETAIL = {  # the SageMaker phases' detail (M1a part B): counts and timing
         "output_tokens": _INT,
         # bundle: a vLLM or TEI deploy has no app code; stage-weights: no model, or EKS's ConfigMap mode
         "skipped": {"enum": [BUNDLE_SKIPPED, WEIGHTS_SKIPPED, CONFIGMAP_SKIPPED]},
-        "step": {"enum": list(HYPERPOD_STEPS)},  # a gpubox-made HyperPod cluster's create and delete steps (M4d)
-        # a cluster step's progress while it waits (trial 16): the stack's status, its resources done of total
+        "step": {"enum": list(HYPERPOD_STEPS)},  # a gpubox-made HyperPod cluster's create and delete steps
+        # a cluster step's progress while it waits: the stack's status, its resources done of total
         "stack": {"type": "string"},
         "done": _INT,
         "total": _INT,
@@ -360,7 +360,7 @@ PRICE_SCHEMA = {
                 "usd": {"type": "number"},
                 "source": {"type": "string"},
                 "as_of": {"type": "string"},
-                "parts": {"type": "string"},  # a cluster plan's parts and their rates (trial 15)
+                "parts": {"type": "string"},  # a cluster plan's parts and their rates
             },
         },
     ]
@@ -387,13 +387,13 @@ IDLE_TAIL_SCHEMA = {
         {
             "type": "object",
             "required": ["to_zero_copies_s", "to_zero_instances_s"],
-            # null: when the instance goes isn't gpubox's to know (EKS: the node pool's consolidation, M4b ruling 27)
+            # null: when the instance goes isn't gpubox's to know (EKS: the node pool's consolidation)
             "properties": {"to_zero_copies_s": {"type": "number"}, "to_zero_instances_s": {"type": ["number", "null"]}},
         },
     ]
 }
 EVIDENCE_ENUM = {"enum": ["measured", "AWS-published", "estimate", "unknown"]}  # recommend.EVIDENCE
-ROW_SCHEMA = {  # recommend.Row.to_dict: every number carries its own label (pd:121, review E-16)
+ROW_SCHEMA = {  # recommend.Row.to_dict: every number carries its own label
     "type": "object",
     "additionalProperties": False,
     "required": [
@@ -472,7 +472,7 @@ BENCH_STEP_SCHEMA = {  # bench.summary: one closed-loop step of a benchmark run
         "ingress_max": ["ingress_replicas"],
     },
 }
-BENCH_SCHEMA = {  # bench.cost_of, then the last run's keys (bench.last_run, MEASURED): every number labelled (pd:121)
+BENCH_SCHEMA = {  # bench.cost_of, then the last run's keys (bench.last_run, MEASURED): every number labelled
     "type": "object",
     "additionalProperties": False,
     "required": ["instance_type", "max_s", "usd_up_to", "cost_evidence", "cost_basis"],
@@ -538,17 +538,17 @@ PLAN_DOC_SCHEMA = {
         "revision": {"type": "string"},
         "template": {"type": "string"},
         "task": {"type": "string"},
-        "contract": {"type": "object", "required": ["task", "engine", "routes"]},  # Contract.to_dict (Task 8)
-        # Task 10: the engine plan rendered and why this task and engine (target.engine_doc, selection_doc)
+        "contract": {"type": "object", "required": ["task", "engine", "routes"]},  # Contract.to_dict
+        # the engine plan rendered and why this task and engine (target.engine_doc, selection_doc)
         "engine": {"type": "object", "required": ["family", "version", "accelerator", "network"]},
         "selection": {"type": "object", "required": ["task", "task_reason", "engine_reason", "goal"]},
         "quality_risk": {"type": "array", "items": {"type": "string"}},
-        "gate": {"type": "object", "required": ["verdict"]},  # deploy --from-run: gate.verdict, hashed (R9)
+        "gate": {"type": "object", "required": ["verdict"]},  # deploy --from-run: gate.verdict, hashed
         "recommendation": ROW_SCHEMA,  # recommend.rank(...)[0]: the feasible pick, shown at consent (non-LLM); not hashed: advice
         "recommendation_note": {"type": "string"},  # why there is no pick (not hashed: advice, never applied)
         # instance_walk.InstanceWalk.pick: the pick's next 2 types with quota, best first, for an apply-time refusal (not hashed: advice)
         "alternatives": {"type": "array", "maxItems": 2, "items": {"type": "string"}},
-        "smoke": {  # plan.smoke_summary: never the body (deployment spec 7.1)
+        "smoke": {  # plan.smoke_summary: never the body
             "type": "object",
             "additionalProperties": False,
             "required": ["content_type", "bytes", "sha256"],
@@ -563,16 +563,16 @@ PLAN_DOC_SCHEMA = {
         "resources": {"type": "array", "items": PLAN_RESOURCE_SCHEMA},
         "instance_type": {"type": ["string", "null"]},
         "price_per_hour": PRICE_SCHEMA,
-        "token_price": TOKEN_PRICE_SCHEMA,  # Bedrock (B6): hashed, the card shows it
+        "token_price": TOKEN_PRICE_SCHEMA,  # Bedrock: hashed, the card shows it
         "per_instance": {"type": "integer", "minimum": 2},  # copies an instance runs, written above 1 only
         "hold_s": SPAN_SCHEMA,  # [scale] hold or start --hold, written only when set
         "idle_after_s": SPAN_SCHEMA,  # [scale] idle_after, written only when set
-        "models": {  # part D's [models.<name>]: each extra model's slot, engine, GPUs, IC, smoke and contract
+        "models": {  # each [models.<name>]: an extra model's slot, engine, GPUs, IC, smoke and contract
             "type": "array",
             "maxItems": 3,
             "items": {"type": "object", "required": ["name", "slot", "model", "revision", "engine", "gpus", "ic"]},
         },
-        "hub_access": {  # M2b: hashed, the card shows it
+        "hub_access": {  # hashed, the card shows it
             "type": "object",
             "required": ["gated", "private", "licence"],
             "additionalProperties": False,
@@ -602,7 +602,7 @@ PLAN_DOC_SCHEMA = {
         "warnings": {"type": "array", "items": {"type": "object", "required": ["code", "message"]}},
         # bundle.Bundle.excluded: each path is already escaped with escape.shown; display it as is, never again
         "excluded": {"type": "array", "items": {"type": "object", "required": ["path", "pattern"]}},
-        "wake": {"enum": ["start", "traffic", None]},  # P6 design 3.6; None: a plan with no wake (down)
+        "wake": {"enum": ["start", "traffic", None]},  # None: a plan with no wake (down)
         "warm_s": WARM_S_SCHEMA,  # the warm window, relative, in whole minutes; None: no window
         "idle": {"enum": ["on", "off"]},  # "off": always warm, the human's choice (gpubox.toml `idle`)
         "app_dir": {"type": ["string", "null"]},  # a deploy's app dir, absolute and lexically normal; None otherwise
@@ -676,10 +676,10 @@ INIT_DOC_SCHEMA = {
         "deployment": {"type": "string", "pattern": ID_PATTERN},
         "app_dir": {"type": "string"},
         "model": {"type": "string"},
-        "revision": {"type": "string"},  # the commit sha init read (I7), "" for --blank
+        "revision": {"type": "string"},  # the commit sha init read, "" for --blank
         "task": {"type": ["string", "null"]},  # the catalog task init chose (or custom); null for --blank
-        # Task 10: the engine init chose ("" when selection refused it), the contract's routes InvokeEndpoint serves,
-        # and those only gpubox ui's /r/ serves, translated (review M9)
+        # the engine init chose ("" when selection refused it), the contract's routes InvokeEndpoint serves, and those
+        # only gpubox ui's /r/ serves, translated
         "engine": {"type": "string"},  # "image" for init --image
         "image": {"type": "string"},  # init --image: the ECR image URI gpubox.toml records
         "routes": {"type": "array", "items": {"type": "string"}},
@@ -692,11 +692,10 @@ INIT_DOC_SCHEMA = {
         "target": {"enum": [t.value for t in TargetName]},
         "gated": {"type": "boolean"},
         "edit": {"type": "array", "items": {"type": "string"}},  # the files the agent writes to load and call it
-        # The model files plan stages under GPUBOX_WEIGHTS at that revision (M8): what load() reads.
+        # The model files plan stages under GPUBOX_WEIGHTS at that revision: what load() reads.
         "files": {"type": "array", "items": {"type": "string"}},
         "warnings": {"type": "array", "items": {"type": "object", "required": ["code", "message"]}},
-        # --weights (part C): each [weights.<name>]'s repo, pinned revision and the files it stages, read at
-        # weights_of(name)
+        # --weights: each [weights.<name>]'s repo, pinned revision and the files it stages, read at weights_of(name)
         "weights": {
             "type": "object",
             "additionalProperties": {"type": "object", "required": ["model", "revision", "files"]},
@@ -734,7 +733,7 @@ STATUS_STATES = [
     "training",  # a training run's (train.job_state): its last job is InProgress or Stopping
     "trained",
     "stopped",
-    "ready",  # a gpubox-made HyperPod cluster (M4d): created and every node Running
+    "ready",  # a gpubox-made HyperPod cluster: created and every node Running
     "deleting",  # a gpubox-made HyperPod cluster being deleted: it bills until it is gone
 ]
 _MEAN = {  # a histogram's mean since the copy started, over `count` observations
@@ -781,13 +780,13 @@ STATUS_DOC_SCHEMA = {
         "context": {"type": "string"},  # an EKS deployment's: where it runs (kube context and namespace)
         "namespace": {"type": "string"},
         "workers": {"type": "object", "required": ["ready", "desired"]},  # EKS: Ready worker pods, of those asked for
-        "hyperpod": {"type": "object"},  # M4c: the worker's HyperPod group and its nodes (hyperpod.health)
-        # M4d, a gpubox-made HyperPod cluster's: its stack's and EKS's states, its $/h and its SSM tunnel
+        "hyperpod": {"type": "object"},  # the worker's HyperPod group and its nodes (hyperpod.health)
+        # a gpubox-made HyperPod cluster's: its stack's and EKS's states, its $/h and its SSM tunnel
         "stack": {"type": ["string", "null"]},
         "eks": {"type": ["string", "null"]},
         "usd_per_hour": {"type": "number", "minimum": 0},
         "tunnel": {"enum": ["up", "down"]},
-        # M4e, a gpubox-made cluster's Auto Mode pools and its running instances by type
+        # a gpubox-made cluster's Auto Mode pools and its running instances by type
         "auto": {"type": "object", "required": ["pools", "instances"]},
         "cloudwatch": {"type": "string"},  # its CloudWatch add-on's DescribeAddon status
         # an EKS deployment on HyperPod: the Inference Add-on beside it (hyperpod.addon_of)
@@ -796,7 +795,7 @@ STATUS_DOC_SCHEMA = {
         # a training run's last job (its name, counts and seconds only) and its eval gate (gate.verdict: no unit of it)
         "job": {"type": "object", "required": ["status"]},
         "gate": {"type": "object", "required": ["verdict"]},
-        # `gpubox status --serving` only (Task 20): one of serving, serving_error, serving_skipped; never without it
+        # `gpubox status --serving` only: one of serving, serving_error, serving_skipped; never without it
         "serving": SERVING_SCHEMA,  # vLLM's /metrics on one copy that was serving
         "serving_error": {"type": "string"},  # the failed describe's or read's error code; status itself succeeded
         # with serving_error zero-copies or waking: what the refused read did (under wake = "traffic" it fired the
@@ -822,8 +821,8 @@ INVOKE_DOC_SCHEMA = {
         "body_base64": {"type": "string"},
         "bytes": {"type": "integer", "minimum": 0},  # --output: the reply's size
         "output": {"type": "string"},  # --output: the file it was written to
-        "ms": {"type": "integer", "minimum": 0},  # InvokeEndpoint and its body read (Reply.ms; Task 18 concern 5)
-        # the reply's CustomAttributes, escaped (a Ray app's gpubox-cut=max_time: final re-review RT4-A)
+        "ms": {"type": "integer", "minimum": 0},  # InvokeEndpoint and its body read (Reply.ms)
+        # the reply's CustomAttributes, escaped (a Ray app's gpubox-cut=max_time)
         "custom_attributes": {"type": "string"},
         "warnings": {"type": "array", "items": {"type": "object", "required": ["code", "message"]}},
         "job": {  # gpubox invoke --job (invoke.sagemaker.run_job): the result went to `output`
@@ -922,16 +921,16 @@ DOCTOR_DOC_SCHEMA = {  # gpubox doctor --json: ok is false when any check failed
                             "ui-port",
                             "kubectl",
                             "context",
-                            "namespace",  # trial 15: the plan's namespace is on the cluster
+                            "namespace",  # the plan's namespace is on the cluster
                             "kuberay",
                             "kubernetes-version",
                             "hyperpod",
                             "autoscaling",
                             "access",
                             "private-quota",
-                            "cluster-tools",  # M4d: what gpubox cluster create and tunnel run
-                            "tunnel",  # M4d: a gpubox-made cluster's SSM tunnel on 127.0.0.1
-                            "inference-addon",  # M4d: the HyperPod Inference Add-on, read-only
+                            "cluster-tools",  # what gpubox cluster create and tunnel run
+                            "tunnel",  # a gpubox-made cluster's SSM tunnel on 127.0.0.1
+                            "inference-addon",  # the HyperPod Inference Add-on, read-only
                         ]
                     },
                     "status": {"enum": ["ok", "fail", "warn", "skip"]},
@@ -976,7 +975,7 @@ _VALIDATORS: dict[int, Draft202012Validator] = {}  # by the module-level schema'
 
 
 def _validator(schema: dict) -> Draft202012Validator:
-    """Built when first used: checking every schema at import cost every command ~0.2 s (trial 3)."""
+    """Built when first used: checking every schema at import cost every command ~0.2 s."""
     if (v := _VALIDATORS.get(id(schema))) is None:
         Draft202012Validator.check_schema(schema)
         v = _VALIDATORS[id(schema)] = Draft202012Validator(schema)
@@ -1021,16 +1020,16 @@ def parse_ts(ts: str) -> datetime:
 
 def render(e: dict) -> str:
     """One event as a person reads it (the deploy and start TTY, gpubox events). Every field is escaped
-    (escape.printable; merge re-review N3): an error's cause can be the deployed app's own words (its load-failed
-    detail, a ModelError message), which the project's code chooses, so neither a control sequence nor a line break of its own
-    reaches the terminal."""
+    (escape.printable): an error's cause can be the deployed app's own words (its load-failed detail, a ModelError
+    message), which the project's code chooses, so neither a control sequence nor a line break of its own reaches the
+    terminal."""
     p = printable
     line = f"{p(str(e['ts'])[11:23])}  {p(str(e['phase'])):<24} {p(str(e['status']))}"
     if e["phase"] == "state":
         line += f"  {p(str(e['detail'].get('state')))}"
-    elif step := e["detail"].get("step"):  # a cluster's create and delete steps (trial 8: which one is running)
+    elif step := e["detail"].get("step"):  # a cluster's create and delete steps: which one is running
         line += f"  {p(str(step))}"
-        if "total" in e["detail"]:  # trial 16: a long wait's progress
+        if "total" in e["detail"]:  # a long wait's progress
             d = e["detail"]
             line += f"  {p(str(d.get('stack')))}, {p(str(d.get('done')))} of {p(str(d['total']))} resources"
             if "elapsed_s" in d:  # the total can grow: the time says how far along the step is
@@ -1060,7 +1059,7 @@ class Emitter:
         self._gone = False  # the stdout reader went away
         self.last: dict | None = None  # the last event emit wrote: where a run stood when something ended it
         self.out = out or sys.stdout
-        self.console = console or Console(highlight=False, emoji=False)  # an event holds the app's text (R4)
+        self.console = console or Console(highlight=False, emoji=False)  # an event holds the app's text
         self.unshown: list[dict] = []  # emit(show=False): written, for the caller to show (show_unshown)
 
     def event(self, phase: str, status: str, detail: dict | None = None, error=None) -> dict:
@@ -1093,7 +1092,7 @@ class Emitter:
 
     def _write_json(self, e: dict) -> None:
         def write() -> None:
-            # \u-escaped on a terminal (merge re-review R2): an event's error can hold the app's text
+            # \u-escaped on a terminal: an event's error can hold the app's text
             self.out.write(json.dumps(e, separators=(",", ":"), ensure_ascii=on_terminal(self.out)) + "\n")
             self.out.flush()
 
@@ -1180,7 +1179,7 @@ def read_events(path: Path, since: datetime | None = None) -> list[dict]:
 
 def _read_from(path: Path, offset: int, limit: int = -1) -> bytes:
     """The record's bytes from `offset` (`limit` of them, or to its end), or none while it isn't there: not written
-    yet, or removed between its size and its read (a person's rm during a follow; review T-6)."""
+    yet, or removed between its size and its read (a person's rm during a follow)."""
     try:
         with open(path, "rb") as fh:  # noqa: PTH123  the builtin, which the follow race test meets right here
             fh.seek(offset)

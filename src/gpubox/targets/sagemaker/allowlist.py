@@ -13,7 +13,7 @@ from gpubox import instances
 
 
 def account_quotas() -> dict[str, str]:
-    """The two account-wide SageMaker quota codes (read-only from Service Quotas, Task 17): instances across active
+    """The two account-wide SageMaker quota codes (read-only from Service Quotas): instances across active
     endpoints, and instances per endpoint. Public names, not account data."""
     return dict(instances.data()["account_quotas"])
 
@@ -35,7 +35,7 @@ CACHE_DAYS = 30  # a region's Price List read is read again after this many days
 
 # usagetype "<region code>-<Host|Train|Cluster>:<type>"
 USAGE = {"hosting": "Host", "training": "Train", "cluster": "Cluster"}
-# EC2's own Linux On-Demand rate, "<region code>-BoxUsage:<type>": the Auto Mode nodes' (M4e ruling 68)
+# EC2's own Linux On-Demand rate, "<region code>-BoxUsage:<type>": the Auto Mode nodes'
 USAGE_OF = {**USAGE, "ec2": "BoxUsage"}
 EC2_FILTERS = (
     ("operatingSystem", "Linux"),

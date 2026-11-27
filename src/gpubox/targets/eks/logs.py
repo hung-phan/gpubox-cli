@@ -1,4 +1,4 @@
-"""`gpubox logs` of an EKS deployment (M4b ruling 32): the pods' container logs, read with the person's own `kubectl
+"""`gpubox logs` of an EKS deployment: the pods' container logs, read with the person's own `kubectl
 logs` under the ledger's context, pinned to its cluster, as SageMaker's entries ({ts, source, message}, redacted), so
 the CLI's printer, `--request-id` and the UI's logs view read them unchanged. Render sets RAY_LOG_TO_STDERR=1, so the
 replicas' prints reach the streams, and Ray's own records with them: those carry a `(component)` after Ray's header,
@@ -37,7 +37,7 @@ SOURCES = {
 _Q = r'"[^"]{1,253}"'
 # kubectl's own words for a pod deleted since the listing and a container not started yet: no lines, and nothing
 # to say either, as fetch's own contract states. Saying "restarted" here would name a restart that never
-# happened: the k3d doctor test reads a pod that does not exist and expects no entry (2026-11-23).
+# happened: the k3d doctor test reads a pod that does not exist and expects no entry.
 GONE = re.compile(rf"\(NotFound\): pods {_Q} not found|container {_Q} in pod {_Q} is waiting to start")
 # The one case that earns gone_note: a dead run whose log the kubelet has already dropped.
 DEAD_LOG_GONE = re.compile(rf"previous terminated container {_Q} in pod {_Q} not found")
@@ -56,7 +56,7 @@ def window_args(previous: bool, since_ms: int) -> list[str]:
 
     A dead run ended before the window starts, by definition, so windowing it hides exactly what is being looked
     for. With the default `--since 1h` a person saw nothing of the run that died and read the live pod's retry noise
-    instead, and the reason was gone by the time they looked (2026-11-17, about $70 of p4d time). `take` is given
+    instead, and the reason was gone by the time they looked (about $70 of p4d time). `take` is given
     since_ms 0 for the same read, since it filters by time again."""
     return [f"--tail={PREVIOUS_LINES}"] if previous else [f"--since-time={since_arg(since_ms)}"]
 
@@ -116,7 +116,7 @@ def reads(pod: dict) -> list[tuple[str, bool]]:
     st = pod.get("status") or {}
     out = []
     for s in st.get("containerStatuses") or []:
-        # audit 2026-11-17: an SGLang timeout's fix text sends the person here for the adapter's and SGLang's lines
+        # an SGLang timeout's fix text sends the person here for the adapter's and SGLang's lines
         if s.get("name") in {"ray-head", "ray-worker", "sglang", render.SUBMITTER} and _started(s):
             out += [(s["name"], False), *([(s["name"], True)] if s.get("restartCount") else [])]
     for s in st.get("initContainerStatuses") or []:
@@ -134,7 +134,7 @@ def since_arg(ms: int) -> str:
 
 
 def stale(pods: list[dict]) -> bool:
-    """Whether a Ray container of `pods` lacks RAY_LOG_TO_STDERR: rendered before ruling 32 (pure)."""
+    """Whether a Ray container of `pods` lacks RAY_LOG_TO_STDERR: rendered before gpubox set it (pure)."""
     return any(
         c.get("name") in {"ray-head", "ray-worker"}
         and "RAY_LOG_TO_STDERR" not in {e.get("name") for e in c.get("env") or []}
@@ -169,7 +169,7 @@ def fetch(kube, pods: list[dict], since_ms: int, seen: dict[str, int], until_ms:
             except GpuboxError as e:
                 if e.code == "kubectl-failed" and DEAD_LOG_GONE.search(e.cause):
                     # say so: kubelet keeps one dead container, so after a second restart this is all a person gets,
-                    # and silence here reads as "nothing went wrong" (2026-11-17)
+                    # and silence here reads as "nothing went wrong"
                     out.append(gone_note(name, container, since_ms))
                     continue
                 if e.code == "kubectl-failed" and GONE.search(e.cause):

@@ -1,4 +1,4 @@
-"""The SageMaker instance walk (research 5): the types a deployment may run on, ranked and read for quota
+"""The SageMaker instance walk: the types a deployment may run on, ranked and read for quota
 (InstanceWalk), the fit and stack checks it runs on each type, and the recommender's rows."""
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ from gpubox.targets.prepare import DeployPrepared, blank_selection, select_engin
 
 
 def gpu_float32(sel: selecting.Selection, files: RepoFiles) -> bool:
-    """Whether the engine serves the weights at float32 on a GPU from a checkpoint stored narrower (final review F7):
+    """Whether the engine serves the weights at float32 on a GPU from a checkpoint stored narrower:
     TEI CUDA serves a checkpoint that isn't float16 at float32 (engine_env.tei_dtype)."""
     if sel.engine != "tei":
         return False
@@ -75,7 +75,7 @@ def check_fit(
     accelerator: str = "",
     can_narrow: bool = False,
 ) -> None:
-    """The M1a fit check on the type plan picked; the fix names the cheapest types the model fits that plan may pick
+    """The fit check on the type plan picked; the fix names the cheapest types the model fits that plan may pick
     for the engine `family` (instances.picks, of its accelerators: vLLM's are GPUs; a "gpu" `accelerator`, the app's
     own, keeps the fix to GPU types), and with `can_narrow` (a Ray app with no model_files: it stages every copy of the
     weights the repo has) says model_files can stage fewer. Each type holds
@@ -142,9 +142,9 @@ def check_gpus(cfg: AppConfig, engine: str, instance: str) -> None:
 
 
 def admin_step(types: list[str], stack: Stack | None = None) -> str:
-    """What a type the stack leaves out needs first (fix round 1, multigpu-2): plan refuses a type the stack's
+    """What a type the stack leaves out needs first: plan refuses a type the stack's
     AllowedInstanceTypes leaves out (allowed_by_stack). A patterns stack (0.14.0-draft on) allows every type by
-    default, so one that leaves a type out was narrowed by its admin (trial 3: README says the default allows all)."""
+    default, so one that leaves a type out was narrowed by its admin (README says the default allows all)."""
     why = (
         "an admin narrowed this stack's AllowedInstanceTypes from the default, every type"
         if stack is not None and caps_are_patterns(stack)
@@ -204,10 +204,9 @@ def allowed_by_stack(stack: Stack, candidates: list[str]) -> list[str]:
     )
 
 
-PICK_READS = 24  # the pick's search: the most types, best-ranked first (the preferred, then the rest, each that
+PICK_READS = 24  # the quotas the pick's search reads, best-ranked first: this many preferred types, then this many more
 
 
-# many), whose quota it reads (research 5 step 8)
 ALT_READS = 4  # past the pick's rank position, the most types read for its next 2 alternatives
 
 
@@ -230,7 +229,7 @@ class Walk:
 
 @dataclass(frozen=True)
 class InstanceWalk:
-    """The walk over `candidates` in `region` (research 5): the checks each type must pass (`engine_check`: plan's
+    """The walk over `candidates` in `region`: the checks each type must pass (`engine_check`: plan's
     select, run for each type; `fit_check`: the weights fit), a named type (`explicit`), the rows and rates read
     (instances.load() and instances.rates(region) by default) and the types `prefer` holds first."""
 
@@ -244,13 +243,13 @@ class InstanceWalk:
     prefer: Callable[[str], bool] = lambda _t: True
 
     def ranked(self) -> list[str]:
-        """The walk's steps 1-5 (pure but for the checks): `candidates` that `region` offers (usable), minus the types the
-        engine can't serve it on (`engine_check`: plan's select, run for each type), minus GPUs below compute capability
-        8.0 unless named (decision B), minus the types the weights don't fit (`fit_check`), ranked with the types `prefer`
-        holds first (vLLM's: its layout meets the goal's KV floor, prefers), then by $/h with ties to a type gpubox has
-        run, then by name: never by whether one is named, so approve's re-render (which names the planned type) ranks as
-        plan did. A named type a step drops is refused with that step's error, and so is the first type when a step drops
-        them all."""
+        """The walk's steps 1-5 (pure but for the checks): `candidates` that `region` offers (usable), minus the
+        types the engine can't serve it on (`engine_check`: plan's select, run for each type), minus GPUs below
+        compute capability 8.0 unless named (decision B), minus the types the weights don't fit (`fit_check`), ranked
+        with the types `prefer` holds first (vLLM's: its layout meets the goal's KV floor, prefers), then by $/h with
+        ties to a type gpubox has run, then by name: never by whether one is named, so approve's re-render (which
+        names the planned type) ranks as plan did. A named type a step drops is refused with that step's error, and so
+        is the first type when a step drops them all."""
         candidates, region, explicit, prefer = self.candidates, self.region, self.explicit, self.prefer
         catalog = self.catalog or instances.load()
         rates = instances.rates(region) if self.rates is None else self.rates
@@ -278,7 +277,7 @@ class InstanceWalk:
         return sorted(kept, key=lambda t: (not prefer(t), rates[t], not catalog[t].tested, t))  # one accelerator
 
     def pick(self, *, stack: Stack, quota_of: Callable[[str], dict], deployed: str | None = None) -> Walk:
-        """The instance plan approves (research 5, steps 2-9), pure but for the callables, in this order:
+        """The instance plan approves, pure but for the callables, in this order:
         1-5. ranked: offered, served by the engine, CC 8.0 unless named, fits, ranked by `prefer`, then $/h;
         6. split by the stack's AllowedInstanceTypes (allowed_by_stack); a type it leaves out that ranks above the pick
            is `not_enabled`;
@@ -366,7 +365,7 @@ def pool_fallbacks(
     ami_of: Callable[[str], str | None],
     catalog: Mapping[str, instances.Instance] | None = None,
 ) -> tuple[list[tuple[str, dict]], list[tuple[str, dict]]]:
-    """The instance pools' fallbacks after `instance` (spike 2026-11-17), pure but for the callables: the types the
+    """The instance pools' fallbacks after `instance`, pure but for the callables: the types the
     walk ranked (offered, served, fit, the stack allows) on the same host shape (same_host) with the same AMI, the
     cheapest first, up to MAX_FALLBACKS with quota. Returns them and the ones whose quota has no room, each with its
     quota check: plan lists the first's checks and names the second. A failed quota read leaves a type out quietly,
@@ -454,10 +453,10 @@ def graviton_off(
     deployed: str | None = None,
 ) -> bool:
     """Whether plan selects again with graviton=False and walks the GPU types, where goal cost picked Graviton with no
-    type named (decision C): the deployment is deployed on a GPU type (`deployed`: DeployedRecord.facts', the walk's own),
-    which keeps its accelerator and the walk its type; or the stack's AllowedInstanceTypes keeps no Graviton type that
-    holds the model, and graviton_types' type is a "recommended, not enabled" row. The ledger's plan and the stack's
-    list decide, never a quota, so it is deterministic; approve's re-render names the GPU type."""
+    type named (decision C): the deployment is deployed on a GPU type (`deployed`: DeployedRecord.facts', the walk's
+    own), which keeps its accelerator and the walk its type; or the stack's AllowedInstanceTypes keeps no Graviton type
+    that holds the model, and graviton_types' type is a "recommended, not enabled" row. The ledger's plan and the
+    stack's list decide, never a quota, so it is deterministic; approve's re-render names the GPU type."""
     if sel.engine != "vllm" or sel.accelerator != "cpu" or cfg.instance_type:
         return False
     row = instances.load().get(deployed or "")
@@ -567,8 +566,8 @@ def row_quotas(
 # "this engine gets no rows at all", which holds for an own image (nothing says what it holds) and for SGLang (its
 # sizing is a job's, not a copy's). vLLM sat in both, so `gpubox recommend` answered the commonest first-day
 # question -- "what will this cost?" -- with an empty list for the flagship case, and pointed at `gpubox plan`,
-# which needs credentials and the account stack that a first-time user does not have yet (cold-start trial,
-# 2026-11-19). The fit rule for vLLM was already here (copy_fit's family="vllm", the same instances.fit that plan
+# which needs credentials and the account stack that a first-time user does not have yet. The fit rule for vLLM was
+# already here (copy_fit's family="vllm", the same instances.fit that plan
 # uses), so the rows cost no new machinery: ml.g6.xlarge $1.1267/h for a 0.6B model, ml.g7e.2xlarge for a 32B one.
 RANKLESS = frozenset({"vllm", "image", "sglang"})
 UNRANKED = frozenset({"image", "sglang"})
@@ -593,7 +592,7 @@ def recommended_rows(
     quotas: dict[str, dict] | None = None,
     types: Sequence[str] | None = None,
 ) -> tuple[list[recommend.Row], str]:
-    """The recommender's rows for this deployment (Task 19; recommend.rank, no AWS call) and, when no row can be the
+    """The recommender's rows for this deployment (recommend.rank, no AWS call) and, when no row can be the
     pick, why. The first row is the pick only if it is feasible: its type serves the engine (plan's own select, run
     for that type: a TEI head that only loads on CPU stays there), holds the model (`size` of staged bytes, `cpu_size`
     of float32, over the GPUs gpubox.toml's `gpus` reserves: copy_fit, plan's own check), and has quota (`quotas`: the checks plan read, by type; None, as in gpubox recommend, reads none, so

@@ -36,17 +36,18 @@ def carried(instance: str | None, accelerator: str, on: str | None = None) -> st
     return "" if instance in {None, on} else f" (an estimate, carried over from {on})"
 
 
-# Minutes, measured: a cold start (an alarm wake from 0 instances: M0 (b) CPU 6.1-7 min, M0 (j) GPU 14.7 min) and an
-# update's downtime, which is one whole IC start (an update recreates the IC; Task 10 review I4), by engine and
-# accelerator: vLLM the v2.7 T2's swaps on ml.g6.xlarge, median 704.2 s from the deploy's start to the smoke's 200
-# (docs/spikes/te/vllm-update.json; M0 (j)'s IC start alone was 381.4 s), TEI CUDA spike V 290.1 s (v.json c.ic_s), Ray CPU M0 (a)
-# 198.5 s, Ray CUDA M0 (e) 198.4 s. TEI on CPU has no measured IC start (M0 (g)'s 41 s was a warm copy's): TEI CUDA's
-# figure stands in, said as an estimate, until Task 12 or 13 records one. vLLM on Graviton has none either: vLLM's GPU
-# figure stands in, said as an estimate.
+# Minutes, measured: a cold start (an alarm wake from 0 instances: CPU 6.1-7 min, docs/spikes/m0/b.json; GPU 14.7 min,
+# docs/spikes/m0/j.json) and an update's downtime, which is one whole IC start (an update recreates the IC), by engine
+# and accelerator: vLLM's swaps on ml.g6.xlarge (server-sagemaker-cuda-v2.7, vLLM 0.31.1), median 704.2 s from the
+# deploy's start to the smoke's 200 (docs/spikes/te/vllm-update.json). The GPU cold start's IC start alone is 381.4 s
+# (docs/spikes/m0/j.json ic_s), and it leaves out the old IC's delete. TEI CUDA 290.1 s (docs/spikes/te/v.json
+# c.ic_s), Ray CPU 198.5 s, Ray CUDA 198.4 s. TEI on CPU has no measured IC start (its 41 s figure was a warm copy's):
+# TEI CUDA's figure stands in, said as an estimate, until a run records one. vLLM on Graviton has none either: vLLM's
+# GPU figure stands in, said as an estimate.
 COLD_START_MIN = {"cpu": 10, "gpu": 15}  # 5-minute marks, up: per family, never under its update downtime
 
 
-# A deploy's weights phases, measured once on the first real deploy (2026-10-23, about 144 GB): stage-weights (Hub ->
+# A deploy's weights phases, measured once on the first real deploy (about 144 GB): stage-weights (Hub ->
 # this machine -> S3, so the staging machine's own link) 29.4 min, about 82 MB/s; bundle (S3's server-side copy into
 # the model's own prefix, model_dir) 5.9 min, about 400 MB/s. availability adds their minutes to the start (an
 # estimate); a reused staged prefix or model prefix adds none.
@@ -56,7 +57,7 @@ STAGE_BYTES_PER_S = 82 * 10**6
 COPY_BYTES_PER_S = 400 * 10**6
 
 
-# Each is the measured start rounded UP to a 5-minute mark (human, 2026-11-23), so the downtime a plan quotes is
+# Each is the measured start rounded UP to a 5-minute mark, so the downtime a plan quotes is
 # never shorter than a run has seen: vllm 12 -> 15, sglang 13 -> 15, the rest inside the first mark.
 UPDATE_DOWN_MIN = {
     ("vllm", "gpu"): 15,
@@ -71,17 +72,18 @@ UPDATE_DOWN_MIN = {
 }
 
 
-# SGLang's is the p4d T2's start, video 730.2 s and image 697.2 s (docs/spikes/te/sglang.json start_s), rounded up.
+# SGLang's is its measured start on ml.p4d.24xlarge, video 730.2 s and image 697.2 s
+# (docs/spikes/te/sglang.json start_s), rounded up.
 # An own image's start is the image's: Ray's figure stands in, said as an estimate.
 UPDATE_DOWN_ESTIMATED = frozenset({("vllm", "cpu"), ("tei", "cpu"), ("image", "cpu"), ("image", "gpu")})
 
 
-# Task 17A: the surge instance's minutes per update in place. CPU: spike K's one measured update (rolling.json
+# The surge instance's minutes per update in place. CPU: one measured update (rolling.json
 # phases.B_default.instance_minutes.beyond_one_instance, 16.01; TEI on ml.c6i.xlarge at one copy: the launch, the new
 # copy's start, the 245 s to done and the 600 s idle release). GPU: that plus the GPU cold start's 8 extra minutes
 # (COLD_START_MIN), an estimate. Plan and consent call both estimates and say what they were measured on: a Ray copy
-# starts more slowly, and at 2 or more copies the second instance stays for every batch, neither measured (review
-# R1-10: no unmeasured number is added).
+# starts more slowly, and at 2 or more copies the second instance stays for every batch, neither measured, and no
+# unmeasured number is added.
 SURGE_MIN = {"cpu": 20, "gpu": 30}  # 5-minute marks, up (the card bills them)
 
 
@@ -111,9 +113,9 @@ def down_minutes(family: str, accelerator: str, instance: str | None = None) -> 
 
 
 def surge_checks(checks: Sequence[dict], *, live_max: int = 0) -> list[dict]:
-    """Task 17's quota checks for the chosen type (its endpoint quota and the two account-wide ones, needed = max),
+    """The quota checks for the chosen type (its endpoint quota and the two account-wide ones, needed = max),
     each needing one instance over the most copies an update can meet (pure): max copies, or the live scalable
-    target's max when that is higher (lowering max from 3 to 1 with 3 copies live briefly needs 4; review R1-11)."""
+    target's max when that is higher (lowering max from 3 to 1 with 3 copies live briefly needs 4)."""
     out = []
     for c in checks:
         needed = max(c["needed"], live_max) + render.SURGE
@@ -123,7 +125,7 @@ def surge_checks(checks: Sequence[dict], *, live_max: int = 0) -> list[dict]:
 
 def live_per_of(live: render.Live, config: dict) -> int | None:
     """update_mode's `live_per` (pure): the copies an instance of the rendered type holds at the live IC's reservation;
-    None with no live Specification, or under another endpoint config, which is a replace (d1), never gpus-changed."""
+    None with no live Specification, or under another endpoint config, which is a replace, never gpus-changed."""
     if not live.ic_spec or live.endpoint_config != config["request"]["EndpointConfigName"]:
         return None
     instance = render.variant_types(config["request"]["ProductionVariants"][0])[0]
@@ -145,7 +147,7 @@ def update_mode(
     per_instance: int = 1,
     live_per: int | None = None,
 ) -> dict:
-    """How a change to this deployment's IC goes (pure; Task 17A): `rolling` (UpdateInferenceComponent through one
+    """How a change to this deployment's IC goes (pure): `rolling` (UpdateInferenceComponent through one
     surge instance, serving throughout) or `recreate` with the first reason in UPDATE_REASONS that holds, and its
     words. `surge`: surge_checks (with the live max); `max_instances`: the rendered endpoint config's MaxInstanceCount,
     which must hold the same need. With no live IC (a first deploy) it says what a later update does while the
@@ -164,12 +166,12 @@ def update_mode(
     if live.ic_model is not None and live.ic_status == "Failed":
         return _recreate("ic-failed", "the inference component failed, so nothing is serving")
     if live.ic_model is not None and ((live.ic_copies or (0, 0))[0] == 0 or live.target_max == 0):
-        # review R2-6: a copy still draining under a cap of 0 (a window that just ended) is none; its hold, Min 1 over
-        # Max 0, would be refused
+        # a copy still draining under a cap of 0 (a window that just ended) is none; its hold, Min 1 over Max 0, would
+        # be refused
         return _recreate("zero-copies", "no copy is running, so nothing serving goes down")
     if live.ic_model is not None and live.target_max is None:
-        # review I1: a deploy that ended before arming (a Ctrl-C in its smoke, a failed arming) left a serving IC with
-        # no scalable target, which the update's hold and window can't act on; the recreate puts the scaling back
+        # a deploy that ended before arming (a Ctrl-C in its smoke, a failed arming) left a serving IC with no
+        # scalable target, which the update's hold and window can't act on; the recreate puts the scaling back
         return _recreate(
             "no-scaling",
             "the inference component has no scalable target (a deploy ended before arming "
@@ -203,7 +205,7 @@ def update_facts(
 ) -> dict:
     """`mode` (update_mode) with what plan and consent say of it (pure): the instance type, the copies the update
     rolls (max copies, or the live scalable target's max when that is higher: render._rolled sizes the rolling policy
-    on both, review Minor 5), and the surge instance's minutes and dollars per update (SURGE_MIN, an estimate) and at
+    on both), and the surge instance's minutes and dollars per update (SURGE_MIN, an estimate) and at
     most, when the new version can't start (that plus the new copy's whole start, ic_deadline), at the type's list
     price."""
     acc = "gpu" if instances.load()[instance].gpu else "cpu"

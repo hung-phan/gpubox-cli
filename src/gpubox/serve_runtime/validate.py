@@ -1,8 +1,8 @@
-"""Request validation against vendored, self-contained JSON Schema 2020-12 documents (study 6.2). The schemas are
+"""Request validation against vendored, self-contained JSON Schema 2020-12 documents. The schemas are
 built at bump time (scripts/bump_schemas.py) with gpubox's overlays already applied, so nothing is patched at run time.
 Unknown fields pass as extras unless the upstream schema itself closes the object.
 
-The store trusts nothing it reads (Task 7 review I1, I2):
+The store trusts nothing it reads:
 - It reads only the package's own schemas folder, never a caller's, and checks each file's sha256 against
   SOURCES.json before parsing it.
 - A schema whose $ref leaves the document, or that names an $id, $anchor, $dynamicRef or $dynamicAnchor, is

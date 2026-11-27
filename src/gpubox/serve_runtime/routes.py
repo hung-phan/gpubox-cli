@@ -1,13 +1,12 @@
-"""The `route=` grammar (task-endpoints study 2.3), shared by gpubox's local proxy, `gpubox invoke`, the snippets and
-the Ray contract runtime.
+"""The `route=` grammar, shared by gpubox's local proxy, `gpubox invoke`, the snippets and the Ray contract runtime.
 
 Writers put `route=<path>` first and join any other attributes with `,`, the separator AWS's vLLM and vLLM-Omni
 SageMaker images read (`route=(/[^\\s,]+)` in scripts/docker/vllm/sagemaker_serve.py). The reader anchors on a separator,
-so `xroute=/a` doesn't match, and also stops at `;`, gpubox's separator until 2026-10-13, so older files still work.
+so `xroute=/a` doesn't match, and also stops at `;`, gpubox's earlier separator, so older files still work.
 
 normalize is the one check of what a route may hold, for every place one comes from: playground.json's `route`,
 gpubox.toml's `[invoke]` custom_attributes, `--route` and every writer (with_route). Besides what could name another
-path, it holds the rule for a route that reaches the consent card (main-sec review M2, merge review C1): printable
+path, it holds the rule for a route that reaches the consent card: printable
 ASCII with no space, so no control character (ESC, CR, DEL), C1 control or bidi override, and no run of spaces that
 lays out lines reading as the card's own.
 """

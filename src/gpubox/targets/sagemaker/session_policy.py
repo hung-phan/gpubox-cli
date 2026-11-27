@@ -1,13 +1,12 @@
-"""The per-deployment operator session policy (P6 design 3.4, with Task 0's correction). The effective rights of an
-operator session are the role's intersected with this, so one apply can create and delete only this deployment's
-SageMaker names and log groups. Exact names: IDs are <slug>-<6 hex> and a slug may hold "-", so gpubox-<A>-* or
-*/gpubox-<A>-???????? would also match a deployment <A>-x-<6 hex> (ids.py ID_RE). The 8-character wildcard is only on
-model/ and endpoint-config/, whose suffix is hash8, and a 4-character one on the alarms, -wake-alarm and -idle-alarm
-(fill the node, 2026-10-23: a second exact ARN would put a from-run deploy over MAX_CHARS); another ID's alarm has
-more than 4 characters there. It can't narrow the caller-check actions or S3 (3.4, "what it can't narrow"). Byte for
-byte the text spike S8 ran (tests/spike/p6/session_policy.py, test_session_policy) but that alarm wildcard, then the
-pin (decision A, 2026-10-22): on a stack that allows ml.*, the session's own create may name only the approved
-instance type."""
+"""The per-deployment operator session policy. The effective rights of an operator session are the role's intersected
+with this, so one apply can create and delete only this deployment's SageMaker names and log groups. Exact names: IDs
+are <slug>-<6 hex> and a slug may hold "-", so gpubox-<A>-* or */gpubox-<A>-???????? would also match a deployment
+<A>-x-<6 hex> (ids.py ID_RE). The 8-character wildcard is only on model/ and endpoint-config/, whose suffix is hash8,
+and a 4-character one on the alarms, -wake-alarm and -idle-alarm (a second exact ARN would put a from-run deploy over
+MAX_CHARS); another ID's alarm has more than 4 characters there. It can't narrow the caller-check actions or S3.
+Byte for byte this is the text tests/spike/p6/session_policy.py ran on real AWS, but for that alarm wildcard and the
+instance-type pin: on a stack that allows ml.*, the session's own create may name only the approved instance type.
+tests/unit/test_session_policy.py pins the shipped text, the wildcard and the pin included."""
 
 from __future__ import annotations
 
@@ -15,8 +14,9 @@ import json
 
 from gpubox.errors import GpuboxError
 
-# On: S8 passed and its evidence is committed (docs/spikes/p6/s4s5s8.json, Task 0's branch table). The fail-safe
-# without that pass is False (R17); test_session_policy and Task 23's gate test hold the two together.
+# False attaches no session policy at all (aws.operator_policy), the fail-safe when the evidence does not pass (R17).
+# tests/unit/test_session_policy.py asserts ENABLED equals s8.passed in docs/spikes/p6/s4s5s8.json, and it pins the
+# text build() renders. tests/unit/test_plan_binding.py also holds the flag to that evidence.
 ENABLED = True
 TRAIN_ROLE = "gpubox-train"
 MAX_CHARS = 2048  # STS's packed limit for an inline session policy
@@ -43,7 +43,7 @@ BEDROCK_SECOND = [
 
 
 def bedrock_statements(dep: str, *, account: str, region: str) -> list[dict]:
-    """A Bedrock apply's rights (W8): its own application profile, named by its gpubox:deployment tag (the profile's
+    """A Bedrock apply's rights: its own application profile, named by its gpubox:deployment tag (the profile's
     ID is random, so no ARN names it before the create), the models it may copy and call, and the reads."""
     profiles = f"arn:aws:bedrock:{region}:{account}:application-inference-profile/*"
     return [
@@ -78,7 +78,7 @@ def role_suffix(region: str) -> str:
 
 
 def deploy_first(dep: str, *, bucket: str, account: str, region: str, models: bool = False) -> list[str]:
-    """`models` (part D): a [models] deployment's slot names, gpubox-<dep>-m0 to -m3 (render.ResourceNames): `-m?` is never
+    """`models`: a [models] deployment's slot names, gpubox-<dep>-m0 to -m3 (render.ResourceNames): `-m?` is never
     another deployment's ID, whose last segment is 6 hex characters, and fits any count of models under MAX_CHARS."""
     sm, m = f"arn:aws:sagemaker:{region}:{account}", "-m?" if models else ""
     logs = f"arn:aws:logs:{region}:{account}:log-group:/aws/sagemaker/*/gpubox-{dep}{m}"
@@ -101,8 +101,8 @@ def deploy_first(dep: str, *, bucket: str, account: str, region: str, models: bo
 
 def pin(create: str, instance_type: str | list[str] | None) -> list[dict]:
     """Deny the session's own create (CreateEndpointConfig, or CreateTrainingJob for a run) unless every type it names
-    is the approved one, or one of the approved instance pools (a list; spike 2026-11-17: SageMaker puts every pool's
-    type in sagemaker:InstanceTypes): ForAnyValue denies another type beside it; it never matches a request with no type, so the
+    is the approved one, or one of the approved instance pools (a list; SageMaker puts every pool's type in
+    sagemaker:InstanceTypes): ForAnyValue denies another type beside it; it never matches a request with no type, so the
     Null statement denies that. The other create has no Allow in this policy. A plan with no type (a down from a
     ledger with no plan) creates nothing, so it may create neither."""
     deny = {"Effect": "Deny", "Action": create, "Resource": "*"}
@@ -149,7 +149,7 @@ def build(
             {"Effect": "Allow", "Action": second, "Resource": "*"},
         ],
     }
-    if bedrock:  # W8: no SageMaker name and no bucket, only this deployment's profile and the models
+    if bedrock:  # no SageMaker name and no bucket, only this deployment's profile and the models
         doc["Statement"] = bedrock_statements(dep, account=account, region=region)
     else:  # one create per variant: both in one policy would put a from-run deploy over MAX_CHARS
         doc["Statement"] += pin(f"sagemaker:{'CreateTrainingJob' if train else 'CreateEndpointConfig'}", instance_type)

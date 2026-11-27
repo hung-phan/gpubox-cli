@@ -1,4 +1,4 @@
-"""SageMaker HyperPod clusters that orchestrate the context's EKS cluster (M4c, rulings 19 and 40-44): read-only
+"""SageMaker HyperPod clusters that orchestrate the context's EKS cluster: read-only
 calls under the person's own AWS session, and pure functions over the API's own response dicts. gpubox makes no
 HyperPod write, and never imports the `hyp` CLI."""
 
@@ -24,11 +24,11 @@ if TYPE_CHECKING:
 
 READS = ("sagemaker:ListClusters", "sagemaker:DescribeCluster", "sagemaker:ListClusterNodes")
 LIVE = frozenset({"InService", "Updating", "SystemUpdating"})  # DescribeCluster's ClusterStatus that serves pods
-# The HyperPod Inference Add-on (M4d Task 10; research 2026-10-26-hyperpod-inference-addon.md): its CRD and namespace
+# The HyperPod Inference Add-on (docs/research/2026-10-26-hyperpod-inference-addon.md): its CRD and namespace
 ADDON_CRD = "inferenceendpointconfigs.inference.sagemaker.aws.amazon.com"
 ADDON_NS = "hyperpod-inference-system"
 ADDON_IMAGE = "hyperpod-inference-operator"  # the manager container's repository (the chart's values.yaml)
-READ_CONFIG = aws_session.QUICK_READ  # plan, status, doctor: an unreachable API must not stall them (review I6)
+READ_CONFIG = aws_session.QUICK_READ  # plan, status, doctor: an unreachable API must not stall them
 PIN_CONFIG = aws_session.CONFIG  # before a write: retry, then fail closed
 
 
@@ -47,9 +47,7 @@ class HyperPod:
     status: str
     karpenter: bool
     groups: tuple[Group, ...]
-    auto_head: bool = (
-        False  # M4e ruling 66: its EKS cluster runs Auto Mode's general-purpose pool, so the head goes there
-    )
+    auto_head: bool = False  # its EKS cluster runs Auto Mode's general-purpose pool, so the head goes there
 
     def live(self) -> HyperPod:
         """The found cluster, refused unless its ClusterStatus serves pods (LIVE)."""
@@ -99,7 +97,7 @@ class HyperPod:
         rate: Callable[[str], float | None],
         want: str | None = None,
     ) -> tuple[str, int]:
-        """Ruling 42's worker pick (pure): (the cheapest usable, fitting, tolerated amd64 hosting-catalog type of the right
+        """The worker pick (pure): (the cheapest usable, fitting, tolerated amd64 hosting-catalog type of the right
         kind, then the one with the most running nodes; its tolerated pool's running nodes). `want` ([eks]
         node_selector's type, with or without ml.) narrows it. `tolerations`: what the worker will carry ([eks]
         tolerations, and GPU_TOLERATION on a GPU worker). `fits`: the type's first plain-EKS refusal, None if it fits."""
@@ -144,7 +142,7 @@ class HyperPod:
         llm: bool = False,
         eks: config.EksConfig | None = None,
     ) -> tuple[str, int]:
-        """Ruling 42's head pick (pure): (the cheapest usable untainted amd64 CPU type that holds head_needs(`workers`),
+        """The head pick (pure): (the cheapest usable untainted amd64 CPU type that holds head_needs(`workers`),
         its running nodes)."""
         needs = head_needs(workers, llm=llm, eks=eks)
         ok, reasons = [], []
@@ -221,13 +219,13 @@ def unread(cause: str) -> dict:
 
 
 def auto_head(compute: dict | None) -> bool:
-    """Whether the head goes to Auto Mode (M4e ruling 66, pure): computeConfig enabled with general-purpose."""
+    """Whether the head goes to Auto Mode (pure): computeConfig enabled with general-purpose."""
     return bool((compute or {}).get("enabled")) and "general-purpose" in ((compute or {}).get("nodePools") or [])
 
 
 def auto_mode_note(compute: dict | None, gpubox_cluster: bool = False) -> dict | None:
-    """The design's amd64-head warning (section 4; ruling 19): Auto Mode without its general-purpose pool, unless
-    gpubox made the cluster (its own gpubox-cpu pool holds the head; M4h keeps only Auto Mode's `system` pool)."""
+    """The amd64-head warning: Auto Mode without its general-purpose pool, unless gpubox made the cluster (gpubox's
+    own gpubox-cpu pool holds the head, and that cluster keeps only Auto Mode's `system` pool)."""
     if (
         gpubox_cluster
         or not (compute or {}).get("enabled")
@@ -254,7 +252,7 @@ def moved(described: dict | None, plan: dict) -> str | None:
 
 def matched(described: Iterable[dict], eks_arn: str) -> dict | None:
     """The HyperPod cluster that orchestrates `eks_arn` (pure over DescribeCluster's answers, read lazily): the first
-    live one (a Failed or Deleting one left behind is passed over: M4c final review), else the first match."""
+    live one (a Failed or Deleting one left behind is passed over), else the first match."""
     first = None
     for d in described:
         if orchestrates(d, eks_arn):
@@ -333,7 +331,7 @@ def stack_outputs(eks_arn: str, profile: str | None) -> dict[str, str]:
 
 
 def lookup(eks_arn: str, profile: str | None) -> tuple[HyperPod | None, list[dict]]:
-    """Ruling 40: (the HyperPod cluster that orchestrates `eks_arn`, the notes); (None, []) for a context that isn't
+    """(the HyperPod cluster that orchestrates `eks_arn`, the notes); (None, []) for a context that isn't
     an EKS ARN, without any AWS call."""
     region = region_of(eks_arn)
     if region is None:
@@ -365,14 +363,14 @@ def lookup(eks_arn: str, profile: str | None) -> tuple[HyperPod | None, list[dic
 
         ours = made_by_gpubox(cluster.get("tags") or {}, cluster.get("name", ""))
     except (GpuboxError, OSError):
-        compute, ours = None, False  # optional: no note, and the head on a HyperPod group (M4c ruling 42)
+        compute, ours = None, False  # optional: no note, and the head on a HyperPod group
     if found is None:
         return None, [n for n in (auto_mode_note(compute, ours),) if n]
     return dataclasses.replace(hyperpod_of(found, nodes).live(), auto_head=auto_head(compute)), []
 
 
 def pin(plan: dict) -> None:
-    """Ruling 41: before a deploy write, the plan's HyperPod cluster still orchestrates its EKS cluster. It reads in
+    """Before a deploy write, the plan's HyperPod cluster still orchestrates its EKS cluster. It reads in
     the user's config profile, the session the approving process's re-render uses."""
     if not (arn := plan.get("hyperpod_arn")):
         return
@@ -418,7 +416,7 @@ def health(hyperpod_arn: str, itype: str | None, profile: str | None = None) -> 
     return hp.health_of(itype, nodes)
 
 
-# ---- the group pick (ruling 42, pure) -------------------------------------------------------------------------------
+# ---- the group pick (pure) ------------------------------------------------------------------------------------------
 
 
 def head_needs(workers: int, *, llm: bool = False, eks: config.EksConfig | None = None) -> tuple[float, float]:
@@ -481,7 +479,7 @@ def placed(cfg: AppConfig, itype: str) -> AppConfig:
     )
 
 
-# ---- the card's money lines (ruling 44, pure) -----------------------------------------------------------------------
+# ---- the card's money lines (pure) ----------------------------------------------------------------------------------
 
 QUOTA = (
     "under task governance, a RayCluster your admin's Kueue admits holds your team's quota for its declared size "
@@ -516,7 +514,7 @@ def money_lines(
     region: str,
     part: str = "",
 ) -> list[dict]:
-    """What the deployment costs on the card (ruling 44): static groups bill the cluster whether it runs or not;
+    """What the deployment costs on the card: static groups bill the cluster whether it runs or not;
     Karpenter may add a worker node at HyperPod's rate, and a head node, which bills until stop or down, when none
     runs; under Kueue (`kueue` "queue" or "served") the quota line. `head` None: the head is on Auto Mode. `part`:
     [eks] partition, one MIG slice the worker uses."""
@@ -575,7 +573,7 @@ def inference_addon(context: str) -> dict:
     kube = Kube(context, ADDON_NS)
     try:
         crd = kube.get("crd", ADDON_CRD)
-    except GpuboxError as e:  # a kube access that can't read CRDs cluster-wide (real try 2: the confined runner's)
+    except GpuboxError as e:  # a kube access that can't read CRDs cluster-wide (the confined runner's)
         return {"present": None, "version": None, "unread": e.cause}
     try:
         deps = json.loads(kube.run("get", "--output=json", "--", "deployments"))["items"]

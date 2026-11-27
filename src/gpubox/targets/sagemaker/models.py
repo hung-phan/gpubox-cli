@@ -1,4 +1,4 @@
-"""[models.<name>]: extra engine models on the main model's endpoint (part D), each in its own slot, and their MIG
+"""[models.<name>]: extra engine models on the main model's endpoint, each in its own slot, and their MIG
 partitions."""
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ def partition_doc(inp: render.Inputs, names: Sequence[str]) -> dict:
     return {"layout": list(inp.partitions), "each": each}
 
 
-# Part D: [models.<name>], extra engine models on the main model's endpoint, one inference component each in its own
+# [models.<name>], extra engine models on the main model's endpoint, one inference component each in its own
 # slot (render.ResourceNames: gpubox-<dep>-m1 to -m3; the main model's is -m0, and so is the endpoint)
 MODELS_FIX = "set `gpus` in each [models.<name>] table (and the main model's) so their GPUs add up to the instance's"
 
@@ -88,7 +88,7 @@ def partition_too_small(part: str, model: str, why: str) -> GpuboxError:
 
 
 def partitioned(inp: render.Inputs, region: str) -> render.Inputs:
-    """MIG (spec 2026-11-09, pure): the endpoint's partitions on each GPU from each IC's partition and copies (a
+    """MIG (pure): the endpoint's partitions on each GPU from each IC's partition and copies (a
     [models] model's max copies; one model's copies an instance), and each IC's CPU and memory over the instance's
     partitions. Refused before any AWS call: a region without MIG, a layout over one GPU, an AMI the layout can't run."""
     if region not in instances.PARTITION_REGIONS:
@@ -126,7 +126,7 @@ def models_fit(
 ) -> GpuboxError | None:
     """The models' min copies, at least one each, fit one instance by the GPUs they reserve (pure): `gpus` is each
     copy's, the main model's first; their CPU and memory follow the GPUs (render.gpu_ic). `copies`: each model's min
-    copies (F2, own bounds); None: one copy each, part D's check."""
+    copies (their own bounds); None: one copy each."""
     copies = [max(1, c) for c in copies] if copies is not None else [1] * len(gpus)
     if sum(c * g for c, g in zip(copies, gpus, strict=True)) <= count:
         return None
@@ -159,7 +159,7 @@ def model_smoke(task: str, engine: str, dep: str, mask: object) -> dict:
 def models_inputs(
     ctx: PlanContext, main: render.Inputs, eng: EngineRender, session, region: str
 ) -> tuple[render.Inputs, list[dict]]:
-    """The main model's Inputs with each [models] model's (part D), and their plan doc entries. Each model is
+    """The main model's Inputs with each [models] model's, and their plan doc entries. Each model is
     prepared and rendered as a deployment of its own on the main model's instance, then checked against the main one:
     an engine (never Ray), the same AMI and isolation, and every copy's GPUs on one instance."""
     from gpubox.engines.planners import engine_render  # planners imports models
@@ -198,7 +198,7 @@ def models_inputs(
             rerank_template="",  # the main model's own: only its Ray rerank app reads it, and a slot is never Ray
             partition=m.partition,
         )
-        if m.preset:  # F2: its own bounds
+        if m.preset:  # its own bounds
             sub = replace(sub, preset=m.preset, scale_min=m.scale_min, scale_max=m.scale_max)
         region_of = ctx.region or cfg.region or ctx.user.aws.region or instances.HINT_REGION  # prepare's
         if sized_selection(sub, found.meta, found.files, ctx.accept_quality_risk, region_of)[0].engine == "ray":
@@ -267,10 +267,10 @@ def models_inputs(
             one_prefix=None,
             run_prefix=None,
             run_files=(),
-            # audit 2026-11-17: every [models] repo is a Hub read (targets/__init__: detect with no source), so its
-            # weights entry must carry no Source. Inheriting the main model's sent the extra's staging at the main's
-            # folder or prefix with the extra's own Hub oids, which stage_one then refused as hub-mismatch: a deploy
-            # that could never succeed, found only after the person approved it.
+            # every [models] repo is a Hub read (targets/__init__: detect with no source), so its weights entry must
+            # carry no Source. Inheriting the main model's sent the extra's staging at the main's folder or prefix
+            # with the extra's own Hub oids, which stage_one then refused as hub-mismatch: a deploy that could never
+            # succeed, found only after the person approved it.
             weights_source={},
             slot=slots[m.name],
             models=(),
@@ -291,7 +291,7 @@ def models_inputs(
                 **({"min_copies": lo, "max_copies": hi} if m.preset else {}),
             }
         )
-    own = any(m.preset for m in cfg.models)  # F2: each model's own min copies; else part D's one copy each
+    own = any(m.preset for m in cfg.models)  # each model's own min copies; else one copy each
     copies = [main.min_copies, *(x.min_copies for x in subs)] if own else None
     # with partitions the layout's check holds every model's max copies (partitioned)
     if not cfg.partition and (
@@ -302,7 +302,7 @@ def models_inputs(
 
 
 def models_lives(aws, fresh: list[dict], st: LedgerState, dep: str, wake: str) -> dict[int, render.Live]:
-    """One Live per slot the render or the ledger names (part D): a removed model's slot is read for its deletes."""
+    """One Live per slot the render or the ledger names: a removed model's slot is read for its deletes."""
     made = {(r.resource_kind, r.name) for r in st.live()}
     rendered = {
         s for r in fresh if r["kind"] == "inference-component" and (s := render.slot_of(dep, r["name"])) is not None

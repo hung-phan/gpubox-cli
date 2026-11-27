@@ -1,15 +1,15 @@
-"""The request path of every Ray app gpubox writes (task-endpoints study 6.2), the same for every task: the route from
+"""The request path of every Ray app gpubox writes, the same for every task: the route from
 the URL path, else from SageMaker's CustomAttributes (routes.route_of), else the primary route; the contract's
 allowlist on the exact path as sent, decoded once; the media type, body cap, limits, schema and (where the schema
 marks media) no URL to fetch before the model runs, the parse and walks in a worker thread; the route family's error
 bodies; and the reply cap. The load runs once, in the replica's constructor (loading.Loaded).
-The load and every model call run on one model thread, one at a time (PS4: no async offload, no two threads in one
+The load and every model call run on one model thread, one at a time (no async offload, no two threads in one
 tokenizer), with torch's threads = the IC's reserved cores (GPUBOX_CPUS, which render sets); Serve's dynamic batching,
 where the app turns it on, comes in through `batch`. Every error writes one JSON line to stderr with SageMaker's
 InferenceId, so `gpubox logs --request-id` finds it. Stdlib, starlette and jsonschema (numpy, Pillow and soundfile for
 media routes, the OpenTelemetry API per request), all in the pinned Ray image; relative imports, since init copies this package into app/gpubox_serve/.
-app/deployment.py holds the Ray decorator and `bind()`, and calls Runtime.from_app. With GPUBOX_BUNDLE set (EKS, M4b
-ruling 30) the replica checks its code mount is that bundle before it loads (stamp), and every answer says its bundle."""
+app/deployment.py holds the Ray decorator and `bind()`, and calls Runtime.from_app. With GPUBOX_BUNDLE set (EKS) the
+replica checks its code mount is that bundle before it loads (stamp), and every answer says its bundle."""
 
 from __future__ import annotations
 
@@ -57,9 +57,8 @@ class _Stamp(logging.Filter):
 
 def trace_logs() -> None:
     """With TRACE_LOGS: the replica's log lines (the app's own `logging`, Ray's loggers don't propagate) to stderr at
-    INFO, in plain text with the request's trace_id= and span_id= (TRACE_FORMAT; human 2026-10-30: no JSON). Only
-    here, in a replica: a handler on every Ray process's root printed the dashboard's access line per health probe
-    (spike 2026-10-30). Once a process."""
+    INFO, in plain text with the request's trace_id= and span_id= (TRACE_FORMAT; not JSON). Only here, in a replica:
+    a handler on every Ray process's root printed the dashboard's access line per health probe. Once a process."""
     root = logging.getLogger()
     if not os.environ.get(TRACE_LOGS) or any(isinstance(f, _Stamp) for h in root.handlers for f in h.filters):
         return
@@ -78,9 +77,9 @@ if TYPE_CHECKING:
 MAX_BODY = 6_291_456  # InvokeEndpoint's documented cap, for requests and replies
 BINARY = "type=binary"  # how HF's task specs (the vendored schemas) mark a base64 media input: its "comment"
 ATTRS_HEADER = "x-amzn-sagemaker-custom-attributes"
-INFERENCE_ID_HEADER = "x-amzn-sagemaker-inference-id"  # InvokeEndpoint's InferenceId (spike R: headers_seen)
+INFERENCE_ID_HEADER = "x-amzn-sagemaker-inference-id"  # InvokeEndpoint's InferenceId
 SAGEMAKER_PATHS = ("/", "/invocations")  # the Ray adapter posts every /invocations to Serve's "/"
-THREADS_ENV = "GPUBOX_CPUS"  # the IC's reserved cores (render, Task 15)
+THREADS_ENV = "GPUBOX_CPUS"  # the IC's reserved cores (render)
 QA_LIMITS = (("question", "max_question_length"), ("context", "max_context_length"))
 CAUSE_MAX = 300  # the most of a server-side cause an error line carries
 ID_MAX = 256  # the most of an InferenceId an error line carries (SageMaker's are at most 64 characters)
@@ -108,7 +107,7 @@ def threads_from_env() -> int | None:
 
 
 def _model_thread(threads: int | None) -> None:
-    """The model thread's start (PS4): torch's intra-op threads = the IC's reserved cores, set in this thread."""
+    """The model thread's start: torch's intra-op threads = the IC's reserved cores, set in this thread."""
     if not threads:
         return
     try:
@@ -139,10 +138,10 @@ def media_fields(schema) -> frozenset[str]:
 
 
 def takes_media(spec: RouteSpec, store: SchemaStore) -> frozenset[str] | None:
-    """The JSON fields a route takes media in, failing closed (rulings I2, NI1): those its schema marks (BINARY), on
+    """The JSON fields a route takes media in, failing closed: those its schema marks (BINARY), on
     a route whose schema marks any or whose media types name an image or audio type; empty where the route takes media
     but no schema marks it (image-feature-extraction), where MEDIA_KEYS hold and a URL is refused in any string
-    (refuse_remote's `anywhere`, ruling N-N1). None for a route that takes no media
+    (refuse_remote's `anywhere`). None for a route that takes no media
     (a text route; a custom route's `*`: the app's own code)."""
     fields = media_fields(store.validator(spec.schema).schema) if spec.schema else frozenset()
     return fields if fields or any(m.startswith(("image/", "audio/")) for m in spec.media) else None
@@ -160,7 +159,7 @@ class Call:
     attrs: str = ""
     inference_id: str = ""
     # time.time() as the request reached the replica (Runtime.handle, before its body is read): a deadline counts
-    # from it (stubs.started_at: final review RT-3); 0.0 for a call built outside the runtime
+    # from it (stubs.started_at); 0.0 for a call built outside the runtime
     arrived: float = 0.0
 
     def image(self):
@@ -329,7 +328,7 @@ class Runtime:
         )
         loaded = None
         if not want or mounted == want:
-            # code auto_map names in another repo, made local first (spec E2): every app's load goes through here
+            # code auto_map names in another repo, made local first: every app's load goes through here
             local = remote_code.local_weights(weights)
             loaded = Loaded(load, local, run=lambda fn, *a: executor.submit(fn, *a).result(), **load_opts)
         batched = frozenset(k for k, fn in found.items() if fn is predict) if batch is not None else frozenset()
@@ -356,7 +355,7 @@ class Runtime:
     async def run_batch(self, predict_batch, calls: list):
         """One batch Serve formed (deployment.py's @serve.batch method calls this): `predict_batch(model, calls)` on
         the model thread. Each time a batch of more than one call is the largest yet, one JSON line on stderr says its
-        size (Task 16 review M2: how full the copy's batches get), so at most max_batch_size - 1 lines a replica."""
+        size (how full the copy's batches get), so at most max_batch_size - 1 lines a replica."""
         if len(calls) > self.largest_batch:
             self.largest_batch = len(calls)
             print(json.dumps({"gpubox": "batch", "calls": len(calls)}), file=sys.stderr, flush=True)
@@ -401,7 +400,7 @@ class Runtime:
 
     async def handle(self, request: Request) -> Response:
         """One request, every route: the answer (_answer), with the replica's bundle digest in stamp.HEADER when
-        GPUBOX_BUNDLE is set, so the deploy's smoke knows which code answered (M4b ruling 30). Inside one server span
+        GPUBOX_BUNDLE is set, so the deploy's smoke knows which code answered. Inside one server span
         (Ray Serve's proxy makes none): recorded where an OpenTelemetry SDK is set up, as the CloudWatch add-on's
         injection on EKS does ([eks] tracing), a no-op elsewhere."""
         from opentelemetry import propagate, trace  # both pinned Ray images have it; the CLI imports this module too
@@ -440,7 +439,7 @@ class Runtime:
     async def _answer(self, request: Request) -> Response:
         """One request's answer, or the route family's error body (and its line on stderr); 503 loading, on every
         route, from a replica that loaded nothing because its code mount isn't GPUBOX_BUNDLE's yet. Its arrival is
-        stamped first (Call.arrived: RT-3), so a deadline counts the wait for the body and the model."""
+        stamped first (Call.arrived), so a deadline counts the wait for the body and the model."""
         arrived, loaded = time.time(), self.loaded
         if loaded is None:
             return JSONResponse({"error": "loading"}, status_code=503)
@@ -450,7 +449,7 @@ class Runtime:
         except RouteError as e:
             return error(family_of(raw), 400, "bad-route", e.detail, inference_id=iid)
         spec = self.contract.route(path)
-        if spec is None or spec.proxy_only:  # a proxy-only route is gpubox ui's to translate (D1), never served here
+        if spec is None or spec.proxy_only:  # a proxy-only route is gpubox ui's to translate, never served here
             routes = ", ".join(r.path for r in self.contract.routes if not r.proxy_only)
             return error(
                 family_of(path),
@@ -461,7 +460,7 @@ class Runtime:
                 inference_id=iid,
             )
         family, at = spec.family, {"route": spec.path, "inference_id": iid}
-        if loaded.unwritten is not None:  # study 5: a half-written app says what's missing
+        if loaded.unwritten is not None:  # a half-written app says what's missing
             return error(family, 501, "not-implemented", loaded.unwritten, **at)
         if loaded.error is not None:
             return error(family, 500, "load-failed", f"the model failed to load: {loaded.error}", **at)
@@ -483,7 +482,7 @@ class Runtime:
                     raise result
             else:
                 handler = self.handlers.get(key)
-                if handler is None:  # study 5: a half-written app says what's missing
+                if handler is None:  # a half-written app says what's missing
                     return error(
                         family, 501, "not-implemented", f"no handler for {spec.path} in app/deployment.py", **at
                     )
@@ -527,7 +526,7 @@ class Runtime:
     def _check(self, call: Call) -> None:
         """A worker thread's part of the request (never the event loop's: a 6 MiB body's parse and schema walk take
         seconds, and every other request on the replica would wait; never the model thread's, whose FIFO would queue
-        it behind model calls), as the proxy checks off the loop (M1). A form's parts; or JSON: its parse, the
+        it behind model calls), as the proxy checks off the loop. A form's parts; or JSON: its parse, the
         route's limits first (they read only the body's top, so a huge list is refused at once), the schema, and on a
         route that takes media (media_at) no URL or file name where the media goes."""
         spec, kind = call.route, media_type(call.content_type)
@@ -541,7 +540,7 @@ class Runtime:
             check_limits(spec, doc)
             self.store.check(spec.schema, doc)
             fields = self.media_at.get(spec.path)
-            if fields is not None:  # a route that takes media; with no field marked, a URL is refused anywhere (N-N1)
+            if fields is not None:  # a route that takes media; with no field marked, a URL is refused anywhere
                 media.refuse_remote(doc, media.MEDIA_KEYS + tuple(sorted(fields)), anywhere=not fields)
             call.doc = doc
 

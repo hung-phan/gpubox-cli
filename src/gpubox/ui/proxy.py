@@ -1,7 +1,7 @@
-"""The `/r/<deployment>/<route>` surface of `gpubox ui` (task-endpoints study 4.4): standard paths on this machine's
+"""The `/r/<deployment>/<route>` surface of `gpubox ui`: standard paths on this machine's
 loopback, so an OpenAI SDK, LiteLLM, httpx or curl can call a private deployment. The path after /r/<deployment> is
 the route, sent as `route=<route>` (none to TEI, whose one route is bound at startup) with the body, Content-Type and
-Accept unchanged. The one exception is D1's engine-generic translations (ruling R34): OpenAI `/v1/embeddings` and
+Accept unchanged. The one exception is the engine-generic translations (ui/translate.py): OpenAI `/v1/embeddings` and
 Cohere `/v1/rerank` on a TEI deployment become TEI's `/embed` and `/rerank`, and back; direct InvokeEndpoint and
 `gpubox invoke` stay TEI-native. Before any AWS call it checks the deployed contract's routes, the size cap, the media
 type, the OpenAI `model` name, media URLs, token-ID inputs and batch sizes. It wakes a deployment only under wake = "traffic" (a call at 0 copies wakes one billed instance and its copies), and it
@@ -12,7 +12,7 @@ kept loopback port-forward of its Serve port (invoke.eks.open_call), with the pe
 account: the app's own answer comes back, and its server-sent events as they come for a `"stream": true` body.
 
 Auth is a bearer key in ~/.gpubox/proxy-key (mode 0600), since SDKs send no cookies. Only a loopback peer is answered
-(R31: a bearer key over plain HTTP would grant InvokeEndpoint with the operator's session to anyone on the network), on
+(a bearer key over plain HTTP would grant InvokeEndpoint with the operator's session to anyone on the network), on
 a Host gpubox ui printed. A request with an Origin header, or a Sec-Fetch-Site other than `none`, is refused, so no web
 page can call it; there are no CORS headers. Every call gets a request ID: sent as InferenceId, returned as
 x-request-id and in error bodies, and written to the access log that `gpubox logs --request-id` reads."""
@@ -55,11 +55,11 @@ if TYPE_CHECKING:
     from gpubox.ui.limits import Limits
 
 URL_PARTS = ("image_url", "video_url", "audio_url")
-INPUT_KEYS = ("inputs", "input", "documents", "texts")  # where a request's inputs are: the first list (PU-6)
+INPUT_KEYS = ("inputs", "input", "documents", "texts")  # where a request's inputs are: the first list
 QUOTED_MAX = 100  # the most of a caller's value (a model name) an error repeats
-# A call's body may pause this long between bytes (Task 8 re-review N1, fix round 1 M1): an authenticated upload
-# that stops sending would otherwise hold a call slot until the client gives up. A slow one that keeps sending goes
-# on, as through R31's ssh -L from another machine, where 6 MiB at 1 Mbit/s takes about 50 s.
+# A call's body may pause this long between bytes: an authenticated upload that stops sending would otherwise hold a
+# call slot until the client gives up. A slow one that keeps sending goes on, as through an ssh -L tunnel from
+# another machine, where 6 MiB at 1 Mbit/s takes about 50 s.
 BODY_IDLE_S = 30.0
 BODY_TOTAL_S = 600.0  # and the whole body this long: a trickle can't hold a slot for hours (6 MiB at 100 kbit/s fits)
 
@@ -87,10 +87,10 @@ def streamed(
     *,
     on_end: Callable[[int, str | None], None],
 ) -> StreamingResponse:
-    """A stream's server-sent events out as they come in (Task 11; Task 17's UI stream calls it too: R41). Each event
+    """A stream's server-sent events out as they come in (the UI's own stream calls it too). Each event
     is read in a worker thread, one at a time. When the client goes away, Starlette cancels the answer: a read in its
     thread is abandoned, not waited for, and the stream is closed at once (its read side shut first, so that read
-    returns: fix round 1, C1), which frees the thread (Review Focus 2). Then the stream's slot in Limits is released
+    returns), which frees the thread. Then the stream's slot in Limits is released
     (`slot`, an entered context) and its end reported (`on_end`, required so no stream goes without its access-log
     line: the bytes sent, and the code of the error it ended with, or None), once. A bug while reading ends the
     stream with one internal-error event in the route's envelope; its traceback goes to gpubox ui's terminal."""
@@ -298,7 +298,7 @@ def models_list(contract: Contract) -> dict:
 
 def discovery(dep: str, contract: Contract, origin: str) -> dict:
     """GET /r/<deployment>/: what this deployment serves through the proxy. `origin` is the Host the caller used (one
-    gpubox ui answers: R30), so the URLs connect from where it called."""
+    gpubox ui answers), so the URLs connect from where it called."""
     base = f"{origin}/r/{dep}"
     openai = any(r.family in OPENAI_FAMILIES for r in contract.routes)
     streams = contract.engine == "bedrock" or (contract.engine == "vllm" and any(r.stream for r in contract.routes))
@@ -344,7 +344,7 @@ def call_endpoint(dep: str, engine: str, wake: Wake, slot: int | None = None):
 
 async def _read_body(request: Request) -> bytes:
     """The call's body (held to MAX_BODY). One that sends nothing for BODY_IDLE_S, or takes over BODY_TOTAL_S in all,
-    is 408 body-timeout, and frees its call slot (Task 8 re-review N1, fix round 1 M1)."""
+    is 408 body-timeout, and frees its call slot."""
     body = b""
     with anyio.move_on_after(BODY_TOTAL_S) as scope:
         try:
@@ -363,7 +363,7 @@ async def _read_body(request: Request) -> bytes:
 async def eks_call(
     caller: EksCaller, req: InvokeRequest, family: str, streaming: bool, slot: contextlib.ExitStack, seen: dict
 ):
-    """/r/'s call to an EKS deployment (M4b Task 6): through gpubox ui's kept forward (EksCaller: the stopped, pin and
+    """/r/'s call to an EKS deployment: through gpubox ui's kept forward (EksCaller: the stopped, pin and
     zero-worker refusals first), the app's own answer back. A body with `"stream": true` (`streaming`, its stream slot
     entered in `slot` by the caller) gets the app's server-sent events back as they come, and the slot is held until
     they end; any other answer is read whole."""
@@ -422,7 +422,7 @@ def endpoint(sessions, limits: Limits, forwards):
         try:
             if path is None:
                 raise ProxyError(400, "bad-route", "write /r/<deployment>/ as it is, not percent-encoded")
-            # what is deployed, from gpubox's own state (off the event loop), and the ?model= slot's contract (part D)
+            # what is deployed, from gpubox's own state (off the event loop), and the ?model= slot's contract
             t = await run_in_threadpool(lambda: InvokeTarget.resolve(dep).at(request.query_params.get("model")))
             contract, target, at = await run_in_threadpool(t.contract), t.cfg.target, t.slot
             if request.method in {"GET", "HEAD"}:
@@ -436,15 +436,15 @@ def endpoint(sessions, limits: Limits, forwards):
                 )
             t.pinned("the index has no account for this deployment", "run gpubox deploy again (it records the account)")
             how, slot = None, contextlib.ExitStack()
-            with slot, limits.enter(dep, "call"):  # before the body: a burst past the cap reads and parses nothing (M2)
+            with slot, limits.enter(dep, "call"):  # before the body: a burst past the cap reads and parses nothing
                 body = await _read_body(request)
                 seen["bytes_in"] = len(body)
                 ctype, accept = request.headers.get("content-type") or "application/json", request.headers.get("accept")
-                spec, doc = await run_in_threadpool(checked, contract, path, body, ctype)  # parsed off the loop (M1)
+                spec, doc = await run_in_threadpool(checked, contract, path, body, ctype)  # parsed off the loop
                 family = spec.family
                 check_headers(ctype, None, accept)
                 how = translation(contract, spec)
-                if how is not None:  # D1: the engine's own route, in its own terms
+                if how is not None:  # the engine's own route, in its own terms
                     body = await run_in_threadpool(engine_body, how, doc)
                     ctype = accept = "application/json"
                 if target == TargetName.EKS and how is not None:  # the Ray app's primary route answers it, read whole
@@ -452,14 +452,14 @@ def endpoint(sessions, limits: Limits, forwards):
                     reply = await run_in_threadpool(EksCaller(forwards.pool(), dep).call, req, raw=True)
                     return await run_in_threadpool(translated, contract, spec, reply, doc, rid)
                 kind = CALLERS.get(target, SageMakerCaller)
-                kind.check(doc)  # Bedrock: a body Converse can't carry is 400 before any AWS call (P1)
+                kind.check(doc)  # Bedrock: a body Converse can't carry is 400 before any AWS call
                 streaming = kind.streams(contract, spec, doc)
                 if streaming:  # a stream slot too, before any AWS call (429 when full), held for the stream's life
                     slot.enter_context(limits.enter(dep, "stream"))
                 if target == TargetName.EKS:
                     req = InvokeRequest(body, content_type=ctype, accept=accept, inference_id=rid, route=spec.path)
                     return await eks_call(EksCaller(forwards.pool(), dep), req, spec.family, streaming, slot, seen)
-                if kind is BedrockCaller:  # B5: Converse on the profile, never InvokeEndpoint
+                if kind is BedrockCaller:  # Converse on the profile, never InvokeEndpoint
                     rt = await run_in_threadpool(sessions.bedrock, dep, t.cfg.region or "", t.account, streaming)
                     connected = True
                     bedrock = BedrockCaller(rt, dep, contract.models[0])

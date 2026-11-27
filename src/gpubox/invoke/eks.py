@@ -1,9 +1,9 @@
-"""`gpubox invoke` of an EKS deployment (M4 plan Task 6): one POST to the Serve port through a loopback port-forward
+"""`gpubox invoke` of an EKS deployment: one POST to the Serve port through a loopback port-forward
 with the person's own kube credentials. No key, no extra header: privacy is that nothing has ingress. At zero workers
-it opens nothing unless the deployment wakes on traffic (M4b ruling 29), whose call the deploy's approval covers, as
+it opens nothing unless the deployment wakes on traffic, whose call the deploy's approval covers, as
 on SageMaker. A call from any pod in the cluster wakes a worker whatever the wake (the head's proxy serves at zero),
 and the idle-on card says so. gpubox ui's calls (EksCaller, `open_call`) go the same way, through its kept forwards
-(portforward.Forwards: M4b ruling 33)."""
+(portforward.Forwards)."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ REPLY_MAX = MAX_BODY  # the most of an app's reply gpubox ui reads, as InvokeEnd
 def at_zero(workers: tuple[int, int] | None, wake: str) -> GpuboxError | None:
     """Why a call must not be sent (pure): no worker desired is zero-copies, none ready (or a cluster not reconciled
     yet: status.counts' None) is waking, as SageMaker's no_capacity_error says it; None with a worker desired and one
-    ready (39 of 40 serve while one restarts: spike 2026-11-10), and always with wake = "traffic", whose call wakes one."""
+    ready (39 of 40 serve while one restarts), and always with wake = "traffic", whose call wakes one."""
     desired, up = workers if workers is not None else (1, 0)
     if wake == "traffic" or (desired and up):
         return None
@@ -72,7 +72,7 @@ def ready(dep: str) -> tuple[Kube, dict, list[str]]:
     pin(kube.context, header)
     wake = targets.last_window(dep).get("wake") or config.WAKE_DEFAULT
     workers, heads = None, [render.serve_service(dep)]
-    if sglang.deployed(Ledger(state.ledger_path(dep)).replay()):  # EKS step 1: the StatefulSet's pods
+    if sglang.deployed(Ledger(state.ledger_path(dep)).replay()):  # the StatefulSet's pods
         if (d := kube.get(sglang.KIND, render.rayservice_name(dep))) is None:
             raise GpuboxError(
                 "invoke",
@@ -82,7 +82,7 @@ def ready(dep: str) -> tuple[Kube, dict, list[str]]:
             )
         # A rank that restarted above one node takes every job with it, and nothing else looks at the pods while a
         # job runs: the job's own poll only read the StatefulSet, so a lost rank hung until a person ran `gpubox
-        # status` (2026-11-17: 30 min of a p4d pair, then the same fix line). One pods read per call ends it in one
+        # status` (30 min of a p4d pair, then the same fix line). One pods read per call ends it in one
         # poll, and it is the read `gpubox status` already makes. "waking" here would be a lie.
         if (nodes := render.nodes_of(d)) > 1:
             pods = sglang.pods(kube, dep)

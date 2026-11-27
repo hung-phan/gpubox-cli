@@ -12,8 +12,8 @@ from typing import TYPE_CHECKING
 from gpubox.errors import GpuboxError
 from gpubox.escape import shown
 
-# safe_read's open (main-sec review I1): a link (to /dev/tty, say) is refused, never followed, and a FIFO opens at
-# once, never waiting for a writer, so fstat can refuse it as what it is; and its 1 MiB cap
+# safe_read's open: a link (to /dev/tty, say) is refused, never followed, and a FIFO opens at once, never waiting
+# for a writer, so fstat can refuse it as what it is; and its 1 MiB cap
 from gpubox.safe_read import FILE_FLAGS, SMALL_CAP
 
 if TYPE_CHECKING:

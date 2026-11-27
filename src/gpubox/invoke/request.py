@@ -37,7 +37,7 @@ def _too_deep() -> GpuboxError:
 
 def check_body(body: bytes) -> object:
     """A JSON body, before any AWS call: gpubox's own limits only, the cap and well-formed JSON. Never the app's
-    input_schema (merge re-review N1, N2): the project (and so the agent) writes it, and no jsonschema evaluation of a
+    input_schema: the project (and so the agent) writes it, and no jsonschema evaluation of a
     project's schema is left in gpubox (a nested $schema, or a $ref to the metaschema, brought the stock validator's
     regexes back; each refusal carries the body). The app checks its own input; the page may build its form from it."""
     if len(body) > MAX_BODY:
@@ -110,7 +110,7 @@ class InvokeRequest:
         """InvokeEndpoint's request. CustomAttributes is `route=<route>` unless the caller gives its own (an empty
         string sends none); Accept is sent when given. `raw`: the proxy's and the stream's request, the body,
         Content-Type and Accept as the caller sent them, its CustomAttributes as given (none for TEI), never route=,
-        and the request ID as InferenceId (it reaches the container: spike R)."""
+        and the request ID as InferenceId (it reaches the container)."""
         kw = {
             "EndpointName": ep.endpoint,
             "InferenceComponentName": ep.ic,

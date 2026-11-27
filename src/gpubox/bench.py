@@ -1,8 +1,8 @@
-"""`gpubox recommend --benchmark` (product-decisions, "AWS Inference Recommender as an opt-in benchmark"; plan
-2026-10-19-recommend-benchmark): gpubox's own client-side load against the user's deployment as deployed. The load
-is the closed-loop method the T2s measure engine_env.REF_IPS with (tests/harness/engines_local.inputs_per_second runs
-`load`): `workers` calls kept in flight, each worker sending its next call when its last one ends. The statistics are
-the perf spikes' prototype's (tests/spike/perf/load.py: pct, summarize's sample sizes, sweep's warm-up)."""
+"""`gpubox recommend --benchmark` (product-decisions, "AWS Inference Recommender as an opt-in benchmark"): gpubox's
+own client-side load against the user's deployment as deployed. The load is the closed-loop method the T2s measure
+engine_env.REF_IPS with (tests/harness/engines_local.inputs_per_second runs `load`): `workers` calls kept in flight,
+each worker sending its next call when its last one ends. The statistics are the prototype's in
+tests/spike/perf/load.py (pct, summarize's sample sizes, sweep's warm-up)."""
 
 from __future__ import annotations
 
@@ -37,24 +37,24 @@ if TYPE_CHECKING:
 T = TypeVar("T")
 N = TypeVar("N", int, float)
 OK = "ok"  # a call's outcome when it answered; otherwise its gpubox error code (outcome)
-STEPS = (1, 2, 4, 8)  # the sweep's calls in flight, doubling (perf design 6.2)
+STEPS = (1, 2, 4, 8)  # the sweep's calls in flight, doubling
 STEP_S = 15.0  # how long each step, and the warm-up, starts calls; the steps share len(STEPS) x STEP_S (sweep)
 MAX_CALLS = 300  # the most calls one step makes
-WARMUP = 20  # calls one at a time before the sweep, not counted (perf design 6.2), for at most STEP_S
-MIN_P50, MIN_P95 = 100, 200  # the answered calls a step's p50 and p95 need (perf design 6.2; load.py's)
+WARMUP = 20  # calls one at a time before the sweep, not counted, for at most STEP_S
+MIN_P50, MIN_P95 = 100, 200  # the answered calls a step's p50 and p95 need, from tests/spike/perf/load.py
 # One call's worst case: ready's copy-count read and, after a no-capacity answer, recount's (invoke.sagemaker.CONTROL:
 # 3 tries of 5 + 10 s), InvokeEndpoint (RUNTIME: 10 + 70 s), and retry backoff's few seconds
 CALL_MAX_S = 180
 # The longest a benchmark runs: the warm-up and the sweep each start calls for their time, then finish those in flight
 MAX_S = int((len(STEPS) + 1) * STEP_S + 2 * CALL_MAX_S)
-# A generative LLM's run (plan 2026-11-01, Method): wider steps, and longer ones, since a call of MAX_TOKENS takes
-# seconds at 1 in flight and a p50 needs MIN_P50 of them
+# A generative LLM's run: wider steps, and longer ones, since a call of MAX_TOKENS takes seconds at 1 in flight and
+# a p50 needs MIN_P50 of them
 LLM_STEPS, LLM_STEP_S = (1, 4, 16, 64), 400.0  # 1 in flight: ~110 calls of 3.6 s on an A100 (82 in 300 s)
-# EKS (human 2026-11-10: benchmark the ingress ratio): past 64, the steps double up to COPY_CALLS a copy of [scale]
-# max, where the ingress limits a many-copy app (spike 2026-11-10: 256 to 4096 at 40 copies), and each such step's
+# EKS, where the benchmark has to reach the ingress ratio: past 64, the steps double up to COPY_CALLS a copy of
+# [scale] max, where the ingress limits a many-copy app (measured 256 to 4096 at 40 copies), and each such step's
 # calls are at least WORKER_CALLS a call in flight, so max_calls never ends one before it is loaded
 COPY_CALLS, WORKER_CALLS = 64, 16
-PROC_CALLS = 256  # the calls in flight one client process drives: about 1 core (spike 2026-11-10); Python's GIL caps it
+PROC_CALLS = 256  # the calls in flight one client process drives: about 1 core measured; Python's GIL caps it
 MAX_TOKENS = 256  # every LLM call's output, with ignore_eos, so every call does the same work
 WORDS = (
     "time year people way day man thing woman life child world school state family student group country "
@@ -77,7 +77,7 @@ def load(
 ) -> tuple[list[T], float]:
     """`workers` calls in flight, each worker starting its next call as soon as its last one ends (a closed loop, as
     `vllm bench serve --max-concurrency` keeps it; rounds that wait for their slowest call let an LLM's prefills all
-    land together, then decode alone: 2026-11-02, 13.7 ms a token in rounds against 26 ms kept full), until `seconds`
+    land together, then decode alone: 13.7 ms a token in rounds against 26 ms kept full), until `seconds`
     have passed or `max_calls` calls were started (a call that started finishes): each call's result, and the time it
     all took. A result `stop` takes stops every worker after its call; a call that raises ends it with that error."""
     out: list[T] = []
@@ -287,7 +287,7 @@ FIXES = {  # not-serving's fix for a state status reports without a fix of its o
 
 
 def usd_up_to(usd: float, max_instances: int, tail_s: int, start_s: int, max_s: int = MAX_S) -> float:
-    """The most a benchmark adds to the bill, in dollars rounded up to the cent (an estimate from measured times, R8):
+    """The most a benchmark adds to the bill, in dollars rounded up to the cent (an estimate from measured times):
     the instance it finds serving, for `max_s` plus the idle tail its calls restart (`tail_s`, to zero instances: billing
     stops with the instance), and each instance target tracking may add under the load (`max_instances` - 1), for its start
     (`start_s`) too. It errs high: an always-warm copy adds nothing."""
@@ -386,7 +386,7 @@ def cost_of(dep: str) -> dict | None:
 def refusal(seen: dict, now: datetime, max_s: int = MAX_S) -> GpuboxError | None:
     """Why a benchmark doesn't run on the state read (pure; `seen`: status's document at filing, bench.run's own read
     at apply), or None: gpubox measures a copy that is serving, never one scaled to zero, waking, being deployed or
-    changing (R7), nor one whose warm window ends inside the run (its end takes the copy whatever the traffic: the
+    changing, nor one whose warm window ends inside the run (its end takes the copy whatever the traffic: the
     run would end in zero-copies)."""
     dep, st = seen["deployment"], seen["state"]
     for key, what, fix in (
@@ -452,7 +452,7 @@ def plan_benchmark(ctx: PlanContext, *, st: LedgerState) -> TargetPlan:
     """A benchmark's plan (SageMakerTarget.plan), from the ledger and plan.json alone, like a stop's: no AWS call. It
     has no request: it creates, changes and deletes no AWS resource. Its hashed `benchmark` block is what the card
     shows (card.lines.bench_line): what it runs on (as_deployed), its caps, and the most it can cost (cost_of). Every
-    call sends the deployed smoke request, which the plan carries (hashed) and the card's smoke line sums up (R10).
+    call sends the deployed smoke request, which the plan carries (hashed) and the card's smoke line sums up.
     `st`: the ledger (DeployedRecord.ledger, which refuses not-deployed without one). A generative LLM's (llm_route)
     streams llm_request instead, at caps(True); on EKS (EksTarget.plan) its target fields are the ledger header's pin,
     and its one request is the client pod the run creates and deletes (client_pod)."""
@@ -523,8 +523,8 @@ MEASURED = ("at", "engine", "copies", "evidence", "basis", "steps")  # what plai
 
 def run(plan: dict, emit, *, aws: OperatorAws) -> dict:
     """The approved benchmark (SageMakerTarget.apply, after aws.approve_operator: the approval, a fresh render's hash, and the
-    operator session pinned to the plan's account and region): its one phase, `benchmark`. First the state again
-    (R7), from the describes gpubox status makes, judged by status's own state_of and window_end: anything but
+    operator session pinned to the plan's account and region): its one phase, `benchmark`. First the state again,
+    from the describes gpubox status makes, judged by status's own state_of and window_end: anything but
     serving, or a warm window ending inside the run, is refused before any call (status() itself would read this
     apply's own lock as `updating`). Then the warm-up and the sweep, every call through SageMakerCaller.call with wake "start"
     and the plan's smoke request, on clients of this session, as an apply's smoke builds them: at 0 copies a call is
@@ -542,7 +542,7 @@ def run(plan: dict, emit, *, aws: OperatorAws) -> dict:
     from gpubox.targets.sagemaker.wake import copy_counts
 
     dep, smoke, b = plan["deployment"], plan["smoke"], plan["benchmark"]
-    multi = bool(DeployedRecord(dep).facts().get("models"))  # part D: the bench runs on the main model's IC, slot 0
+    multi = bool(DeployedRecord(dep).facts().get("models"))  # the bench runs on the main model's IC, slot 0
     n, request = ResourceNames.of(dep, 0 if multi else None), InvokeRequest.of_smoke(smoke)
     with Phases(emit).run("benchmark") as out:
         ep = describe(aws, "endpoint", n.endpoint) or {}
@@ -641,8 +641,8 @@ CLIENT = Path(__file__).with_name("bench_client.py")
 
 
 def client_pod(dep: str, namespace: str, rs: dict, smoke: dict, b: dict, models: list[str] | None) -> dict:
-    """The pod an EKS run measures from (pure; product-decisions 2026-11-02: through `kubectl port-forward` a streamed
-    LLM capped at ~2700 tok/s, inside the cluster the same copies gave 4130): bench_client at the Serve service's
+    """The pod an EKS run measures from (pure; through `kubectl port-forward` a streamed LLM capped at ~2700 tok/s,
+    inside the cluster the same copies gave 4130): bench_client at the Serve service's
     in-cluster name, with the plan's caps and the smoke request, or (`models`: an LLM's) llm_request unsalted. The
     deployed head's image and placement (its CPU pool, never a GPU node), CPU only, no token, no ports, and a deadline
     so a killed run's pod stops by itself. Labelled gpubox/benchmark, not gpubox/deployment: status, logs and down read
@@ -692,7 +692,7 @@ def client_pod(dep: str, namespace: str, rs: dict, smoke: dict, b: dict, models:
             "name": f"gpubox-{dep}-bench",
             "namespace": namespace,
             "labels": {**{k: v for k, v in labels.items() if k != "gpubox/deployment"}, "gpubox/benchmark": dep},
-            # Karpenter's consolidation evicted it mid-run (spike 2026-11-09: "Underutilized", invoke/timeout)
+            # Karpenter's consolidation evicted it mid-run ("Underutilized", invoke/timeout)
             "annotations": dict([render.DO_NOT_DISRUPT]),
         },
         "spec": {
@@ -839,7 +839,7 @@ def run_eks(plan: dict, emit, *, kube) -> dict:
 
 
 def save(dep: str, on: dict, measured: dict) -> None:
-    """The last run, for plain recommend (R9): state.benchmark_path, written atomically as receipt.json is, with what
+    """The last run, for plain recommend: state.benchmark_path, written atomically as receipt.json is, with what
     it ran on (`on`: as_deployed's keys, from the approved plan) and what it measured (MEASURED's keys)."""
     from gpubox import state
 
@@ -849,11 +849,11 @@ def save(dep: str, on: dict, measured: dict) -> None:
 def last_run(dep: str) -> dict | None:
     """The last run's MEASURED keys, or None: no run yet, a file it can't read (read as down's receipt is,
     teardown.existing_receipt), or a run on another model, revision, type, engine or copies' bounds than what is deployed now
-    (as_deployed): dropped, not shown stale (R9)."""
+    (as_deployed): dropped, not shown stale."""
     from gpubox import capped, state
 
     try:
-        got = json.loads(capped.read_small(state.benchmark_path(dep), 1 << 20))  # M9: no link, regular file, capped
+        got = json.loads(capped.read_small(state.benchmark_path(dep), 1 << 20))  # no link, regular file, capped
     except (GpuboxError, OSError, ValueError):
         return None
     # shortcut: a hand-edited file with these keys but wrong types fails recommend's schema check (an error, never a

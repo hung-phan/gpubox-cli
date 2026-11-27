@@ -1,4 +1,4 @@
-"""What the pinned engines can serve, extracted from the images and sources by scripts/probe_engines.py (Task 2) and
+"""What the pinned engines can serve, extracted from the images and sources by scripts/probe_engines.py and
 vendored as data (vllm.json, vllm-cpu.json, tei.json, sglang.json; each records its source and sha256). Engine
 capability data is not model code: these files are VENDORED in tests/unit/test_no_model_specific_code.py."""
 
@@ -139,8 +139,8 @@ class VllmCaps:
         return next((arch.removesuffix(s) for s, _, _ in self.suffixes if arch.endswith(s)), arch)
 
     def same_family(self, own: list[str], arch: str, config: dict) -> bool:
-        """I3: an overridden architecture stays in the checkpoint's family: the repo's own architecture's, or, with
-        none in config.json, the model type's (re-review N5: vLLM then takes the model type's own class from the Hub
+        """An overridden architecture stays in the checkpoint's family: the repo's own architecture's, or, with
+        none in config.json, the model type's (vLLM then takes the model type's own class from the Hub
         library's model table, so the family is the model type, compared without case or separators)."""
         if own:
             return self.family(arch) == self.family(own[0])
@@ -153,7 +153,7 @@ class VllmCaps:
         return [arch.replace(match, s) for s, _, _ in self.suffixes] if match else []
 
     def resolve(self, arch: str, runner: str = "", among: frozenset[str] | None = None) -> str:
-        """The registry architecture vLLM loads for `arch` on `runner` (preflight R56): itself when listed, else the
+        """The registry architecture vLLM loads for `arch` on `runner`: itself when listed, else the
         first listed one its suffix swaps to, so `XForSequenceClassification` on the pooling runner is `XForCausalLM`
         with a classifier head. "" when vLLM doesn't serve it. `among`: the architectures to look in (default: the
         served ones)."""

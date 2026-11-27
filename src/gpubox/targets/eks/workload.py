@@ -65,7 +65,7 @@ class Workload(Protocol):
         ...
 
     def prove(self, flow: DeployFlow) -> None:
-        """Ruling 10's proof before the smoke: what serves is the plan's."""
+        """The proof before the smoke: what serves is the plan's."""
         ...
 
     def smoke(self, flow: DeployFlow) -> PhaseDetail:
@@ -91,7 +91,7 @@ class Workload(Protocol):
 
 
 def record(ledger: Ledger, plan: dict) -> None:
-    """Ruling 25: the EKS header (its five identity fields) for a first plan, else a `plan` record. A deploy over a
+    """The EKS header (its five identity fields) for a first plan, else a `plan` record. A deploy over a
     finished generation (a complete down) rotates it first, so the new header pins where this one deploys. A deploy
     records the wake, window and idle it was approved with, and an idle its setting (targets.last_window)."""
     if plan["command"] in {"deploy", "train"} and finished(ledger.replay()):
@@ -128,7 +128,7 @@ def staged(plan: dict) -> list[dict]:
 
 
 def stage(phases: Phases, plan: dict, *, s3, ledger: Ledger) -> None:
-    """The `stage-weights` phase (ruling 36), after consent (ruling 6): in S3 mode, as SageMaker stages them, the
+    """The `stage-weights` phase, after consent: in S3 mode, as SageMaker stages them, the
     weights from this machine into weights/ (stage_one; the lease's body says eks, so no SageMaker down calls it
     stale), then the code-free one prefix (ModelDir.build with an empty bundle: the code rides the ConfigMap), its
     deps checked against the plan's sha and the manifest last. ConfigMap mode stages nothing: the worker fetches."""
@@ -164,7 +164,7 @@ def stage(phases: Phases, plan: dict, *, s3, ledger: Ledger) -> None:
 
 def add_model_dir(out: PhaseDetail, built: PhaseDetail) -> None:
     """stage-weights' detail with the model-dir build's added (pure): the files of both, reused only when both were;
-    the weights' own counts are never replaced (trial 23: "files": 0 beside the weights' bytes)."""
+    the weights' own counts are never replaced (otherwise "files": 0 would land beside the weights' bytes)."""
     files, reused = out.get("files"), out.get("reused")
     out.update(built)
     if files is not None:
@@ -204,7 +204,7 @@ class DeployFlow:
 
     def bundle(self) -> None:
         """The `bundle` phase: the approving render's code ConfigMap (the hash matched), or skipped for none (an LLM
-        ships no code, ruling 35, as SageMaker's vLLM)."""
+        ships no code, as SageMaker's vLLM)."""
         with self.phases.run("bundle") as out:
             if (code := EksPlan(self.plan).applied.find(Kind.CONFIGMAP)) is None:
                 out["skipped"] = BUNDLE_SKIPPED
@@ -225,14 +225,14 @@ class DeployFlow:
 
     def landed(self, out: PhaseDetail, changed: bool) -> None:
         """Once the apply has landed: plan.json, which idle and start replay (so a deploy that failed or was stopped
-        before its apply leaves the last applied one there: review I1), and whether it reused everything."""
+        before its apply leaves the last applied one there), and whether it reused everything."""
         state.atomic_write_json(state.plan_path(self.dep), self.plan)
         out["reused"] = not changed
 
     def run(self, workload: Workload) -> dict:
         """The approved deploy: the ledger's record and the index, then bundle, apply-check, S3 mode's stage-weights
         (stage), the apply (the live objects checked again when staging ran), the workload's waits, smoke
-        and ready, which releases S3 mode's earlier copies once the new one serves (review I3). Any failure leaves the
+        and ready, which releases S3 mode's earlier copies once the new one serves. Any failure leaves the
         index `failed`."""
         plan, dep = self.plan, self.dep
 
@@ -254,9 +254,9 @@ class DeployFlow:
                 if workload.stages and staged(plan):  # staging took a while: check what's live again
                     live = self.live()
                     changed = workload.check(self, live)
-                if pod_role.planned(plan):  # before any pod: the role its pods' copy reads with (human 2026-11-15)
+                if pod_role.planned(plan):  # before any pod: the role its pods' copy reads with
                     out["pod_identity_writes"] = pod_role.PodRoles(plan, self.ledger).apply()
-                if efa_pool.planned(plan):  # before any pod: the EFA nodes they run on (human 2026-11-18)
+                if efa_pool.planned(plan):  # before any pod: the EFA nodes they run on
                     out["efa_pool_writes"] = efa_pool.EfaPools(plan, self.ledger).apply()
                 workload.apply(self, live, changed, out)
             workload.come_up(self, live, changed)

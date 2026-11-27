@@ -1,7 +1,7 @@
 """Server-sent events from byte chunks that split them anywhere: SageMaker's PayloadParts don't end on event
-boundaries (spike V, a.stream.parts_not_ending_on_event), and a buffered reply comes in parts of at most 8 KiB (spike R,
-R69), so one event can span many parts. An event ends at a blank line (\\n\\n, or \\r\\n\\r\\n, normalized here). Each
-event is held whole before it goes on, and one larger than the response cap is an error, never held on.
+boundaries, and a buffered reply comes in parts of at most 8 KiB, so one event can span many parts. An event ends at
+a blank line (\\n\\n, or \\r\\n\\r\\n, normalized here). Each event is held whole before it goes on, and one larger
+than the response cap is an error, never held on.
 
 The join is linear in the bytes fed: each part is normalized and searched where it lands, never the whole buffer
 again (a 6 MiB event in 8 KiB parts would otherwise be rescanned 768 times)."""

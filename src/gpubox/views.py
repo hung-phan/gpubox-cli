@@ -20,8 +20,8 @@ LS_FIELDS = ("target", "app", "model", "template", "state", "app_dir", "account"
 
 def ls_doc(now: datetime | None = None, *, every: bool = False) -> dict:
     """`gpubox ls`. A deployment the person took down stays in the index, for its receipt and its history, but it is
-    not in the list: `deleted_hidden` counts those and `every` (--all) keeps them (trial 23: the list only grew). One
-    still waiting for an approval is always listed, whatever its state."""
+    not in the list, because the list would otherwise only grow: `deleted_hidden` counts those and `every` (--all)
+    keeps them. One still waiting for an approval is always listed, whatever its state."""
     idx = state.load_index()
     waiting: dict[str, list[dict]] = {}  # the plans still waiting for the person's approval, per deployment
     for rec in consent.list_pending(now):
@@ -72,9 +72,9 @@ def _serving_line(doc: dict) -> str | None:
 
 
 def no_lines_note(state: str) -> str:
-    """What `gpubox logs` says when the read gave no lines at all (read by hand 2026-11-22: it printed nothing, so a
-    person could not tell "no lines" from "the command did nothing"). `state` is the index's own word for the
-    deployment, "" when it has none. The note goes to stderr, so piping the lines to a file still gets only lines."""
+    """What `gpubox logs` says when the read gave no lines at all. Without this note the command prints nothing, and
+    a person cannot tell "no lines" from "it did nothing". `state` is the index's own word for the deployment, ""
+    when it has none. The note goes to stderr, so piping the lines to a file still gets only lines."""
     why = "nothing was logged in that window"
     if state == "deleted":
         why = "its log groups went with gpubox down"
@@ -88,8 +88,8 @@ def status_lines(doc: dict, *, cost: bool = True) -> list[str]:
     deployment's group and node line, a failed deployment's fix (which can quote the app's own failure), then each
     warning (the warm window's, status.window_warnings) and --serving's line. gpubox ui's status route shows them too."""
     line = f"{doc['deployment']}: {doc['state']}"
-    # A deployment taken down: what it cost and whether anything was left, in the words `down` used. Read by hand
-    # 2026-11-22: status printed the state alone, though the whole receipt was already in --json.
+    # A deployment taken down: what it cost and whether anything was left, in the words `down` used. Without these
+    # parts status prints the state alone, though the whole receipt is in --json.
     if rec := doc.get("receipt"):
         parts = [f"{len(rec.get('deleted', []))} removed", f"{len(rec.get('leftovers', []))} left"]
         if cost:  # the CLI has nowhere else for the money; gpubox ui shows it in its own field beside these lines
@@ -107,7 +107,7 @@ def status_lines(doc: dict, *, cost: bool = True) -> list[str]:
             f", {doc['copies']['current']} of {doc['copies']['desired']} copies, "
             f"{doc['instances']['current']} instances ({doc['instance_type']}{rate})"
         )
-    run = []  # a training run's last job and its eval gate (M1c): counts and seconds, never a unit
+    run = []  # a training run's last job and its eval gate: counts and seconds, never a unit
     if j := doc.get("job"):
         billed = "".join(
             f", {j[k]} s {w}" for k, w in (("training_s", "trained"), ("billable_s", "billed")) if j.get(k) is not None
@@ -118,7 +118,7 @@ def status_lines(doc: dict, *, cost: bool = True) -> list[str]:
         run.append(f"{named}: {j['status']}{second}{billed}{usd}")
     if "gate" in doc:
         run.append(f"eval gate: {gate.line(doc['gate'])}")
-    if doc.get("target") == TargetName.CLUSTER:  # M4d: a gpubox-made cluster's groups, rate, tunnel and context
+    if doc.get("target") == TargetName.CLUSTER:  # a gpubox-made cluster's groups, rate, tunnel and context
         from gpubox.targets.cluster.spec import GPU_POOLS, POOL_TYPES
         from gpubox.targets.eks.kube import shown_context
 
@@ -126,7 +126,7 @@ def status_lines(doc: dict, *, cost: bool = True) -> list[str]:
         run += [f"group {g['name']}: {g['running']} of {g['count']} x {g['type']} running" for g in hp["groups"]]
         run += [f"observability add-on: {hp['observability']}"] if hp.get("observability") else []
         run += [f"CloudWatch add-on: {doc['cloudwatch']}"] if doc.get("cloudwatch") else []
-        if auto := doc.get("auto"):  # M4e
+        if auto := doc.get("auto"):
             pools = ", ".join(f"{p} ({POOL_TYPES})" if p in GPU_POOLS else p for p in auto["pools"])
             have = ", ".join(f"{k} x {t}" for t, k in auto["instances"].items()) or "none"
             run.append(f"gpubox pools: {pools}; running: {have}")
@@ -141,7 +141,7 @@ def status_lines(doc: dict, *, cost: bool = True) -> list[str]:
         )
         if doc.get("context"):
             run.append(f"kube context: --context {shown_context(doc['context'])}")
-    elif hp := doc.get("hyperpod"):  # M4c: the worker's HyperPod group and its nodes
+    elif hp := doc.get("hyperpod"):  # the worker's HyperPod group and its nodes
         nodes = ", ".join(f"{s} {n}" for s, n in sorted(hp.get("nodes", {}).items())) or "none"
         run.append(
             f"hyperpod: not read ({hp['unread']})"
@@ -160,8 +160,9 @@ def status_lines(doc: dict, *, cost: bool = True) -> list[str]:
 
 
 def log_reader(dep: str) -> LogSource:
-    """The deployment's container log reader, its target's `logs` (base.LogSource): the pods' on EKS (M4b ruling 32),
-    else CloudWatch's. Bedrock's refuses here, before any read (W9); a cluster has none and reads as SageMaker's."""
+    """The deployment's container log reader, its target's `logs` (base.LogSource): the pods' on EKS, else
+    CloudWatch's. Bedrock's refuses here, before any read; a cluster has none and reads as SageMaker's. All three
+    are pinned in tests/unit/test_result_views.py."""
     target = targets.get((state.get_deployment(dep) or {}).get("target", TargetName.SAGEMAKER))
     if (reader := getattr(target, "logs", None)) is not None:
         return reader

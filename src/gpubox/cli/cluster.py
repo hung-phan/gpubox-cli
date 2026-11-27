@@ -60,7 +60,7 @@ def _cluster_dep(g: Globals, *, down: bool = False) -> str:
             raise UsageError("pass -d with the cluster's deployment ID (gpubox ls lists them)")
         dep = deps[0]
     if (state.get_deployment(dep) or {}).get("target") == "hyperpod":
-        state.update_deployment(dep, target=TargetName.CLUSTER)  # M4e renamed the target (ruling 61)
+        state.update_deployment(dep, target=TargetName.CLUSTER)  # an older cluster recorded `hyperpod`: rename it
     return dep
 
 

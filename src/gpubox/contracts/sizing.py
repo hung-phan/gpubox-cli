@@ -1,4 +1,4 @@
-"""vLLM sizing at plan (performance study 3.2): how many KV-cache tokens a model's config leaves on the GPU, the
+"""vLLM sizing at plan: how many KV-cache tokens a model's config leaves on the GPU, the
 max_model_len that fits, and the default output cap that keeps a non-streaming reply inside SageMaker's 60 s. Pure:
 config.json in (after [engine_args] hf_overrides: engine_args.overridden), numbers out.
 
@@ -7,7 +7,7 @@ model's cache can't be counted exactly, the full-attention formula still bounds 
 bounds it (latent, state-space or linear-attention layers, cross-attention over an encoder) the size is "unknown" and
 the default cap stays. vLLM itself refuses to start when one sequence doesn't fit, or when max_model_len is above the
 length it derives from the model's files, and its image's supervisor restarts it, so the IC would sit in Creating:
-plan stays under both, and apply's start watch (Task 10) stops at the first fatal log line otherwise."""
+plan stays under both, and apply's start watch stops at the first fatal log line otherwise."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ UTILIZATION = 0.90  # SM_VLLM_GPU_MEMORY_UTILIZATION, set explicitly so the esti
 DEFAULT_CAP = 8192  # product-decisions: reasoning models too, with a consent warning
 LENGTH_CEILING = 2**53  # far past any context length, and exact as a float: lengths and factors are held under it
 MIN_LEN = 2048  # max_model_len is never lowered below this: a model that can't hold one such sequence is refused
-OVERHEAD_MIN = 1.5e9  # activations, CUDA graphs, the runtime (heuristic; PS5 calibrates)
+OVERHEAD_MIN = 1.5e9  # activations, CUDA graphs, the runtime (heuristic)
 OVERHEAD_SHARE = 0.10
 HALF = 2  # bytes per weight or K/V element at a half-precision dtype
 FULL = 4  # at float32: kv_cache_dtype "auto" caches at the served dtype
@@ -85,18 +85,18 @@ WINDOWED = frozenset({"sliding_attention", "chunked_attention"})
 TOWER_KEYS = ("vision_config", "audio_config")
 NON_STREAM_S = 55  # SageMaker's 60 s for a non-streaming reply, less a margin
 MIN_OUTPUT = 256  # never a default cap below this: such a model is for streaming, and plan says so
-DECODE_SHARE = 0.5  # expected share of the bandwidth ceiling (heuristic, perf study 3.2: 50-70%)
+DECODE_SHARE = 0.5  # expected share of the bandwidth ceiling (heuristic: 50-70%)
 # A Graviton copy's memory bandwidth ceiling for decode, GB/s (estimate, not measured: tens of GB/s on a small slice;
 # wiki ml-training/inference-optimization's CPU DRAM tier is 25-50 GB/s)
 CPU_DECODE_GBS = 40
-# Measured over estimated per-stream decode at concurrency 8, from spike V (docs/spikes/te/v.json a.decode: 1017.5
+# Measured over estimated per-stream decode at concurrency 8, in docs/spikes/te/v.json (a.decode: 1017.5
 # tok/s over 8 streams of 256-token completions); tests/unit/test_sizing.py pins it to that evidence file. It holds for
-# the GPU it was measured on (decode_calibration): on any other (the A100, 2026-10-15) the estimate is DECODE_SHARE's
+# the GPU it was measured on (decode_calibration): on any other (the A100) the estimate is DECODE_SHARE's
 # alone, a lower rate, so the default output cap errs short of the 60 s, never past it.
-DECODE_CALIBRATION = 1.3  # the measured 1.37 rounded DOWN (human, 2026-11-23): an estimate may not over-claim
+DECODE_CALIBRATION = 1.3  # the measured 1.37 rounded DOWN: an estimate may not over-claim
 DECODE_MEASURED_ON = "spike V, measured on ml.g6.xlarge (L4)"
 DECODE_MEASURED_GPU = "L4"
-# Tensor parallel (2026-10-15): one copy's weights and KV split over n GPUs of one instance, NVLink-connected on the
+# Tensor parallel: one copy's weights and KV split over n GPUs of one instance, NVLink-connected on the
 # 8-GPU type (wiki: ml-training/inference-optimization, "Tensor / Pipeline / Expert Parallelism at Serving Time": TP
 # within a node). Each step all-reduces twice per layer, so n GPUs decode at less than n times one's bandwidth:
 # TP_EFFICIENCY of it (heuristic), which only lowers the default output cap.
@@ -104,7 +104,7 @@ TP_EFFICIENCY = 0.8
 TP_MAX = 8  # vLLM's sizes gpubox tries: powers of two up to the instance's GPUs
 EXPERT_KEYS = ("num_local_experts", "n_routed_experts", "num_experts", "moe_num_experts")
 SHARED_KEYS = ("shared_expert_intermediate_size", "shared_intermediate_size")
-TARGET_PER_GPU = 8  # the in-flight cap a GPU of a copy carries (perf study 2.4's 8, for one GPU)
+TARGET_PER_GPU = 8  # the in-flight cap a GPU of a copy carries
 KV_SEQS = {"cost": 1, "latency": 2, "balanced": 4, "throughput": 8}  # full sequences per GPU of a copy (opinion)
 
 
@@ -136,7 +136,7 @@ def _length(v: object) -> float | None:
 
 
 def _raw(v: object, where: str, *, skip_nonfinite: bool, allow_null: bool = True) -> float | None:
-    """A length or factor as vLLM 0.31.1 takes it raw (re-review N4). A null is no value where vLLM skips it
+    """A length or factor as vLLM 0.31.1 takes it raw. A null is no value where vLLM skips it
     (`allow_null`); a NaN or infinite float is skipped where vLLM's min passes over it (`skip_nonfinite`). Anything else
     that isn't a positive number (a boolean, a string, zero or less) is a bad-repo-file: vLLM would start on a 1-token
     length or not at all."""
@@ -185,7 +185,7 @@ def _rope_factor(config: dict, caps: engines.VllmCaps) -> float:
         kind = str(rp.get("rope_type") or rp.get("type") or "default") if isinstance(rp, dict) else ""
         if isinstance(rp, dict) and caps.rope_type_renames.get(kind, kind) not in caps.rope_unscaled_types:
             factor = rp.get("factor", factor)
-    if factor is True:  # vLLM multiplies the length by it, x 1, and starts (re-review 2 nit 2); False is x 0
+    if factor is True:  # vLLM multiplies the length by it, x 1, and starts; False is x 0
         return 1.0
     n = _raw(factor, "config.json's RoPE factor", skip_nonfinite=False)
     return 1.0 if n is None else float(n)
@@ -199,7 +199,7 @@ def model_max(
     pooling: bool = False,
     image: str = "vllm",
 ) -> tuple[int, bool]:
-    """The maximum length the pinned vLLM 0.31.1 derives from the model's files (I1), exactly as it does
+    """The maximum length the pinned vLLM 0.31.1 derives from the model's files, exactly as it does
     (model_arch_config_convertor.py derive_max_model_len_and_key, config/model.py get_and_verify_max_len and
     _get_and_verify_max_len), in its order: the least of its length keys on the text config, which a config
     model_max_length replaces; for the pooling runner on absolute position embeddings only, at most
@@ -261,7 +261,7 @@ def unknown_reason(config: dict) -> str:
 
 
 def bounded(config: dict) -> bool:
-    """Whether the full-attention formula is an upper bound where it isn't exact (M2): windowed or chunked layers
+    """Whether the full-attention formula is an upper bound where it isn't exact: windowed or chunked layers
     (their cache never grows past the window; wiki: ml-architectures/attention, "Sliding Window Attention"), or a
     vision or audio tower over a countable text model."""
     reason = unknown_reason(config)
@@ -287,7 +287,7 @@ def checkpoint_dtype(config: dict) -> str:
 
 
 def _method(config: dict) -> str:
-    """The quantization method a config names, as select.quant_method normalizes it ("" unquantized); Task 10 passes
+    """The quantization method a config names, as select.quant_method normalizes it ("" unquantized); callers pass
     select.quant_method's own, which also reads hf_quant_config.json."""
     tc = text_config(config)
     q = config.get("quantization_config") or config.get("compression_config") or tc.get("quantization_config")
@@ -298,12 +298,12 @@ def _method(config: dict) -> str:
 
 
 def vllm_dtype(config: dict, dtype: str = "", quant: str | None = None) -> str:
-    """SM_VLLM_DTYPE as gpubox renders it (re-review N3; Task 10 renders it through engine_args.merge, its one writer):
+    """SM_VLLM_DTYPE as gpubox renders it (engine_args.merge is its one writer):
     [engine_args] dtype when set to a dtype; else "float32" for a float32 config, an explicit "auto" included (vLLM's
-    auto would cast it to half, float16 on the pooling runner: a quality change gpubox never makes silently;
-    re-review 2 M-a); else "" (unset: vLLM's auto keeps a half-precision config as it is). A quantized checkpoint
+    auto would cast it to half, float16 on the pooling runner: a quality change gpubox never makes
+    silently); else "" (unset: vLLM's auto keeps a half-precision config as it is). A quantized checkpoint
     whose method's kernels don't take float32 (QUANT_ACT_DTYPES) is left to vLLM's auto, which runs them at their half
-    precision (re-review 2 M-b). `config` is the loaded one (hf_overrides applied), so an override of the dtype is
+    precision. `config` is the loaded one (hf_overrides applied), so an override of the dtype is
     what vLLM serves; `quant` is select.quant_method's (None: read from config)."""
     if dtype and dtype != AUTO:
         return dtype
@@ -323,7 +323,7 @@ WIDE = "F64"  # vLLM's auto casts it to half itself (_resolve_auto_dtype: not a 
 def weights_dtype(params: dict[str, int]) -> str:
     """The checkpoint's own dtype when config.json names none, from the weights: `params` is the Hub API's parameter
     count per safetensors dtype (integer tensors and 8-bit floats aside). float32 when F32 holds most of the float
-    parameters; else its one half dtype. Task 10 review M3: vLLM 0.31.1 itself reads the dtype every tensor casts to
+    parameters; else its one half dtype. vLLM 0.31.1 itself reads the dtype every tensor casts to
     without loss (get_torch_dtype, common_broadcastable_dtype), so a few F32 buffers in a bf16 checkpoint read as
     float32, which its auto then serves at half; gpubox renders a dtype, and float32 would double the weights' bytes
     for no precision the weights have (decode is bandwidth-bound: wiki ml-training/inference-optimization §1). "" when
@@ -347,10 +347,10 @@ HALF_DTYPES = ("float16", "bfloat16")  # checkpoint_dtype's half-precision names
 
 
 def cpu_bytes(params: dict[str, int], config: dict, staged: int) -> int:
-    """The bytes a CPU copy holds and computes its weights in (Task 16 review I1). Every CPU copy runs float32: a Ray
+    """The bytes a CPU copy holds and computes its weights in. Every CPU copy runs float32: a Ray
     copy loads so (serve_runtime.stubs.weights_dtype), and TEI's CPU image runs only float32 (engine_env.tei_dtype). So
     4 x the tensor elements the Hub counts in the weights (`params`: HubMeta.dtypes), whatever dtype they are stored
-    in and however many weight variants the repo stages. Every element counts, the integer ones too (re-review I-1):
+    in and however many weight variants the repo stages. Every element counts, the integer ones too:
     a quantized checkpoint's weights are packed integer tensors, which a CPU copy that dequantizes them holds at
     least, so it is never sized by its scales and norms alone; an ordinary model's integer buffers are a few hundred
     elements. Without that count, `staged` (the bytes plan stages: rules.staged_bytes, the weights and the few small
@@ -377,7 +377,7 @@ def element_bytes(dtype: str) -> int | None:
 
 
 def stored_bytes(params: dict[str, int], staged: int) -> int:
-    """The bytes of one copy of the weights as stored (final review F9): the Hub's per-dtype count (HubMeta.dtypes) x
+    """The bytes of one copy of the weights as stored: the Hub's per-dtype count (HubMeta.dtypes) x
     each dtype's width, so a second weight variant the repo stages beside the shards isn't counted twice. `staged`
     without the count, or when it names a dtype of unknown width."""
     widths = {d: element_bytes(d) for d in params}
@@ -401,7 +401,7 @@ FP8_KV = ("fp8", "fp8_e4m3", "fp8_e5m2")  # [engine_args] kv_cache_dtype values 
 
 
 def _kv_element(config: dict, dtype: str, quant: str | None, kv_cache_dtype: str) -> int:
-    if kv_cache_dtype in FP8_KV:  # final review F6
+    if kv_cache_dtype in FP8_KV:
         return 1
     return FULL if served_float32(config, dtype, quant) else HALF
 
@@ -416,7 +416,7 @@ def full_kv(config: dict, dtype: str = "", quant: str | None = None, kv_cache_dt
     kv_heads = _kv_heads(tc, heads)
     hidden = _count(tc.get("hidden_size"))
     head_dim = _count(tc.get("head_dim")) or _count(tc.get("hidden_size_per_head"))
-    if head_dim is None and hidden and heads:  # hidden / heads only without a head size (perf study 3.2)
+    if head_dim is None and hidden and heads:  # hidden / heads only without a head size
         head_dim = _count(hidden // heads)
     if layers is None or kv_heads is None or head_dim is None:
         return None
@@ -510,7 +510,7 @@ def tp_skip_reason(config: dict, n: int, *, ep: bool = False) -> str:
     """Why vLLM can't split the model over `n` GPUs, or "" when it can. Its attention heads must divide by n, and its
     KV heads either divide by n or divide n (vLLM replicates a KV head over the GPUs past their count); a config
     without a head count never splits (gpubox can't check it). A quantized checkpoint's row-parallel input shards must
-    also be whole quant groups (fix round 1, multigpu-3; fix round 2, N-5): the MLP's (intermediate_size / n), an
+    also be whole quant groups: the MLP's (intermediate_size / n), an
     MoE's experts' (moe_intermediate_size / n), its shared experts' and the attention output's ((heads / n) x
     head_dim), by group_size (vLLM 0.31.1 auto_awq.create_weights, marlin_utils, moe_wna16: "The input size is not
     aligned with the quantized weight shape") and by a block-FP8 checkpoint's block_k; and a block-FP8 checkpoint's
@@ -565,14 +565,15 @@ def kv_copies(config: dict, n: int) -> int:
 
 
 def decode_calibration(gpu_model: str) -> float:
-    """DECODE_CALIBRATION on the GPU spike V measured it on, 1 (DECODE_SHARE's estimate alone) on any other."""
+    """DECODE_CALIBRATION on the GPU it was measured on (DECODE_MEASURED_GPU), 1 (DECODE_SHARE's estimate alone)
+    on any other."""
     return DECODE_CALIBRATION if gpu_model == DECODE_MEASURED_GPU else 1.0
 
 
 def gpu_weights(
     config: dict, weights_bytes: int, dtype: str = "", *, repo_config: dict | None = None, quant: str | None = None
 ) -> int:
-    """GPU bytes of the weights at the served dtype (M1, re-review N3): an unquantized checkpoint scales by served
+    """GPU bytes of the weights at the served dtype: an unquantized checkpoint scales by served
     over stored bytes per element. The stored size is the repo's own config's (`repo_config`; the bytes on disk), the
     served one the loaded config's plus [engine_args] dtype (vllm_dtype), so dtype = "float32" doubles a half-precision
     checkpoint and a half-precision dtype halves a float32 one (both eval-gated). Quantized weights stay packed as
@@ -607,7 +608,7 @@ def size_vllm(
     the repo's own (the stored bytes); `dtype` is [engine_args] dtype ("" unset); `cap` is the user's ([engine_args]
     max_model_len, engine_args.length_cap); the files are RepoFiles.tokenizer_config and RepoFiles.encoder_config;
     `pooling` is the pooling runner (Selection.runner); `quant` is select.quant_method(loaded files);
-    `kv_cache_dtype` is [engine_args] kv_cache_dtype (F6: fp8 caches at 1 byte an element). `gpus`: the tensor
+    `kv_cache_dtype` is [engine_args] kv_cache_dtype (fp8 caches at 1 byte an element). `gpus`: the tensor
     parallel size (each GPU of `gpu_memory_gb`): the weights split over them, each keeps its own runtime overhead,
     and a KV head past their count is cached on more than one (kv_copies), so kv_per_token is the group's.
     `kv_bytes`: the KV cache's room as given (vllm-cpu on a Graviton type: instances.cpu_kv_bytes) in place of the
@@ -667,7 +668,7 @@ def size_vllm(
 
 
 def target(sizing: Sizing, gpus: int = 1) -> int:
-    """vLLM's in-flight target per copy (perf study 2.4): min(8 x gpus, max(1, floor(0.5 x concurrency))), `gpus`
+    """vLLM's in-flight target per copy: min(8 x gpus, max(1, floor(0.5 x concurrency))), `gpus`
     when the concurrency is unknown. A node's target is 8 x its GPUs whatever the layout."""
     if sizing.concurrency is None:
         return gpus
@@ -687,18 +688,18 @@ def non_stream_tokens(
 ) -> int:
     """The default output cap (SM_VLLM_OVERRIDE_GENERATION_CONFIG's max_new_tokens): what one stream decodes in
     NON_STREAM_S at the target concurrency, with every sequence at half of max_model_len. Decode is bound by memory
-    bandwidth: a step reads the weights once plus every live sequence's KV (perf study 3.2; wiki:
+    bandwidth: a step reads the weights once plus every live sequence's KV (wiki:
     ml-training/inference-optimization, "1. Mental Model"); expected is DECODE_SHARE of that ceiling, times
-    `calibration` (decode_calibration: spike V's on the GPU it measured, else 1). Over `gpus` (tensor parallel) the
-    ceiling is theirs together, times TP_EFFICIENCY. The KV bound stands in where the exact KV is unknown (a lower
-    cap). A request may still ask for more with max_tokens; it should stream."""
+    `calibration` (decode_calibration: the measured value on the GPU it was measured on, else 1). Over `gpus`
+    (tensor parallel) the ceiling is theirs together, times TP_EFFICIENCY. The KV bound stands in where the exact KV
+    is unknown (a lower cap). A request may still ask for more with max_tokens; it should stream."""
     kv = (sizing.kv_per_token or sizing.kv_bound or 0) * target(sizing, gpus) * sizing.max_model_len // 2
     ceiling = bandwidth_gbs * 1e9 * (gpus * TP_EFFICIENCY if gpus > 1 else 1)
     per_stream = DECODE_SHARE * calibration * ceiling / (sizing.gpu_weights_bytes + kv)
     return max(MIN_OUTPUT, min(sizing.max_model_len, int(per_stream * NON_STREAM_S)))
 
 
-# SGLang's diffusion sizing (plan Task 4, R5): the staged weights' stored bytes per top-level folder, the DiT being the
+# SGLang's diffusion sizing: the staged weights' stored bytes per top-level folder, the DiT being the
 # transformer* folders. shortcut: stored bytes count an fp32 DiT double what SGLang serves, so plan may pick more GPU
 # memory or FSDP than it needs; upgrade: read each component's dtype from its safetensors header.
 FSDP_SHARE = 0.5  # FSDP when the DiT is over this share of one GPU's memory (opinion)
@@ -707,7 +708,7 @@ HOST_SHARE = 0.8  # what offloaded weights may take of the instance's memory (op
 # speed and manual keep every component on the GPUs, so each GPU must keep this much free of weights for NCCL's
 # buffers (one set per process group), the activations and the VAE decode (opinion, ml-review: FSDP all-gathers a
 # whole unit's weights before each forward, wiki ml-training/data-parallel; vLLM keeps a tenth back at 0.9 utilization,
-# wiki ml-libraries/vllm; an audio+video DiT at 18 GB a 40 GB A100 ran out at 42%, the human's trial 2026-10-24). shortcut: an
+# wiki ml-libraries/vllm; an audio+video DiT at 18 GB a 40 GB A100 ran out at 42%). shortcut: an
 # estimate, not each pipeline's measured peak; upgrade: measure the peak per task and resolution on a GPU
 SPEED_RESERVE_SHARE, SPEED_RESERVE_MIN = 0.6, 8 * 2**30
 HEAD_KEYS = ("num_attention_heads", "n_heads", "num_heads")  # the DiT config's head count, first positive wins
@@ -731,7 +732,7 @@ class SglangLayout:
     `replicas` engines of `gpus` GPUs each inside it."""
 
     gpus: int  # a replica's GPUs
-    replicas: int  # --dp-size; gpus x replicas GPUs in use; 1 whenever fsdp (I5)
+    replicas: int  # --dp-size; gpus x replicas GPUs in use; 1 whenever fsdp
     split: tuple[int, int] | None  # (ulysses, ring) gpubox sets; None: SGLang's own (CFG parallel, then Ulysses)
     fsdp: bool
     fits: bool  # the weights fit on the replica's GPUs (False: offload, warning sglang-offload)
@@ -769,7 +770,7 @@ def sp_split(heads: int | None, n: int) -> tuple[int, int] | None:
     degree runs)."""
     # shortcut: ring replaces SGLang's auto CFG parallel for CFG models whose heads divide n / 2 (a set Ulysses or ring
     # degree turns it off: multimodal_gen/runtime/server_args/server_args.py:1613-1630 at v0.5.22), upgrade: vendor
-    # each sampling class's CFG default (M1)
+    # each sampling class's CFG default
     if heads is None or n == 1 or heads % n == 0:
         return None
     u = max(d for d in range(1, n + 1) if n % d == 0 and heads % d == 0)

@@ -10,7 +10,7 @@ from gpubox.config import InvokeConfig
 if TYPE_CHECKING:
     from pathlib import Path
 
-# The [invoke] defaults init writes for every app (deployment spec 2.2): the generic skeleton takes JSON, answers
+# The [invoke] defaults init writes for every app: the generic skeleton takes JSON, answers
 # JSON and routes on route= (its handler is /predict). The example is a placeholder the agent rewrites for the model.
 INVOKE_DEFAULTS = InvokeConfig(
     content_type="application/json",
@@ -39,7 +39,7 @@ def init_routes(task: str, engine: str, dep: str) -> list[str]:
 
 
 def init_ui_routes(task: str, engine: str, dep: str) -> list[str]:
-    """The contract's routes only gpubox ui's /r/ serves, translated to the primary (D1; Task 10 review M9)."""
+    """The contract's routes only gpubox ui's /r/ serves, translated to the primary."""
     c = _contract(task, engine, dep)
     return [r.path for r in c.routes if r.proxy_only] if c else []
 
@@ -72,8 +72,8 @@ def mask_token(mask: object) -> str:
 
 
 def write_example(app_dir: Path, invoke: InvokeConfig, body: bytes) -> list[str]:
-    """The [invoke] example under app_dir, unless a file is already there (init keeps the user's own), through fsops
-    (R2): the app dir made no-follow and the file created O_EXCL|O_NOFOLLOW, so a link planted at examples/ or at the
+    """The [invoke] example under app_dir, unless a file is already there (init keeps the user's own), through fsops:
+    the app dir made no-follow and the file created O_EXCL|O_NOFOLLOW, so a link planted at examples/ or at the
     example is refused, never written through. Returns what it made."""
     fsops.make_app_dir(app_dir)
     return fsops.create_tree(app_dir, {invoke.example: body}) if invoke.example else []

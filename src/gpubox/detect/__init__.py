@@ -1,4 +1,4 @@
-"""Read a Hub model's metadata for init and plan (spec section 3, `detect/`): its generic task kind, a hardware hint,
+"""Read a Hub model's metadata for init and plan: its generic task kind, a hardware hint,
 and the refusals that are real constraints. It selects no model code: every model gets the same generic app."""
 
 from __future__ import annotations
@@ -34,17 +34,17 @@ def detect(
     init: bool = False,
     source: WeightsSource | None = None,
 ) -> Detection:
-    """The size refusal uses the allowlist of the target deployed to: only SageMaker's (M1). A gated or private repo
-    is read with the person's own Hugging Face login, which hub.fetch checks on every read (M2b). config.json is read
+    """The size refusal uses the allowlist of the target deployed to: only SageMaker's. A gated or private repo
+    is read with the person's own Hugging Face login, which hub.fetch checks on every read. config.json is read
     as vLLM reads its dtype: the weights' own when it names none (configs.with_weights_dtype). The size checks read the
-    weights as a CPU copy runs them, in float32 (sizing.cpu_bytes: Task 16 review I1). `patterns`: gpubox.toml's
+    weights as a CPU copy runs them, in float32 (sizing.cpu_bytes). `patterns`: gpubox.toml's
     model_files, which make_plan passes, so the refusals and the sizes read the selection prepare stages; `init`:
     init's read (rules.check). `source`: a folder or an S3 prefix (ship.sources) read instead of the Hub repo."""
     from gpubox.ship.sources import HubSource  # boto3 on first use only
 
     src = source or HubSource(repo, revision)
     meta = src.meta(patterns)
-    # a gated or private repo the reader's login can't read stopped in fetch (M2b)
+    # a gated or private repo the reader's login can't read stopped in fetch
     files = with_weights_dtype(read(meta, src.read), dict(meta.dtypes))
     check(meta, sized=target == "sagemaker", config=files.config, patterns=patterns, init=init)
     task = task_of(meta)

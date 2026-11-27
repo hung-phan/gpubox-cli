@@ -193,9 +193,9 @@ _WORKER = {
     **dict.fromkeys(("groupName", "replicas", "minReplicas", "maxReplicas"), SCALAR),
     "scaleStrategy": {},
 }
-# autoscalerOptions' image, envFrom, command and args stay out: the shape refuses them; version v2 (human 2026-10-29, as their own
-# RayCluster); its env is AUTOSCALER_ENV
-# exactly (lint compares autoscalerOptions whole)
+# autoscalerOptions' image, envFrom, command and args stay out: the shape refuses them; version v2, which
+# docs/product-decisions.md pins to KubeRay's v2 autoscaler; its env is AUTOSCALER_ENV exactly (lint compares
+# autoscalerOptions whole)
 _AUTOSCALER = {
     "version": SCALAR,
     "idleTimeoutSeconds": SCALAR,
@@ -258,7 +258,7 @@ SHAPES = {
 }
 
 
-# SGLang's pod (EKS step 1): one container, the adapter's /ping as its readiness, /dev/shm in memory
+# SGLang's pod: one container, the adapter's /ping as its readiness, /dev/shm in memory
 _SGLANG = {
     **_CONTAINER,
     "securityContext": {**_SECURITY, "capabilities": {"drop": [SCALAR], "add": [SCALAR]}},  # add: IPC_LOCK, nodes > 1
@@ -342,8 +342,8 @@ def _labelled(meta: dict, dep: str) -> bool:
 
 
 def _gpu_problem(head: bool, pod: dict, pooled: bool = False) -> str | None:
-    """Ruling 34's placement (pure): GPUs on the worker's Ray container only, whole and limited as requested, with
-    GPU_TOLERATION first; the head on amd64 alone (on HyperPod, plus an amd64 CPU type: ruling 42), with no
+    """The GPU placement (pure): GPUs on the worker's Ray container only, whole and limited as requested, with
+    GPU_TOLERATION first; the head on amd64 alone (on HyperPod, plus an amd64 CPU type), with no
     toleration, or on a gpubox-made cluster (`pooled`) on gpubox-cpu on-demand, tolerating that pool alone; the
     worker on amd64, a CPU one tolerating neither GPU taint."""
     containers, inits = pod.get("containers") or [], pod.get("initContainers") or []
@@ -408,7 +408,7 @@ def _s3_copy_ok(init: dict, bucket: str, dep: str) -> bool:
 
 
 def _s3_problem(head: bool, inits: list, bucket: str, dep: str) -> str | None:
-    """S3 mode's init containers (pure; ruling 36): the head's DEPS_FETCHER alone; the worker's FETCHER, then
+    """S3 mode's init containers (pure): the head's DEPS_FETCHER alone; the worker's FETCHER, then
     DEPS_FETCHER, either or both, each _s3_copy_ok."""
     names = [i.get("name") for i in inits]
     extra = [n for n in names if isinstance(n, str) and n.startswith(EXTRA_FETCHER)]
@@ -444,7 +444,7 @@ def _pinned_values(
 ) -> str | None:
     """The values gpubox renders that the shape alone doesn't pin (pure): the ray start params (KubeRay pastes them
     unquoted into the container's shell), at most one worker that scales to zero, one Ray container, its preStop and
-    readiness commands, ruling 34's GPU placement (_gpu_problem), and the init containers: the one weights fetch
+    readiness commands, the GPU placement (_gpu_problem), and the init containers: the one weights fetch
     with its fixed command head (options before `--`), or in S3 mode (`s3`: the bucket and region) the copies
     (_s3_problem). `jobs`: an SGLang deployment on Ray Serve's, whose head carries OPS_RESOURCE and whose worker
     NODE_RESOURCE, each as ray_resources quotes it, and whose worker's Ray container has the sglang one beside it."""
@@ -520,7 +520,7 @@ def _fetch_ok(init: dict, i: int) -> bool:
 
 
 def _llm_problem(apps: list, dep: str, source: str = WEIGHTS_MOUNT, most: int = 1) -> str | None:
-    """Ruling 35's LLM application, as llm_application renders it (pure): one application, its own keys only, the
+    """The LLM application, as llm_application renders it (pure): one application, its own keys only, the
     mode's weights path (`source`), engine_kwargs on LLM_KWARGS with sizing.UTILIZATION, scaling as cfg_scaling with
     the group's `most` over pipeline_parallel_size's workers a replica (2 to PP_MAX where set; scales_as_rendered), and
     LLM_ENV exactly. None when it is."""
@@ -567,7 +567,7 @@ def _llm_problem(apps: list, dep: str, source: str = WEIGHTS_MOUNT, most: int = 
 def _jobs_problem(apps: list, dep: str, most: int, s3: tuple[str, str]) -> str | None:
     """An SGLang deployment's one Serve application, as jobs_application renders it (pure): Engine's scaling as
     cfg_scaling's (scales_as_rendered), and the app's env exactly jobs_env's, in its runtime_env: the controller
-    imports the app on the head, so only what that carries reaches a replica (spike trap 3). None when it is."""
+    imports the app on the head, so only what that carries reaches a replica. None when it is."""
     a = apps[0] if len(apps) == 1 and isinstance(apps[0], dict) else {}
     deps = a.get("deployments") if isinstance(a.get("deployments"), list) else []
     scale = next((d.get("autoscaling_config") for d in deps if isinstance(d, dict) and d.get("name") == "Engine"), None)
@@ -608,10 +608,9 @@ class LintPolicy:
 @dataclass(frozen=True)
 class ManifestLinter:
     """Refuses the first manifest that isn't gpubox's own shape (any key outside SHAPES, at any level), or whose pinned
-    values differ: ruling 21's privacy (nothing exposed), ruling 22 (only S3 mode's own ServiceAccount, with no token),
-    no token anywhere, the lock's Ray version and images, the policy's priority class, and in S3 mode (a
-    ServiceAccount among them) the copies from the policy's bucket in its region. The cause names the object and the
-    field."""
+    values differ: privacy (nothing exposed), only S3 mode's own ServiceAccount (with no token), no token anywhere,
+    the lock's Ray version and images, the policy's priority class, and in S3 mode (a ServiceAccount among them) the
+    copies from the policy's bucket in its region. The cause names the object and the field."""
 
     policy: LintPolicy
     manifests: list
@@ -627,12 +626,12 @@ class ManifestLinter:
 
     @property
     def s3(self) -> tuple[str, str] | None:
-        """S3 mode's bucket and region (ruling 36), when a ServiceAccount is among the manifests."""
+        """S3 mode's bucket and region, when a ServiceAccount is among the manifests."""
         return self.policy.where if "ServiceAccount" in self.kinds else None
 
     @property
     def code(self) -> bool:
-        """Whether the manifests hold the code ConfigMap, which a Ray app has and an LLM (ruling 35) never does."""
+        """Whether the manifests hold the code ConfigMap, which a Ray app has and an LLM never does."""
         return "ConfigMap" in self.kinds
 
     @property
@@ -727,7 +726,7 @@ class ManifestLinter:
             want = priority_of(p.priority_class, "head" if where == "headGroupSpec" else "worker", p.gpubox_cluster)
             if pod.get("priorityClassName") != want:
                 raise _lint_error(f"{at}.spec.priorityClassName isn't [eks] priority_class_name's ({want})")
-            if pod.get("affinity", HEALTH_AFFINITY) != HEALTH_AFFINITY:  # M4c ruling 43
+            if pod.get("affinity", HEALTH_AFFINITY) != HEALTH_AFFINITY:
                 raise _lint_error(f"{at}.spec.affinity isn't absent or HyperPod's node-health affinity")
             copies = self.s3 is not None and (where != "headGroupSpec" or bool(pod.get("initContainers")) or jobs)
             if pod.get("serviceAccountName") != (rayservice_name(p.dep) if copies else None):
@@ -740,7 +739,7 @@ class ManifestLinter:
                     raise _lint_error(f"{at}: volume {v.get('name')} mounts a ConfigMap other than {code_name(p.dep)}")
                 if "medium" in (v.get("emptyDir") or {}) and not jobs:  # an SGLang worker's /dev/shm alone
                     raise _lint_error(f"{at}: volume {v.get('name')} sets emptyDir.medium, which gpubox never renders")
-                if "projected" in v and (where != "headGroupSpec" or v != _token_volume()):  # ruling 28
+                if "projected" in v and (where != "headGroupSpec" or v != _token_volume()):
                     raise _lint_error(f"{at}: volume {v.get('name')} projects what only the head's {TOKEN_VOLUME} does")
             for c in [*(pod.get("containers") or []), *(pod.get("initContainers") or [])]:
                 if any(m.get("name") == TOKEN_VOLUME for m in c.get("volumeMounts") or []):
@@ -774,13 +773,13 @@ class ManifestLinter:
                     )
             if problem := _pinned_values(
                 where, group, pod, self.s3, p.dep, self.pooled, job, jobs
-            ):  # review M8: what a tampered plan could still change
+            ):  # what a tampered plan could still change
                 raise _lint_error(f"{at}: {problem}")
             if jobs and (problem := self._sglang_pod(pod, where == "headGroupSpec")):
                 raise _lint_error(f"{at}: {problem}")
-            if notes.get(PLACEMENT) != (None if where == "headGroupSpec" else placement(group)):  # ruling 39
+            if notes.get(PLACEMENT) != (None if where == "headGroupSpec" else placement(group)):
                 raise _lint_error(f"{at}.metadata.annotations.{PLACEMENT} isn't the worker group's placement hash")
-        # Ruling 34: one Ray on every node: every pod image from one lock entry, and rayVersion that entry's version
+        # one Ray on every node: every pod image from one lock entry, and rayVersion that entry's version
         if len(used) != 1:
             raise _lint_error(f"{what}: the pods run images of more than one lock entry ({', '.join(sorted(used))})")
         key = used.pop()
@@ -789,7 +788,7 @@ class ManifestLinter:
         return key
 
     def _sglang_pod(self, pod: dict, head: bool) -> str | None:
-        """An SGLang deployment on Ray Serve's pods (research 2026-11-13), on a pod _pinned_values already held: every
+        """An SGLang deployment on Ray Serve's pods, on a pod _pinned_values already held: every
         container and init container in the hardened shape exactly; on the worker the sglang container beside the Ray
         one (the lock's SGLang image running gpubox's adapter on JOBS_PORT at 127.0.0.1: Ray owns RAY_POD_PORTS
         there, and sglang serve dies on a port it holds), the one weights copy on the Ray image, and the volumes the
@@ -826,7 +825,7 @@ class ManifestLinter:
         return None
 
     def rayjob(self, job: dict, what: str) -> None:
-        """A training run's RayJob, as rayjob renders it (spec 2026-11-06 B): JOB_FIXED's fields exactly, a deadline in
+        """A training run's RayJob, as rayjob renders it: JOB_FIXED's fields exactly, a deadline in
         [train] max_runtime's range, its submitter beside the head (gpubox's labels, no token, the head's placement, one
         hardened container on the pods' image, KubeRay's own command), _cluster's rules for the head and the workers,
         and its name and spec hash those of its spec."""
@@ -884,7 +883,7 @@ class ManifestLinter:
                 )
 
     def _statefulset(self, d: dict, what: str) -> None:
-        """SGLang's StatefulSet (EKS step 1), on a manifest already in SHAPES, as sglang_statefulset renders it: its
+        """SGLang's StatefulSet, on a manifest already in SHAPES, as sglang_statefulset renders it: its
         nodes x copies replicas (NODES 1-4, COPIES; 0 when stopped), Parallel and OnDelete, named by its own headless Service and
         selected by the deployment's label, its spec hash that of the running spec; the pod with no
         token, S3 mode's ServiceAccount alone, the worker's priority class and GPU placement (_gpu_problem); one hardened
@@ -972,8 +971,8 @@ class ManifestLinter:
 
     def rayservice(self, rs: dict, what: str) -> None:
         """The RayService's pinned values, on a manifest already in SHAPES. `pinned`: each lock image to its key. `code`:
-        the manifests hold the code ConfigMap, which a Ray app has and an LLM (ruling 35) never does. `s3`: S3 mode's
-        bucket and region (ruling 36): the worker, and a head that copies the deps, run as gpubox-<id>, no other pod
+        the manifests hold the code ConfigMap, which a Ray app has and an LLM never does. `s3`: S3 mode's
+        bucket and region: the worker, and a head that copies the deps, run as gpubox-<id>, no other pod
         does, and the copies' env is exactly s3_env's."""
         p = self.policy
         spec = rs.get("spec") or {}
@@ -998,7 +997,7 @@ class ManifestLinter:
         apps = parsed.get("applications") if isinstance(parsed, dict) else None
         jobs = isinstance(apps, list) and any(isinstance(a, dict) and a.get("import_path") == JOBS_IMPORT for a in apps)
         key = self._cluster(cluster, what, jobs=jobs)
-        if (rs["metadata"].get("annotations") or {}).get(CLUSTER) != ids.content_hash(cluster):  # ruling 31
+        if (rs["metadata"].get("annotations") or {}).get(CLUSTER) != ids.content_hash(cluster):
             raise _lint_error(f"{what}: metadata.annotations.{CLUSTER} isn't the hash of spec.rayClusterConfig")
         text = spec.get("serveConfigV2") or ""
         try:

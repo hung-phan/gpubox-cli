@@ -1,4 +1,4 @@
-"""~/.gpubox/ (interfaces doc 5.4): private directories, the deployments index, deployment resolution."""
+"""~/.gpubox/: private directories, the deployments index, deployment resolution."""
 
 from __future__ import annotations
 
@@ -26,11 +26,10 @@ def root() -> Path:
 
 
 def _private_dir(p: Path) -> Path:
-    # audit 2026-11-17 said to refuse a linked folder here, and that was WRONG for this layer: a person may link
-    # ~/.gpubox, or the cache and staging folders, onto a bigger disk, and consent._deployments() follows the links
-    # above `deployments` on purpose. Refusing them here would have broken both, and it broke the two tests that pin
-    # that policy. What must not be followed is a link BELOW the state root, and safe_read.open_dir already walks
-    # those one no-follow level at a time, which is what consent.py uses.
+    # A linked folder is allowed here: a person may link ~/.gpubox, or the cache and staging folders, onto a bigger
+    # disk, and consent._deployments() follows the links above `deployments` on purpose. Refusing them here breaks
+    # both, and the two tests that pin that policy. What must not be followed is a link BELOW the state root, and
+    # safe_read.open_dir already walks those one no-follow level at a time, which is what consent.py uses.
     p.mkdir(mode=0o700, exist_ok=True)
     p.chmod(0o700)
     return p
@@ -62,7 +61,7 @@ def staging_path() -> Path:
 
 def staging_dir() -> Path:
     """~/.gpubox/staging, made private (0700): one directory per staging run, each removed when its run ends. On
-    disk under the gpubox home, never the temp directory, which can be a RAM tmpfs (2026-10-16)."""
+    disk under the gpubox home, never the temp directory, which can be a RAM tmpfs."""
     ensure_root()
     return _private_dir(staging_path())
 
@@ -89,18 +88,17 @@ def lock_path(dep: str) -> Path:
 
 
 def plan_path(dep: str) -> Path:
-    """The last approved plan (interfaces 5.4)."""
+    """The last approved plan."""
     return dep_dir(dep) / "plan.json"
 
 
 def kubeconfig_path() -> Path:
-    """gpubox's own kubeconfig: one entry per gpubox-made HyperPod cluster (M4d ruling 56); ~/.kube/config is never
-    written."""
+    """gpubox's own kubeconfig: one entry per gpubox-made HyperPod cluster; ~/.kube/config is never written."""
     return root() / "kubeconfig"
 
 
 def cluster_spec_path(dep: str) -> Path:
-    """A gpubox-made HyperPod cluster's inputs (M4d ruling 50), its gpubox.toml."""
+    """A gpubox-made HyperPod cluster's inputs, its gpubox.toml."""
     return dep_dir(dep) / "cluster.json"
 
 
@@ -117,14 +115,14 @@ PLAN_CAP = 16 << 20  # a plan holds a smoke body of up to 6 MiB, base64 (8 MiB),
 
 
 def deployed_path(dep: str) -> Path:
-    """deployments/<id>/deployed.json (Task 17 review M-6): the last deploy's bundle request, which plan.json loses to
+    """deployments/<id>/deployed.json: the last deploy's bundle request, which plan.json loses to
     a stop or a start, so the next deploy's consent card still diffs its code."""
     return dep_dir(dep) / "deployed.json"
 
 
 def _read_json(p: Path, cap: int = PLAN_CAP) -> dict | None:
     """A JSON file of gpubox's own, read the way gpubox reads every file it parses (capped.read_small): through no
-    link, a regular file only, at most `cap` bytes (M9). None when there is none."""
+    link, a regular file only, at most `cap` bytes. None when there is none."""
     if not os.path.lexists(p):
         return None
     return json.loads(capped.read_small(p, cap))
@@ -163,8 +161,8 @@ def dir_lock(path: Path) -> Generator[None, None, None]:
 
 
 def load_index() -> dict:
-    """Every deployment gpubox knows (~/.gpubox/index.json), read capped and through no link (audit 2026-11-17, so a
-    huge or linked index fails with a cause instead of hanging). Only a MISSING file is an empty index.
+    """Every deployment gpubox knows (~/.gpubox/index.json), read capped and through no link, so a
+    huge or linked index fails with a cause instead of hanging. Only a MISSING file is an empty index.
 
     Anything else that does not hold a `deployments` object is refused, and that distinction is the whole point:
     `update_index` writes back what this returns, so a falsy read treated as "no index yet" would replace every
@@ -242,7 +240,7 @@ def to_forget(rows: dict[str, dict]) -> list[str]:
 
 
 def orphan_dirs(rows: dict[str, dict]) -> list[str]:
-    """Folders under ~/.gpubox/deployments that no index record names, sorted. Found on a real home 2026-11-18, one
+    """Folders under ~/.gpubox/deployments that no index record names, sorted. Found on a real home: one
     folder against seven records. Nothing can reach such a folder: every command finds a deployment through the
     index, `down` included, so it is dead weight whatever it holds."""
     where = root() / "deployments"
@@ -285,7 +283,7 @@ def no_app_dir(deployment: str) -> GpuboxError:
 
 
 def resolved(path: Path) -> Path:
-    """path.resolve(), classified (review S3): Python 3.10-3.12 raise RuntimeError on a symlink loop (3.13 on returns
+    """path.resolve(), classified: Python 3.10-3.12 raise RuntimeError on a symlink loop (3.13 on returns
     the loop as it is, and the no-follow walks refuse it), and an OSError (a relative path in a working folder that
     was removed) is the person's to fix. Neither is an internal error."""
     try:
@@ -331,7 +329,7 @@ class Resolved:
 
 
 def resolve_deployment(deployment: str | None, directory: Path | None, *, gated: bool) -> Resolved:
-    """Interfaces doc section 1: -d, then gpubox.toml in --dir or the cwd, then (read-only only) the only deployment."""
+    """-d, then gpubox.toml in --dir or the cwd, then (read-only only) the only deployment."""
     if deployment:
         entry = get_deployment(deployment)
         if entry is None:
@@ -343,7 +341,7 @@ def resolve_deployment(deployment: str | None, directory: Path | None, *, gated:
         return Resolved(found.deployment, toml.parent)
     known = sorted(load_index()["deployments"])
     # --dir names a location, so a directory with no gpubox.toml is that directory's problem: never some other
-    # deployment of the index. Measured 2026-11-22: `plan --dir <a path that isn't there>` planned the only one
+    # deployment of the index. Measured: `plan --dir <a path that isn't there>` planned the only one
     # instead, naming the path it was given only inside that other app's file paths, and an agent passing an empty
     # --dir would deploy the wrong app. With nothing in the index there is nothing to confuse it with, and "no
     # deployments yet" below is the more useful answer.

@@ -1,5 +1,5 @@
-"""Engine selection by task and goal, never by model (product-decisions, "Production grade everywhere"), and the plan
-refusals of the task-endpoints study (2.2 "Checks before a contract is chosen", 6.3). The engine is the first of the
+"""Engine selection by task and goal, never by model (product-decisions, "Production grade everywhere"), and the
+checks plan makes before it chooses a contract. The engine is the first of the
 task's catalog engines that serves this model correctly; a model none serves correctly is refused with the reason and
 the fix, before any AWS call. Every check reads generic metadata (the task, config.json's architectures, model type,
 problem type, dtype and quantization, the embedding module files, the chat template, a diffusion repo's
@@ -110,7 +110,7 @@ def select(
 ) -> Selection:
     """The engine for `choice.task`, or a SelectionRefused naming the engine whose check refused. `weights_bytes`: the
     bytes plan stages (rules.staged_bytes). Every size check here is a CPU one (the speech bound, TEI's and Ray's CPU
-    fit), so each reads them as the CPU copy runs them, in float32 (sizing.cpu_bytes: Task 16 review I1). `graviton`
+    fit), so each reads them as the CPU copy runs them, in float32 (sizing.cpu_bytes). `graviton`
     False: goal cost keeps vLLM on the GPU (plan's, on a stack that allows no Graviton type that holds it)."""
     cat, task = catalog.load(), choice.task
     sizes = Sizes(weights_bytes, cpu_bytes(dict(meta.dtypes), files.config, weights_bytes))
@@ -136,7 +136,7 @@ def select(
             ),
             first,
         )
-    if instance_type and instance_type not in instances.load():  # M8
+    if instance_type and instance_type not in instances.load():
         raise SelectionRefused(
             GpuboxError(
                 "preflight",
@@ -180,8 +180,8 @@ def select(
                 "vllm",
             )
         candidates = ["vllm"]
-    # D6 (I5): with another engine to pick, TEI declines an LLM-family model, except under goal cost for an embedder or
-    # a reranker; for such a model TEI's own refusals only move plan to the next engine.
+    # Decision D6: with another engine to pick, TEI declines an LLM-family model, except under goal cost for an
+    # embedder or a reranker; for such a model TEI's own refusals only move plan to the next engine.
     multi, llm = len(spec.engines) > 1, is_llm(files, images.vllm_key(instance_type))
     cost_pooling = goal == "cost" and task in POOLING_TASKS
 
@@ -218,7 +218,7 @@ def select(
     errors: list[tuple[str, GpuboxError]] = []
     for e in candidates:
         if e == "ray" and not engine and task in POOLING_TASKS and not _ray_takes(files, errors, trust_remote_code):
-            continue  # E1: Ray only for a model TEI and vLLM can't run
+            continue  # Ray only for a model TEI and vLLM can't run
         try:
             sel = try_one(e, bool(engine))
         except GpuboxError as err:
@@ -228,7 +228,7 @@ def select(
         refused = [(x, why) for x, why in errors if why.code != NOT_HERE]
         asr_gpu = sel.engine == "ray" and sel.accelerator == "gpu" and task == "automatic-speech-recognition"
         if asr_gpu and refused and not instance_type and not engine:
-            # F2: speech the bound or the goal puts on a GPU, that vLLM doesn't transcribe
+            # speech the bound or the goal puts on a GPU, that vLLM doesn't transcribe
             causes = "; ".join(why.cause for _, why in refused)
             notes.append(
                 f"Ray on a GPU: vLLM doesn't serve it ({causes}), and {_speech_gpu_why(goal, sizes)} puts "
@@ -237,13 +237,13 @@ def select(
         elif goal == "cost" and sel.accelerator == "gpu":  # say why the goal's CPU didn't serve it
             notes += [f"goal cost, yet a GPU: {x} doesn't serve it ({why.cause})" for x, why in errors]
         recommend = not engine and goal == "balanced" and not instance_type and "tei" in candidates
-        if sel.engine == "vllm" and task in POOLING_TASKS and recommend:  # D6's pick, and a cheaper one (I5)
+        if sel.engine == "vllm" and task in POOLING_TASKS and recommend:  # decision D6's pick, and a cheaper one
             notes.append(TEI.cheaper(req))
         return chosen(sel, *(n for n in notes if n))
     real = next(((e, err) for e, err in errors if err.code != NOT_HERE), None)
     if real is not None:
-        # I4: vLLM would pool an LLM embedder another way than its files say, and TEI declined it only by D6: TEI
-        # serves it where tei.json lists its model type, as the files say.
+        # vLLM would pool an LLM embedder another way than its files say, and TEI declined it only by decision D6 (an
+        # LLM-family model): TEI serves it where tei.json lists its model type, as the files say.
         by_d6 = not engine and multi and llm and not cost_pooling and "tei" in candidates
         if by_d6 and real[0] == "vllm" and real[1].code in REPLACED:
             try:
@@ -251,7 +251,7 @@ def select(
             except GpuboxError:
                 pass
         if task == "sentence-similarity" and not engine and real[1].code in CANT_RUN:
-            # E1: the task's only engine can't run it; the embeddings Ray app can (a similarity is two vectors' cosine)
+            # the task's only engine can't run it; the embeddings Ray app can (a similarity is two vectors' cosine)
             try:
                 return select(
                     meta,
@@ -273,7 +273,7 @@ def select(
     # plan's own pick when the engine was declared, else one the user can declare.
     e, err = errors[0]
     pool = ["vllm"] if quant else list(spec.engines)  # a quantized checkpoint runs on vLLM only
-    if task in POOLING_TASKS:  # E1: never the Ray app in place of an engine's fix (_ray_takes)
+    if task in POOLING_TASKS:  # never the Ray app in place of an engine's fix (_ray_takes)
         pool = [x for x in pool if x != "ray"]
     if engine:
         others = [x for x in pool if x != e and _serves(try_one, x, False)]

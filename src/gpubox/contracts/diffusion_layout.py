@@ -1,6 +1,5 @@
-"""SGLang's split of one GPU node (research 2026-10-23 section 3): a replica's GPUs, how many replicas, the sequence
-parallel split and FSDP. Shared by the SageMaker and EKS targets (EKS step 1, research 2026-11-11), so one node sizes
-the same on both."""
+"""SGLang's split of one GPU node: a replica's GPUs, how many replicas, the sequence parallel split and FSDP. Shared
+by the SageMaker and EKS targets, so one node sizes the same on both."""
 
 from __future__ import annotations
 
@@ -25,7 +24,7 @@ def sglang_layout(
     raw_args: dict,
     layerwise: frozenset[str] = frozenset(),
 ) -> sizing.SglangLayout:
-    """SGLang's split of `instance` (research section 3: SGLang's measured guidance; I5, I9, M1). A replica's `n` GPUs:
+    """SGLang's split of `instance`, as SGLang's own measured guidance sets it. A replica's `n` GPUs:
     gpubox.toml's count (replicas fill the instance, but one under FSDP), every GPU for "all" and for video, and for
     images the fewest of the powers of two that hold the weights without FSDP (replicas fill the instance), else one
     replica over every GPU. FSDP where [engine_args] use_fsdp_inference says, else when the DiT is over FSDP_SHARE of
@@ -36,13 +35,14 @@ def sglang_layout(
     `layerwise` modes (engines.SglangCaps.layerwise_modes) hold the performance mode, and never under FSDP (auto_tune.py
     _should_auto_enable_dit_layerwise_offload); and each of the replicas' ranks pins its own copy of the weights in
     host memory (runtime/loader/weight_utils.py:78), which HOST_SHARE of the instance's memory must hold (the IC's
-    reservation is a scheduling minimum, not a limit: M16). Else model-too-large. The split: [engine_args]
+    reservation is a scheduling minimum, not a limit). Else model-too-large. The split: [engine_args]
     ulysses_degree and ring_degree (one alone takes the rest of n; together they must make n: gpus-dont-split), else
-    sizing.sp_split; with enable_cfg_parallel, of half of n. `raw_args`: [engine_args] as the TOML gives them (bools and ints, M9)."""
+    sizing.sp_split; with enable_cfg_parallel, of half of n. `raw_args`: [engine_args] as the TOML gives them (bools
+    and ints)."""
     row = instances.load()[instance]
     count, mem, host = instances.gpu_count(instance), (row.gpu or {})["memory_gb"] * 1e9, row.memory_gib * 2**30
     user_fsdp = raw_args.get("use_fsdp_inference")
-    mode = str(raw_args.get("performance_mode") or ("memory" if goal == "cost" else "auto"))  # I9
+    mode = str(raw_args.get("performance_mode") or ("memory" if goal == "cost" else "auto"))
 
     def fsdp(n: int) -> bool:
         return user_fsdp if isinstance(user_fsdp, bool) else n > 1 and size.dit > sizing.FSDP_SHARE * mem

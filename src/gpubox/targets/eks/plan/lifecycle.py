@@ -1,5 +1,5 @@
-"""The plans of what is deployed on EKS (rulings 26 and 27): idle, stop, start and down, from the ledger and
-plan.json, with at most one read of the live object."""
+"""The plans of what is deployed on EKS: idle, stop, start and down, from the ledger and plan.json, with at most one
+read of the live object."""
 
 from __future__ import annotations
 
@@ -33,8 +33,8 @@ if TYPE_CHECKING:
 
 
 def foreign_edit(st: LedgerState, live: dict | None) -> GpuboxError | None:
-    """Ruling 38, condition 2 (pure): the live RayService's generation moved past the one gpubox recorded for that
-    object, so someone changed it outside gpubox. None at the recorded generation, and with no record for its uid."""
+    """(pure) The live RayService's generation moved past the one gpubox recorded for that object, so someone changed
+    it outside gpubox. None at the recorded generation, and with no record for its uid."""
     rec, meta = st.settings.get(rayservice.GENERATION), (live or {}).get("metadata") or {}
     if (
         not isinstance(rec, dict)
@@ -52,8 +52,8 @@ def foreign_edit(st: LedgerState, live: dict | None) -> GpuboxError | None:
 
 
 def unrecorded(st: LedgerState, live: dict) -> list[dict]:
-    """The generation-unrecorded note when gpubox recorded no generation for the live RayService (a deployment from
-    before M4b): the foreign-edit check runs from this plan's apply on."""
+    """The generation-unrecorded note when gpubox recorded no generation for the live RayService (a deployment from an
+    older gpubox): the foreign-edit check runs from this plan's apply on."""
     rec = st.settings.get(rayservice.GENERATION)
     if isinstance(rec, dict) and rec.get("uid") == live["metadata"]["uid"]:
         return []
@@ -68,11 +68,11 @@ def unrecorded(st: LedgerState, live: dict) -> list[dict]:
 
 def idle_request(rs: dict, idle: str) -> dict:
     """The deployed RayService request with each gpubox-scaled Serve deployment idling as `idle` says (pure): only
-    serveConfigV2 and the spec hash change, so KubeRay applies it in place (ruling 27, Fact K3)."""
+    serveConfigV2 and the spec hash change, so KubeRay applies it in place."""
     out = copy.deepcopy(rs)
     doc = yaml.safe_load(out["spec"]["serveConfigV2"])
-    scaled = render.autoscaling_configs(doc)  # by reference: the deployments' and an LLM's llm_configs' (ruling 35)
-    if not scaled:  # an M4a deployment: one always-on worker, and no autoscaler to scale it
+    scaled = render.autoscaling_configs(doc)  # by reference: the deployments' and an LLM's llm_configs'
+    if not scaled:  # an older deployment: one always-on worker, and no autoscaler to scale it
         raise GpuboxError(
             "preflight",
             "scaling-not-armed",
@@ -80,7 +80,7 @@ def idle_request(rs: dict, idle: str) -> dict:
             "run gpubox down, then deploy it again",
         )
     # off brings back [scale] min as the deploy rendered it (MIN_COPIES; an older deploy's min, 1 at least), and a
-    # deployment's own min_replicas where it set one (F1: OWN_MIN)
+    # deployment's own min_replicas where it set one (OWN_MIN)
     notes = out["metadata"].get("annotations", {})
     kept, mine = notes.get(render.MIN_COPIES, ""), own_mins(notes.get(render.OWN_MIN))
     named = {
@@ -117,7 +117,7 @@ def own_mins(raw: object) -> dict[str, int]:
 
 def deployed_rayservice(dep: str) -> tuple[LedgerState, Resource]:
     """What idle, stop and start plan from (FROM_DEPLOYED), from the index and the ledger alone (deployed_ledger), then
-    its RayService's record (not-deployed with none). That record `deleted` is a stopped deployment (ruling 26)."""
+    its RayService's record (not-deployed with none). That record `deleted` is a stopped deployment."""
     st = deployed_ledger(dep)
     if (res := st.resources.get(("rayservice", render.rayservice_name(dep)))) is None:
         raise GpuboxError("preflight", "not-deployed", f"{dep} has no RayService", "run gpubox deploy")
@@ -145,7 +145,7 @@ def deployed_ledger(dep: str) -> LedgerState:
 def idle_plan(st: LedgerState, last: dict, live: dict | None, idle: str) -> TargetPlan:
     """The idle plan (pure): plan.json's records (`last`: the deploy's or the last idle's, bundle and weights too) with
     the RayService request idling as `idle` says (idle_request), linted, and the live identity the apply checks again
-    (rayservice.check). A foreign edit is refused (ruling 38)."""
+    (rayservice.check). A foreign edit is refused."""
     h = st.header or {}
     dep, ns = str(h.get("deployment")), str(h.get("namespace"))
     reqs = records(last, dep)
@@ -266,7 +266,7 @@ def start_requests(st: LedgerState, last: dict, live: dict | None = None) -> lis
         if made is None or made.status != "created":
             raise s3_objects_missing(dep)
         sa["action"] = "none"
-    for cm in (r for r in reqs if r["kind"] == "configmap"):  # an LLM has none (ruling 35)
+    for cm in (r for r in reqs if r["kind"] == "configmap"):  # an LLM has none
         code = st.resources.get(("configmap", render.code_name(dep)))
         if code is None or code.status != "created":
             raise GpuboxError(
@@ -322,13 +322,13 @@ class DeployedPlanner:
         return idle_plan(st, state.last_plan(dep) or {}, live, idle)
 
     def stop(self) -> TargetPlan:
-        """`gpubox stop` with no kubectl call (ruling 26), as the deployed workload plans it."""
+        """`gpubox stop` with no kubectl call, as the deployed workload plans it."""
         st = deployed_ledger(self.dep)
         return workload_of(st).plan_lifecycle(self, st, Command.STOP)
 
     def start(self) -> TargetPlan:
         """`gpubox start` as the deployed workload plans it; `start --hold` is refused first: keep warm is
-        SageMaker's (2026-10-24), and EKS idles through its Ray Serve settings."""
+        SageMaker's, and EKS idles through its Ray Serve settings."""
         if self.ctx.app.hold_s is not None:
             raise GpuboxError(
                 "preflight",
@@ -340,7 +340,7 @@ class DeployedPlanner:
         return workload_of(st).plan_lifecycle(self, st, Command.START)
 
     def rayservice_stop(self) -> TargetPlan:
-        """`gpubox stop` with no kubectl call (ruling 26): what is deployed (deployed_rayservice), then down's delete of
+        """`gpubox stop` with no kubectl call: what is deployed (deployed_rayservice), then down's delete of
         the RayService alone, linted as down's; none, and already-stopped, once a stop removed it. It carries plan.json's
         smoke and contract, as SageMaker's stop does."""
         dep = self.dep
@@ -360,7 +360,7 @@ class DeployedPlanner:
         )
 
     def rayservice_start(self) -> TargetPlan:
-        """`gpubox start` with no kubectl call (ruling 26) but S3 mode's one get of its ServiceAccount: what is deployed
+        """`gpubox start` with no kubectl call but S3 mode's one get of its ServiceAccount: what is deployed
         (deployed_rayservice). Stopped: the RayService again (start_requests). A start that died between the
         RayService's `intent` and `created` resumes, so its one cluster read: what that start made, if anything. Not
         stopped: no request; its smoke wakes a worker at zero. The card says which, then the deployed idle's (card). It
@@ -409,7 +409,7 @@ class DeployedPlanner:
         # the cluster ARN's account and region
         jobs = sglang.serves_jobs(dep)
         where = teardown.where_of(h) if teardown.blob_requests(reqs) or jobs else {}
-        if jobs and where:  # audit 2026-11-17: a failed or interrupted job's result had no deleter at all
+        if jobs and where:  # a failed or interrupted job's result has no other deleter
             reqs = [*reqs, sm_render.delete_request("jobs", teardown.jobs_name(where, dep))]
         teardown.lint(reqs, dep, **where)
         return TargetPlan(

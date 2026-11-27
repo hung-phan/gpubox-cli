@@ -1,19 +1,18 @@
-"""`gpubox down` for SageMaker (spec section 4, Teardown), driven by the ledger and run after consent only.
+"""`gpubox down` for SageMaker, driven by the ledger and run after consent only.
 
 Order: first the wake path (the wake alarm and the wake policy), so nothing scales the IC up again (STOP_BILLING).
 Then the IC and the endpoint, and only once they're gone the warm window's two scheduled actions, target tracking and
 the scalable target: until then an idle copy still scales to zero and the window still ends a copy that traffic keeps
-warm (M-11), so a `down` that stops early leaves no copy billing around the clock unless the deployment's own floor
+warm, so a `down` that stops early leaves no copy billing around the clock unless the deployment's own floor
 keeps one (min copies 1 or more: idle off, warm, fixed, auto with min >= 1). A window action that fires
 once the IC is gone scales nothing. Then the configs, the Models, the log groups (looked at again until they
 stay gone: late log delivery can make one again), and last the S3 objects no
-other gpubox-* Model still references. If the IC is Creating, DeleteInferenceComponent is refused (M0 (f)), so gpubox
+other gpubox-* Model still references. If the IC is Creating, DeleteInferenceComponent is refused, so gpubox
 deletes the endpoint directly, which takes the IC with it, and re-checks the IC until it's gone. An Updating IC (its
 copies changing, or an update in place finishing) isn't taken along: SageMaker refuses DeleteEndpoint while it is
-associated (T2 2026-10-17), so gpubox waits for it to settle and deletes it first (ic_step). Then a verify sweep, then
-the receipt.
+associated, so gpubox waits for it to settle and deletes it first (ic_step). Then a verify sweep, then the receipt.
 
-A training run (M1c, R16) is the same teardown with three more kinds: its jobs are stopped in the first phase (each
+A training run is the same teardown with three more kinds: its jobs are stopped in the first phase (each
 one's terminal status and billed seconds go in the ledger, for the receipt), then deleted after the Models, each with
 its trial component and its streams in the shared training group. Its outputs (runs/<id>/) stay unless `down --purge`.
 """
@@ -67,7 +66,7 @@ ORDER = (
     "model-dir",  # before weights: its gpubox-weights/ are copies of weights/, which stays the shared source
     "dataset",  # a run's training data: nothing else reads it, so it goes with the model prefix
     "weights",
-    "runs",  # a run's outputs, with --purge only (R16)
+    "runs",  # a run's outputs, with --purge only
 )
 DERIVED = ("trial-component", "log-streams", "runs")  # down_requests makes them from the jobs; never a ledger record
 RUNS_KEPT = "the run outputs: kept unless gpubox down --purge (S3 storage bills until then)"
@@ -80,15 +79,15 @@ SAGEMAKER_LISTS = (
     ("inference-component", "list_inference_components", "InferenceComponents", "InferenceComponentName"),
 )
 # SageMaker's ML lineage entities. SageMaker makes an Action and a Context for each endpoint and IC and copies their
-# gpubox:* tags (Task 9's T2 run). They're free, they outlive the endpoint, and gpubox neither made them nor may
+# gpubox:* tags. They're free, they outlive the endpoint, and gpubox neither made them nor may
 # delete them, so the receipt sums them up in one warning instead of calling them foreign (the test reaper removes
 # test apps' ones).
 LINEAGE = ("action", "context")
 
 
-# M0 (f): a Creating IC (a crash loop keeps it there) refuses DeleteInferenceComponent, and DeleteEndpoint is accepted
+# A Creating IC (a crash loop keeps it there) refuses DeleteInferenceComponent, and DeleteEndpoint is accepted
 # and takes it along. An Updating one isn't taken along: SageMaker refuses DeleteEndpoint while any IC is associated
-# ("Cannot delete endpoint with inference component associated", T2 2026-10-17: a down right after an auto scale-in to
+# ("Cannot delete endpoint with inference component associated"; seen on a down right after an auto scale-in to
 # 0 copies, and one right after an update in place), so down waits for it to settle, then deletes it first.
 # writer.STUCK_IC, the re-check's rule once an endpoint is gone, is both.
 ENDPOINT_FIRST = ("Creating",)
@@ -139,7 +138,7 @@ def slot(req: dict) -> str:
 
 def left_billing(st: LedgerState, price) -> str:
     """What still bills when `down` stops early, for the failure's cause ("" once nothing billable is left). Names
-    stay out: causes go to events, which the browser reads (spec 6)."""
+    stay out: causes go to events, which the browser reads."""
     live = [(r.resource_kind, r.name) for r in st.live()]
     kinds = {k for k, _ in live}
     # down-stop-billing records each job once it has ended (job_bills): a live one with no record may still run. No
@@ -153,7 +152,7 @@ def left_billing(st: LedgerState, price) -> str:
 
     per = LedgerView(st).per_instance
     copy, held = ("copy", "min copies 1") if per == 1 else ("copies", f"min copies {per}")
-    if "scalable-target" in kinds and st.holds() and end is not None:  # fix 6 review I2: its end is still to come
+    if "scalable-target" in kinds and st.holds() and end is not None:  # its end is still to come
         return (
             f". {BILLING_NOTE} at {rate}, and a deploy's or start's hold keeps its {copy} ({held}) until "
             f"{now_ts(end)}, when its scheduled end sets min copies back and scale to zero can release the idle copy; "
@@ -164,7 +163,7 @@ def left_billing(st: LedgerState, price) -> str:
             f". {BILLING_NOTE} at {rate}, and a start's hold may keep its {copy} ({held}), so scale to zero may not "
             "release it: it may bill around the clock until gpubox down finishes"
         )
-    own = LedgerView(st).own_floors()  # F2's slots
+    own = LedgerView(st).own_floors()
     floor = 0 if stopped(st) else max([int(st.settings.get("min_copies", 0)), *own])  # a stop's cap keeps no copy up
     if "scalable-target" in kinds and floor >= 1:  # nothing lowers the floor before down's deletes
         return (
@@ -204,13 +203,13 @@ def delete_entry(kind: str, name: str) -> dict:
 
 def down_requests(st: LedgerState, dep: str, *, purge: bool = False) -> list[dict]:
     """Everything the ledger says may still exist, in teardown order. Pure: `down --plan` needs no AWS call. Every
-    live Model is in it, so the Models a redeploy kept (Task 3) go too. A kind or blob role this build doesn't know
+    live Model is in it, so the Models a redeploy kept go too. A kind or blob role this build doesn't know
     sorts last instead of crashing `down`; plan_down's name lint then refuses it. Each training job, deleted ones too
     (a resumed down finishes them), adds its trial component and its streams, which SageMaker made; `purge` adds a
     training run's outputs."""
     reqs = [delete_entry(r.resource_kind, r.name) for r in st.live()]
     if any(kind in {"endpoint", "inference-component"} for kind, _ in st.resources):
-        # SageMaker made them: the endpoint's and each IC's, every [models] slot's included (part D)
+        # SageMaker made them: the endpoint's and each IC's, every [models] slot's included
         made = [(k, n) for k, n in st.resources if isinstance(n, str)]
         groups = (g for s in render.live_slots(dep, made) for g in render.ResourceNames.of(dep, s).log_groups)
         recorded = {r["name"] for r in reqs if r["kind"] == "log-group"}  # [logs]: the ones gpubox made are records
@@ -266,8 +265,9 @@ def superseded(
     blobs: list[dict], keep: set[str], dep: str, done: frozenset[str] | set[str] = frozenset(), role: str = "model-dir"
 ) -> list[dict]:
     """The delete requests (pure) for the ledger's model prefixes a redeploy no longer uses: every `model-dir` blob
-    whose prefix isn't in `keep` (the deploy's current one) nor in `done` (LedgerState.released), each once. plan renders them into the deploy (`step`
-    render.RELEASE_PREFIX, never N5's hold release), so they are hashed and on the card; the apply runs them after ready (run_release)."""
+    whose prefix isn't in `keep` (the deploy's current one) nor in `done` (LedgerState.released), each once. plan
+    renders them into the deploy (`step` render.RELEASE_PREFIX, never the hold release), so they are hashed and on
+    the card. The apply runs them after ready (run_release)."""
     seen: set[str] = set()
     out = []
     for b in blobs:
@@ -378,7 +378,7 @@ def check_down_plan(plan: dict) -> None:
         )
 
 
-# T2 (2026-10-13): twice, the IC's log group was there again after `down` deleted it, with the IC and its endpoint
+# Twice, the IC's log group was there again after `down` deleted it, with the IC and its endpoint
 # gone (late log delivery makes it again). So once they're gone and deleted, the log groups are looked at again every
 # poll; one that is back is deleted again; it ends once none has come back for LOG_QUIET_S, or at LOG_RECHECK_S. The
 # sweep after it lists any still there as a leftover, so the receipt says so.
@@ -420,7 +420,7 @@ def _arn_kind(arn: str) -> tuple[str | None, str]:
         return (kind if kind in own else None), name
     if ":cloudwatch:" in arn and ":alarm:" in arn:
         return "alarm", arn.split(":alarm:", 1)[1]
-    # audit 2026-11-17: the log groups gpubox makes are the one shape it creates outside SageMaker and CloudWatch
+    # The log groups gpubox makes are the one shape it creates outside SageMaker and CloudWatch
     # alarms, and CreateLogGroup returns no ARN, so the ledger records them without one. Unread, `kind` was None and
     # the sweep called a deployment's own just-deleted groups foreign whenever the tag index still listed them, which
     # is exactly the lag the sweep is written around. `describe` already knows this kind, so an unknown group still
@@ -552,7 +552,7 @@ def _down(plan: dict, emit, *, aws) -> dict:
 
     with phases.run("down-stop-billing") as out:
         # The wake path goes before the IC and the scalable target: nothing can scale the IC up again, and target
-        # tracking can still scale it in (R374), unless a killed start's hold keeps it (left_billing says so if down
+        # tracking can still scale it in, unless a killed start's hold keeps it (left_billing says so if down
         # stops early).
         for r in of(*STOP_BILLING):
             gone(r)
@@ -567,9 +567,9 @@ def _down(plan: dict, emit, *, aws) -> dict:
             d = describe(aws, r["kind"], r["name"])
             step = ic_step(d["InferenceComponentStatus"]) if d is not None else "delete"
             if step == "endpoint-first":
-                stuck = True  # Creating (M0 (f)): the endpoint goes first and takes it
+                stuck = True  # Creating: the endpoint goes first and takes it
                 continue
-            if step == "settle":  # Updating: DeleteEndpoint refuses an associated IC (T2 2026-10-17)
+            if step == "settle":  # Updating: DeleteEndpoint refuses an associated IC
                 settle_ic(aws, r["name"])
             gone(r)
         for r in of("endpoint"):
@@ -578,7 +578,7 @@ def _down(plan: dict, emit, *, aws) -> dict:
             for r in of("inference-component"):
                 gone(r, deadline_s=IC_DEADLINE_S, endpoint_gone=True)  # gone with the endpoint, or deleted once settled
         # The IC is gone now (delete() waited for "not found"): the window, which ended a copy that traffic kept warm
-        # until here (M-11), then target tracking and the target. A killed start's hold goes with its target (the
+        # until here, then target tracking and the target. A killed start's hold goes with its target (the
         # ledger's fold records it released).
         for r in of("scheduled-action", "guard-policy", "tt-policy", "scalable-target"):
             gone(r)

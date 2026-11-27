@@ -1,10 +1,10 @@
-"""[engine_args] (task-endpoints study 6.4): data that sets an engine's documented flags, on a per-engine allowlist.
-The security flags (Global Constraints: remote code, local media paths, media domains, the API key, middleware, the
-port and host, runtime LoRA; preflight R55's scale-out and token-only routes; R53's flags that load code the image
+"""[engine_args]: data that sets an engine's documented flags, on a per-engine allowlist.
+The security flags (remote code, local media paths, media domains, the API key, middleware, the
+port and host, runtime LoRA; R55's scale-out and token-only routes; R53's flags that load code the image
 would run) are never on it, nor inside a JSON value. vLLM's become SM_VLLM_<NAME> env vars, which AWS's image turns
 into argv (its sagemaker_args.py): "true" a bare flag, "false" none, a JSON array the flag plus one token per element,
 a run of JSON objects one token per object, anything else one token. So every value here renders as exactly one token
-that isn't a flag (preflight review C1): JSON values are tables, never arrays, and no value starts with "-". TEI's
+that isn't a flag: JSON values are tables, never arrays, and no value starts with "-". TEI's
 become its env vars. Plan prints them and consent covers them (they are in the CreateModel request). A Ray app sets its
 own in app/deployment.py."""
 
@@ -80,7 +80,7 @@ TEI = {
     "auto_truncate": BOOL,
     "default_prompt_name": TEXT,
 }
-# SGLang's (M10): the ServerArgs fields a user has a reason to set (engines/sglang.json flags); the layout's, the
+# SGLang's: the ServerArgs fields a user has a reason to set (engines/sglang.json flags); the layout's, the
 # model's path, the server's and the output's are gpubox's own, and SGLANG_FORBIDDEN refuses them by name
 SGLANG = {
     "model_variant": TEXT,
@@ -118,13 +118,13 @@ SGLANG_FORBIDDEN = frozenset(
 )
 LAYOUT_KEYS = frozenset({"num_gpus", "dp_size"})  # gpubox's layout sets them from gpubox.toml's gpus
 ALLOWED = {"vllm": VLLM, "tei": TEI, "sglang": SGLANG}
-# Settings that change outputs (perf study 4.6): refused without the eval gate (perf design 9: with the first quality-changing knob) unless the plan is made with
-# --accept-quality-risk, and then shown at consent as a risk the human accepted. Key -> the value that changes
-# nothing, or ANY: every value does. hf_overrides reaches the config before vLLM reads its dtype, quantization, rope
-# and head (config/model.py); pooler_config replaces the model's pooling, as TEI's [engine_args] pooling does (preflight
-# review I3).
+# Settings that change outputs: refused without the eval gate (it comes with the first quality-changing knob) unless
+# the plan is made with --accept-quality-risk, and then shown at consent as a risk the human accepted. Key -> the
+# value that changes nothing, or ANY: every value does. hf_overrides reaches the config before vLLM reads its dtype,
+# quantization, rope and head (config/model.py); pooler_config replaces the model's pooling, as TEI's [engine_args]
+# pooling does.
 ANY = None
-# OWN: a value other than the repo's own changes outputs (TEI's pooling: Task 10 review I1). Only select knows the
+# OWN: a value other than the repo's own changes outputs (TEI's pooling). Only select knows the
 # repo's own, so it gates the key (select.pooling._pooling) and records the risk it accepted (Selection.accepted_risks);
 # check() has no repo to compare with and never refuses it.
 OWN = "the repo's own"
@@ -135,9 +135,9 @@ QUALITY = {
     # Cache-DiT skips denoising compute by reusing cached activations
     "sglang": {"enable_torch_compile": "false", "attention_backend": ANY, "cache_dit": "false"},
 }
-# Keys gpubox also renders itself (preflight review M9): the user's value is the input to gpubox's own, and the key is
+# Keys gpubox also renders itself: the user's value is the input to gpubox's own, and the key is
 # rendered once, by merge(). max_model_len caps sizing (length_cap); the generation config gets sizing's output cap;
-# dtype is sizing.vllm_dtype's, from the user's (re-review 2 M-a); enable_expert_parallel is the layout's
+# dtype is sizing.vllm_dtype's, from the user's; enable_expert_parallel is the layout's
 # (VllmPlanner.layout), from the user's; TEI's pooling is Selection.pooling, which select derives from the user's.
 DERIVED = {
     "vllm": frozenset({"max_model_len", "override_generation_config", "dtype", "enable_expert_parallel"}),
@@ -172,10 +172,10 @@ def length_cap(args: dict) -> int:
 
 
 def merge(engine: str, checked: dict[str, str], derived: dict[str, str]) -> dict[str, str]:
-    """M9's one rule: the env for a key in both [engine_args] and gpubox's own render. gpubox's value wins where it was
-    derived from the user's (max_model_len, dtype, pooling), and an empty one leaves the key unset (vLLM's own default);
-    override_generation_config merges as JSON, the user's keys over gpubox's (a user's own max_new_tokens is their
-    choice: such requests should stream)."""
+    """Merge gpubox's own render into the checked [engine_args] env. One rule holds for a key in both: gpubox's value
+    wins where it was derived from the user's (max_model_len, dtype, pooling), and an empty one leaves the key unset
+    (vLLM's own default); override_generation_config merges as JSON, the user's keys over gpubox's (a user's own
+    max_new_tokens is their choice: such requests should stream)."""
     out = dict(checked)
     for key, value in derived.items():
         if key not in DERIVED.get(engine, ()):
@@ -262,7 +262,7 @@ def _value(engine: str, key: str, kind: str | tuple[str, ...], value: object, im
         ok, text = isinstance(value, bool), str(value).lower()
     elif kind == INT:
         ok, text = isinstance(value, int) and not isinstance(value, bool) and value > 0, str(value)
-    elif kind == JSON:  # a table, never an array: the image turns an array into one argv token per element (C1)
+    elif kind == JSON:  # a table, never an array: the image turns an array into one argv token per element
         keys = _json_keys(value) if isinstance(value, dict) else None
         if keys is not None and keys & NESTED_FORBIDDEN:
             inside = ", ".join(sorted(keys & NESTED_FORBIDDEN))
@@ -296,7 +296,7 @@ def _value(engine: str, key: str, kind: str | tuple[str, ...], value: object, im
 
 
 def check(engine: str, args: dict, *, accept_quality_risk: bool = False, image: str = "vllm") -> dict[str, str]:
-    """The [engine_args] table as the env strings the engine reads, after its names and values pass (R3), then the
+    """The [engine_args] table as the env strings the engine reads, after its names and values pass, then the
     quality risks: a typo is a bad value, not a risk. `image`: the vLLM image's lock key, whose parsers it takes."""
     if not args:
         return {}

@@ -1,4 +1,4 @@
-"""A gpubox-made HyperPod cluster's create and delete steps (M4d rulings 53-55), moved from M4c's test frame. Each AWS
+"""A gpubox-made HyperPod cluster's create and delete steps. Each AWS
 create is ledgered (an `intent` before its call, `created` after), each step is safe to repeat, and a resource is only
 ever adopted or deleted when its name is gpubox's and both its tags are this deployment's. The impure bodies are
 covered by the real HyperPod tier; `namespace` and `kuberay` by k3d too."""
@@ -32,11 +32,11 @@ if TYPE_CHECKING:
     from gpubox.ledger import Ledger
 
 STACK_WAIT_S, CLUSTER_WAIT_S, SSM_WAIT_S = 45 * 60, 45 * 60, 10 * 60
-PROGRESS_S = 60  # a long wait says where it is this often (trial 16: 10-18 minutes of silence)
+PROGRESS_S = 60  # a long wait says where it is this often (otherwise 10-18 minutes of silence)
 USUAL_S = {
     "create": 19 * 60,
     "delete": 10 * 60,
-}  # what a create and a delete take (trial 17), said beside the elapsed time
+}  # what a create and a delete take, said beside the elapsed time
 ADDON_NS = "aws-hyperpod"  # the chart's agents run here; only its deep-health-check subchart (off) makes it
 KUBERAY_NS = "kuberay-system"
 
@@ -78,7 +78,7 @@ def namespace(kubeconfig: Path, context: str, name: str) -> None:
 
 
 def kuberay_chart(dest: Path) -> Path:
-    """The KubeRay chart, pulled by version and refused unless its sha256 is the pinned one (review item 6)."""
+    """The KubeRay chart, pulled by version and refused unless its sha256 is the pinned one."""
     import hashlib
 
     repo, version = spec.KUBERAY
@@ -97,7 +97,7 @@ def kuberay_chart(dest: Path) -> Path:
 def kuberay(kubeconfig: Path, context: str, post_renderer: Path, chart: Path, values: Path | None = None) -> None:
     """The KubeRay operator from the pinned chart file, its images pinned by the post-renderer (`helm upgrade --install`
     repeats). `values`: a chart values file (spec.KUBERAY_VALUES: the gpubox-cpu pool, on-demand, gpubox-head's
-    class; spike try 1 found it on a HyperPod node, which then needs the networking add-ons before it can run)."""
+    class; without them it landed on a HyperPod node, which then needs the networking add-ons before it can run)."""
     try:
         sh(
             [
@@ -124,7 +124,7 @@ def kuberay(kubeconfig: Path, context: str, post_renderer: Path, chart: Path, va
         )
     except (
         GpuboxError
-    ) as e:  # m4h try 2: helm's "context deadline exceeded" alone says nothing; say what the pod waits on
+    ) as e:  # helm's "context deadline exceeded" alone says nothing; say which of the operator's pods waits, and why
         try:
             pods = json.loads(kubectl(kubeconfig, context, "get", "pods", "-n", KUBERAY_NS, "-o", "json"))["items"]
             events = json.loads(kubectl(kubeconfig, context, "get", "events", "-n", KUBERAY_NS, "-o", "json"))["items"]
@@ -164,7 +164,7 @@ def pod_reasons(pods: list[dict], events: list[dict]) -> str:
 
 def stack_progress(cfn, name: str, *, since: float, deleting: bool = False) -> dict:
     """The stack's status and its resources done of total, as a progress event's detail, with the seconds since `since`
-    (the apply's start, time.monotonic) and the seconds that command usually takes (trial 17: the total can grow, so
+    (the apply's start, time.monotonic) and the seconds that command usually takes (the total can grow, so
     done of total alone says little); {} when the read fails (the stack is gone, or AWS is slow): a progress line never
     fails an apply."""
     from botocore.exceptions import BotoCoreError, ClientError
@@ -189,7 +189,7 @@ def stack_progress(cfn, name: str, *, since: float, deleting: bool = False) -> d
 
 
 def teardown_error(e: Exception, step: str, dep: str) -> GpuboxError:
-    """A delete step's failure as a `teardown` error whose fix is to run the delete again (review item 7)."""
+    """A delete step's failure as a `teardown` error whose fix is to run the delete again."""
     if isinstance(e, GpuboxError) and e.cls == "teardown":
         return e
     got = e if isinstance(e, GpuboxError) else aws_error(e, f"the delete's {step} step")
@@ -202,7 +202,7 @@ def teardown_error(e: Exception, step: str, dep: str) -> GpuboxError:
 
 
 def parallel(calls: list, stop: threading.Event) -> None:
-    """Run `calls` at once (review item 4): on the first failure (or a Ctrl-C) `stop` is set, which the others check,
+    """Run `calls` at once: on the first failure (or a Ctrl-C) `stop` is set, which the others check,
     and every call is joined before this returns or raises the first failure."""
     from concurrent.futures import FIRST_EXCEPTION, wait
 
@@ -215,7 +215,7 @@ def parallel(calls: list, stop: threading.Event) -> None:
         finally:
             if any(f.done() and f.exception() for f in futures) or not all(f.done() for f in futures):
                 stop.set()  # a failure, or this thread interrupted: the rest stop at their next check
-    for f in [*first, *futures]:  # the real failure, not a call's "stopped" reaction to it (2026-11-09 run)
+    for f in [*first, *futures]:  # the real failure, not a call's "stopped" reaction to it
         if (err := f.exception()) is not None:
             raise err
 
@@ -234,7 +234,7 @@ def _not_owned(kind: str, name: str) -> GpuboxError:
 
 
 def steps_of(doc: dict) -> tuple[str, ...]:
-    """The create's steps after the stack and the charts (M4e ruling 64, pure): the HyperPod ones only with
+    """The create's steps after the stack and the charts (pure): the HyperPod ones only with
     --hyperpod, task governance only when asked. The PriorityClasses and the pools come before the KubeRay operator,
     whose pod names gpubox-head and lands on gpubox-cpu."""
     hp = bool(doc["hyperpod"])
@@ -258,7 +258,7 @@ def apply_manifest(kubeconfig: Path, context: str, doc: dict) -> None:
 
 
 class Create:
-    """Ruling 53's create, in order, on the pinned session `session` (the person's own). `run()` returns the result."""
+    """The create, in order, on the pinned session `session` (the person's own). `run()` returns the result."""
 
     def __init__(
         self,
@@ -342,7 +342,7 @@ class Create:
             if self.discovery:  # first: a session that may not turn it on fails before anything is made
                 self._app_signals()
                 self.emit.emit("apply", "succeeded", {"step": "app_signals"})
-            # trial 8: a follower saw nothing for the stack's 18 min; each step now says when it starts
+            # a follower saw nothing for the stack's 18 min; each step says when it starts
             self.emit.emit("apply", "started", {"step": "stack"})
             parallel([self._stack, self._charts], self.stopping)
             self.emit.emit("apply", "succeeded", {"step": "stack"})
@@ -816,13 +816,13 @@ GONE_CODES = frozenset(
 
 
 def delete_steps(live_keys) -> tuple[str, ...]:
-    """The delete's steps (M4e ruling 65, pure): HyperPod's only when the ledger recorded a HyperPod cluster."""
+    """The delete's steps (pure): HyperPod's only when the ledger recorded a HyperPod cluster."""
     hp = any(kind == "hyperpod-cluster" for kind, _ in live_keys)
     return (*(("quotas", "cluster") if hp else ()), "bucket", "stack", "logs", "verify")
 
 
 class Delete:
-    """Ruling 55's delete, in order, of what this machine's ledger recorded: each resource read by its recorded name
+    """The delete, in order, of what this machine's ledger recorded: each resource read by its recorded name
     and deleted only when keep_or_delete says it is ours; NotFound is gone. `run()` returns the receipt."""
 
     def __init__(self, session: boto3.Session, dep: str, app: str, ledger: Ledger, emit) -> None:
@@ -1020,7 +1020,7 @@ class Delete:
         for kind, n in [
             k for k in self.live if k[0] in {"eks-addon", "nodepool", "nodeclass", "priority-class", "configmap"}
         ]:
-            self._gone(kind, n)  # they went with the stack's EKS cluster (Auto Mode's nodes too, [A11])
+            self._gone(kind, n)  # they went with the stack's EKS cluster (Auto Mode's nodes too, EKS user guide)
 
     def _logs(self) -> None:
         from botocore.exceptions import ClientError
@@ -1037,7 +1037,7 @@ class Delete:
                     raise aws_error(e, "delete the cluster's log groups") from e
 
     def _described(self, arn: str) -> dict | None:
-        """The resource's own record by its Describe, or None when the Describe says it is gone (real try 1: the tagging
+        """The resource's own record by its Describe, or None when the Describe says it is gone (the tagging
         API lists deleted resources for minutes). A kind with no Describe here counts as found."""
         from botocore.exceptions import ClientError
 
@@ -1070,7 +1070,7 @@ class Delete:
                 return self.client("sagemaker").describe_cluster(ClusterName=arn)
             if (service, kind) == ("eks", "cluster"):
                 return self.client("eks").describe_cluster(name=ident)["cluster"]
-            if (service, kind) == ("eks", "podidentityassociation"):  # hyperpod try 6: the add-on's, after its cluster
+            if (service, kind) == ("eks", "podidentityassociation"):  # the add-on's, after its cluster
                 cluster, assoc = ident.split("/")[:2]
                 return self.client("eks").describe_pod_identity_association(clusterName=cluster, associationId=assoc)[
                     "association"
@@ -1108,7 +1108,7 @@ class Delete:
 
     def _verify(self) -> None:
         """Nothing tagged with this deployment is left: each tagging-API hit confirmed by its own Describe, retried for
-        the API's lag (real try 1). Auto Mode's own leftovers (a PVC's EBS volume, a LoadBalancer Service's NLB) carry
+        the API's lag. Auto Mode's own leftovers (a PVC's EBS volume, a LoadBalancer Service's NLB) carry
         only EKS's tag for this cluster's name, so that tag is read too."""
         tagging, end = self.client("resourcegroupstaggingapi"), time.monotonic() + VERIFY_S
 

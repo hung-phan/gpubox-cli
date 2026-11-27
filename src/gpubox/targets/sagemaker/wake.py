@@ -17,7 +17,7 @@ def wants_wake(wake: str, current: int, desired: int, target_max: int | None) ->
     """Whether a call asks for a copy itself (pure): only a deployment whose consent said traffic wakes it, with no
     copy serving and none asked for yet (one already asked for answers `waking`), and only while its scalable target's
     MaxCapacity allows one. A runtime-config update isn't bounded by that cap, so after `gpubox stop` or a warm
-    window's end (MaxCapacity 0 both) the call must not wake it (review E-1). It asks for one instance's copies
+    window's end (MaxCapacity 0 both) the call must not wake it. It asks for one instance's copies
     (Endpoint.wake_copies): target tracking adds the rest of an auto deployment's, up to its max."""
     return wake == "traffic" and current == 0 and desired == 0 and (target_max or 0) >= 1
 
@@ -50,7 +50,7 @@ class Wake:
 
 
 def model_slot(dep: str, name: str | None) -> tuple[int | None, dict | None]:
-    """The slot a call goes to and its [models] entry (part D): `name`'s, slot 0 (the main model) without one on a
+    """The slot a call goes to and its [models] entry: `name`'s, slot 0 (the main model) without one on a
     [models] deployment, None on a single-model one. An unknown name, or a name on a single-model deployment, is
     refused before any AWS call."""
     models = DeployedRecord(dep).facts().get("models") or []

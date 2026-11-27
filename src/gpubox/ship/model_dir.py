@@ -1,6 +1,5 @@
-"""One S3 prefix per Ray model (Task 15, perf design 8.1): the app's files at its root, the weights under
-gpubox-weights/, the vendored deps under gpubox-deps/ and a deploy --from-run's run output under gpubox-run/ (M1c
-R19), so the Model has one data source.
+"""One S3 prefix per Ray model: the app's files at its root, the weights under gpubox-weights/, the vendored deps
+under gpubox-deps/ and a deploy --from-run's run output under gpubox-run/, so the Model has one data source.
 Content-addressed by ModelDirSpec.digest(), leased like every shared blob (leases.BLOB_KINDS), and built once: the manifest goes
 last with IfNoneMatch, so a half-built prefix is never taken as complete."""
 
@@ -29,11 +28,11 @@ if TYPE_CHECKING:
     from gpubox.events import PhaseDetail
     from gpubox.ship.bundle import Bundle
 
-PREFIX = "bundles/models/"  # under bundles/: the session policy's scope (ruling R2)
+PREFIX = "bundles/models/"  # under bundles/: the session policy's scope
 WEIGHTS, DEPS, MANIFEST = "gpubox-weights", "gpubox-deps", _WEIGHTS_MANIFEST  # "gpubox-manifest.json"
 RUN = "gpubox-run"  # deploy --from-run: the training run's output, which the app reads at GPUBOX_RUN
-EXTRA = "gpubox-extra"  # [weights.<name>] (part C): each repo under gpubox-extra/<name>/, read at GPUBOX_WEIGHTS_OF
-RESERVED = "gpubox-"  # the prefix's own top-level names start with it; app/'s may not (review E-17)
+EXTRA = "gpubox-extra"  # [weights.<name>]: each repo under gpubox-extra/<name>/, read at GPUBOX_WEIGHTS_OF
+RESERVED = "gpubox-"  # the prefix's own top-level names start with it; app/'s may not
 COPIES = 8  # server-side weight copies in flight at once
 MISSING = {"404", "NoSuchKey", "NotFound"}
 
@@ -189,8 +188,7 @@ def detail(written: int | None) -> PhaseDetail:
 @dataclass(frozen=True)
 class ModelDir:
     """One model prefix (`root`) in `bucket`, through one S3 client: prefix(digest), or an EKS deployment's own
-    bundles/eks/<id>/<digest>/ (M4b ruling 36 as amended in Task 9's fix round). A dataset's prefix writes its manifest
-    through it too."""
+    bundles/eks/<id>/<digest>/. A dataset's prefix writes its manifest through it too."""
 
     s3: Any  # a boto3 S3 client
     bucket: str
@@ -251,8 +249,8 @@ class ModelDir:
         """Make the prefix: the bundle's files and the deps tree's (streamed from their tarballs), then the weights and a
         --from-run's run output (`run_files`: (name under `run_prefix`, ETag)) by server-side copy (s3.copy: multipart for
         files over 5 GB), then the manifest. Returns detail(): a prefix whose manifest is there already is complete and
-        untouched (reused, no count). `extras`: [weights.<name>]'s (name,
-        staged prefix, files), each copied under gpubox-extra/<name>/ (part C)."""
+        untouched (reused, no count). `extras`: [weights.<name>]'s (name, staged prefix, files), each copied under
+        gpubox-extra/<name>/."""
         root, s3, bucket = self.root, self.s3, self.bucket
         try:
             if self._present(root + MANIFEST):

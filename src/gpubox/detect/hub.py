@@ -25,13 +25,13 @@ if TYPE_CHECKING:
     from huggingface_hub import ModelCardData
     from huggingface_hub.hf_api import RepoSibling
 
-# Every error the Hub client raises for a read it couldn't make (final review F4: one rule for hub.fetch and
-# configs._download). Its transport is httpx2: its ConnectError and timeouts are httpx2.TransportErrors, which are
+# Every error the Hub client raises for a read it couldn't make: one rule for hub.fetch and configs._download.
+# Its transport is httpx2: its ConnectError and timeouts are httpx2.TransportErrors, which are
 # neither OSErrors nor httpx's own errors. HF_HUB_OFFLINE's OfflineModeIsEnabled is an OSError.
 HUB_ERRORS = (HfHubHTTPError, httpx2.TransportError, OSError)
 NETWORK_FIX = "check your network, or retry in a minute"
 AUTH_FIX = "check HF_TOKEN (the Hub refuses an invalid token); unset it for a public model"
-# M2b: what a person who can't read a repo does. The Hub grants access to one user, in a browser only, and gpubox never
+# What a person who can't read a repo does. The Hub grants access to one user, in a browser only, and gpubox never
 # asks for, passes or stores a token: the person logs in, and huggingface_hub reads that login on every call.
 # The fine-grained token permission a gated repo needs: without it the Hub answers a plain 403, not GatedRepo
 GATED_SCOPE = "'Read access to contents of all public gated repos you can access'"
@@ -65,7 +65,7 @@ LICENCE_MAX = 200  # events.LICENCE_MAX's value: hub never imports events (test_
 
 
 def licence_of(card: ModelCardData | None) -> str:
-    """The licence a model card names (W6): its `license`, or its `license_name` when that is "other" (a licence of the
+    """The licence a model card names: its `license`, or its `license_name` when that is "other" (a licence of the
     repo's own), a list joined, cut to LICENCE_MAX (plan --json carries it whole); "" when it names none. Read from the
     card's own fields, never to_dict(): that rebuilds the model-index, which an odd one makes raise on a public repo
     too. The Hub's text: the card escapes it."""
@@ -76,8 +76,8 @@ def licence_of(card: ModelCardData | None) -> str:
 
 
 def access_of(m: HubMeta) -> dict | None:
-    """What a plan records of a gated or private repo (M2b: hashed, and the card shows it); None for a public, ungated
-    one, whose plan stays as it was (W5)."""
+    """What a plan records of a gated or private repo (hashed, and the card shows it); None for a public, ungated
+    one, whose plan stays as it was."""
     return {"gated": m.approval or None, "private": m.private, "licence": m.licence} if m.gated or m.private else None
 
 
@@ -125,13 +125,13 @@ class HubMeta:
     architectures: tuple[str, ...]
     tags: tuple[str, ...]
     gated: bool
-    files: tuple[tuple[str, int], ...] = ()  # (path, bytes) at this sha; Part B stages from it
+    files: tuple[tuple[str, int], ...] = ()  # (path, bytes) at this sha; staging reads it
     # (safetensors dtype, parameters): the Hub's count of the weights' parameters per dtype, from the same model_info
     # response (vLLM reads the weights' dtype when config.json names none; sizing.weights_dtype)
     dtypes: tuple[tuple[str, int], ...] = ()
-    # (path, "sha256:<hex>" | "git-blob:<hex>") at this sha: what the apply checks each staged file against (G10)
+    # (path, "sha256:<hex>" | "git-blob:<hex>") at this sha: what the apply checks each staged file against
     oids: tuple[tuple[str, str], ...] = ()
-    # M2b: how a gated repo's owner grants access ("auto" or "manual"; "" when it isn't gated), whether it is private
+    # how a gated repo's owner grants access ("auto" or "manual"; "" when it isn't gated), whether it is private
     # (read with a login that can), and the licence its model card names (licence_of)
     approval: str = ""
     private: bool = False
@@ -146,7 +146,7 @@ class HubMeta:
 
 
 def oids_of(siblings: Iterable[RepoSibling]) -> tuple[tuple[str, str], ...]:
-    """Each file's Hub oid at the pinned sha (P6 design 5.4 step 11): an LFS file's sha256, else its git blob id
+    """Each file's Hub oid at the pinned sha: an LFS file's sha256, else its git blob id
     (only LFS files carry a sha256 on the Hub). A file listed without either (no files_metadata) has none."""
     out = []
     for s in siblings:
@@ -159,14 +159,14 @@ def oids_of(siblings: Iterable[RepoSibling]) -> tuple[tuple[str, str], ...]:
 
 def fetch(repo: str, revision: str = "main", *, tries: int = 3) -> HubMeta:
     """Read with the login huggingface_hub finds: HF_TOKEN, then `hf auth login`'s file; gpubox passes no token. A
-    gated repo is checked against that login on every read (W1): its listing is public, its files aren't."""
+    gated repo is checked against that login on every read: its listing is public, its files aren't."""
     api = HfApi()
     approval = ""
     for attempt in range(tries):
         try:
             info = api.model_info(repo, revision=revision, files_metadata=True)
             approval = info.gated if isinstance(info.gated, str) else ""
-            if info.gated:  # the reader's own access, on every read (M2b)
+            if info.gated:  # the reader's own access, on every read
                 api.auth_check(repo)
             break
         except GatedRepoError as e:

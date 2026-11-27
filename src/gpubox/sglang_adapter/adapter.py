@@ -1,4 +1,4 @@
-"""gpubox's front end for `sglang serve` in AWS's SGLang SageMaker DLC (plan Task 3): SageMaker's /ping and
+"""gpubox's front end for `sglang serve` in AWS's SGLang SageMaker DLC: SageMaker's /ping and
 /invocations on 8080, calls as jobs (ping, submit, status, fetch, delete), over SGLang's diffusion API on
 127.0.0.1:30010. It runs in the DLC's Python 3.12 as gpubox_sglang (hook.py starts it in the launch_server process),
 and as gpubox.sglang_adapter in gpubox's tests: the standard library only, Pillow inside the image function, no gpubox
@@ -102,9 +102,9 @@ MAGIC = {
         (lambda b: b[4:8] == b"ftyp", ".m4a"),
     ),
 }
-# SGLang's fields that name a path or a URL it reads or writes, set an output or a count, or carry other fields
-# (research section 4's hazard list, and extra_args: utils.py:107-112 reads all four containers, a string as JSON):
-# refused anywhere in extra
+# SGLang's fields that name a path or a URL it reads or writes, set an output or a count, or carry other fields (the
+# hazard list in docs/research/2026-10-23-sglang-diffusion.md section 4, and extra_args: utils.py:107-112 reads all
+# four containers, a string as JSON): refused anywhere in extra
 REFUSED_KEYS = frozenset(
     {
         "output_path",
@@ -326,7 +326,7 @@ def job_id(body: dict) -> str:
 
 def argv(raw: str, model: str, out: Path = OUT, inp: Path = IN) -> list[str]:
     """`sglang serve` for `model` (the repo-named link) with gpubox's flags (GPUBOX_SGLANG_ARGV, a JSON array of
-    strings): diffusion and SGLang's own backend pinned, so a detection gap fails at start (M3), on 127.0.0.1 only."""
+    strings): diffusion and SGLang's own backend pinned, so a detection gap fails at start, on 127.0.0.1 only."""
     flags = json.loads(raw)
     if not (isinstance(flags, list) and all(isinstance(f, str) for f in flags)):
         raise ValueError("GPUBOX_SGLANG_ARGV isn't a JSON array of strings")
@@ -377,7 +377,7 @@ def peer_urls(env: dict[str, str], host: str) -> tuple[str, ...]:
     and sets input_reference), and each rank opens that path on its own disk. A StatefulSet gives every pod its own
     /tmp, so a conditioned job used to reach SGLang with a file that only the pod which took the request had, and the
     other ranks waited for a collective they never entered -- 16 GPUs at 0% for 30 minutes, billing, with no error
-    anywhere (2026-11-17, measured in the pods). Jobs.fanout copies the files here before the job starts."""
+    anywhere (measured in the pods). Jobs.fanout copies the files here before the job starts."""
     nodes, dist = env.get("GPUBOX_SGLANG_NODES", "1"), env.get("GPUBOX_SGLANG_DIST", "")
     ordinal = host.rsplit("-", 1)[-1]
     if not (nodes.isdigit() and int(nodes) > 1 and ordinal.isdigit() and HEAD in dist):
@@ -397,7 +397,7 @@ def replicas(cmd: list[str]) -> int:
 
 def model_link(model_id: str, weights: str, root: Path = MODEL_ROOT) -> str:
     """The path SGLang is given: <root>/<org>/<name>, a link to the weights named exactly as the repo (its own case),
-    so SGLang's name rules see what they would see for a Hub download (research section 2). A restart links again."""
+    so SGLang's name rules see what they would see for a Hub download. A restart links again."""
     if not REPO.fullmatch(model_id):
         raise ValueError(f"GPUBOX_MODEL_ID {model_id[:200]!r} isn't a Hub repo ID")
     link = root.joinpath(*model_id.split("/"))
@@ -555,7 +555,7 @@ class Jobs:
             return sum(e["status"] not in ENDED for e in self.table.values())
 
     def admit(self, queue: bool = True) -> None:
-        """429 busy at the cap, once the unfinished video jobs' states are SGLang's again (M11); with `queue` false
+        """429 busy at the cap, once the unfinished video jobs' states are SGLang's again; with `queue` false
         (a caller choosing among copies) once every replica has a job."""
         if self.output == "video":
             with self.lock:
@@ -702,7 +702,7 @@ class Jobs:
 
     def sweep(self, now: float | None = None) -> None:
         """Remove every file under the output and upload directories (SGLang's own copies too) written more than
-        KEEP_S ago, except an unfinished job's inputs (N5), and the jobs that ended that long ago."""
+        KEEP_S ago, except an unfinished job's inputs, and the jobs that ended that long ago."""
         cutoff = (time.time() if now is None else now) - KEEP_S
         with self.lock:
             keep = {p for e in self.table.values() if e["status"] not in ENDED for p in e["inputs"]}
@@ -749,7 +749,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         size = self.headers.get("Content-Length", "0")
-        n = int(size) if size.isascii() and size.isdigit() else -1  # audit 2026-11-17: isdigit() alone takes '\xb2'
+        n = int(size) if size.isascii() and size.isdigit() else -1  # isdigit() alone takes '\xb2'
         if n < 0:
             self.reply(400, {"error": "bad-request", "message": "Content-Length isn't a byte count"})
         elif n > BODY_MAX:
@@ -780,7 +780,7 @@ class Server(ThreadingHTTPServer):
 
 def serve(host: str, port: int, jobs: Jobs | None = None) -> Server:
     """The HTTP half alone, bound and not yet serving (serve_forever): with no SGLang, every call that needs it is 503
-    loading (I10)."""
+    loading."""
     return Server((host, port), jobs or Jobs("video"))
 
 
@@ -800,7 +800,7 @@ def relay(child: subprocess.Popen, last: list[str]) -> None:
 
 def watch(child: subprocess.Popen, httpd: Server, stopping: threading.Event) -> None:
     """When sglang serve exits, its exit line (STOPPING when SIGTERM stopped it), then stop the server: SageMaker
-    replaces a copy whose process exits, never one whose ping fails (inference components, N6). It waits for the
+    replaces a copy whose process exits, never one whose ping fails (inference components). It waits for the
     process, not for stderr's end, which a grandchild holding the pipe could keep open."""
     last = [""]
     reader = threading.Thread(target=relay, args=(child, last), daemon=True)

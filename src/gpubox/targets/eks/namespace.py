@@ -1,5 +1,5 @@
-"""The namespace a deploy or a training run needs on a cluster gpubox made (trial 16; human 2026-11-15, option 1: gpubox
-acts as the admin there): the plan lists `create namespace <ns>` as a request (hashed, on the card) when the namespace
+"""The namespace a deploy or a training run needs on a cluster gpubox made, where gpubox acts as the admin: the plan
+lists `create namespace <ns>` as a request (hashed, on the card) when the namespace
 isn't there, and the approved apply makes it, labelled as gpubox's. A gpubox down never deletes it (others share it);
 `gpubox cluster delete` takes it with the cluster. On any other cluster a missing namespace stays a refusal
 (preflight.namespace_missing)."""

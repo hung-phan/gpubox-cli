@@ -212,7 +212,7 @@ def _report(run: Run, err: dict) -> None:
                 doc["deployment"] = run.deployment
             print_json(doc)
     else:
-        # escape.printable, field by field (merge re-review N3): a cause can be the deployed app's own words
+        # escape.printable, field by field: a cause can be the deployed app's own words
         text = f"{printable(err['class'])}/{printable(err['code'])}: {printable(str(err['cause']))}"
         text += f"\nfix: {printable(str(err['fix']))}" if err["fix"] else ""
         g.console(stderr=True).print(text, markup=False)
@@ -241,8 +241,8 @@ def handle(g: Globals, command: str) -> Generator[Run, None, None]:
                     "code": "bad-arguments",
                     "cause": redact(str(e)),
                     # The cause of a usage error names the thing to change, and a refusal whose cause already says
-                    # "drop --profile" sent its reader to a help page that lists --profile as an ordinary option
-                    # (cold-start trial, 2026-11-19). So: the cause first, the help second.
+                    # "drop --profile" sent its reader to a help page that lists --profile as an ordinary option.
+                    # So: the cause first, the help second.
                     "fix": "do what the cause says; `gpubox <command> --help` lists that command's options",
                     "logs_tail": "",
                 },
@@ -252,7 +252,7 @@ def handle(g: Globals, command: str) -> Generator[Run, None, None]:
         r = n.result
         if g.json_out:
             Emitter(r["deployment"], path=None, json_out=True).result(r, status="needs-approval")
-        else:  # no hash (R65): plans are picked by deployment and command, never by a hash quoted in chat
+        else:  # no hash: plans are picked by deployment and command, never by a hash quoted in chat
             ui = ", or in `gpubox ui`" if "gpubox ui" in r["approve_at"] else ""  # a failed eval gate's: approve only
             g.say(
                 f"Needs approval: the {r['command']} of {r['deployment']} waits until {r['expires_at']}. Approve it "

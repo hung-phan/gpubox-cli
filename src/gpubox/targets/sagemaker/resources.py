@@ -25,12 +25,12 @@ SAGEMAKER = {
     "endpoint": ("describe_endpoint", "EndpointName"),
     "inference-component": ("describe_inference_component", "InferenceComponentName"),
     "training-job": ("describe_training_job", "TrainingJobName"),  # train plan's last-run and run-exists reads
-    "trial-component": ("describe_trial_component", "TrialComponentName"),  # a job's, which down deletes (Task 10)
+    "trial-component": ("describe_trial_component", "TrialComponentName"),  # a job's, which down deletes
 }
 
 
 GONE_TEXTS = ("Could not find", "Requested resource not found")  # SageMaker's not-found ValidationExceptions
-# (DescribeTrainingJob answers the second, 2026-10-19)
+# (DescribeTrainingJob answers the second)
 
 
 def is_gone(e: ClientError) -> bool:
@@ -45,7 +45,7 @@ def split_s3(uri: str) -> tuple[str, str]:
 
 def exact_key(contents: list[dict], key: str) -> dict | None:
     """ListObjectsV2's first entry if it is exactly `key` (pure). A prefix also matches longer keys, and the exact key
-    sorts first among them, so one entry is enough, compared exactly (R114)."""
+    sorts first among them, so one entry is enough, compared exactly."""
     return contents[0] if contents and contents[0].get("Key") == key else None
 
 
@@ -63,8 +63,8 @@ def s3_object(s3, bucket: str, key: str) -> dict | None:
 
 
 def named(pages, name: str) -> list[dict]:
-    """ListInferenceProfiles' summaries named `name` (pure). Bedrock keeps no name unique (spike b3), so two or more
-    are refused, never one picked."""
+    """ListInferenceProfiles' summaries named `name` (pure). Bedrock keeps no name unique, so two or more are
+    refused, never one picked."""
     found = [p for page in pages for p in page["inferenceProfileSummaries"] if p["inferenceProfileName"] == name]
     if len(found) > 1:
         raise GpuboxError(
@@ -111,8 +111,8 @@ def describe(aws, kind: str, name: str) -> dict | None:
             bucket, key = split_s3(name)
             found = aws.client("s3").list_objects_v2(Bucket=bucket, Prefix=key, MaxKeys=1).get("Contents", [])
         elif kind == "inference-profile":  # a Bedrock application profile: by the ledger's ARN when `name` is one
-            # (b3: Bedrock keeps no name unique); else by its name through the listing, as Get takes only the ARN or
-            # ID (spike b2) and the operator's Get by name is AccessDenied (P13)
+            # (Bedrock keeps no name unique); else by its name through the listing, as Get takes only the ARN or ID
+            # and the operator's Get by name is AccessDenied
             br = aws.client("bedrock")
             if name.startswith("arn:"):
                 return br.get_inference_profile(inferenceProfileIdentifier=name)

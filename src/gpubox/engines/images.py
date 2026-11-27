@@ -26,8 +26,9 @@ GPU_3_1, GPU_4_1 = "al2-ami-sagemaker-inference-gpu-3-1", "al2023-ami-sagemaker-
 _GPU_2 = frozenset({"p4d", "p4de", "g4dn", "g5", "p5", "g6", "g6e"})
 _GPU_3_1 = _GPU_2 | {"p5e", "p5en"}
 # Each InferenceAmiVersion and the families AWS lists for it, https://docs.aws.amazon.com/sagemaker/latest/dg/inference-gpu-drivers.html
-# ("Current versions and supported instance families"); its "ml.p6.*" read as p6-b200 and p6-b300 (unverified: research
-# 2026-10-22-instance-types section 10). tests/unit/test_hardware_rules.py holds each name to botocore's enum.
+# ("Current versions and supported instance families"); its "ml.p6.*" read as p6-b200 and p6-b300 (unverified:
+# docs/research/2026-10-22-instance-types.md section 10). tests/unit/test_hardware_rules.py holds each name to
+# botocore's enum.
 AMI_FAMILIES = {
     "al2-ami-sagemaker-inference-gpu-2": _GPU_2,
     "al2-ami-sagemaker-inference-gpu-2-1": _GPU_2,
@@ -152,8 +153,8 @@ def version_tuple(v: str) -> tuple[int, ...]:
 
 def variant(family: str, accelerator: str) -> Engine:
     """The pinned image of a family for an accelerator ("gpu", "cpu" or vLLM's "cpu-arm64"). vLLM has no x86 CPU
-    image: on an x86 CPU type it is refused with engine-needs-gpu (decision D5, docs/product-decisions.md, "D1 to D7
-    (worker's rulings)"); its CPU image is AWS's arm64 one, for Graviton (decision C)."""
+    image: on an x86 CPU type it is refused with engine-needs-gpu (decision D5, docs/product-decisions.md); its CPU
+    image is AWS's arm64 one, for Graviton (decision C)."""
     key = FAMILIES.get(family, {}).get(accelerator)
     if key is None:
         raise GpuboxError(
@@ -208,7 +209,7 @@ def ami_for(e: Engine, instance_type: str) -> tuple[str | None, bool]:
     """(the InferenceAmiVersion `e` runs with on `instance_type`, whether it is the image's own) (pure): none for a CPU
     image; the image's own AMI where AWS lists the family for it (AMI_FAMILIES); else, for a pinned CUDA 12 image
     (gpu-3-1's: Ray CUDA), gpu-4-1 where AWS lists the family for that, which gpubox hasn't run (a newer driver runs
-    CUDA 12 code: the AWS page above; decision D, product-decisions 2026-10-22). Else refused. An own image's AMI is
+    CUDA 12 code: the AWS page above; decision D, docs/product-decisions.md). Else refused. An own image's AMI is
     the one own_image.engine_for resolved and checked for the family."""
     if e.ami is None:
         return None, True
@@ -244,8 +245,9 @@ def arch_problem(name: str, row: instances.Instance, arch: str = "amd64") -> Gpu
 
 
 def hardware_problem(e: Engine, row: instances.Instance) -> GpuboxError | None:
-    """Why `e` can't run on `row`'s host (pure; research 2026-10-22-instance-types section 4), or None: the first of the
-    image's CPU arch, the GPU's compute capability in the image's `cc`, and an AMI for the family (ami_for)."""
+    """Why `e` can't run on `row`'s host (pure; docs/research/2026-10-22-instance-types.md section 4), or None: the
+    first of the image's CPU arch, the GPU's compute capability in the image's `cc`, and an AMI for the family
+    (ami_for)."""
     host = arch_problem(_named(e), row, e.arch)
     if host is not None:
         return host

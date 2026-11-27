@@ -25,7 +25,7 @@ TEI_MODULES = {"dense": ("Transformer", "Pooling", "Normalize"), "sparse": ("MLM
 VLLM_MODULES = ("Transformer", "Pooling", "Normalize", "Dense")
 DENSE_WEIGHTS = ("model.safetensors", "pytorch_model.bin")  # _load_dense_weights' file names, in its order
 # vLLM 0.31.1's activation registry (layers/activation.py _ACTIVATION_REGISTRY); get_act_fn maps identity only under
-# TORCH_MODULES (re-review 2 nit 4).
+# TORCH_MODULES.
 VLLM_ACTIVATIONS = frozenset(
     {
         "gelu",
@@ -47,7 +47,7 @@ TORCH_IDENTITY = "identity"  # under that prefix only, get_act_fn maps it to no 
 # A Pooling config's string pooling_mode, which vLLM also reads (parse_pooling_type): the names it reads as the mode
 # they name. Other names it skips (max, weightedmean) or reads as plain mean (mean_sqrt_len_tokens).
 STRING_POOLING = {"cls": "cls", "mean": "mean", "lasttoken": "last-token"}
-PROMPTS_SHOWN = 16  # the prompt names plan and consent list (the repo's keys: any number, Task 10 review I2)
+PROMPTS_SHOWN = 16  # the prompt names plan and consent list (the repo's keys: any number)
 PROMPT_NAME_MAX = 64  # the longest prompt name they show (a longer one isn't listed, and is counted as not shown)
 PROMPT_TEXT_SHOWN = 64  # the most of a prompt's text vLLM's warning quotes; past it, its start and its length
 
@@ -55,7 +55,7 @@ PROMPT_TEXT_SHOWN = 64  # the most of a prompt's text vLLM's warning quotes; pas
 def _modes(cfg: dict, *, string_mode: bool = False) -> tuple[str, str]:
     """A Pooling config's one mode both engines run as the model's own library does (TEI_POOLING), else "" and what
     stands in the way: another mode (max, weightedmean, ...), several, none, or include_prompt false (both engines pool
-    the prompt's tokens too). `string_mode`: vLLM also reads a string pooling_mode (re-review N5)."""
+    the prompt's tokens too). `string_mode`: vLLM also reads a string pooling_mode."""
     modes = [mode for key, mode in TEI_POOLING.items() if cfg.get(key) is True]
     others = [k for k, v in cfg.items() if k.startswith("pooling_mode_") and v is True and k not in TEI_POOLING]
     named = cfg.get("pooling_mode")
@@ -111,7 +111,7 @@ def _pooling(files: RepoFiles, args: dict, accept_quality_risk: bool) -> tuple[s
 
 
 def module_class(kind: str) -> str:
-    """The class a modules.json `type` names, which is its last dotted part (audit 2026-11-17): the gates below
+    """The class a modules.json `type` names, which is its last dotted part: the gates below
     allowed any type ENDING in an allowed name, so a repo's own `AttentionPooling` or `MeanPooling` passed as the
     library's own `Pooling` module and the engine then pooled its own way, which is the very thing their message
     says they prevent."""
@@ -164,7 +164,7 @@ def _dense_loads(files: RepoFiles, module: dict) -> bool:
 
 
 def _vllm_pooling(files: RepoFiles, args: dict, version: str) -> None:
-    """I4: vLLM's embeddings as the model makes them, or a refusal (TEI may still serve it, by select's fallback).
+    """vLLM's embeddings as the model makes them, or a refusal (TEI may still serve it, by select's fallback).
     vLLM 0.31.1 reads an embedding repo's modules only through modules.json, skips a module it doesn't run and a
     pooling mode outside CLS, MEAN and LAST, never reads include_prompt, and falls back to the architecture's default
     pooling, each with only a log line (its config utilities' get_pooling_config). [engine_args] pooler_config,
@@ -221,7 +221,7 @@ def _prompts(files: RepoFiles) -> tuple[tuple[str, str], ...]:
 
 
 def _shown_prompts(texts: tuple[tuple[str, str], ...]) -> tuple[tuple[str, ...], tuple[str, ...]]:
-    """The prompt names plan and consent show (Task 10 review I2: the repo's keys, any number and length): at most
+    """The prompt names plan and consent show (the repo's keys, any number and length): at most
     PROMPTS_SHOWN, each at most PROMPT_NAME_MAX characters, and a note of how many more the repo names."""
     fit = [n for n, _ in texts if len(n) <= PROMPT_NAME_MAX]
     names = tuple(fit[:PROMPTS_SHOWN])
@@ -234,7 +234,7 @@ def _shown_prompts(texts: tuple[tuple[str, str], ...]) -> tuple[tuple[str, ...],
 
 
 def _prompt_text(text: str) -> str:
-    """A prompt's text as vLLM's warning quotes it (Task 10 re-review N1: the repo's, any length): escaped, and past
+    """A prompt's text as vLLM's warning quotes it (the repo's, any length): escaped, and past
     PROMPT_TEXT_SHOWN characters its start and its length, as consent shows a long smoke header."""
     if len(text) <= PROMPT_TEXT_SHOWN:
         return shown(repr(text))
@@ -242,7 +242,7 @@ def _prompt_text(text: str) -> str:
 
 
 def _default_prompt(args: dict, texts: tuple[tuple[str, str], ...]) -> None:
-    """Task 10 review M10: TEI exits at start when --default-prompt-name names no prompt of the repo's prompt config
+    """TEI exits at start when --default-prompt-name names no prompt of the repo's prompt config
     (RepoFiles.st_config; router/src/lib.rs:253 and :256 at v1.9.4), so plan refuses it first."""
     asked = args.get("default_prompt_name")
     if asked is None or str(asked) in {n for n, _ in texts}:

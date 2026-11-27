@@ -1,5 +1,5 @@
 """TEI's selection (TeiSelector): the model types, heads, tokenizer and weights TEI 1.9.4 loads, the accelerator by
-goal and size, and the cheaper TEI-on-CPU note for an LLM embedder plan put on vLLM (I5)."""
+goal and size, and the cheaper TEI-on-CPU note for an LLM embedder plan put on vLLM."""
 
 from __future__ import annotations
 
@@ -40,14 +40,14 @@ if TYPE_CHECKING:
 CLASSIFIER_TASKS = frozenset({"text-classification", "text-ranking"})  # TEI's classifier head (/predict, /rerank)
 TEI_PROBLEM_TYPES = ("", "single_label_classification")  # TEI's /predict softmaxes every multi-label head (infer.rs)
 # The one dtype TEI runs its CUDA-only model types in: tei.json's GPU list minus its CPU list is the arms of TEI's
-# lib.rs that refuse a CPU, each "only supported on Cuda devices in fp16 with flash attention" (preflight R57).
+# lib.rs that refuse a CPU, each "only supported on Cuda devices in fp16 with flash attention".
 TEI_CUDA_ONLY_DTYPE = "float16"
 # The one tokenizer TEI 1.9.4 loads: the fast tokenizer's file at the model root. Without it the router panics at start
-# (router/src/lib.rs:150, "only supports fast tokenizers") and the copy restarts until its startup timeout (Task 13 T1).
+# (router/src/lib.rs:150, "only supports fast tokenizers") and the copy restarts until its startup timeout.
 TEI_TOKENIZER = "tokenizer.json"
 # The weight layouts TEI 1.9.4's candle backend loads, at the model root (backends/candle/src/lib.rs:170-211): one
 # safetensors file, one pickle, or a safetensors index with its shards. Any other layout staging keeps (sharded
-# pickles, .pt, .pth, .ckpt, weights in a folder) exits with "Error: Could not create backend" (Task 13 review M8).
+# pickles, .pt, .pth, .ckpt, weights in a folder) exits with "Error: Could not create backend".
 TEI_WEIGHTS = ("model.safetensors", "pytorch_model.bin", "model.safetensors.index.json")
 
 
@@ -56,9 +56,10 @@ def _tei_accelerator(
 ) -> str:
     """The instance's accelerator when one is set; else a GPU for a GPU goal, else the CPU when TEI's CPU image runs
     the model type and the weights fit a CPU type (decision D1) as it holds them, in float32 (rules.cpu_fits), else the
-    GPU. TEI CUDA serves on the L4 (spike V). A classifier head only the CPU loads runs on the CPU for a GPU
-    goal too (re-review 2 M-c). `slow_cpu`: one maximum-length input outlasts TEI's queue on a CPU copy
-    (engine_env.tei_input_s over QUEUE_S): a GPU unless the goal is cost, as ASR_GPU_BYTES does for speech (SEL-RR-1)."""
+    GPU. TEI CUDA serves on the L4 (tests/integration/aws/test_t2_tei.py runs it on ml.g6.xlarge). A classifier head
+    only the CPU loads runs on the CPU for a GPU goal too. `slow_cpu`: one maximum-length input outlasts TEI's queue
+    on a CPU copy (engine_env.tei_input_s over QUEUE_S): a GPU unless the goal is cost, as ASR_GPU_BYTES does for
+    speech."""
     if instance_type:
         return "gpu" if instances.load()[instance_type].has_gpu else "cpu"
     caps = engines.TeiCaps.load()
@@ -80,11 +81,11 @@ def _tei_tokens(files: RepoFiles, args: dict) -> int:
 
 
 def _tei_classifier(files: RepoFiles, accel: str) -> None:
-    """Re-review N1: TEI's classifier head (/predict, /rerank) loads only for the model types whose candle model has a
+    """TEI's classifier head (/predict, /rerank) loads only for the model types whose candle model has a
     Classifier arm that doesn't bail on this accelerator (tei.json classifier_types); otherwise TEI fails to start."""
     mt, caps = str(files.config.get("model_type", "")), engines.TeiCaps.load()
     if mt not in caps.classifiers(accel):
-        cpu = ", ".join(instances.shortlist(instances.picks("cpu")))  # re-review 2 M-c: name the route that serves it
+        cpu = ", ".join(instances.shortlist(instances.picks("cpu")))  # name the route that serves it
         route = f"set instance_type to a CPU type ({cpu}), or remove it: TEI on CPU loads it"
         fix = route if caps.cpu_only_classifier(mt) else ""
         raise GpuboxError(
@@ -169,7 +170,7 @@ class TeiSelector:
                 "",
             )
         if files.config.get("auto_map") and mt not in caps.model_types("cpu") | caps.model_types("gpu"):
-            # R54: TEI runs its own implementation of every model type it lists, whatever auto_map says
+            # TEI runs its own implementation of every model type it lists, whatever auto_map says
             raise GpuboxError(
                 "preflight",
                 "remote-code",
@@ -189,7 +190,7 @@ class TeiSelector:
         elif slow and accel == "gpu" and _tei_accelerator(goal, instance_type, mt, sizes, classifier) == "cpu":
             fit = engine_env.tei_fit_tokens(sizes.cpu, "cpu")
             cap = engine_env.REPLY_CAP_S
-            then = "then time out" if round(cpu_s) > cap else "then may time out"  # NEW-1, as tei_slow_warning decides
+            then = "then time out" if round(cpu_s) > cap else "then may time out"  # as tei_slow_warning decides
             why = (
                 f"TEI on a GPU: one input of {tokens} tokens takes about {round(cpu_s)} s on a CPU copy by gpubox's "
                 f"estimate, past the {engine_env.QUEUE_S} s TEI's queue holds inside the {cap} s reply cap; set [scale] "
@@ -207,7 +208,7 @@ class TeiSelector:
         dtype = checkpoint_dtype(files.config)
         cast: tuple[str, ...] = ()
         if accel == "gpu" and mt not in caps.model_types("cpu") and dtype != TEI_CUDA_ONLY_DTYPE:
-            if not (explicit and accept):  # Task 9's carry: the cast only where the human declared TEI and accepted it
+            if not (explicit and accept):  # the cast only where the human declared TEI and accepted it
                 raise GpuboxError(
                     "preflight",
                     NOT_HERE,
@@ -234,8 +235,8 @@ class TeiSelector:
                 "a GPU type of compute capability 8.0 or more",
             )
         _tei_head(task, files, accel)
-        staged = _staged(files)  # F1: what TEI's model dir will hold
-        if TEI_TOKENIZER not in staged:  # Task 13 T1: TEI's router panics at start without it, so the task's next
+        staged = _staged(files)  # what TEI's model dir will hold
+        if TEI_TOKENIZER not in staged:  # TEI's router panics at start without it, so the task's next
             # engine serves such a repo, or plan refuses naming the file
             raise GpuboxError(
                 "preflight",
@@ -244,7 +245,7 @@ class TeiSelector:
                 "and the repo has none",
                 "",
             )
-        if not any(w in staged for w in TEI_WEIGHTS):  # review M8: its backend exits at start on any other layout
+        if not any(w in staged for w in TEI_WEIGHTS):  # its backend exits at start on any other layout
             raise GpuboxError(
                 "preflight",
                 NOT_HERE,
@@ -278,7 +279,7 @@ class TeiSelector:
         )
 
     def cheaper(self, req: SelectionRequest) -> str:
-        """I5: the recommendation when TEI on CPU also serves an LLM embedder or reranker plan put on vLLM (D6): the
+        """The recommendation when TEI on CPU also serves an LLM embedder or reranker plan put on vLLM (D6): the
         hourly prices from the allowlist data, and the setting that picks it."""
         try:
             tei = self.select(replace(req, goal="cost", instance_type="", explicit=False, d6=False))

@@ -1,5 +1,8 @@
 # How to organize code, and how to review it
 
+This file holds every code rule, and `AGENTS.md` points here instead of repeating them. `docs/working-rules.md`
+holds the rules for testing and for AWS and Kubernetes safety.
+
 Follow SOLID principles, so the code is easy to understand. Use classes instead of ad-hoc functions. Make the code
 pythonic, and use dataclasses. `docs/plans/2026-11-11-refactor.md` describes this shape in full. Keep new code in
 this shape.
@@ -46,6 +49,36 @@ A module imports only from its own layer or the layers below it.
   value, so text and plan hashes do not change.
 - **Pythonic:** `pathlib`, context managers, comprehensions, type hints on every public function.
 
+## How small the change is
+
+- **Make the smallest change that fully solves the task**, and reuse what the repo already has. Finish every place
+  the change reaches: the callers, the tests, the fixtures and the docs.
+- **Write no code nobody asked for.** No wrapper, no alias, no option and no flag for a case the task does not have.
+  Add a dependency only when it does real work.
+
+## Which comments and docs earn their place
+
+Every comment and every doc is a liability. Somebody must keep it true while the code moves, and one that stopped
+being true is a defect. So justify each one before you write it, and delete one you cannot justify.
+
+- **Justify each comment.** Name the question it answers and the reader who would otherwise get it wrong. A comment
+  that restates the code, repeats a name, or labels an obvious step does not earn its place. When in doubt, leave it
+  out: the code is the description of itself.
+- **A comment says a why the code cannot show**, in one line. Write it so the code around it can change without
+  making it false. A fact about the outside world (an API's behaviour, a service's limit, a measured hardware number)
+  is the usual good reason. How the code does its job is not.
+- **Every module has a docstring, and it states the design.** Say what the module is for, which pieces it holds, how
+  they fit together, and who calls it. A reader must be able to work on the module after reading it. Keep it at the
+  level of the design, so a line of code can change without making it wrong. The one exception is a package
+  `__init__.py` that only re-exports.
+- **Keep bookkeeping out of comments.** No dates, no review rounds, no trial or run numbers, no "the maintainer asked
+  for this". A measurement that justifies a value may stay, with the hardware it was measured on. Everything else
+  belongs in `docs/product-decisions.md` (why a behaviour is what it is) or `docs/progress.md` (what a session did).
+- **A shortcut with a known limit** gets one comment in this form: `shortcut: <the limit>, <when to upgrade>`.
+- **A doc earns its place the same way.** Add a doc because a reader needs it, not because a change feels worth
+  writing up. Put a behaviour change in `docs/product-decisions.md` and the step in `docs/progress.md`, and keep
+  neither fact in a second place.
+
 ## Tests move with the code
 
 - A moved function takes its tests with it, and each file keeps 95% line and function coverage over all tiers.
@@ -61,8 +94,11 @@ A module imports only from its own layer or the layers below it.
 2. **Layers:** no import from `cli/` or `ui/`. No target imports another target. No new `if target ==` above the
    targets.
 3. **Shape:** classes earn their place. Values are frozen dataclasses. Fixed codes are enums. No wrappers or aliases.
-   No dead code.
-4. **Tests:** moved with the code. Coverage holds. The baseline is green. `make lint` and `make test` pass.
-5. **Rules:** no model-specific code, no account info, nothing public (see `docs/working-rules.md`).
-6. **Docs:** a user-facing option is in `skills/gpubox-deploy/`. A behaviour change is in `product-decisions.md`.
+   No dead code. Nothing the task did not ask for.
+4. **Comments and docs:** each comment earns its place, says a why the code cannot show, and carries no date, no
+   review round and no session history. Each module the change adds or reshapes has a docstring that states its
+   design. Delete a comment or a doc the change made untrue.
+5. **Tests:** moved with the code. Coverage holds. The baseline is green. `make lint` and `make test` pass.
+6. **Rules:** no model-specific code, no account info, nothing public (see `docs/working-rules.md`).
+7. **Docs:** a user-facing option is in `skills/gpubox-deploy/`. A behaviour change is in `product-decisions.md`.
    The step is in `progress.md`.

@@ -33,7 +33,7 @@ def test_the_built_wheel_carries_the_engine_freezes(tmp_path):
         cwd=Path(__file__).resolve().parents[2],
     )
     assert out.returncode == 0, out.stderr[-500:]
-    (wheel,) = tmp_path.glob("gpubox-*.whl")
+    (wheel,) = tmp_path.glob("gpubox_cli-*.whl")  # the distribution is gpubox-cli; the package inside it is gpubox
     names = set(zipfile.ZipFile(wheel).namelist())
     assert {
         "gpubox/engines/freeze/ray-cpu.txt",
@@ -78,6 +78,7 @@ def test_the_sdist_takes_only_the_listed_paths_whatever_the_gitignore_says():
     sdist = tomllib.loads((repo / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["hatch"]["build"]["targets"][
         "sdist"
     ]
-    assert {"src", "tests", "frontend", "README.md"} <= set(sdist["only-include"])
+    assert {"src", "frontend", "skills", "infra", "README.md"} <= set(sdist["only-include"])
+    assert not {"docs", "tests"} & set(sdist["only-include"])  # 22 MB no install reads
     assert not {".env", ".venv", ".integration", ".scratch", ".worktrees", "graphify-out"} & set(sdist["only-include"])
     assert {"frontend/node_modules", "**/.env", "**/.env.*"} <= set(sdist["exclude"])

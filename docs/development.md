@@ -160,8 +160,9 @@ test-aws`, whose shared stack is the bootstrap stack, when a change needs AWS's 
 
 ## Install, as a person gets it
 
-`uv tool install <path-to-clone>` is the first step in `README.md` and in the skill. Every test here runs from the
-source tree, where `resources.files("gpubox")` finds `src/gpubox` whatever the packaging says. A data file dropped
+A person installs the published distribution, `gpubox-cli`, and gets the command `gpubox` (`README.md`, step 1). A
+contributor installs the clone: `uv tool install <path-to-clone>`. Every test here runs from the source tree, where
+`resources.files("gpubox")` finds `src/gpubox` whatever the packaging says. A data file dropped
 from the wheel would break every install while the whole suite stayed green. Two checks guard it:
 
 - `make test` builds the real wheel and reads its member list (`tests/integration/local/test_wheel.py`). Every file

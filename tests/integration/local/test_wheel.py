@@ -63,7 +63,7 @@ def members(tmp_path_factory) -> frozenset[str]:
     )
     if build.returncode != 0:
         pytest.skip(f"uv build --offline can't run here: {build.stderr.strip()[-200:]}")
-    (wheel,) = out.glob("gpubox-*.whl")
+    (wheel,) = out.glob("gpubox_cli-*.whl")  # the distribution is gpubox-cli; the package inside it is gpubox
     with zipfile.ZipFile(wheel) as z:
         return frozenset(z.namelist())
 

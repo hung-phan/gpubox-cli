@@ -30,8 +30,8 @@ Identity Center, a credential_process, or stored session credentials); or run `g
 (`aws configure export-credentials --profile <your profile> --format env` prints them).
 
 ## Updating
-The person updates gpubox from their clone: `git pull` there, then `uv tool install --reinstall <path-to-clone>`, and
-run their `npx skills add` line again, which updates this skill.
+The person updates gpubox with `uv tool install --reinstall gpubox-cli`, then runs their `npx skills add` line
+again, which updates this skill.
 
 ## Regions
 Any AWS region works: gpubox uses `--region`, else gpubox.toml's `region`, else `[aws] region`. `init` writes

@@ -30,8 +30,8 @@ is a check you (the agent) agree to respect, not a lock; you run with the person
 - **Exit codes.** 0 ok, 2 a usage error, 3 waiting for approval (not a failure), 10-17 an error with `cause` and `fix`.
 
 ## First run
-1. Run `gpubox --version`. Not found: tell the person to install it from their clone with
-   `uv tool install <path-to-clone>`, and stop. Don't install it yourself. If gpubox says a command, option or key this
+1. Run `gpubox --version`. Not found: tell the person to install it with `uv tool install gpubox-cli`, and stop.
+   Don't install it yourself. If gpubox says a command, option or key this
    skill names does not exist, gpubox is older than the skill. Tell them to update ([Setup](references/setup.md)),
    and stop.
 2. Run `gpubox doctor --json`. Tell the person every failed check word for word. **region**: pass `--region` yourself.

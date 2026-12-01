@@ -2,6 +2,31 @@
 
 Newest first. Each entry gives the work, the decisions and what is next.
 
+## 2026-12-01 — The distribution is gpubox-cli, and the command stays gpubox
+
+The maintainer asked how to publish to PyPI. The name `gpubox` is taken: `pypi.org/project/gpubox` belongs to
+`github.com/tridao/gpubox`, "Rent and verify GPU dev boxes with automatic cleanup where supported", first uploaded on
+2026-11-25 and at 0.2.3 by 2026-11-27. It is a different product in a nearby space, and it installs a `gpubox`
+command of its own, so two installs would fight over one executable.
+
+The maintainer chose the cheapest answer: publish as `gpubox-cli` and keep the command `gpubox`. So
+`uv tool install gpubox-cli` gives the command `gpubox`, and the import package stays `gpubox`. `pip install gpubox`
+still gives the other project, which is the cost of this choice.
+
+What that touched: the distribution name and the project URLs in `pyproject.toml`, the lockfile, the install line in
+`README.md`, the skill pack's first run and its update line, `uvbin.UV_FIX` (the reinstall hint a user reads, which
+now names `gpubox-cli`), the install check's tool directory, and the two wheel globs in the tests.
+
+The sdist also lost `docs` and `tests`: 22 MB of the tree that no install reads, so the source archive falls from
+8.5 MB to 1.7 MB. The wheel is unchanged at 1.5 MB.
+
+Evidence: `make lint`, `make test` (5646 unit, 726 local, 254 tooling, 29 frontend, 27 infra, 5640 in the Ray
+images' Python, the ratchet at 85.60), `make install-check` (the installed command runs), and `twine check` on both
+artifacts.
+
+Next: the maintainer uploads with their own token. A release workflow that publishes on a tag comes after the
+repository is public, because trusted publishing needs that.
+
 ## 2026-11-27 — The testing document becomes a verification document
 
 `docs/testing.md` was 1572 lines, and much of it prescribed our solution: milestone narratives, the reaper's

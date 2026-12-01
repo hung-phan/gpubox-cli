@@ -34,7 +34,7 @@ step "the command runs"
 "$G" --version
 
 step "every file a command reads is installed"
-PKG="$(ls -d "$WORK"/tools/gpubox/lib/python*/site-packages/gpubox)"
+PKG="$(ls -d "$WORK"/tools/gpubox-cli/lib/python*/site-packages/gpubox)"  # uv names the tool dir after the distribution
 for f in instances.json engines.lock.json cfn/bootstrap.yaml ui/static infra/lib infra/package.json \
          templates serve_runtime contracts/examples engines/freeze; do
     [ -e "$PKG/$f" ] || fail "the wheel has no $f"

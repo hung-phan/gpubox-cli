@@ -3,7 +3,9 @@ requires = ["hatchling>=1.32"]
 build-backend = "hatchling.build"
 
 [project]
-name = "gpubox"
+# The command is `gpubox`, and the import package is `gpubox`. The distribution is `gpubox-cli`, because another
+# project holds `gpubox` on PyPI.
+name = "gpubox-cli"
 dynamic = ["version"]
 description = "Agent-driven ML deploys into your own AWS account"
 readme = "README.md"
@@ -30,6 +32,11 @@ dependencies = [
   "packaging>=24",  # ship/vendor.py parses requirements (huggingface_hub already depends on it)
 ]
 
+[project.urls]
+Homepage = "https://github.com/hung-phan/gpubox"
+Repository = "https://github.com/hung-phan/gpubox"
+Issues = "https://github.com/hung-phan/gpubox/issues"
+
 [project.scripts]
 gpubox = "gpubox.cli:main"
 
@@ -50,7 +57,9 @@ packages = ["src/gpubox"]
 [tool.hatch.build.targets.sdist]
 # An allowlist, not .gitignore: local tools leave untracked folders .gitignore doesn't name, and
 # in a git worktree hatchling applies no .gitignore rule at all. pyproject.toml always goes.
-only-include = ["src", "tests", "frontend", "infra", "skills", "scripts", "docs", "README.md", "Makefile", "uv.lock", ".python-version"]
+# What it takes to build and run gpubox from source. `docs` and `tests` stay out: they are 22 MB of the tree, no
+# install reads them, and the repository is where a reader goes for them.
+only-include = ["src", "frontend", "infra", "skills", "scripts", "README.md", "Makefile", "uv.lock", ".python-version"]
 exclude = ["frontend/node_modules", "infra/node_modules", "infra/cdk.out", "**/__pycache__", "**/.env", "**/.env.*"]
 
 [dependency-groups]

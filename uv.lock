@@ -496,7 +496,7 @@ wheels = [
 ]
 
 [[package]]
-name = "gpubox"
+name = "gpubox-cli"
 source = { editable = "." }
 dependencies = [
     { name = "boto3" },

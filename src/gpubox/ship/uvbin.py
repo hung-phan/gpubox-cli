@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-# gpubox isn't on PyPI yet (README: a PyPI name comes at publish time): a pip install of the name could fetch another's
-UV_FIX = "reinstall gpubox from your clone: uv tool install --reinstall <path-to-clone>"
+# The distribution is gpubox-cli: another project holds the name gpubox on PyPI, so the fix must name ours exactly
+UV_FIX = "reinstall gpubox: uv tool install --reinstall gpubox-cli"
 
 
 def binary() -> Path | None:

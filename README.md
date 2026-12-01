@@ -113,7 +113,8 @@ You need these:
 - AWS credentials for an account where an admin can apply one CloudFormation stack.
 - A Hugging Face login for gated or private models (`hf auth login`, or `HF_TOKEN`).
 
-1. Install gpubox from a clone of this repo: `uv tool install <path-to-clone>`. A PyPI name comes at publish time.
+1. Install gpubox: `uv tool install gpubox-cli`. The command is `gpubox`. The package is `gpubox-cli`, because
+   another project holds `gpubox` on PyPI. From a clone, `uv tool install <path-to-clone>` instead.
 2. Tell gpubox which AWS profile and region to use. This step is optional. Without it, gpubox uses the default
    credential chain. Do it before step 3, because `gpubox bootstrap print` reads it.
 

@@ -1,0 +1,286 @@
+# The amazon-cloudwatch-observability add-on's configurationValues (spec.cloudwatch_addon sends it as JSON), adapted
+# from the maintainer's production setup: no injection the workload didn't ask for (empty autoAnnotate lists, and
+# Auto-monitor off: the operator falls back to it when those lists are empty, and its monitorAllServices defaults to true
+# in v6.7.0's schema, which would annotate every Deployment, StatefulSet and DaemonSet behind a Service), so only the
+# pods gpubox annotates ([eks] tracing) get its ADOT SDK; Fluent Bit's HTTP server on 127.0.0.1 only, and its parsers
+# and inputs. Scheduling: the DaemonSets tolerate every taint (they must
+# reach every node, gpubox-gpu's and the system pool's too); the operator and kube-state-metrics tolerate
+# gpubox/pool=cpu and select on-demand gpubox-cpu (never the spot gpubox-cpu-mixed, which shares the taint), so they
+# share gpubox-cpu's node with the KubeRay operator instead of starting a system node, and are do-not-disrupt as it is.
+tolerations:
+  - operator: Exists
+kubeStateMetrics:
+  tolerations:
+    - {key: gpubox/pool, operator: Equal, value: cpu, effect: NoSchedule}
+  nodeSelector: {karpenter.sh/nodepool: gpubox-cpu, karpenter.sh/capacity-type: on-demand}
+  podAnnotations: {karpenter.sh/do-not-disrupt: "true"}
+manager:
+  tolerations:
+    - {key: gpubox/pool, operator: Equal, value: cpu, effect: NoSchedule}
+  nodeSelector: {karpenter.sh/nodepool: gpubox-cpu, karpenter.sh/capacity-type: on-demand}
+  podAnnotations: {karpenter.sh/do-not-disrupt: "true"}
+  applicationSignals:
+    autoMonitor:
+      monitorAllServices: false
+  autoInstrumentationConfiguration:
+    python:
+      runtime_metrics:
+        enabled: false
+    java:
+      runtime_metrics:
+        enabled: false
+    dotnet:
+      runtime_metrics:
+        enabled: false
+  autoAnnotateAutoInstrumentation:
+    python:
+      namespaces: []
+      deployments: []
+      daemonsets: []
+      statefulsets: []
+    java:
+      namespaces: []
+      deployments: []
+      daemonsets: []
+      statefulsets: []
+    dotnet:
+      namespaces: []
+      deployments: []
+      daemonsets: []
+      statefulsets: []
+    nodejs:
+      namespaces: []
+      deployments: []
+      daemonsets: []
+      statefulsets: []
+containerLogs:
+  fluentBit:
+    tolerations:
+      - operator: Exists
+    config:
+      service: |
+        [SERVICE]
+          Flush                     5
+          Grace                     30
+          Log_Level                 info
+          Daemon                    off
+          Parsers_File              parsers.conf
+          HTTP_Server               On
+          HTTP_Listen               127.0.0.1
+          HTTP_Port                 2020
+          storage.path              /var/fluent-bit/state/flb-storage/
+          storage.sync              normal
+          storage.checksum          off
+          storage.backlog.mem_limit 5M
+          storage.metrics           On
+      customParsers: |
+        [PARSER]
+          Name                syslog
+          Format              regex
+          Regex               ^(?<time>[^ ]* {1,2}[^ ]* [^ ]*) (?<host>[^ ]*) (?<ident>[a-zA-Z0-9_\/\.\-]*)(?:\[(?<pid>[0-9]+)\])?(?:[^\:]*\:)? *(?<message>.*)$
+          Time_Key            time
+          Time_Format         %b %d %H:%M:%S
+
+        [PARSER]
+          Name                container_firstline
+          Format              regex
+          Regex               (?<log>(?<="log":")\S(?!\.).*?)(?<!\\)".*(?<stream>(?<="stream":").*?)".*(?<time>\d{4}-\d{1,2}-\d{1,2}T\d{2}:\d{2}:\d{2}\.\w*).*(?=})
+          Time_Key            time
+          Time_Format         %Y-%m-%dT%H:%M:%S.%LZ
+
+        [PARSER]
+          Name                cwagent_firstline
+          Format              regex
+          Regex               (?<log>(?<="log":")\d{4}[\/-]\d{1,2}[\/-]\d{1,2}[ T]\d{2}:\d{2}:\d{2}(?!\.).*?)(?<!\\)".*(?<stream>(?<="stream":").*?)".*(?<time>\d{4}-\d{1,2}-\d{1,2}T\d{2}:\d{2}:\d{2}\.\w*).*(?=})
+          Time_Key            time
+          Time_Format         %Y-%m-%dT%H:%M:%S.%LZ
+
+        [MULTILINE_PARSER]
+          name                multiline-regex
+          type                regex
+          flush_timeout       1000
+          #
+          # Regex rules for multiline parsing
+          # ---------------------------------
+          #
+          # configuration hints:
+          #
+          #  - first state always has the name: start_state
+          #  - every field in the rule must be inside double quotes
+          #
+          # rules | state name    | regex pattern                  | next state
+          # ------|---------------|--------------------------------------------
+          rule      "start_state"   "/^(\d{4}-\d{2}-\d{2}).*$/"          "cont"
+          rule      "cont"          "/^(?!(\d{4}-\d{2}-\d{2})).*$/"      "cont"
+
+      extraFiles:
+        application-log.conf: |
+          [INPUT]
+            Name                tail
+            Tag                 application.*
+            Exclude_Path        /var/log/containers/cloudwatch-agent*, /var/log/containers/fluent-bit*, /var/log/containers/aws-node*, /var/log/containers/kube-proxy*
+            Path                /var/log/containers/*.log
+            multiline.parser    docker, cri
+            DB                  /var/fluent-bit/state/flb_container.db
+            Mem_Buf_Limit       50MB
+            Skip_Long_Lines     On
+            Refresh_Interval    10
+            Rotate_Wait         30
+            storage.type        filesystem
+            Read_from_Head      ${READ_FROM_HEAD}
+
+          [INPUT]
+            Name                tail
+            Tag                 application.*
+            Path                /var/log/containers/fluent-bit*
+            multiline.parser    docker, cri
+            DB                  /var/fluent-bit/state/flb_log.db
+            Mem_Buf_Limit       5MB
+            Skip_Long_Lines     On
+            Refresh_Interval    10
+            Read_from_Head      ${READ_FROM_HEAD}
+
+          [INPUT]
+            Name                tail
+            Tag                 application.*
+            Path                /var/log/containers/cloudwatch-agent*
+            multiline.parser    docker, cri
+            DB                  /var/fluent-bit/state/flb_cwagent.db
+            Mem_Buf_Limit       5MB
+            Skip_Long_Lines     On
+            Refresh_Interval    10
+            Read_from_Head      ${READ_FROM_HEAD}
+
+
+          [FILTER]
+            Name                  multiline
+            Match                 application.*
+            multiline.key_content log
+            multiline.parser      multiline-regex
+            buffer                false
+
+          [FILTER]
+            Name                aws
+            Match               application.*
+            az                  false
+            ec2_instance_id     false
+            Enable_Entity       true
+
+          [FILTER]
+            Name                kubernetes
+            Match               application.*
+            Kube_URL            https://kubernetes.default.svc:443
+            Kube_Tag_Prefix     application.var.log.containers.
+            Merge_Log           On
+            Merge_Log_Key       log_processed
+            K8S-Logging.Parser  On
+            K8S-Logging.Exclude Off
+            Labels              Off
+            Annotations         Off
+            Use_Kubelet         On
+            Kubelet_Port        10250
+            Buffer_Size         0
+
+          [OUTPUT]
+            Name                cloudwatch_logs
+            Match               application.*
+            region              ${AWS_REGION}
+            log_group_name      /aws/containerinsights/${CLUSTER_NAME}/application
+            log_stream_prefix   ${HOST_NAME}-
+            auto_create_group   true
+            extra_user_agent    container-insights
+            add_entity          true
+
+        dataplane-log.conf: |
+          [INPUT]
+            Name                systemd
+            Tag                 dataplane.systemd.*
+            Systemd_Filter      _SYSTEMD_UNIT=docker.service
+            Systemd_Filter      _SYSTEMD_UNIT=containerd.service
+            Systemd_Filter      _SYSTEMD_UNIT=kubelet.service
+            DB                  /var/fluent-bit/state/systemd.db
+            Path                /var/log/journal
+            Read_From_Tail      ${READ_FROM_TAIL}
+
+          [INPUT]
+            Name                tail
+            Tag                 dataplane.tail.*
+            Path                /var/log/containers/aws-node*, /var/log/containers/kube-proxy*
+            multiline.parser    docker, cri
+            DB                  /var/fluent-bit/state/flb_dataplane_tail.db
+            Mem_Buf_Limit       50MB
+            Skip_Long_Lines     On
+            Refresh_Interval    10
+            Rotate_Wait         30
+            storage.type        filesystem
+            Read_from_Head      ${READ_FROM_HEAD}
+
+          [FILTER]
+            Name                modify
+            Match               dataplane.systemd.*
+            Rename              _HOSTNAME                   hostname
+            Rename              _SYSTEMD_UNIT               systemd_unit
+            Rename              MESSAGE                     message
+            Remove_regex        ^((?!hostname|systemd_unit|message).)*$
+
+          [FILTER]
+            Name                aws
+            Match               dataplane.*
+            imds_version        v2
+
+          [OUTPUT]
+            Name                cloudwatch_logs
+            Match               dataplane.*
+            region              ${AWS_REGION}
+            log_group_name      /aws/containerinsights/${CLUSTER_NAME}/dataplane
+            log_stream_prefix   ${HOST_NAME}-
+            auto_create_group   true
+            extra_user_agent    container-insights
+
+        host-log.conf: |
+          [INPUT]
+            Name                tail
+            Tag                 host.dmesg
+            Path                /var/log/dmesg
+            Key                 message
+            DB                  /var/fluent-bit/state/flb_dmesg.db
+            Mem_Buf_Limit       5MB
+            Skip_Long_Lines     On
+            Refresh_Interval    10
+            Read_from_Head      ${READ_FROM_HEAD}
+
+          [INPUT]
+            Name                tail
+            Tag                 host.messages
+            Path                /var/log/messages
+            Parser              syslog
+            DB                  /var/fluent-bit/state/flb_messages.db
+            Mem_Buf_Limit       5MB
+            Skip_Long_Lines     On
+            Refresh_Interval    10
+            Read_from_Head      ${READ_FROM_HEAD}
+
+          [INPUT]
+            Name                tail
+            Tag                 host.secure
+            Path                /var/log/secure
+            Parser              syslog
+            DB                  /var/fluent-bit/state/flb_secure.db
+            Mem_Buf_Limit       5MB
+            Skip_Long_Lines     On
+            Refresh_Interval    10
+            Read_from_Head      ${READ_FROM_HEAD}
+
+          [FILTER]
+            Name                aws
+            Match               host.*
+            imds_version        v2
+
+          [OUTPUT]
+            Name                cloudwatch_logs
+            Match               host.*
+            region              ${AWS_REGION}
+            log_group_name      /aws/containerinsights/${CLUSTER_NAME}/host
+            log_stream_prefix   ${HOST_NAME}.
+            auto_create_group   true
+            extra_user_agent    container-insights

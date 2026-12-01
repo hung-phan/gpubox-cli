@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "mount_path_used": "/opt/ml/additional-model-data-sources/weights",
+  "ic_s": 213.8,
+  "loading_503": {
+    "status": 424,
+    "error": "ModelError",
+    "body": "Received server error (503) from MtVhTh33PuA1rUJOxWWM6NIshND04AElsyg1 with message \"{\"error\":\"loading\",\"detail\":null,\"custom_attributes\":\"\"}\". See https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#logEventViewer:group=/aws/sagemaker/Endpoints/gpubox-m0d-088e2e in account 1368"
+  },
+  "leftovers": []
+}

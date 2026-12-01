@@ -1,0 +1,548 @@
+{
+ "plan": {
+  "v": 1,
+  "deployment": "gliner2-base-v1-3fa9c2",
+  "command": "deploy",
+  "target": "sagemaker",
+  "account": "123456789012",
+  "region": "us-east-1",
+  "model": "org/m",
+  "revision": "f9634218e53580c56edf0de97ca1a7d3f1c2354e",
+  "template": "",
+  "task": "embeddings",
+  "resources": [
+   {
+    "kind": "weights",
+    "name": "s3://gpubox-123456789012-us-east-1/weights/fastino--gliner2-base-v1/f9634218e53580c56edf0de97ca1a7d3f1c2354e-nocode/",
+    "action": "create"
+   },
+   {
+    "kind": "model",
+    "name": "gpubox-gliner2-base-v1-3fa9c2-def3aff7",
+    "action": "create"
+   },
+   {
+    "kind": "endpoint-config",
+    "name": "gpubox-gliner2-base-v1-3fa9c2-a4ac0722",
+    "action": "create"
+   },
+   {
+    "kind": "endpoint",
+    "name": "gpubox-gliner2-base-v1-3fa9c2",
+    "action": "create"
+   },
+   {
+    "kind": "inference-component",
+    "name": "gpubox-gliner2-base-v1-3fa9c2",
+    "action": "create"
+   },
+   {
+    "kind": "scalable-target",
+    "name": "inference-component/gpubox-gliner2-base-v1-3fa9c2",
+    "action": "create"
+   },
+   {
+    "kind": "scaling-policy",
+    "name": "gpubox-gliner2-base-v1-3fa9c2-tt",
+    "action": "create"
+   },
+   {
+    "kind": "scalable-target",
+    "name": "inference-component/gpubox-gliner2-base-v1-3fa9c2",
+    "action": "update",
+    "step": "hold"
+   },
+   {
+    "kind": "scalable-target",
+    "name": "inference-component/gpubox-gliner2-base-v1-3fa9c2",
+    "action": "update",
+    "step": "release"
+   },
+   {
+    "kind": "scheduled-action",
+    "name": "gpubox-gliner2-base-v1-3fa9c2-idle-from",
+    "action": "update",
+    "step": "release-at"
+   }
+  ],
+  "instance_type": "ml.c6i.xlarge",
+  "price_per_hour": {
+   "usd": 0.204,
+   "source": "static us-east-1 rate",
+   "as_of": "2026-10-31"
+  },
+  "idle_tail": {
+   "to_zero_copies_s": 900,
+   "to_zero_instances_s": 1800
+  },
+  "quota_checks": [],
+  "warnings": [
+   {
+    "code": "tei-input-too-slow",
+    "message": "one input of 16384 tokens takes about 134 s on this CPU copy by gpubox's estimate, past SageMaker's 60 s reply cap, so inputs that long time out; inputs of up to about 6128 tokens answer inside it. For longer ones set [scale] goal = \"latency\" or \"throughput\" (TEI on a GPU), or set [engine_args] max_batch_tokens = 6128 to cut inputs there (TEI's AUTO_TRUNCATE)"
+   }
+  ],
+  "excluded": [],
+  "wake": "start",
+  "warm_s": 14400,
+  "idle": "on",
+  "app_dir": "/w/app",
+  "requests": [
+   {
+    "kind": "weights",
+    "name": "s3://gpubox-123456789012-us-east-1/weights/fastino--gliner2-base-v1/f9634218e53580c56edf0de97ca1a7d3f1c2354e-nocode/",
+    "action": "create",
+    "api": "s3:StageWeights",
+    "request": {
+     "Bucket": "gpubox-123456789012-us-east-1",
+     "Prefix": "weights/fastino--gliner2-base-v1/f9634218e53580c56edf0de97ca1a7d3f1c2354e-nocode/",
+     "Repo": "fastino/gliner2-base-v1",
+     "Revision": "f9634218e53580c56edf0de97ca1a7d3f1c2354e",
+     "Files": [
+      "config.json",
+      "model.safetensors"
+     ],
+     "Oids": {},
+     "Sizes": {},
+     "Lease": "leases/weights/fastino--gliner2-base-v1/f9634218e53580c56edf0de97ca1a7d3f1c2354e-nocode/gliner2-base-v1-3fa9c2"
+    }
+   },
+   {
+    "kind": "model",
+    "name": "gpubox-gliner2-base-v1-3fa9c2-def3aff7",
+    "action": "create",
+    "api": "sagemaker:CreateModel",
+    "request": {
+     "ModelName": "gpubox-gliner2-base-v1-3fa9c2-def3aff7",
+     "ExecutionRoleArn": "arn:aws:iam::123456789012:role/gpubox-runtime",
+     "PrimaryContainer": {
+      "Image": "683313688378.dkr.ecr.us-east-1.amazonaws.com/tei-cpu@sha256:0c2a795db4354fe80f7bb42a50a43c2c9acc3d9d27d6f98315009261368afd54",
+      "Environment": {
+       "HF_MODEL_ID": "/opt/ml/model",
+       "HF_HUB_OFFLINE": "1",
+       "MAX_BATCH_TOKENS": "16384",
+       "MAX_CLIENT_BATCH_SIZE": "1",
+       "AUTO_TRUNCATE": "true",
+       "MAX_CONCURRENT_REQUESTS": "1",
+       "RAYON_NUM_THREADS": "2",
+       "MKL_NUM_THREADS": "2",
+       "OMP_NUM_THREADS": "2",
+       "POOLING": "cls"
+      },
+      "ModelDataSource": {
+       "S3DataSource": {
+        "S3Uri": "s3://gpubox-123456789012-us-east-1/weights/fastino--gliner2-base-v1/f9634218e53580c56edf0de97ca1a7d3f1c2354e-nocode/",
+        "S3DataType": "S3Prefix",
+        "CompressionType": "None"
+       }
+      }
+     },
+     "EnableNetworkIsolation": true,
+     "Tags": [
+      {
+       "Key": "gpubox:app",
+       "Value": "test-run"
+      },
+      {
+       "Key": "gpubox:deployment",
+       "Value": "gliner2-base-v1-3fa9c2"
+      },
+      {
+       "Key": "gpubox:version",
+       "Value": "0.1.0"
+      }
+     ]
+    }
+   },
+   {
+    "kind": "endpoint-config",
+    "name": "gpubox-gliner2-base-v1-3fa9c2-a4ac0722",
+    "action": "create",
+    "api": "sagemaker:CreateEndpointConfig",
+    "request": {
+     "EndpointConfigName": "gpubox-gliner2-base-v1-3fa9c2-a4ac0722",
+     "ExecutionRoleArn": "arn:aws:iam::123456789012:role/gpubox-runtime",
+     "ProductionVariants": [
+      {
+       "VariantName": "AllTraffic",
+       "InstanceType": "ml.c6i.xlarge",
+       "InitialInstanceCount": 1,
+       "ManagedInstanceScaling": {
+        "Status": "ENABLED",
+        "MinInstanceCount": 0,
+        "MaxInstanceCount": 1,
+        "ScaleInPolicy": {
+         "Strategy": "IDLE_RELEASE"
+        }
+       },
+       "RoutingConfig": {
+        "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+       }
+      }
+     ],
+     "EnableNetworkIsolation": true,
+     "MetricsConfig": {
+      "EnableEnhancedMetrics": true,
+      "EnableDetailedObservability": true,
+      "MetricPublishFrequencyInSeconds": 60
+     },
+     "Tags": [
+      {
+       "Key": "gpubox:app",
+       "Value": "test-run"
+      },
+      {
+       "Key": "gpubox:deployment",
+       "Value": "gliner2-base-v1-3fa9c2"
+      },
+      {
+       "Key": "gpubox:version",
+       "Value": "0.1.0"
+      }
+     ]
+    }
+   },
+   {
+    "kind": "endpoint",
+    "name": "gpubox-gliner2-base-v1-3fa9c2",
+    "action": "create",
+    "api": "sagemaker:CreateEndpoint",
+    "request": {
+     "EndpointName": "gpubox-gliner2-base-v1-3fa9c2",
+     "EndpointConfigName": "gpubox-gliner2-base-v1-3fa9c2-a4ac0722",
+     "Tags": [
+      {
+       "Key": "gpubox:app",
+       "Value": "test-run"
+      },
+      {
+       "Key": "gpubox:deployment",
+       "Value": "gliner2-base-v1-3fa9c2"
+      },
+      {
+       "Key": "gpubox:version",
+       "Value": "0.1.0"
+      }
+     ]
+    }
+   },
+   {
+    "kind": "inference-component",
+    "name": "gpubox-gliner2-base-v1-3fa9c2",
+    "action": "create",
+    "api": "sagemaker:CreateInferenceComponent",
+    "request": {
+     "InferenceComponentName": "gpubox-gliner2-base-v1-3fa9c2",
+     "EndpointName": "gpubox-gliner2-base-v1-3fa9c2",
+     "VariantName": "AllTraffic",
+     "Specification": {
+      "ModelName": "gpubox-gliner2-base-v1-3fa9c2-def3aff7",
+      "ComputeResourceRequirements": {
+       "NumberOfCpuCoresRequired": 2,
+       "MinMemoryRequiredInMb": 4096
+      },
+      "StartupParameters": {
+       "ModelDataDownloadTimeoutInSeconds": 900,
+       "ContainerStartupHealthCheckTimeoutInSeconds": 900
+      },
+      "DataCacheConfig": {
+       "EnableCaching": false
+      }
+     },
+     "RuntimeConfig": {
+      "CopyCount": 1
+     },
+     "Tags": [
+      {
+       "Key": "gpubox:app",
+       "Value": "test-run"
+      },
+      {
+       "Key": "gpubox:deployment",
+       "Value": "gliner2-base-v1-3fa9c2"
+      },
+      {
+       "Key": "gpubox:version",
+       "Value": "0.1.0"
+      }
+     ]
+    }
+   },
+   {
+    "kind": "scalable-target",
+    "name": "inference-component/gpubox-gliner2-base-v1-3fa9c2",
+    "action": "create",
+    "api": "application-autoscaling:RegisterScalableTarget",
+    "request": {
+     "ServiceNamespace": "sagemaker",
+     "ResourceId": "inference-component/gpubox-gliner2-base-v1-3fa9c2",
+     "ScalableDimension": "sagemaker:inference-component:DesiredCopyCount",
+     "MinCapacity": 0,
+     "MaxCapacity": 1,
+     "Tags": {
+      "gpubox:app": "test-run",
+      "gpubox:deployment": "gliner2-base-v1-3fa9c2",
+      "gpubox:version": "0.1.0"
+     }
+    }
+   },
+   {
+    "kind": "scaling-policy",
+    "name": "gpubox-gliner2-base-v1-3fa9c2-tt",
+    "action": "create",
+    "api": "application-autoscaling:PutScalingPolicy",
+    "request": {
+     "PolicyName": "gpubox-gliner2-base-v1-3fa9c2-tt",
+     "ServiceNamespace": "sagemaker",
+     "ResourceId": "inference-component/gpubox-gliner2-base-v1-3fa9c2",
+     "ScalableDimension": "sagemaker:inference-component:DesiredCopyCount",
+     "PolicyType": "TargetTrackingScaling",
+     "TargetTrackingScalingPolicyConfiguration": {
+      "TargetValue": 12.0,
+      "ScaleInCooldown": 300,
+      "ScaleOutCooldown": 60,
+      "PredefinedMetricSpecification": {
+       "PredefinedMetricType": "SageMakerInferenceComponentConcurrentRequestsPerCopyHighResolution"
+      }
+     }
+    }
+   },
+   {
+    "kind": "scalable-target",
+    "name": "inference-component/gpubox-gliner2-base-v1-3fa9c2",
+    "action": "update",
+    "api": "application-autoscaling:RegisterScalableTarget",
+    "request": {
+     "ServiceNamespace": "sagemaker",
+     "ResourceId": "inference-component/gpubox-gliner2-base-v1-3fa9c2",
+     "ScalableDimension": "sagemaker:inference-component:DesiredCopyCount",
+     "MinCapacity": 1
+    },
+    "step": "hold"
+   },
+   {
+    "kind": "scalable-target",
+    "name": "inference-component/gpubox-gliner2-base-v1-3fa9c2",
+    "action": "update",
+    "api": "application-autoscaling:RegisterScalableTarget",
+    "request": {
+     "ServiceNamespace": "sagemaker",
+     "ResourceId": "inference-component/gpubox-gliner2-base-v1-3fa9c2",
+     "ScalableDimension": "sagemaker:inference-component:DesiredCopyCount",
+     "MinCapacity": 0
+    },
+    "step": "release"
+   },
+   {
+    "kind": "scheduled-action",
+    "name": "gpubox-gliner2-base-v1-3fa9c2-idle-from",
+    "action": "update",
+    "api": "application-autoscaling:PutScheduledAction",
+    "request": {
+     "ServiceNamespace": "sagemaker",
+     "ScheduledActionName": "gpubox-gliner2-base-v1-3fa9c2-idle-from",
+     "ResourceId": "inference-component/gpubox-gliner2-base-v1-3fa9c2",
+     "ScalableDimension": "sagemaker:inference-component:DesiredCopyCount",
+     "Schedule": "at(${idle-from})",
+     "ScalableTargetAction": {
+      "MinCapacity": 0
+     }
+    },
+    "step": "release-at"
+   }
+  ],
+  "smoke": {
+   "body_base64": "eyJpbnB1dHMiOiBbImdwdWJveCBkZXBsb3lzIG1vZGVscyJdfQo=",
+   "content_type": "application/json"
+  },
+  "contract": {
+   "task": "embeddings",
+   "engine": "tei",
+   "routes": [
+    {
+     "path": "/embed",
+     "family": "tei",
+     "shape": "tei.embed",
+     "media": [
+      "application/json"
+     ],
+     "accept": "application/json",
+     "stream": false,
+     "schema": "",
+     "example": "embed.json",
+     "limits": {
+      "max_client_batch_size": 1
+     },
+     "alias_of": "",
+     "proxy_only": false
+    },
+    {
+     "path": "/v1/embeddings",
+     "family": "openai",
+     "shape": "openai.embeddings",
+     "media": [
+      "application/json"
+     ],
+     "accept": "application/json",
+     "stream": false,
+     "schema": "",
+     "example": "embeddings.json",
+     "limits": {
+      "max_client_batch_size": 1
+     },
+     "alias_of": "",
+     "proxy_only": true
+    }
+   ],
+   "models": [],
+   "v": 1
+  },
+  "engine": {
+   "family": "tei",
+   "version": "1.9.4",
+   "image_tag": "2.0.1-tei1.9.4-cpu-py310-ubuntu24.04",
+   "accelerator": "cpu",
+   "network": "isolated",
+   "engine_args": {},
+   "availability": {
+    "copies": 1,
+    "instances": 1,
+    "scale_to_zero": true,
+    "cold_start_min": 10,
+    "update_down_min": 5,
+    "update_down_estimate": true
+   },
+   "startup_s": 900,
+   "start_bound_min": 35,
+   "tei_batch": 1,
+   "tei_in_flight": 1,
+   "tei_input_tokens": 16384,
+   "tei_input_s": 134,
+   "tei_fit_tokens": 6128,
+   "metrics": {
+    "detailed": true
+   }
+  },
+  "selection": {
+   "task": "embeddings",
+   "task_reason": "t",
+   "engine_reason": "r",
+   "goal": "balanced",
+   "pooling": "cls",
+   "prompts": [],
+   "notes": []
+  },
+  "gate": {
+   "verdict": "passed",
+   "job": "tune-0a1b2c-1",
+   "metric": "f1",
+   "base": 0.3612,
+   "tuned": 0.8043,
+   "n": 120,
+   "delta": 0.4431,
+   "why": "the tuned run beats the base by more than the margin"
+  },
+  "recommendation": {
+   "instance_type": "ml.c6i.xlarge",
+   "accelerator": "cpu",
+   "preset": "demo",
+   "usd_per_hour": 0.204,
+   "fits": true,
+   "reason": "fits (1.5 of 6.44 GB of instance memory)",
+   "first_200_s": 600,
+   "price_evidence": "AWS-published",
+   "fit_evidence": "estimate",
+   "start_evidence": "measured",
+   "feasible": true,
+   "quota": "unknown",
+   "idle_usd_per_hour": 0.0,
+   "idle_usd_per_month": 0.0,
+   "idle_hour_evidence": "estimate",
+   "idle_month_evidence": "estimate",
+   "idle_basis": "$0 once billing stops, about 30 min after the last call (the idle tail); calls bill the rate",
+   "start_basis": "timed with TEI on ml.c6i.xlarge",
+   "price_source": "static us-east-1 rate",
+   "price_as_of": "2026-10-31"
+  },
+  "plan_hash": "995f2b4a3283f88efe5675d34a2df8bbbdc87de14092614dcdf757795114ac24"
+ },
+ "card": [
+  "Your coding agent runs as you. Consent is a check it agrees to respect, not a lock.",
+  "gpubox deploy gliner2-base-v1-3fa9c2",
+  "  cost:      ml.c6i.xlarge at $0.204/h (static us-east-1 rate, 2026-10-31); warm window 4h; this approval costs about $0.9 (the measured 10 min to the first 200, then the window, then the release; a slower start costs more)",
+  "  deletes:   0",
+  "  eval gate: passed for tune-0a1b2c-1: f1 base 0.3612 -> tuned 0.8043 (n=120 units, gain +0.4431; the tuned run beats the base by more than the margin)",
+  "  idle tail: with no calls, billing stops 30 min after the deploy is done (the copy goes at 15 min, then its instance)",
+  "  wake: start: a call at 0 copies gets 400 and wakes nothing; only an approved gpubox start brings a copy back; warm window 4h, from the end of its smoke request: then it scales in to 0 copies and stays there until an approved gpubox start",
+  "  hold: min copies stays 1 from this deploy's smoke request until 15 min after the deploy is done (the idle tail), when a scheduled action sets it back to 0, so the copy never scales to zero before then; a deploy that fails sets it back at once",
+  "  smoke request: application/json; body 38 bytes, sha256 f020ac5d1707",
+  "  warning tei-input-too-slow: one input of 16384 tokens takes about 134 s on this CPU copy by gpubox's estimate, past SageMaker's 60 s reply cap, so inputs that long time out; inputs of up to about 6128 tokens answer inside it. For longer ones set [scale] goal = \"latency\" or \"throughput\" (TEI on a GPU), or set [engine_args] max_batch_tokens = 6128 to cut inputs there (TEI's AUTO_TRUNCATE)",
+  "  runs:      org/m@f9634218e53580c56edf0de97ca1a7d3f1c2354e on 683313688378.dkr.ecr.us-east-1.amazonaws.com/tei-cpu@sha256:0c2a795db4354fe80f7bb42a50a43c2c9acc3d9d27d6f98315009261368afd54 (network isolated (no egress))",
+  "    env AUTO_TRUNCATE=true",
+  "    env HF_HUB_OFFLINE=1",
+  "    env HF_MODEL_ID=/opt/ml/model",
+  "    env MAX_BATCH_TOKENS=16384",
+  "    env MAX_CLIENT_BATCH_SIZE=1",
+  "    env MAX_CONCURRENT_REQUESTS=1",
+  "    env MKL_NUM_THREADS=2",
+  "    env OMP_NUM_THREADS=2",
+  "    env POOLING=cls",
+  "    env RAYON_NUM_THREADS=2",
+  "  hub:       https://huggingface.co/org/m/commit/f9634218e53580c56edf0de97ca1a7d3f1c2354e",
+  "  task:      embeddings (t)",
+  "  engine:    tei 1.9.4 on CPU, network isolated (no egress); r",
+  "  pick:      the cheapest CPU type that fits; gpubox recommend ranks the others (free, read-only)",
+  "  routes:    /embed (TEI-native over InvokeEndpoint: one route, no route=); gpubox ui's /r/ also serves /v1/embeddings, translated",
+  "  TEI:       up to 1 inputs of up to 16384 tokens a call and 1 calls at once (estimated caps); past them a call is refused (413 or 422, or 429 when busy); one input of 16384 tokens takes about 134 s, past the 60 s reply cap (inputs of up to about 6128 tokens fit)",
+  "  metrics:   endpoint metrics: detailed (CloudWatch bills each metric)",
+  "  scale:     one copy on one instance, scales to zero when idle: not highly available; a cold start takes about 10 min",
+  "  time:      this deploy takes about 10 min, an estimate: a cold start, with no weights to move",
+  "  run cost:  about $0.14 if left to scale to zero (10 min to deploy, then billing stops 30 min after it is done); gpubox down right after use stops it sooner",
+  "  timeout:   a copy not started in 15 min has failed; at worst it bills 35 min before gpubox reports it",
+  "  weights:   2 files, 0.0 MB",
+  "    config.json",
+  "    model.safetensors",
+  "  where:     account 123456789012, region us-east-1, app /w/app",
+  "  resources:",
+  "    create  weights                  s3://gpubox-123456789012-us-east-1/weights/fastino--gliner2-base-v1/f9634218e53580c56edf0de97ca1a7d3f1c2354e-nocode/",
+  "    create  model                    gpubox-gliner2-base-v1-3fa9c2-def3aff7",
+  "    create  endpoint-config          gpubox-gliner2-base-v1-3fa9c2-a4ac0722",
+  "    create  endpoint                 gpubox-gliner2-base-v1-3fa9c2",
+  "    create  inference-component      gpubox-gliner2-base-v1-3fa9c2",
+  "    create  scalable-target          inference-component/gpubox-gliner2-base-v1-3fa9c2",
+  "    create  scaling-policy           gpubox-gliner2-base-v1-3fa9c2-tt",
+  "    update  scalable-target          inference-component/gpubox-gliner2-base-v1-3fa9c2 (the hold: keeps a copy up while the apply runs)",
+  "    update  scalable-target          inference-component/gpubox-gliner2-base-v1-3fa9c2 (ends the hold)",
+  "    update  scheduled-action         gpubox-gliner2-base-v1-3fa9c2-idle-from (ends the hold after the idle tail; made if missing)",
+  "  plan:      995f2b4a3283f88efe5675d34a2df8bbbdc87de14092614dcdf757795114ac24"
+ ],
+ "plan_text": [
+  "plan 995f2b4a3283 for gliner2-base-v1-3fa9c2 (sagemaker, deploy): ml.c6i.xlarge, $0.204/h",
+  "  eval gate: passed for tune-0a1b2c-1: f1 base 0.3612 -> tuned 0.8043 (n=120 units, gain +0.4431; the tuned run beats the base by more than the margin)",
+  "  task:     embeddings (t)",
+  "  engine:   tei 1.9.4 on CPU, network isolated (no egress); r",
+  "  pick:     the cheapest CPU type that fits; gpubox recommend ranks the others (free, read-only)",
+  "  routes:   /embed (TEI-native over InvokeEndpoint: one route, no route=); gpubox ui's /r/ also serves /v1/embeddings, translated",
+  "  TEI:      up to 1 inputs of up to 16384 tokens a call and 1 calls at once (estimated caps); past them a call is refused (413 or 422, or 429 when busy); one input of 16384 tokens takes about 134 s, past the 60 s reply cap (inputs of up to about 6128 tokens fit)",
+  "  metrics:  endpoint metrics: detailed (CloudWatch bills each metric)",
+  "  scale:    one copy on one instance, scales to zero when idle: not highly available; a cold start takes about 10 min",
+  "  time:     this deploy takes about 10 min, an estimate: a cold start, with no weights to move",
+  "  run cost: about $0.14 if left to scale to zero (10 min to deploy, then billing stops 30 min after it is done); gpubox down right after use stops it sooner",
+  "  timeout:  a copy not started in 15 min has failed; at worst it bills 35 min before gpubox reports it",
+  "  create  weights                  s3://gpubox-123456789012-us-east-1/weights/fastino--gliner2-base-v1/f9634218e53580c56edf0de97ca1a7d3f1c2354e-nocode/",
+  "  create  model                    gpubox-gliner2-base-v1-3fa9c2-def3aff7",
+  "  create  endpoint-config          gpubox-gliner2-base-v1-3fa9c2-a4ac0722",
+  "  create  endpoint                 gpubox-gliner2-base-v1-3fa9c2",
+  "  create  inference-component      gpubox-gliner2-base-v1-3fa9c2",
+  "  create  scalable-target          inference-component/gpubox-gliner2-base-v1-3fa9c2",
+  "  create  scaling-policy           gpubox-gliner2-base-v1-3fa9c2-tt",
+  "  update  scalable-target          inference-component/gpubox-gliner2-base-v1-3fa9c2 (the hold: keeps a copy up while the apply runs)",
+  "  update  scalable-target          inference-component/gpubox-gliner2-base-v1-3fa9c2 (ends the hold)",
+  "  update  scheduled-action         gpubox-gliner2-base-v1-3fa9c2-idle-from (ends the hold after the idle tail; made if missing)",
+  "idle tail: with no calls, billing stops 30 min after the deploy is done (the copy goes at 15 min, then its instance)",
+  "hold: min copies stays 1 from this deploy's smoke request until 15 min after the deploy is done (the idle tail), when a scheduled action sets it back to 0, so the copy never scales to zero before then; a deploy that fails sets it back at once",
+  "smoke request: application/json; body 38 bytes, sha256 f020ac5d1707",
+  "warning tei-input-too-slow: one input of 16384 tokens takes about 134 s on this CPU copy by gpubox's estimate, past SageMaker's 60 s reply cap, so inputs that long time out; inputs of up to about 6128 tokens answer inside it. For longer ones set [scale] goal = \"latency\" or \"throughput\" (TEI on a GPU), or set [engine_args] max_batch_tokens = 6128 to cut inputs there (TEI's AUTO_TRUNCATE)"
+ ],
+ "recap": "  approve:   ml.c6i.xlarge at $0.204/h, about $0.9; 0 deletes; plan 995f2b4a3283"
+}

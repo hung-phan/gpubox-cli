@@ -1,0 +1,15 @@
+{
+  "ClusterNodeSummaries": [
+    {
+      "InstanceGroupName": "flex",
+      "InstanceId": "i-0a1b2c3d4e5f60707",
+      "InstanceStatus": {
+        "Status": "Running",
+        "Message": ""
+      },
+      "InstanceType": "ml.g5.xlarge",
+      "LaunchTime": "2026-10-01T12:10:00Z",
+      "PrivateDnsHostname": "ip-10-0-0-17.ec2.internal"
+    }
+  ]
+}

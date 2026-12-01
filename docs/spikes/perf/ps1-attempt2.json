@@ -1,0 +1,35 @@
+{
+  "cpu-enhanced": {
+    "status": "error",
+    "run": "perf-ps1e-fd636d",
+    "account": "<account-id>",
+    "instance": "ml.c6i.xlarge",
+    "metrics_config_requested": {
+      "EnableEnhancedMetrics": true,
+      "MetricPublishFrequencyInSeconds": 10
+    },
+    "alarm_price": "high-resolution alarm: $0.30 per alarm-month against $0.10 standard ([cw-price], fetched 2026-10-12)",
+    "metrics_config": {
+      "EnableEnhancedMetrics": true,
+      "EnableDetailedObservability": true,
+      "MetricPublishFrequencyInSeconds": 10
+    },
+    "endpoint_s": 136.7,
+    "ic_s": 214.1,
+    "error": "TimeoutError: no 200 from gpubox-perf-ps1e-fd636d after 900s: {424: 388}",
+    "teardown_left": [],
+    "leftovers": [],
+    "cost": {
+      "upper_usd": 0.0821,
+      "estimate_usd": 0.0821,
+      "endpoints": {
+        "gpubox-perf-ps1e-fd636d": {
+          "type": "ml.c6i.xlarge",
+          "minutes": 24.2,
+          "upper_usd": 0.0821,
+          "estimate_usd": 0.0821
+        }
+      }
+    }
+  }
+}

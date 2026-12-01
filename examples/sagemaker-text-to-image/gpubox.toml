@@ -1,0 +1,15 @@
+v = 3
+deployment = "text-to-image-000000"
+app = "Z-Image-Turbo"
+model = "Tongyi-MAI/Z-Image-Turbo"
+revision = "f332072aa78be7aecdf3ee76d5c247082da564a6"
+task = "text-to-image"
+target = "sagemaker"
+instance_type = "ml.p4d.24xlarge"
+idle = "on"
+warm_window = "4h"
+
+[invoke]
+content_type = "application/json"
+accept = "application/json"
+example = "examples/jobs-ping.json"

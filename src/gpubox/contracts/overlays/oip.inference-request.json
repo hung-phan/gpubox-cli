@@ -1,0 +1,4 @@
+{"v": 1, "why": "tensor_data is an array of itself or scalars (anyOf): jsonschema walks it element by element and keeps every branch's errors, so a small body costs memory and time out of all proportion, and deep nesting is a RecursionError; it is a plain array here, and the OIP stub checks the elements against shape and datatype in one pass (Task 7 review I1)", "patch": [
+  {"op": "test", "path": "/$defs/tensor_data/items/anyOf/0", "value": {"$ref": "#/$defs/tensor_data"}},
+  {"op": "replace", "path": "/$defs/tensor_data", "value": {"type": "array"}}
+]}

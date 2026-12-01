@@ -1,0 +1,31 @@
+v = 3
+deployment = "eks-nemotron-parse-000000"
+app = "Nemotron-3.5-Parse"
+model = "nvidia/Nemotron-3.5-Parse"
+revision = "ea2e1fe486bea3e7d0d505df9bafa4ad562407a0"
+task = "custom"
+trust_remote_code = true
+target = "eks"
+idle = "on"
+warm_window = "4h"
+# The repo is fully custom code (auto_map names its own config, modeling and processor classes, and
+# transformers has no nemotron_parse), so it is served as your own Ray app with trust_remote_code: that is
+# the only path that stages the repo's .py. A vLLM deployment stages no .py, so vLLM can't read this
+# config.json even though its multimodal table lists the architecture.
+# No model_files: gpubox's own selection already leaves out the docs and images, and measured at this
+# revision it stages 2.731 GB of 2.735 GB, so narrowing it saves 18 MB and risks dropping a file the model
+# needs. A Ray app also stages the repo's .py, which the load needs.
+
+[eks]
+context = "my-cluster"
+namespace = "gpubox"
+tolerations = []
+
+[eks.node_selector]
+"node.kubernetes.io/instance-type" = "p4d.24xlarge"
+
+[invoke]
+content_type = "application/json"
+accept = "application/json"
+custom_attributes = "route=/predict"
+example = "examples/parse.json"

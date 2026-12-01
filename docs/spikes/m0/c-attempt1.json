@@ -1,0 +1,16 @@
+{
+  "status": "failed",
+  "ami_used": null,
+  "attempts": [
+    {
+      "ami": "al2023-ami-sagemaker-inference-gpu-4-1",
+      "error": "RuntimeError: IC failed: There is not enough hardware resources on the instances for this endpoint to create a copy of the inference component. Please update resource requirements for this inference component, remove existing inference components, or increase the number of instances for this endpoint.\n",
+      "leftovers": []
+    },
+    {
+      "ami": "al2-ami-sagemaker-inference-gpu-3-1",
+      "error": "RuntimeError: IC failed: There is not enough hardware resources on the instances for this endpoint to create a copy of the inference component. Please update resource requirements for this inference component, remove existing inference components, or increase the number of instances for this endpoint.\n",
+      "leftovers": []
+    }
+  ]
+}

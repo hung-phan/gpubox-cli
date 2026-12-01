@@ -1,0 +1,136 @@
+{
+ "plan": {
+  "v": 1,
+  "deployment": "tune-0a1b2c",
+  "command": "train",
+  "target": "sagemaker-training",
+  "account": "123456789012",
+  "region": "us-east-1",
+  "model": "",
+  "revision": "f9634218e53580c56edf0de97ca1a7d3f1c2354e",
+  "template": "",
+  "resources": [
+   {
+    "kind": "training-job",
+    "name": "gpubox-tune-0a1b2c-80dd33eb",
+    "action": "create"
+   }
+  ],
+  "instance_type": null,
+  "price_per_hour": "unknown",
+  "idle_tail": "unknown",
+  "quota_checks": [],
+  "warnings": [],
+  "excluded": [],
+  "wake": null,
+  "warm_s": null,
+  "idle": "on",
+  "app_dir": "/w/app",
+  "requests": [
+   {
+    "kind": "training-job",
+    "name": "gpubox-tune-0a1b2c-80dd33eb",
+    "action": "create",
+    "api": "sagemaker:CreateTrainingJob",
+    "request": {
+     "TrainingJobName": "gpubox-tune-0a1b2c-80dd33eb",
+     "RoleArn": "arn:aws:iam::123456789012:role/gpubox-train",
+     "AlgorithmSpecification": {
+      "TrainingImage": "img@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "TrainingInputMode": "File",
+      "ContainerEntrypoint": [
+       "python",
+       "/opt/ml/input/data/code/train.py"
+      ]
+     },
+     "InputDataConfig": [
+      {
+       "ChannelName": "code",
+       "InputMode": "File",
+       "DataSource": {
+        "S3DataSource": {
+         "S3DataType": "S3Prefix",
+         "S3Uri": "s3://gpubox-123456789012-us-east-1/bundles/models/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc/",
+         "S3DataDistributionType": "FullyReplicated"
+        }
+       }
+      },
+      {
+       "ChannelName": "data",
+       "InputMode": "File",
+       "DataSource": {
+        "S3DataSource": {
+         "S3DataType": "S3Prefix",
+         "S3Uri": "s3://gpubox-123456789012-us-east-1/datasets/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/",
+         "S3DataDistributionType": "FullyReplicated"
+        }
+       }
+      }
+     ],
+     "OutputDataConfig": {
+      "S3OutputPath": "s3://gpubox-123456789012-us-east-1/runs/tune-0a1b2c/",
+      "CompressionType": "NONE"
+     },
+     "ResourceConfig": {
+      "InstanceType": "ml.c5.xlarge",
+      "InstanceCount": 1,
+      "VolumeSizeInGB": 30,
+      "KeepAlivePeriodInSeconds": 0
+     },
+     "StoppingCondition": {
+      "MaxRuntimeInSeconds": 7200,
+      "MaxWaitTimeInSeconds": 14400
+     },
+     "EnableNetworkIsolation": true,
+     "EnableManagedSpotTraining": true,
+     "Environment": {
+      "HF_HUB_OFFLINE": "1",
+      "GPUBOX_DATA": "/opt/ml/input/data/data",
+      "GPUBOX_TEST": "/opt/ml/input/data/data/test.jsonl",
+      "GPUBOX_OUT": "/opt/ml/model",
+      "GPUBOX_CPUS": "4",
+      "PYTHONPATH": "/opt/ml/input/data/code/gpubox-deps"
+     },
+     "Tags": [
+      {
+       "Key": "gpubox:app",
+       "Value": "tune"
+      },
+      {
+       "Key": "gpubox:deployment",
+       "Value": "tune-0a1b2c"
+      },
+      {
+       "Key": "gpubox:version",
+       "Value": "0.1.0"
+      }
+     ]
+    }
+   }
+  ],
+  "plan_hash": "5607ab9c4878da19d517c8c150115d3b18bebf78069af853dbd3223e8f63127e"
+ },
+ "card": [
+  "Your coding agent runs as you. Consent is a check it agrees to respect, not a lock.",
+  "gpubox train tune-0a1b2c",
+  "  cost:      no instance at $/h unknown",
+  "  deletes:   0",
+  "  runs:      no model@f9634218e53580c56edf0de97ca1a7d3f1c2354e on img@sha256:0000000000000000000000000000000000000000000000000000000000000000 (network isolated (no egress))",
+  "    env GPUBOX_CPUS=4",
+  "    env GPUBOX_DATA=/opt/ml/input/data/data",
+  "    env GPUBOX_OUT=/opt/ml/model",
+  "    env GPUBOX_TEST=/opt/ml/input/data/data/test.jsonl",
+  "    env HF_HUB_OFFLINE=1",
+  "    env PYTHONPATH=/opt/ml/input/data/code/gpubox-deps",
+  "  train:     0 data files, 0.0 MB, held-out test None; max runtime 120m; spot on; output s3://gpubox-123456789012-us-east-1/runs/tune-0a1b2c/",
+  "  where:     account 123456789012, region us-east-1, app /w/app",
+  "  resources:",
+  "    create  training-job             gpubox-tune-0a1b2c-80dd33eb",
+  "  plan:      5607ab9c4878da19d517c8c150115d3b18bebf78069af853dbd3223e8f63127e"
+ ],
+ "plan_text": [
+  "plan 5607ab9c4878 for tune-0a1b2c (sagemaker-training, train): no instance, $/h unknown",
+  "  create  training-job             gpubox-tune-0a1b2c-80dd33eb"
+ ],
+ "recap": "  approve:   no instance at $/h unknown; 0 deletes; plan 5607ab9c4878"
+}

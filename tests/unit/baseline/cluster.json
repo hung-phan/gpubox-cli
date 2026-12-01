@@ -1,0 +1,779 @@
+{
+ "plan": {
+  "v": 1,
+  "deployment": "my-app-0a1b2c",
+  "command": "deploy",
+  "target": "cluster",
+  "account": "123456789012",
+  "region": "us-east-1",
+  "model": "",
+  "revision": "f9634218e53580c56edf0de97ca1a7d3f1c2354e",
+  "template": "",
+  "resources": [
+   {
+    "kind": "stack",
+    "name": "gpubox-my-app-0a1b2c",
+    "action": "create"
+   },
+   {
+    "kind": "lifecycle-script",
+    "name": "sagemaker-gpubox-my-app-0a1b2c",
+    "action": "create"
+   },
+   {
+    "kind": "eks-addon",
+    "name": "vpc-cni",
+    "action": "create"
+   },
+   {
+    "kind": "eks-addon",
+    "name": "kube-proxy",
+    "action": "create"
+   },
+   {
+    "kind": "eks-addon",
+    "name": "coredns",
+    "action": "create"
+   },
+   {
+    "kind": "eks-addon",
+    "name": "eks-pod-identity-agent",
+    "action": "create"
+   },
+   {
+    "kind": "helm-release",
+    "name": "hyperpod-dependencies",
+    "action": "create"
+   },
+   {
+    "kind": "hyperpod-cluster",
+    "name": "gpubox-my-app-0a1b2c",
+    "action": "create"
+   },
+   {
+    "kind": "eks-addon",
+    "name": "amazon-sagemaker-hyperpod-observability",
+    "action": "create"
+   },
+   {
+    "kind": "priority-class",
+    "name": "gpubox-head",
+    "action": "create"
+   },
+   {
+    "kind": "priority-class",
+    "name": "gpubox-worker",
+    "action": "create"
+   },
+   {
+    "kind": "nodepool",
+    "name": "gpubox-cpu",
+    "action": "create"
+   },
+   {
+    "kind": "nodepool",
+    "name": "gpubox-cpu-mixed",
+    "action": "create"
+   },
+   {
+    "kind": "nodepool",
+    "name": "gpubox-gpu",
+    "action": "create"
+   },
+   {
+    "kind": "nodepool",
+    "name": "gpubox-gpu-mixed",
+    "action": "create"
+   },
+   {
+    "kind": "helm-release",
+    "name": "kuberay-operator",
+    "action": "create"
+   },
+   {
+    "kind": "eks-addon",
+    "name": "amazon-cloudwatch-observability",
+    "action": "create"
+   },
+   {
+    "kind": "kubeconfig-entry",
+    "name": "gpubox-my-app-0a1b2c",
+    "action": "create"
+   },
+   {
+    "kind": "cluster-spec",
+    "name": "my-app-0a1b2c",
+    "action": "none"
+   }
+  ],
+  "instance_type": null,
+  "price_per_hour": {
+   "usd": 2.3155,
+   "source": "static us-east-1 rates, every part of the cluster",
+   "as_of": "2026-10-26",
+   "parts": "HyperPod group ml-m5-xlarge: 2 x ml.m5.xlarge $0.46; HyperPod group ml-g5-xlarge: 1 x ml.g5.xlarge $1.408; EKS control plane $0.10; 3 NAT gateways (1 per AZ), each with its Elastic IP $0.15; SSM instance t3.nano $0.0052; GCS cache (ElastiCache Serverless Valkey), its reserved floor $0.0923; an on-demand gpubox-cpu node for the KubeRay operator (Auto Mode picks it) $0.10"
+  },
+  "idle_tail": "unknown",
+  "quota_checks": [],
+  "warnings": [],
+  "excluded": [],
+  "wake": null,
+  "warm_s": null,
+  "idle": "on",
+  "app_dir": "/w/app",
+  "requests": [
+   {
+    "kind": "stack",
+    "name": "gpubox-my-app-0a1b2c",
+    "action": "create",
+    "request": {
+     "Parameters": {
+      "Id": "my-app-0a1b2c",
+      "Bucket": null,
+      "Observability": "true"
+     },
+     "TemplateSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "Tags": [
+      {
+       "Key": "gpubox:app",
+       "Value": "hyperpod"
+      },
+      {
+       "Key": "gpubox:deployment",
+       "Value": "my-app-0a1b2c"
+      },
+      {
+       "Key": "gpubox:version",
+       "Value": "0.1.0"
+      }
+     ]
+    }
+   },
+   {
+    "kind": "lifecycle-script",
+    "name": "sagemaker-gpubox-my-app-0a1b2c",
+    "action": "create",
+    "request": {
+     "Key": "hp/on_create.sh",
+     "Sha256": "c87c7a722d59a266b300850637a1cb77b46cc67c5add8a66aa9e79e198955808"
+    }
+   },
+   {
+    "kind": "eks-addon",
+    "name": "vpc-cni",
+    "action": "create",
+    "request": {
+     "clusterName": "gpubox-my-app-0a1b2c",
+     "addonName": "vpc-cni",
+     "configurationValues": "{\"enableNetworkPolicy\": \"true\"}"
+    }
+   },
+   {
+    "kind": "eks-addon",
+    "name": "kube-proxy",
+    "action": "create",
+    "request": {
+     "clusterName": "gpubox-my-app-0a1b2c",
+     "addonName": "kube-proxy"
+    }
+   },
+   {
+    "kind": "eks-addon",
+    "name": "coredns",
+    "action": "create",
+    "request": {
+     "clusterName": "gpubox-my-app-0a1b2c",
+     "addonName": "coredns",
+     "configurationValues": "{\"tolerations\": [{\"key\": \"CriticalAddonsOnly\", \"operator\": \"Exists\"}, {\"key\": \"node-role.kubernetes.io/control-plane\", \"effect\": \"NoSchedule\"}, {\"key\": \"gpubox/pool\", \"operator\": \"Equal\", \"value\": \"cpu\", \"effect\": \"NoSchedule\"}], \"topologySpreadConstraints\": [{\"maxSkew\": 1, \"topologyKey\": \"kubernetes.io/hostname\", \"whenUnsatisfiable\": \"ScheduleAnyway\", \"labelSelector\": {\"matchLabels\": {\"k8s-app\": \"kube-dns\"}}}]}"
+    }
+   },
+   {
+    "kind": "eks-addon",
+    "name": "eks-pod-identity-agent",
+    "action": "create",
+    "request": {
+     "clusterName": "gpubox-my-app-0a1b2c",
+     "addonName": "eks-pod-identity-agent"
+    }
+   },
+   {
+    "kind": "helm-release",
+    "name": "hyperpod-dependencies",
+    "action": "create",
+    "request": {
+     "chart": [
+      "https://github.com/aws/sagemaker-hyperpod-cli",
+      "v3.12.0",
+      "c550d824859948a02076c33ec2a402f77c96ec59"
+     ],
+     "dir": "helm_chart/HyperPodHelmChart",
+     "values": {
+      "cert-manager": {
+       "enabled": false
+      },
+      "trainingOperators": {
+       "enabled": false
+      },
+      "inferenceOperators": {
+       "enabled": false
+      },
+      "mlflow": {
+       "enabled": false
+      },
+      "storage": {
+       "enabled": false
+      },
+      "neuron-device-plugin": {
+       "devicePlugin": {
+        "enabled": false
+       }
+      },
+      "aws-efa-k8s-device-plugin": {
+       "devicePlugin": {
+        "enabled": false
+       }
+      },
+      "nvidia-device-plugin": {
+       "devicePlugin": {
+        "enabled": true
+       }
+      },
+      "mpi-operator": {
+       "enabled": false
+      },
+      "health-monitoring-agent": {
+       "enabled": true
+      },
+      "deep-health-check": {
+       "enabled": false
+      },
+      "job-auto-restart": {
+       "enabled": false
+      },
+      "hyperpod-patching": {
+       "enabled": true
+      },
+      "gpu-operator": {
+       "enabled": false
+      },
+      "hyperpod-ray-endpoint-operator": {
+       "enabled": false
+      },
+      "cluster-role-and-bindings": {
+       "enabled": false
+      },
+      "namespaced-role-and-bindings": {
+       "enabled": false
+      },
+      "team-role-and-bindings": {
+       "enabled": false
+      }
+     },
+     "namespace": "kube-system",
+     "images": [
+      "nvcr.io/nvidia/k8s-device-plugin:v0.16.1@sha256:89612c7851300ddeed218b9df0dcb33bbb8495282aa17c554038e52387ce7f1e"
+     ]
+    }
+   },
+   {
+    "kind": "hyperpod-cluster",
+    "name": "gpubox-my-app-0a1b2c",
+    "action": "create",
+    "request": {
+     "InstanceGroups": [
+      {
+       "InstanceGroupName": "ml-m5-xlarge",
+       "InstanceType": "ml.m5.xlarge",
+       "InstanceCount": 2
+      },
+      {
+       "InstanceGroupName": "ml-g5-xlarge",
+       "InstanceType": "ml.g5.xlarge",
+       "InstanceCount": 1
+      }
+     ]
+    }
+   },
+   {
+    "kind": "eks-addon",
+    "name": "amazon-sagemaker-hyperpod-observability",
+    "action": "create",
+    "request": {
+     "clusterName": "gpubox-my-app-0a1b2c",
+     "addonName": "amazon-sagemaker-hyperpod-observability",
+     "podIdentity": "hyperpod-observability-operator-otel-collector"
+    }
+   },
+   {
+    "kind": "priority-class",
+    "name": "gpubox-head",
+    "action": "create",
+    "request": {
+     "apiVersion": "scheduling.k8s.io/v1",
+     "kind": "PriorityClass",
+     "metadata": {
+      "name": "gpubox-head",
+      "labels": {
+       "app.kubernetes.io/managed-by": "gpubox",
+       "gpubox/deployment": "my-app-0a1b2c"
+      }
+     },
+     "value": 200000,
+     "globalDefault": false,
+     "preemptionPolicy": "Never",
+     "description": "gpubox's Ray head pods"
+    }
+   },
+   {
+    "kind": "priority-class",
+    "name": "gpubox-worker",
+    "action": "create",
+    "request": {
+     "apiVersion": "scheduling.k8s.io/v1",
+     "kind": "PriorityClass",
+     "metadata": {
+      "name": "gpubox-worker",
+      "labels": {
+       "app.kubernetes.io/managed-by": "gpubox",
+       "gpubox/deployment": "my-app-0a1b2c"
+      }
+     },
+     "value": 50000,
+     "globalDefault": false,
+     "preemptionPolicy": "Never",
+     "description": "gpubox's Ray worker pods"
+    }
+   },
+   {
+    "kind": "nodepool",
+    "name": "gpubox-cpu",
+    "action": "create",
+    "request": {
+     "apiVersion": "karpenter.sh/v1",
+     "kind": "NodePool",
+     "metadata": {
+      "name": "gpubox-cpu",
+      "labels": {
+       "app.kubernetes.io/managed-by": "gpubox",
+       "gpubox/deployment": "my-app-0a1b2c"
+      }
+     },
+     "spec": {
+      "template": {
+       "spec": {
+        "nodeClassRef": {
+         "group": "eks.amazonaws.com",
+         "kind": "NodeClass",
+         "name": "default"
+        },
+        "requirements": [
+         {
+          "key": "karpenter.sh/capacity-type",
+          "operator": "In",
+          "values": [
+           "on-demand"
+          ]
+         },
+         {
+          "key": "kubernetes.io/arch",
+          "operator": "In",
+          "values": [
+           "amd64",
+           "arm64"
+          ]
+         },
+         {
+          "key": "eks.amazonaws.com/instance-category",
+          "operator": "In",
+          "values": [
+           "c",
+           "m",
+           "r"
+          ]
+         },
+         {
+          "key": "eks.amazonaws.com/instance-generation",
+          "operator": "Gt",
+          "values": [
+           "4"
+          ]
+         }
+        ],
+        "taints": [
+         {
+          "key": "gpubox/pool",
+          "value": "cpu",
+          "effect": "NoSchedule"
+         }
+        ],
+        "terminationGracePeriod": "1h"
+       }
+      },
+      "disruption": {
+       "consolidationPolicy": "WhenEmptyOrUnderutilized",
+       "consolidateAfter": "5m"
+      }
+     }
+    }
+   },
+   {
+    "kind": "nodepool",
+    "name": "gpubox-cpu-mixed",
+    "action": "create",
+    "request": {
+     "apiVersion": "karpenter.sh/v1",
+     "kind": "NodePool",
+     "metadata": {
+      "name": "gpubox-cpu-mixed",
+      "labels": {
+       "app.kubernetes.io/managed-by": "gpubox",
+       "gpubox/deployment": "my-app-0a1b2c"
+      }
+     },
+     "spec": {
+      "template": {
+       "spec": {
+        "nodeClassRef": {
+         "group": "eks.amazonaws.com",
+         "kind": "NodeClass",
+         "name": "default"
+        },
+        "requirements": [
+         {
+          "key": "karpenter.sh/capacity-type",
+          "operator": "In",
+          "values": [
+           "on-demand",
+           "spot"
+          ]
+         },
+         {
+          "key": "kubernetes.io/arch",
+          "operator": "In",
+          "values": [
+           "amd64",
+           "arm64"
+          ]
+         },
+         {
+          "key": "eks.amazonaws.com/instance-category",
+          "operator": "In",
+          "values": [
+           "c",
+           "m",
+           "r"
+          ]
+         },
+         {
+          "key": "eks.amazonaws.com/instance-generation",
+          "operator": "Gt",
+          "values": [
+           "4"
+          ]
+         }
+        ],
+        "taints": [
+         {
+          "key": "gpubox/pool",
+          "value": "cpu",
+          "effect": "NoSchedule"
+         }
+        ],
+        "terminationGracePeriod": "1h"
+       }
+      },
+      "disruption": {
+       "consolidationPolicy": "WhenEmptyOrUnderutilized",
+       "consolidateAfter": "5m"
+      }
+     }
+    }
+   },
+   {
+    "kind": "nodepool",
+    "name": "gpubox-gpu",
+    "action": "create",
+    "request": {
+     "apiVersion": "karpenter.sh/v1",
+     "kind": "NodePool",
+     "metadata": {
+      "name": "gpubox-gpu",
+      "labels": {
+       "app.kubernetes.io/managed-by": "gpubox",
+       "gpubox/deployment": "my-app-0a1b2c"
+      }
+     },
+     "spec": {
+      "template": {
+       "spec": {
+        "nodeClassRef": {
+         "group": "eks.amazonaws.com",
+         "kind": "NodeClass",
+         "name": "default"
+        },
+        "requirements": [
+         {
+          "key": "karpenter.sh/capacity-type",
+          "operator": "In",
+          "values": [
+           "on-demand"
+          ]
+         },
+         {
+          "key": "kubernetes.io/arch",
+          "operator": "In",
+          "values": [
+           "amd64",
+           "arm64"
+          ]
+         },
+         {
+          "key": "eks.amazonaws.com/instance-category",
+          "operator": "In",
+          "values": [
+           "g",
+           "p"
+          ]
+         }
+        ],
+        "taints": [
+         {
+          "key": "nvidia.com/gpu",
+          "effect": "NoSchedule"
+         },
+         {
+          "key": "gpubox/pool",
+          "value": "gpu",
+          "effect": "NoSchedule"
+         }
+        ],
+        "terminationGracePeriod": "1h"
+       }
+      },
+      "disruption": {
+       "consolidationPolicy": "WhenEmpty",
+       "consolidateAfter": "5m"
+      }
+     }
+    }
+   },
+   {
+    "kind": "nodepool",
+    "name": "gpubox-gpu-mixed",
+    "action": "create",
+    "request": {
+     "apiVersion": "karpenter.sh/v1",
+     "kind": "NodePool",
+     "metadata": {
+      "name": "gpubox-gpu-mixed",
+      "labels": {
+       "app.kubernetes.io/managed-by": "gpubox",
+       "gpubox/deployment": "my-app-0a1b2c"
+      }
+     },
+     "spec": {
+      "template": {
+       "spec": {
+        "nodeClassRef": {
+         "group": "eks.amazonaws.com",
+         "kind": "NodeClass",
+         "name": "default"
+        },
+        "requirements": [
+         {
+          "key": "karpenter.sh/capacity-type",
+          "operator": "In",
+          "values": [
+           "on-demand",
+           "spot"
+          ]
+         },
+         {
+          "key": "kubernetes.io/arch",
+          "operator": "In",
+          "values": [
+           "amd64",
+           "arm64"
+          ]
+         },
+         {
+          "key": "eks.amazonaws.com/instance-category",
+          "operator": "In",
+          "values": [
+           "g",
+           "p"
+          ]
+         }
+        ],
+        "taints": [
+         {
+          "key": "nvidia.com/gpu",
+          "effect": "NoSchedule"
+         },
+         {
+          "key": "gpubox/pool",
+          "value": "gpu",
+          "effect": "NoSchedule"
+         }
+        ],
+        "terminationGracePeriod": "1h"
+       }
+      },
+      "disruption": {
+       "consolidationPolicy": "WhenEmpty",
+       "consolidateAfter": "5m"
+      }
+     }
+    }
+   },
+   {
+    "kind": "helm-release",
+    "name": "kuberay-operator",
+    "action": "create",
+    "request": {
+     "repo": "https://ray-project.github.io/kuberay-helm/",
+     "version": "1.7.0",
+     "values": {
+      "nodeSelector": {
+       "karpenter.sh/nodepool": "gpubox-cpu",
+       "karpenter.sh/capacity-type": "on-demand",
+       "kubernetes.io/arch": "amd64"
+      },
+      "tolerations": [
+       {
+        "key": "gpubox/pool",
+        "operator": "Equal",
+        "value": "cpu",
+        "effect": "NoSchedule"
+       }
+      ],
+      "priorityClassName": "gpubox-head",
+      "annotations": {
+       "karpenter.sh/do-not-disrupt": "true"
+      }
+     },
+     "images": [
+      "quay.io/kuberay/operator:v1.7.0@sha256:4a779237ef1c5262a63840ccf42d0d67f0b74e911158fbcaee4478fb1560bce6"
+     ]
+    }
+   },
+   {
+    "kind": "eks-addon",
+    "name": "amazon-cloudwatch-observability",
+    "action": "create",
+    "request": {
+     "clusterName": "gpubox-my-app-0a1b2c",
+     "addonName": "amazon-cloudwatch-observability",
+     "addonVersion": "v8.0.0-eksbuild.1",
+     "resolveConflicts": "OVERWRITE",
+     "configurationValues": "{\"tolerations\": [{\"operator\": \"Exists\"}], \"kubeStateMetrics\": {\"tolerations\": [{\"key\": \"gpubox/pool\", \"operator\": \"Equal\", \"value\": \"cpu\", \"effect\": \"NoSchedule\"}], \"nodeSelector\": {\"karpenter.sh/nodepool\": \"gpubox-cpu\", \"karpenter.sh/capacity-type\": \"on-demand\"}, \"podAnnotations\": {\"karpenter.sh/do-not-disrupt\": \"true\"}}, \"manager\": {\"tolerations\": [{\"key\": \"gpubox/pool\", \"operator\": \"Equal\", \"value\": \"cpu\", \"effect\": \"NoSchedule\"}], \"nodeSelector\": {\"karpenter.sh/nodepool\": \"gpubox-cpu\", \"karpenter.sh/capacity-type\": \"on-demand\"}, \"podAnnotations\": {\"karpenter.sh/do-not-disrupt\": \"true\"}, \"applicationSignals\": {\"autoMonitor\": {\"monitorAllServices\": false}}, \"autoInstrumentationConfiguration\": {\"python\": {\"runtime_metrics\": {\"enabled\": false}}, \"java\": {\"runtime_metrics\": {\"enabled\": false}}, \"dotnet\": {\"runtime_metrics\": {\"enabled\": false}}}, \"autoAnnotateAutoInstrumentation\": {\"python\": {\"namespaces\": [], \"deployments\": [], \"daemonsets\": [], \"statefulsets\": []}, \"java\": {\"namespaces\": [], \"deployments\": [], \"daemonsets\": [], \"statefulsets\": []}, \"dotnet\": {\"namespaces\": [], \"deployments\": [], \"daemonsets\": [], \"statefulsets\": []}, \"nodejs\": {\"namespaces\": [], \"deployments\": [], \"daemonsets\": [], \"statefulsets\": []}}}, \"containerLogs\": {\"fluentBit\": {\"tolerations\": [{\"operator\": \"Exists\"}], \"config\": {\"service\": \"[SERVICE]\\n  Flush                     5\\n  Grace                     30\\n  Log_Level                 info\\n  Daemon                    off\\n  Parsers_File              parsers.conf\\n  HTTP_Server               On\\n  HTTP_Listen               127.0.0.1\\n  HTTP_Port                 2020\\n  storage.path              /var/fluent-bit/state/flb-storage/\\n  storage.sync              normal\\n  storage.checksum          off\\n  storage.backlog.mem_limit 5M\\n  storage.metrics           On\\n\", \"customParsers\": \"[PARSER]\\n  Name                syslog\\n  Format              regex\\n  Regex               ^(?<time>[^ ]* {1,2}[^ ]* [^ ]*) (?<host>[^ ]*) (?<ident>[a-zA-Z0-9_\\\\/\\\\.\\\\-]*)(?:\\\\[(?<pid>[0-9]+)\\\\])?(?:[^\\\\:]*\\\\:)? *(?<message>.*)$\\n  Time_Key            time\\n  Time_Format         %b %d %H:%M:%S\\n\\n[PARSER]\\n  Name                container_firstline\\n  Format              regex\\n  Regex               (?<log>(?<=\\\"log\\\":\\\")\\\\S(?!\\\\.).*?)(?<!\\\\\\\\)\\\".*(?<stream>(?<=\\\"stream\\\":\\\").*?)\\\".*(?<time>\\\\d{4}-\\\\d{1,2}-\\\\d{1,2}T\\\\d{2}:\\\\d{2}:\\\\d{2}\\\\.\\\\w*).*(?=})\\n  Time_Key            time\\n  Time_Format         %Y-%m-%dT%H:%M:%S.%LZ\\n\\n[PARSER]\\n  Name                cwagent_firstline\\n  Format              regex\\n  Regex               (?<log>(?<=\\\"log\\\":\\\")\\\\d{4}[\\\\/-]\\\\d{1,2}[\\\\/-]\\\\d{1,2}[ T]\\\\d{2}:\\\\d{2}:\\\\d{2}(?!\\\\.).*?)(?<!\\\\\\\\)\\\".*(?<stream>(?<=\\\"stream\\\":\\\").*?)\\\".*(?<time>\\\\d{4}-\\\\d{1,2}-\\\\d{1,2}T\\\\d{2}:\\\\d{2}:\\\\d{2}\\\\.\\\\w*).*(?=})\\n  Time_Key            time\\n  Time_Format         %Y-%m-%dT%H:%M:%S.%LZ\\n\\n[MULTILINE_PARSER]\\n  name                multiline-regex\\n  type                regex\\n  flush_timeout       1000\\n  #\\n  # Regex rules for multiline parsing\\n  # ---------------------------------\\n  #\\n  # configuration hints:\\n  #\\n  #  - first state always has the name: start_state\\n  #  - every field in the rule must be inside double quotes\\n  #\\n  # rules | state name    | regex pattern                  | next state\\n  # ------|---------------|--------------------------------------------\\n  rule      \\\"start_state\\\"   \\\"/^(\\\\d{4}-\\\\d{2}-\\\\d{2}).*$/\\\"          \\\"cont\\\"\\n  rule      \\\"cont\\\"          \\\"/^(?!(\\\\d{4}-\\\\d{2}-\\\\d{2})).*$/\\\"      \\\"cont\\\"\\n\", \"extraFiles\": {\"application-log.conf\": \"[INPUT]\\n  Name                tail\\n  Tag                 application.*\\n  Exclude_Path        /var/log/containers/cloudwatch-agent*, /var/log/containers/fluent-bit*, /var/log/containers/aws-node*, /var/log/containers/kube-proxy*\\n  Path                /var/log/containers/*.log\\n  multiline.parser    docker, cri\\n  DB                  /var/fluent-bit/state/flb_container.db\\n  Mem_Buf_Limit       50MB\\n  Skip_Long_Lines     On\\n  Refresh_Interval    10\\n  Rotate_Wait         30\\n  storage.type        filesystem\\n  Read_from_Head      ${READ_FROM_HEAD}\\n\\n[INPUT]\\n  Name                tail\\n  Tag                 application.*\\n  Path                /var/log/containers/fluent-bit*\\n  multiline.parser    docker, cri\\n  DB                  /var/fluent-bit/state/flb_log.db\\n  Mem_Buf_Limit       5MB\\n  Skip_Long_Lines     On\\n  Refresh_Interval    10\\n  Read_from_Head      ${READ_FROM_HEAD}\\n\\n[INPUT]\\n  Name                tail\\n  Tag                 application.*\\n  Path                /var/log/containers/cloudwatch-agent*\\n  multiline.parser    docker, cri\\n  DB                  /var/fluent-bit/state/flb_cwagent.db\\n  Mem_Buf_Limit       5MB\\n  Skip_Long_Lines     On\\n  Refresh_Interval    10\\n  Read_from_Head      ${READ_FROM_HEAD}\\n\\n\\n[FILTER]\\n  Name                  multiline\\n  Match                 application.*\\n  multiline.key_content log\\n  multiline.parser      multiline-regex\\n  buffer                false\\n\\n[FILTER]\\n  Name                aws\\n  Match               application.*\\n  az                  false\\n  ec2_instance_id     false\\n  Enable_Entity       true\\n\\n[FILTER]\\n  Name                kubernetes\\n  Match               application.*\\n  Kube_URL            https://kubernetes.default.svc:443\\n  Kube_Tag_Prefix     application.var.log.containers.\\n  Merge_Log           On\\n  Merge_Log_Key       log_processed\\n  K8S-Logging.Parser  On\\n  K8S-Logging.Exclude Off\\n  Labels              Off\\n  Annotations         Off\\n  Use_Kubelet         On\\n  Kubelet_Port        10250\\n  Buffer_Size         0\\n\\n[OUTPUT]\\n  Name                cloudwatch_logs\\n  Match               application.*\\n  region              ${AWS_REGION}\\n  log_group_name      /aws/containerinsights/${CLUSTER_NAME}/application\\n  log_stream_prefix   ${HOST_NAME}-\\n  auto_create_group   true\\n  extra_user_agent    container-insights\\n  add_entity          true\\n\", \"dataplane-log.conf\": \"[INPUT]\\n  Name                systemd\\n  Tag                 dataplane.systemd.*\\n  Systemd_Filter      _SYSTEMD_UNIT=docker.service\\n  Systemd_Filter      _SYSTEMD_UNIT=containerd.service\\n  Systemd_Filter      _SYSTEMD_UNIT=kubelet.service\\n  DB                  /var/fluent-bit/state/systemd.db\\n  Path                /var/log/journal\\n  Read_From_Tail      ${READ_FROM_TAIL}\\n\\n[INPUT]\\n  Name                tail\\n  Tag                 dataplane.tail.*\\n  Path                /var/log/containers/aws-node*, /var/log/containers/kube-proxy*\\n  multiline.parser    docker, cri\\n  DB                  /var/fluent-bit/state/flb_dataplane_tail.db\\n  Mem_Buf_Limit       50MB\\n  Skip_Long_Lines     On\\n  Refresh_Interval    10\\n  Rotate_Wait         30\\n  storage.type        filesystem\\n  Read_from_Head      ${READ_FROM_HEAD}\\n\\n[FILTER]\\n  Name                modify\\n  Match               dataplane.systemd.*\\n  Rename              _HOSTNAME                   hostname\\n  Rename              _SYSTEMD_UNIT               systemd_unit\\n  Rename              MESSAGE                     message\\n  Remove_regex        ^((?!hostname|systemd_unit|message).)*$\\n\\n[FILTER]\\n  Name                aws\\n  Match               dataplane.*\\n  imds_version        v2\\n\\n[OUTPUT]\\n  Name                cloudwatch_logs\\n  Match               dataplane.*\\n  region              ${AWS_REGION}\\n  log_group_name      /aws/containerinsights/${CLUSTER_NAME}/dataplane\\n  log_stream_prefix   ${HOST_NAME}-\\n  auto_create_group   true\\n  extra_user_agent    container-insights\\n\", \"host-log.conf\": \"[INPUT]\\n  Name                tail\\n  Tag                 host.dmesg\\n  Path                /var/log/dmesg\\n  Key                 message\\n  DB                  /var/fluent-bit/state/flb_dmesg.db\\n  Mem_Buf_Limit       5MB\\n  Skip_Long_Lines     On\\n  Refresh_Interval    10\\n  Read_from_Head      ${READ_FROM_HEAD}\\n\\n[INPUT]\\n  Name                tail\\n  Tag                 host.messages\\n  Path                /var/log/messages\\n  Parser              syslog\\n  DB                  /var/fluent-bit/state/flb_messages.db\\n  Mem_Buf_Limit       5MB\\n  Skip_Long_Lines     On\\n  Refresh_Interval    10\\n  Read_from_Head      ${READ_FROM_HEAD}\\n\\n[INPUT]\\n  Name                tail\\n  Tag                 host.secure\\n  Path                /var/log/secure\\n  Parser              syslog\\n  DB                  /var/fluent-bit/state/flb_secure.db\\n  Mem_Buf_Limit       5MB\\n  Skip_Long_Lines     On\\n  Refresh_Interval    10\\n  Read_from_Head      ${READ_FROM_HEAD}\\n\\n[FILTER]\\n  Name                aws\\n  Match               host.*\\n  imds_version        v2\\n\\n[OUTPUT]\\n  Name                cloudwatch_logs\\n  Match               host.*\\n  region              ${AWS_REGION}\\n  log_group_name      /aws/containerinsights/${CLUSTER_NAME}/host\\n  log_stream_prefix   ${HOST_NAME}.\\n  auto_create_group   true\\n  extra_user_agent    container-insights\\n\"}}}}, \"dcgmExporter\": {\"enabled\": false}}"
+    }
+   },
+   {
+    "kind": "kubeconfig-entry",
+    "name": "gpubox-my-app-0a1b2c",
+    "action": "create",
+    "request": {
+     "file": "~/.gpubox/kubeconfig"
+    }
+   },
+   {
+    "kind": "cluster-spec",
+    "name": "my-app-0a1b2c",
+    "action": "none",
+    "request": {
+     "v": 2,
+     "name": "hyperpod",
+     "region": "us-east-1",
+     "gpu": true,
+     "hyperpod": [
+      [
+       "ml.m5.xlarge",
+       2
+      ],
+      [
+       "ml.g5.xlarge",
+       1
+      ]
+     ],
+     "task_governance": false,
+     "vpc": null,
+     "zones": null
+    }
+   }
+  ],
+  "plan_hash": "987dc4bd4d6e96030438700b829c390aaef0f927abe717a2a755e56f952c3a10"
+ },
+ "card": [
+  "Your coding agent runs as you. Consent is a check it agrees to respect, not a lock.",
+  "gpubox deploy my-app-0a1b2c",
+  "  cost:      bills until gpubox cluster delete -d my-app-0a1b2c, whether or not anything runs on it: about $2.32/h",
+  "  deletes:   0",
+  "  HyperPod group ml-m5-xlarge: 2 x ml.m5.xlarge: $0.46/h",
+  "  HyperPod group ml-g5-xlarge: 1 x ml.g5.xlarge: $1.408/h",
+  "  EKS control plane: $0.10/h",
+  "  3 NAT gateways (1 per AZ), each with its Elastic IP: $0.15/h",
+  "  SSM instance t3.nano: $0.0052/h",
+  "  GCS cache (ElastiCache Serverless Valkey), its reserved floor: $0.0923/h",
+  "  an on-demand gpubox-cpu node for the KubeRay operator (Auto Mode picks it): $0.10/h",
+  "  GPU pools gpubox-gpu and gpubox-gpu-mixed (any g or p type): $0 until a GPU worker runs, then each node launched bills its EC2 rate plus Auto Mode's fee; no cap: your account's EC2 quotas bound them",
+  "  Auto Mode adds 12% to each node's EC2 rate, billed per second while the node runs",
+  "  nodes: gpubox's own tainted pools gpubox-cpu (c/m/r, amd64 and arm64), gpubox-gpu, gpubox-cpu-mixed and gpubox-gpu-mixed; Auto Mode's built-in general-purpose and system pools stay as EKS has them; Ray heads and the KubeRay operator on on-demand, workers on on-demand, or with [eks] spot = true on spot or on-demand (a spot worker bills up to the on-demand rate)",
+  "  GCS cache (ElastiCache Serverless Valkey, private, TLS) so a Ray head restart keeps serving: $0.0923/h for its reserved floor (1 GB, 1,000 ECPU/s), $0.0023 per million ECPUs above it (about one per KB read or written), up to 5000 GB and 15,000,000 ECPU/s",
+  "  CloudWatch add-on (Container Insights, Fluent Bit logs), no hourly fee: CloudWatch bills its metrics (per observation or per metric) and Logs per GB ingested and stored (its four log groups kept 30 days: --log-retention-days)",
+  "  [eks] tracing, on by default for apps on this cluster: the CloudWatch add-on injects AWS's OpenTelemetry SDK into the Ray pods; Application Signals bills $1.50 per million requests in and calls out for the first 100 million a month, $0.75 after; X-Ray $5 per million traces kept (its default keeps 1 request a second and 5% of the rest; 100,000 a month free)",
+  "  HyperPod observability, no hourly fee: Amazon Managed Prometheus bills per sample ingested, stored and queried, CloudWatch Logs per GB; no Grafana (its URL is internet-reachable)",
+  "  NAT data: $0.045/GB through each NAT gateway (image pulls, Hub downloads); ECR's image layers come through the free S3 gateway endpoint instead",
+  "  no node reachable from outside: nodes in private subnets, out to the internet through one NAT gateway per AZ (each alone with its Elastic IP in a NAT-only subnet), no public IP on any node, no inbound rule from outside the VPC; the EKS API is EKS's default, public (IAM-authenticated) and private, and gpubox reaches it through an SSM tunnel on 127.0.0.1",
+  "  runs as your own AWS session ([aws] profile); gpubox's deploy role is not changed",
+  "  the nodes pull the KubeRay operator (quay.io) and NVIDIA device plugin (nvcr.io) images, pinned by digest; this machine clones github.com/aws/sagemaker-hyperpod-cli at c550d82",
+  "  takes about 25 minutes",
+  "  runs:      no model@f9634218e53580c56edf0de97ca1a7d3f1c2354e",
+  "  where:     account 123456789012, region us-east-1, app /w/app",
+  "  resources:",
+  "    create  stack                    gpubox-my-app-0a1b2c",
+  "    create  lifecycle-script         sagemaker-gpubox-my-app-0a1b2c",
+  "    create  eks-addon                vpc-cni",
+  "    create  eks-addon                kube-proxy",
+  "    create  eks-addon                coredns",
+  "    create  eks-addon                eks-pod-identity-agent",
+  "    create  helm-release             hyperpod-dependencies",
+  "    create  hyperpod-cluster         gpubox-my-app-0a1b2c",
+  "    create  eks-addon                amazon-sagemaker-hyperpod-observability",
+  "    create  priority-class           gpubox-head",
+  "    create  priority-class           gpubox-worker",
+  "    create  nodepool                 gpubox-cpu",
+  "    create  nodepool                 gpubox-cpu-mixed",
+  "    create  nodepool                 gpubox-gpu",
+  "    create  nodepool                 gpubox-gpu-mixed",
+  "    create  helm-release             kuberay-operator",
+  "    create  eks-addon                amazon-cloudwatch-observability",
+  "    create  kubeconfig-entry         gpubox-my-app-0a1b2c",
+  "    none    cluster-spec             my-app-0a1b2c",
+  "  plan:      987dc4bd4d6e96030438700b829c390aaef0f927abe717a2a755e56f952c3a10"
+ ],
+ "plan_text": [
+  "plan 987dc4bd4d6e for my-app-0a1b2c (cluster, deploy): no instance, $2.3155/h",
+  "  parts:    HyperPod group ml-m5-xlarge: 2 x ml.m5.xlarge $0.46; HyperPod group ml-g5-xlarge: 1 x ml.g5.xlarge $1.408; EKS control plane $0.10; 3 NAT gateways (1 per AZ), each with its Elastic IP $0.15; SSM instance t3.nano $0.0052; GCS cache (ElastiCache Serverless Valkey), its reserved floor $0.0923; an on-demand gpubox-cpu node for the KubeRay operator (Auto Mode picks it) $0.10",
+  "  create  stack                    gpubox-my-app-0a1b2c",
+  "  create  lifecycle-script         sagemaker-gpubox-my-app-0a1b2c",
+  "  create  eks-addon                vpc-cni",
+  "  create  eks-addon                kube-proxy",
+  "  create  eks-addon                coredns",
+  "  create  eks-addon                eks-pod-identity-agent",
+  "  create  helm-release             hyperpod-dependencies",
+  "  create  hyperpod-cluster         gpubox-my-app-0a1b2c",
+  "  create  eks-addon                amazon-sagemaker-hyperpod-observability",
+  "  create  priority-class           gpubox-head",
+  "  create  priority-class           gpubox-worker",
+  "  create  nodepool                 gpubox-cpu",
+  "  create  nodepool                 gpubox-cpu-mixed",
+  "  create  nodepool                 gpubox-gpu",
+  "  create  nodepool                 gpubox-gpu-mixed",
+  "  create  helm-release             kuberay-operator",
+  "  create  eks-addon                amazon-cloudwatch-observability",
+  "  create  kubeconfig-entry         gpubox-my-app-0a1b2c",
+  "  none    cluster-spec             my-app-0a1b2c"
+ ],
+ "recap": "  approve:   a private cluster at $2.3155/h; 0 deletes; plan 987dc4bd4d6e"
+}

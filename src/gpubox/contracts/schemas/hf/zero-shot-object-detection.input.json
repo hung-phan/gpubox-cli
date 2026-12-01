@@ -1,0 +1,39 @@
+{
+ "$defs": {
+  "ZeroShotObjectDetectionParameters": {
+   "properties": {
+    "candidate_labels": {
+     "description": "The candidate labels for this image",
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "candidate_labels"
+   ],
+   "title": "ZeroShotObjectDetectionParameters",
+   "type": "object"
+  }
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "description": "Inputs for Zero Shot Object Detection inference",
+ "properties": {
+  "inputs": {
+   "comment": "type=binary",
+   "description": "The input image data as a base64-encoded string.",
+   "type": "string"
+  },
+  "parameters": {
+   "$ref": "#/$defs/ZeroShotObjectDetectionParameters",
+   "description": "Additional inference parameters for Zero Shot Object Detection"
+  }
+ },
+ "required": [
+  "inputs",
+  "parameters"
+ ],
+ "title": "ZeroShotObjectDetectionInput",
+ "type": "object"
+}

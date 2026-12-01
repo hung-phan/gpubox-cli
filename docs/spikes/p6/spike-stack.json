@@ -1,0 +1,102 @@
+[
+  {
+    "at": "2026-10-12T18:00:16Z",
+    "events": [
+      {
+        "phase": 1,
+        "params": {
+          "DeployPrincipals": "arn:aws:iam::<account-id>:role/<admin-role>",
+          "AgentPrincipals": "",
+          "BedrockModelArns": "",
+          "AgentModelArns": ""
+        },
+        "seconds": 63.0
+      }
+    ],
+    "delete": {
+      "stack": "deleted",
+      "roles_left": []
+    },
+    "delete_s": 32.5
+  },
+  {
+    "at": "2026-10-12T18:07:00Z",
+    "events": [
+      {
+        "phase": 1,
+        "params": {
+          "DeployPrincipals": "arn:aws:iam::<account-id>:role/<admin-role>",
+          "AgentPrincipals": "",
+          "BedrockModelArns": "",
+          "AgentModelArns": ""
+        },
+        "seconds": 63.1
+      },
+      {
+        "phase": 2,
+        "params": {
+          "DeployPrincipals": "arn:aws:iam::<account-id>:role/<admin-role>,arn:aws:iam::<account-id>:role/gpubox-p6-spike-deployer,arn:aws:iam::<account-id>:role/gpubox-p6-spike-both",
+          "AgentPrincipals": "arn:aws:iam::<account-id>:role/gpubox-p6-spike-both",
+          "BedrockModelArns": "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0",
+          "AgentModelArns": "arn:aws:bedrock:us-east-1:<account-id>:inference-profile/us.anthropic.claude-sonnet-4-5-20250929-v1:0,arn:aws:bedrock:*::foundation-model/anthropic.claude-sonnet-4-5-20250929-v1:0"
+        },
+        "seconds": 42.5
+      },
+      {
+        "phase": 3,
+        "params": {
+          "DeployPrincipals": "arn:aws:iam::<account-id>:role/<admin-role>",
+          "AgentPrincipals": "",
+          "BedrockModelArns": "",
+          "AgentModelArns": "arn:aws:bedrock:us-east-1:<account-id>:inference-profile/us.anthropic.claude-sonnet-4-5-20250929-v1:0,arn:aws:bedrock:*::foundation-model/anthropic.claude-sonnet-4-5-20250929-v1:0"
+        },
+        "seconds": 42.4
+      }
+    ],
+    "delete": {
+      "stack": "deleted",
+      "roles_left": []
+    },
+    "delete_s": 32.5
+  },
+  {
+    "at": "2026-10-12T18:12:17Z",
+    "events": [
+      {
+        "phase": 1,
+        "params": {
+          "DeployPrincipals": "arn:aws:iam::<account-id>:role/<admin-role>",
+          "AgentPrincipals": "",
+          "BedrockModelArns": "",
+          "AgentModelArns": ""
+        },
+        "seconds": 62.9
+      },
+      {
+        "phase": 2,
+        "params": {
+          "DeployPrincipals": "arn:aws:iam::<account-id>:role/<admin-role>,arn:aws:iam::<account-id>:role/gpubox-p6-spike-deployer,arn:aws:iam::<account-id>:role/gpubox-p6-spike-both",
+          "AgentPrincipals": "arn:aws:iam::<account-id>:role/gpubox-p6-spike-both",
+          "BedrockModelArns": "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0",
+          "AgentModelArns": "arn:aws:bedrock:us-east-1:<account-id>:inference-profile/us.anthropic.claude-sonnet-4-5-20250929-v1:0,arn:aws:bedrock:*::foundation-model/anthropic.claude-sonnet-4-5-20250929-v1:0"
+        },
+        "seconds": 42.5
+      },
+      {
+        "phase": 3,
+        "params": {
+          "DeployPrincipals": "arn:aws:iam::<account-id>:role/<admin-role>",
+          "AgentPrincipals": "",
+          "BedrockModelArns": "",
+          "AgentModelArns": "arn:aws:bedrock:us-east-1:<account-id>:inference-profile/us.anthropic.claude-sonnet-4-5-20250929-v1:0,arn:aws:bedrock:*::foundation-model/anthropic.claude-sonnet-4-5-20250929-v1:0"
+        },
+        "seconds": 42.5
+      }
+    ],
+    "delete": {
+      "stack": "deleted",
+      "roles_left": []
+    },
+    "delete_s": 32.4
+  }
+]

@@ -1,0 +1,150 @@
+{
+  "status": "passed",
+  "at": "2026-10-16T17:59:12Z",
+  "decides": "whether the image-task refusals may point at own code on a GPU",
+  "ami_requested": "al2-ami-sagemaker-inference-gpu-3-1",
+  "m0_e_ic_s": 198.4,
+  "b_ic_s": 225.6,
+  "rates": {
+    "ml.g6.xlarge": 1.1267,
+    "ml.g5.xlarge": 1.408
+  },
+  "ic_request": {
+    "NumberOfCpuCoresRequired": 1,
+    "MinMemoryRequiredInMb": 512,
+    "NumberOfAcceleratorDevicesRequired": 1,
+    "startup_s": 900
+  },
+  "attempts": [
+    {
+      "instance": "ml.g6.xlarge",
+      "principal": "operator",
+      "quota_free": true,
+      "ami_readback": "al2-ami-sagemaker-inference-gpu-3-1",
+      "config_isolation": true,
+      "outcome": "capacity",
+      "failure": "endpoint failed: Unable to provision requested ML compute capacity due to InsufficientInstanceCapacity error. Please retry using a different ML instance type or after some time. Consider configuring InstancePools in your EndpointConfig with multiple instance types for priority-based fallback to improve capacity availability.",
+      "delete_s": 15.4
+    },
+    {
+      "instance": "ml.g5.xlarge",
+      "principal": "admin",
+      "quota_free": true,
+      "ami_readback": "al2-ami-sagemaker-inference-gpu-3-1",
+      "config_isolation": true,
+      "endpoint_s": 136.6,
+      "outcome": "in-service"
+    }
+  ],
+  "run_id": "ds-e-3d22ab",
+  "deps": {
+    "requirements": [
+      "diffusers==0.41.0",
+      "accelerate==1.15.0"
+    ],
+    "shipped": [
+      "accelerate==1.15.0",
+      "diffusers==0.41.0",
+      "importlib-metadata==9.0.1",
+      "zipp==4.1.1"
+    ],
+    "provided_count": 48,
+    "torch_provided": true,
+    "bytes": 5336518,
+    "files": 1175,
+    "sha256": "44ec6edc2a90167cc138c4a4db12b52fab92cd60444bcee1d13fa4eb13de08f7",
+    "vendor_s": 3.8
+  },
+  "bundle": {
+    "bytes": 58725,
+    "files": 42,
+    "sha256": "7054cde79584b3e0cb231bc3e7fbb2e140c0cd3680317d2ff051bbcef7347665",
+    "contract_task": "custom",
+    "warnings": []
+  },
+  "weights": {
+    "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+    "sha": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+    "patterns": [
+      "model_index.json",
+      "*/config.json",
+      "*/*.fp16.safetensors",
+      "tokenizer/*",
+      "scheduler/*",
+      "feature_extractor/*"
+    ],
+    "files": 15,
+    "bytes": 2742217630,
+    "default_selection_bytes": 23629916149,
+    "prefix": "weights/stable-diffusion-v1-5--stable-diffusion-v1-5/451f4fe16113bff5a5d2269ed5ad43b0592e9a14-files-001b57959b723ff9/",
+    "reused": false,
+    "stage_s": 46.1
+  },
+  "spike_stack": {
+    "ensure_s": 63.0,
+    "delete": {
+      "stack": "deleted",
+      "roles_left": []
+    },
+    "delete_s": 32.0
+  },
+  "env": {
+    "GPUBOX_MODEL_ID": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+    "GPUBOX_REVISION": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+    "GPUBOX_WEIGHTS": "/opt/ml/additional-model-data-sources/weights",
+    "GPUBOX_GPUS": "1",
+    "GPUBOX_CPUS": "1",
+    "RAY_prestart_worker_first_driver": "0",
+    "RAYSERVE_BACKEND_TIMEOUT": "58",
+    "HF_HUB_OFFLINE": "1",
+    "PYTHONPATH": "/opt/ml/additional-model-data-sources/deps"
+  },
+  "model_isolation": true,
+  "instance": "ml.g5.xlarge",
+  "ami_readback": "al2-ami-sagemaker-inference-gpu-3-1",
+  "ic_status": "InService",
+  "ic_s": 216.0,
+  "ic_failure": null,
+  "predict_status": 200,
+  "first_200_s": 2.4,
+  "loading": null,
+  "png": true,
+  "png_bytes": 488640,
+  "deps_imported": {
+    "spike": "deps-imported",
+    "import_s": 10.29,
+    "diffusers": "0.41.0",
+    "diffusers_file": "/opt/ml/additional-model-data-sources/deps/diffusers/__init__.py",
+    "accelerate": "1.15.0",
+    "accelerate_file": "/opt/ml/additional-model-data-sources/deps/accelerate/__init__.py",
+    "torch": "2.10.0+cu128",
+    "torch_file": "/usr/local/lib/python3.13/site-packages/torch/__init__.py",
+    "cuda": true
+  },
+  "import_s": 10.29,
+  "log_lines": 104,
+  "pypi_lines": [],
+  "pip_word_lines": [
+    "#033[36m(ServeReplica:app:App pid=398)#033[0m #015Loading pipeline components...:   0%|          | 0/7 [00:00<?, ?it/s]",
+    "#033[36m(ServeReplica:app:App pid=398)#033[0m #015Loading pipeline components...:  29%|\u2588\u2588\u258a       | 2/7 [00:00<00:01,  4.31it/s]",
+    "#033[36m(ServeReplica:app:App pid=398)#033[0m #015Loading pipeline components...:  57%|\u2588\u2588\u2588\u2588\u2588\u258b    | 4/7 [00:00<00:00,  7.62it/s]",
+    "#033[36m(ServeReplica:app:App pid=398)#033[0m #015Loading pipeline components...:  86%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c | 6/7 [00:00<00:00,  9.22it/s]",
+    "#033[36m(ServeReplica:app:App pid=398)#033[0m #015Loading pipeline components...: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 7/7 [00:00<00:00,  7.53it/s]"
+  ],
+  "note": "pip_word_lines: this run's filter matched any line holding \"pip\"; its 5 lines are diffusers' tqdm \"Loading pipeline components\" lines, not pip (renamed after the run; the spike now records pip's own lines as pip_lines). pypi_lines == [] is the real check: nothing reached an index or installed at start.",
+  "log_tail": [],
+  "ic_delete_s": 154.5,
+  "checks": {
+    "png_200": true,
+    "no_pypi_lines": true,
+    "ami_read_back": true,
+    "isolated": true,
+    "vendored_from_channel": true,
+    "torch_from_image": true
+  },
+  "stuck": [],
+  "leftovers": [],
+  "endpoint_billed_s": 2857.6,
+  "cost_usd_upper_bound": 0.9388,
+  "max_instances": 3
+}

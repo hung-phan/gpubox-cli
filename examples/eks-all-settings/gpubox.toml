@@ -1,0 +1,78 @@
+# Every gpubox.toml setting for target "eks" (a RayService in your cluster), at its default or with an example value.
+# A line that starts with "# key =" is off: the comment after it says why. The cluster's nodes bill (the plan has no
+# price line). This file loads as it is: a vLLM chat model (Ray Serve LLM).
+v = 3                                   # the file version; init writes 3
+deployment = "eks-all-settings-000000"  # the deployment ID; gpubox init makes yours
+app = "Qwen3-0.6B"                      # a name for people; shown on the card
+model = "Qwen/Qwen3-0.6B"               # the Hub repo ("" for your own code with no model)
+revision = "c1899de289a04d12100db370d81485cdf75e47ca"  # the pinned commit; init pins the newest
+task = "chat"                           # the API contract (chat, embeddings, custom, ...)
+target = "eks"
+engine = "vllm"                         # vllm (Ray Serve LLM) or ray; unset: plan picks by task
+idle = "on"                             # on: scale to zero (the node is released minutes later); off: keep a copy
+wake = "start"                          # start: only gpubox start wakes it; traffic: a call from the cluster wakes it
+warm_window = "4h"                      # 15m to 24h, or "none" with wake = "traffic"; its end scales to zero
+# gpus = 1                              # GPUs per copy; unset: plan picks; 1 or more puts the worker on a GPU node
+# model_files = ["*.json", "*.safetensors", "*.txt"]  # stage only these files; unset: every file of the repo
+# trust_remote_code = true              # Ray app only: run the repo's own code (your call); refused with vllm
+# rerank_template = "query: {query} passage: {text}"  # Ray rerank app only: how one pair joins
+# from_run = "<run id>"                 # Ray app in S3 mode only: serve an eks-training run (or deploy --from-run)
+# region = "us-east-1"                  # unset: the region of gpubox config
+# template = ""                         # v 2 provenance only; nothing reads it
+# instance_type = "ml.g6.xlarge"        # SageMaker only: on EKS, [eks] node_selector picks the node
+# partition = "mig-3g.20gb"             # SageMaker only: on EKS, use [eks] partition
+# network = "open"                      # SageMaker only: gpubox applies no NetworkPolicy on EKS
+# image = "<account>.dkr.ecr.<region>.amazonaws.com/gpubox/app:1"  # SageMaker only
+# gpu_ami = "al2023-ami-sagemaker-inference-gpu-4-1"  # SageMaker only (with image)
+# startup_timeout = "20m"               # SageMaker only in this build
+# code = { dir = "app", entrypoint = "deployment:app", requirements = "requirements.txt" }  # SageMaker only in this build
+# env = { MY_SETTING = "1" }            # SageMaker only in this build
+# models = {}                           # SageMaker only: on EKS, one deployment per model (see eks-two-models)
+# code_repos = { "org/name" = "<40-character commit sha>" }  # with trust_remote_code: the repos auto_map names
+# logs = { retention_days = 30 }        # SageMaker only: an EKS app logs to its cluster's log groups
+# metrics = { detailed = true }         # SageMaker only
+
+[eks]
+context = "my-cluster"                  # your kube context (init's --context); gpubox never writes ~/.kube/config
+namespace = "gpubox"                    # your namespace (init's -n)
+ship = "s3"                             # s3: weights and deps through the bucket (gated models work); configmap: code only
+node_selector = {}                      # node labels for the worker, such as "node.kubernetes.io/instance-type" = "g6.xlarge"
+tolerations = []                        # the worker's tolerations, as Kubernetes tables
+spot = false                            # true: workers on the spot pool (cheaper; a reclaim stops a copy)
+efa = false                             # true: GPU workers ask their type's EFA (free; no serving gain measured)
+tracing = true                          # OpenTelemetry through the CloudWatch add-on; bills per span (100k/month free)
+health_check_s = 5                      # seconds between a worker's readiness checks, 5 to 60; no bill
+ingress_per_copy = 1                    # LLM only: OpenAI ingress replicas per copy (0.125 to 4); each takes 1 CPU
+nodes = 1                               # SGLang video only: one job over 1-4 nodes with EFA; each node bills
+# priority_class_name = "high"          # one of your cluster's PriorityClasses, for both pods; unset: none
+# head_cpu = "4"                        # the Ray head's CPU request (0.5 to 64); unset: by [scale] max (2 CPU)
+# head_memory = "16Gi"                  # the Ray head's memory request (1Gi to 512Gi); unset: by [scale] max (4Gi)
+# partition = "mig-3g.20gb"             # one MIG slice per worker; the nodes must offer it (not on Auto Mode)
+
+[scale]
+goal = "balanced"                       # balanced, latency, throughput or cost
+preset = "demo"                         # demo: 0..1 replica; warm: keep 1; auto: min..max; fixed: always max
+# min = 0                               # auto only: the fewest replicas (0 to 64); each is one worker node
+# max = 2                               # auto and fixed only: the most replicas (1 to 64)
+# target = 4                            # in-flight requests per copy that scale out; unset: the engine's own
+# idle_after = "45m"                    # Ray Serve's scale-to-zero delay; unset: gpubox's default
+# scale_out_after = "30s"               # Ray Serve's upscale delay (1s to 1h); unset: Ray's 30 s
+# scale_in_after = "10m"                # Ray Serve's downscale delay (1s to 1h); unset: Ray's 600 s
+# routing = "random"                    # SageMaker only: refused on eks
+# hold = "3h"                           # SageMaker only: refused on eks
+
+[engine_args]                           # the engine's own options (vLLM's here)
+reasoning_parser = "qwen3"
+# max_model_len = 8192                  # vLLM: the longest prompt + reply; unset: plan sizes it
+
+[invoke]                                # how gpubox invoke and gpubox ui call it (through a port-forward)
+content_type = "application/json"
+accept = "application/json"
+custom_attributes = "route=/v1/chat/completions"
+example = "examples/chat.json"
+# routes = ["/predict"]                 # a custom Ray app's routes
+
+# [weights.embed]                       # Ray app (task = "custom") only: another Hub repo it loads
+# model = "BAAI/bge-small-en-v1.5"
+# revision = "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+# model_files = ["*.json", "*.safetensors"]

@@ -1,0 +1,8 @@
+# The Python packages app/deployment.py imports that the Ray image lacks, one per line (name==version). gpubox
+# resolves them against the image's own packages on your machine at plan, ships only what the image lacks (wheels
+# only, hash-locked in gpubox.lock), and nothing installs at start (no pip, nothing fetched at wake). The image already
+# has Ray 2.59.0, Python 3.13, torch 2.10.0, numpy 2.5.3, transformers 5.19.0 and more: don't list what it has.
+# A job on more than one node (EFA) runs another image: Ray 2.58.0, torch 2.11.0+cu130, numpy 2.4.6, transformers 5.14.1.
+diffusers==0.43.0
+accelerate==1.16.0
+transformers==5.19.0

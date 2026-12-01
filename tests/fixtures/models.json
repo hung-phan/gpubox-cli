@@ -1,0 +1,348 @@
+{
+ "BAAI/bge-reranker-base": {
+  "sha": "2cfc18c9415c912f9d8155881c133215df768a70",
+  "task": "text-classification",
+  "use": [
+   "detect"
+  ]
+ },
+ "BAAI/bge-small-en-v1.5": {
+  "sha": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+  "task": "embeddings",
+  "use": [
+   "detect",
+   "t1",
+   "t2"
+  ]
+ },
+ "Falconsai/text_summarization": {
+  "sha": "6e505f907968c4a9360773ff57885cdc6dca4bfd",
+  "task": "summarization",
+  "use": [
+   "detect",
+   "t1",
+   "t2"
+  ]
+ },
+ "Helsinki-NLP/opus-mt-en-de": {
+  "sha": "6183067f769a302e3861815543b9f312c71b0ca4",
+  "task": "refused:translation",
+  "use": [
+   "detect"
+  ]
+ },
+ "HuggingFaceFW/fineweb-edu-classifier": {
+  "sha": "284663cbb2dabf9bda30d8f8cc49601251ee1631",
+  "task": "text-classification",
+  "use": [
+   "detect",
+   "t1",
+   "t2"
+  ]
+ },
+ "HuggingFaceTB/SmolLM2-135M": {
+  "sha": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+  "task": "completion",
+  "use": [
+   "detect"
+  ]
+ },
+ "HuggingFaceTB/SmolLM2-135M-Instruct": {
+  "sha": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+  "task": "chat",
+  "use": [
+   "detect"
+  ]
+ },
+ "HuggingFaceTB/SmolVLM-256M-Instruct": {
+  "sha": "7e3e67edbbed1bf9888184d9df282b700a323964",
+  "task": "vision-chat",
+  "use": [
+   "detect",
+   "t2"
+  ]
+ },
+ "Qwen/Qwen2.5-0.5B-Instruct-AWQ": {
+  "sha": "db09cd27ead7fee40cdee309693cf83601b9c899",
+  "task": "chat",
+  "use": [
+   "detect"
+  ]
+ },
+ "Qwen/Qwen2.5-0.5B-Instruct-GGUF": {
+  "sha": "9217f5db79a29953eb74d5343926648285ec7e67",
+  "task": "refused:no-weights",
+  "use": [
+   "detect"
+  ]
+ },
+ "Qwen/Qwen3-0.6B": {
+  "sha": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "task": "chat",
+  "use": [
+   "detect",
+   "t2"
+  ]
+ },
+ "Qwen/Qwen3-14B": {
+  "sha": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+  "task": "chat",
+  "use": [
+   "detect",
+   "t2"
+  ]
+ },
+ "Qwen/Qwen3-30B-A3B-Instruct-2507-FP8": {
+  "sha": "5a5a776300a41aaa681dd7ff0106608ef2bc90db",
+  "task": "chat",
+  "use": [
+   "detect",
+   "t2"
+  ]
+ },
+ "Qwen/Qwen3-8B": {
+  "sha": "b968826d9c46dd6066d109eabc6255188de91218",
+  "task": "chat",
+  "use": [
+   "detect",
+   "t2"
+  ]
+ },
+ "Qwen/Qwen3-Embedding-0.6B": {
+  "sha": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+  "task": "embeddings",
+  "use": [
+   "detect",
+   "t2"
+  ]
+ },
+ "Qwen/Qwen3-Reranker-0.6B": {
+  "sha": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+  "task": "text-ranking",
+  "use": [
+   "detect",
+   "t2"
+  ]
+ },
+ "RedHatAI/whisper-tiny-quantized.w8a8": {
+  "sha": "9baf4accad15b81a72943a6cb69f2c2ff6018060",
+  "task": "automatic-speech-recognition",
+  "use": [
+   "detect"
+  ]
+ },
+ "SamLowe/roberta-base-go_emotions": {
+  "sha": "d75048347613a25d77de8cf6412eaae9fa7b26be",
+  "task": "text-classification",
+  "use": [
+   "detect",
+   "t1"
+  ]
+ },
+ "Tongyi-MAI/Z-Image-Turbo": {
+  "sha": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+  "task": "text-to-image",
+  "use": [
+   "detect",
+   "t2"
+  ]
+ },
+ "Wan-AI/Wan2.2-TI2V-5B-Diffusers": {
+  "sha": "b8fff7315c768468a5333511427288870b2e9635",
+  "task": "text-to-video",
+  "use": [
+   "detect",
+   "t2"
+  ]
+ },
+ "cross-encoder/ms-marco-MiniLM-L6-v2": {
+  "sha": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "task": "text-ranking",
+  "use": [
+   "detect",
+   "t1",
+   "t2"
+  ]
+ },
+ "distilbert/distilbert-base-cased-distilled-squad": {
+  "sha": "564e9b582944a57a3e586bbb98fd6f0a4118db7f",
+  "task": "question-answering",
+  "use": [
+   "detect",
+   "t1"
+  ]
+ },
+ "distilbert/distilbert-base-uncased": {
+  "sha": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+  "task": "fill-mask",
+  "use": [
+   "detect",
+   "t1"
+  ]
+ },
+ "distilbert/distilbert-base-uncased-finetuned-sst-2-english": {
+  "sha": "714eb0fa89d2f80546fda750413ed43d93601a13",
+  "task": "text-classification",
+  "use": [
+   "detect",
+   "t1",
+   "t2"
+  ]
+ },
+ "dslim/distilbert-NER": {
+  "sha": "dfa2838a127384aabb82ed7719e16dab84c42a2a",
+  "task": "token-classification",
+  "use": [
+   "detect",
+   "t1",
+   "t2"
+  ]
+ },
+ "facebook/dinov2-small": {
+  "sha": "ed25f3a31f01632728cabb09d1542f84ab7b0056",
+  "task": "image-feature-extraction",
+  "use": [
+   "detect",
+   "t1"
+  ]
+ },
+ "facebook/mms-tts-eng": {
+  "sha": "c71de0fe7204c83f1c10820a7d696d0b450048ba",
+  "task": "text-to-speech",
+  "use": [
+   "detect",
+   "t1",
+   "t2"
+  ]
+ },
+ "fastino/gliner2-base-v1": {
+  "sha": "f9634218e53580c56edf0de97ca1a7d3f1c2354e",
+  "task": "custom",
+  "use": [
+   "detect"
+  ]
+ },
+ "google/owlvit-base-patch32": {
+  "sha": "cbc355fb364588351c5d51c7f74465e8e7ec6f72",
+  "task": "zero-shot-object-detection",
+  "use": [
+   "detect",
+   "t1"
+  ]
+ },
+ "hexgrad/Kokoro-82M": {
+  "sha": "f3ff3571791e39611d31c381e3a41a3af07b4987",
+  "task": "text-to-speech",
+  "use": [
+   "detect"
+  ]
+ },
+ "hf-internal-testing/tiny-stable-diffusion-torch": {
+  "sha": "a88cdfbd91f96ec7f61eb7484b652ff0f4ee701d",
+  "task": "text-to-image",
+  "use": [
+   "detect"
+  ]
+ },
+ "hustvl/yolos-tiny": {
+  "sha": "95a90f3c189fbfca3bcfc6d7315b9e84d95dc2de",
+  "task": "object-detection",
+  "use": [
+   "detect",
+   "t1",
+   "t2"
+  ]
+ },
+ "microsoft/resnet-18": {
+  "sha": "65a5785d9156231087c481e0c7dd33a5ff6f7e3e",
+  "task": "image-classification",
+  "use": [
+   "detect",
+   "t1",
+   "t2"
+  ]
+ },
+ "mrm8488/distilroberta-finetuned-financial-news-sentiment-analysis": {
+  "sha": "ae0eab9ad336d7d548e0efe394b07c04bcaf6e91",
+  "task": "text-classification",
+  "use": [
+   "detect",
+   "t1"
+  ]
+ },
+ "nlpconnect/vit-gpt2-image-captioning": {
+  "sha": "dc68f91c06a1ba6f15268e5b9c13ae7a7c514084",
+  "task": "image-to-text",
+  "use": [
+   "detect",
+   "t1"
+  ]
+ },
+ "nvidia/segformer-b0-finetuned-ade-512-512": {
+  "sha": "489d5cd81a0b59fab9b7ea758d3548ebe99677da",
+  "task": "image-segmentation",
+  "use": [
+   "detect",
+   "t1"
+  ]
+ },
+ "openai/clip-vit-base-patch32": {
+  "sha": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+  "task": "zero-shot-image-classification",
+  "use": [
+   "detect",
+   "t1"
+  ]
+ },
+ "openai/whisper-large-v3-turbo": {
+  "sha": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+  "task": "automatic-speech-recognition",
+  "use": [
+   "detect",
+   "t2"
+  ]
+ },
+ "openai/whisper-tiny": {
+  "sha": "169d4a4341b33bc18d8881c4b69c2e104e1cc0af",
+  "task": "automatic-speech-recognition",
+  "use": [
+   "detect",
+   "t1",
+   "t2"
+  ]
+ },
+ "prithivida/Splade_PP_en_v1": {
+  "sha": "762be6a7206e2f299182705972a65e5c46e62be2",
+  "task": "sparse-embeddings",
+  "use": [
+   "detect",
+   "t1",
+   "t2"
+  ]
+ },
+ "sentence-transformers/all-MiniLM-L6-v2": {
+  "sha": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "task": "embeddings",
+  "use": [
+   "detect",
+   "t1",
+   "t2"
+  ]
+ },
+ "superb/wav2vec2-base-superb-ks": {
+  "sha": "372e0486cd83e6f0c05c20a27262e9ca09450d24",
+  "task": "audio-classification",
+  "use": [
+   "detect",
+   "t1"
+  ]
+ },
+ "typeform/distilbert-base-uncased-mnli": {
+  "sha": "cfa538a0fddbbd978fefe8966c1aeff7ad409c90",
+  "task": "zero-shot-classification",
+  "use": [
+   "detect",
+   "t1"
+  ]
+ }
+}

@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "account": "<test-account>",
+  "endpoint_s": 136.5,
+  "ic_s": 198.3,
+  "scale_out_s": 371.8,
+  "instances": 2,
+  "copies": 2,
+  "predict_ok_after_s": 21.2,
+  "requests": 48,
+  "ok": 48,
+  "hosts": {
+    "1TsFCT9xmLUcXJ5fW5jOvTOfkHW6pFyiqChp": 16,
+    "n0dlhE9SPzK7Qd9Ud0KfUknFa30eqIl9OTyf": 32
+  },
+  "leftovers": []
+}

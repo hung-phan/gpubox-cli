@@ -1,0 +1,152 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  gpubox fine-tuning spikes S1-S3 (2026-10-12): the draft training IAM of docs/research/2026-10-12-finetuning-options.md
+  section 4.9, as a separate test stack. It uses the shared gpubox bucket and never changes the gpubox stack, its roles
+  or its bucket policy. Deleted at the end of every spike session.
+Parameters:
+  AdminPrincipal: {Type: String, Description: The principal ARN that may assume the draft operator role}
+  BucketName: {Type: String, Description: "The shared gpubox bucket (gpubox-<account>-<region>)"}
+  TrainInstanceTypes: {Type: CommaDelimitedList, Default: "ml.c5.xlarge,ml.m5.xlarge"}
+  TrainMaxRuntimeSeconds: {Type: Number, Default: 3600}
+  AllowedRegions: {Type: CommaDelimitedList, Default: "us-east-1"}
+  RunsPrefix: {Type: String, Default: "runs/test-ft-", Description: The only prefix the training role may write}
+  CheckpointDelete:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: S1 tries checkpoint sync with and without s3:DeleteObject on the checkpoint prefix
+  TrustSourceArn:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: S1 checks whether an aws:SourceArn (training-job/gpubox-*) trust condition works for training jobs
+Conditions:
+  HasCheckpointDelete: !Equals [!Ref CheckpointDelete, "true"]
+  HasSourceArn: !Equals [!Ref TrustSourceArn, "true"]
+Resources:
+  TrainRole:
+    # The training execution role (section 4.9 "A third role"). SageMaker uploads /opt/ml/model and syncs checkpoints
+    # with it, so it may write runs/test-ft-* only. Under network isolation the container gets no credentials at all.
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: gpubox-ft-spike-train
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: sagemaker.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition: !If
+              - HasSourceArn
+              - StringEquals: {"aws:SourceAccount": !Ref AWS::AccountId}
+                ArnLike: {"aws:SourceArn": !Sub "arn:aws:sagemaker:*:${AWS::AccountId}:training-job/gpubox-*"}
+              - StringEquals: {"aws:SourceAccount": !Ref AWS::AccountId}
+      Policies:
+        - PolicyName: gpubox-ft-spike-train
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ReadInputs
+                Effect: Allow
+                Action: s3:GetObject
+                Resource:
+                  - !Sub "arn:aws:s3:::${BucketName}/weights/*"
+                  - !Sub "arn:aws:s3:::${BucketName}/datasets/*"
+                  - !Sub "arn:aws:s3:::${BucketName}/bundles/*"
+              - Sid: ListInputsAndOwnRuns
+                Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub "arn:aws:s3:::${BucketName}"
+                Condition:
+                  StringLike: {"s3:prefix": ["weights/*", "datasets/*", "bundles/*", !Sub "${RunsPrefix}*"]}
+              - Sid: WriteRunsOnly
+                Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub "arn:aws:s3:::${BucketName}/${RunsPrefix}*"
+              - !If
+                - HasCheckpointDelete
+                - Sid: DeleteOwnCheckpoints
+                  Effect: Allow
+                  Action: s3:DeleteObject
+                  Resource: !Sub "arn:aws:s3:::${BucketName}/${RunsPrefix}*/checkpoints/*"
+                - !Ref AWS::NoValue
+              - Sid: PullImages
+                Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: "*"
+              - Sid: PullDlcImages
+                Effect: Allow
+                Action: [ecr:BatchCheckLayerAvailability, ecr:GetDownloadUrlForLayer, ecr:BatchGetImage]
+                Resource: "arn:aws:ecr:*:763104351884:repository/*"
+              - Sid: TrainingLogs
+                Effect: Allow
+                Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents, logs:DescribeLogStreams]
+                Resource:
+                  - !Sub "arn:aws:logs:*:${AWS::AccountId}:log-group:/aws/sagemaker/TrainingJobs"
+                  - !Sub "arn:aws:logs:*:${AWS::AccountId}:log-group:/aws/sagemaker/TrainingJobs:log-stream:*"
+              - Sid: TrainingMetrics
+                Effect: Allow
+                Action: cloudwatch:PutMetricData
+                Resource: "*"
+                Condition: {StringEquals: {"cloudwatch:namespace": "/aws/sagemaker/TrainingJobs"}}
+  OperatorRole:
+    # The section 4.9 operator additions (a draft for S2), assumable by the test admin principal only.
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: gpubox-ft-spike-operator
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {AWS: !Ref AdminPrincipal}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: gpubox-ft-spike-operator
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: TrainCreate
+                Effect: Allow
+                Action: sagemaker:CreateTrainingJob
+                Resource: !Sub "arn:aws:sagemaker:*:${AWS::AccountId}:training-job/gpubox-*"
+                Condition:
+                  StringLike: {"aws:RequestTag/gpubox:app": "?*"}
+                  "Null": {"sagemaker:InstanceTypes": "false"}
+                  "ForAllValues:StringEquals": {"sagemaker:InstanceTypes": !Ref TrainInstanceTypes}
+                  NumericLessThanEquals: {"sagemaker:MaxRuntimeInSeconds": !Ref TrainMaxRuntimeSeconds}
+                  Bool: {"sagemaker:NetworkIsolation": "true"}
+                  BoolIfExists: {"sagemaker:EnableRemoteDebug": "false"}
+                  NumericEquals: {"sagemaker:KeepAlivePeriod": "0"}
+                  StringEquals: {"aws:RequestedRegion": !Ref AllowedRegions}
+              - Sid: TrainTagOnCreate
+                Effect: Allow
+                Action: sagemaker:AddTags
+                Resource: !Sub "arn:aws:sagemaker:*:${AWS::AccountId}:training-job/gpubox-*"
+                Condition: {StringLike: {"aws:RequestTag/gpubox:app": "?*"}}
+              - Sid: TrainManage
+                Effect: Allow
+                Action: [sagemaker:DescribeTrainingJob, sagemaker:StopTrainingJob, sagemaker:DeleteTrainingJob, sagemaker:ListTags]
+                Resource: !Sub "arn:aws:sagemaker:*:${AWS::AccountId}:training-job/gpubox-*"
+                Condition: {StringLike: {"aws:ResourceTag/gpubox:app": "?*"}}
+              - Sid: TrainPassRole
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !GetAtt TrainRole.Arn
+                Condition: {StringEquals: {"iam:PassedToService": sagemaker.amazonaws.com}}
+              - Sid: TrainList
+                Effect: Allow
+                Action: sagemaker:ListTrainingJobs
+                Resource: "*"
+              - Sid: TrainingLogReads
+                Effect: Allow
+                Action: [logs:DescribeLogStreams, logs:GetLogEvents, logs:FilterLogEvents]
+                Resource: !Sub "arn:aws:logs:*:${AWS::AccountId}:log-group:/aws/sagemaker/TrainingJobs:*"
+              - Sid: TrainingLogTeardown
+                Effect: Allow
+                Action: logs:DeleteLogStream
+                Resource: !Sub "arn:aws:logs:*:${AWS::AccountId}:log-group:/aws/sagemaker/TrainingJobs:log-stream:gpubox-*"
+Outputs:
+  TrainRoleArn: {Value: !GetAtt TrainRole.Arn}
+  OperatorRoleArn: {Value: !GetAtt OperatorRole.Arn}

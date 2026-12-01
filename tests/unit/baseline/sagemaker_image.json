@@ -1,0 +1,511 @@
+{
+ "engine_doc": {
+  "family": "image",
+  "version": "",
+  "image_tag": "v3",
+  "accelerator": "cpu",
+  "network": "isolated",
+  "engine_args": {},
+  "availability": {
+   "copies": 1,
+   "instances": 1,
+   "scale_to_zero": true,
+   "cold_start_min": 10,
+   "update_down_min": 5,
+   "update_down_estimate": true
+  },
+  "startup_s": 1800,
+  "start_bound_min": 65,
+  "metrics": {
+   "detailed": true
+  }
+ },
+ "plan": {
+  "v": 1,
+  "deployment": "my-app-0a1b2c",
+  "command": "deploy",
+  "target": "sagemaker",
+  "account": "123456789012",
+  "region": "us-east-1",
+  "model": "org/m",
+  "revision": "f9634218e53580c56edf0de97ca1a7d3f1c2354e",
+  "template": "",
+  "task": "custom",
+  "resources": [
+   {
+    "kind": "weights",
+    "name": "s3://gpubox-123456789012-us-east-1/weights/org--m/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-nocode/",
+    "action": "create"
+   },
+   {
+    "kind": "model",
+    "name": "gpubox-my-app-0a1b2c-afbef167",
+    "action": "create"
+   },
+   {
+    "kind": "endpoint-config",
+    "name": "gpubox-my-app-0a1b2c-a4ac0722",
+    "action": "create"
+   },
+   {
+    "kind": "endpoint",
+    "name": "gpubox-my-app-0a1b2c",
+    "action": "create"
+   },
+   {
+    "kind": "inference-component",
+    "name": "gpubox-my-app-0a1b2c",
+    "action": "create"
+   },
+   {
+    "kind": "scalable-target",
+    "name": "inference-component/gpubox-my-app-0a1b2c",
+    "action": "create"
+   },
+   {
+    "kind": "scaling-policy",
+    "name": "gpubox-my-app-0a1b2c-tt",
+    "action": "create"
+   },
+   {
+    "kind": "scalable-target",
+    "name": "inference-component/gpubox-my-app-0a1b2c",
+    "action": "update",
+    "step": "hold"
+   },
+   {
+    "kind": "scalable-target",
+    "name": "inference-component/gpubox-my-app-0a1b2c",
+    "action": "update",
+    "step": "release"
+   },
+   {
+    "kind": "scheduled-action",
+    "name": "gpubox-my-app-0a1b2c-idle-from",
+    "action": "update",
+    "step": "release-at"
+   }
+  ],
+  "instance_type": "ml.c6i.xlarge",
+  "price_per_hour": {
+   "usd": 0.204,
+   "source": "static us-east-1 rate",
+   "as_of": "2026-10-31"
+  },
+  "idle_tail": {
+   "to_zero_copies_s": 900,
+   "to_zero_instances_s": 1800
+  },
+  "quota_checks": [],
+  "warnings": [
+   {
+    "code": "image-shared-role",
+    "message": "your image runs as gpubox-runtime, the one runtime role: its code can read every gpubox app's weights, bundles and deps in this account's bucket, pull every gpubox/* image (other apps' code), and, with network open, write to any SageMaker log group in the account, so it could forge lines in another deployment's logs, which gpubox logs relays. Isolated, it has no egress, but it could return what it reads in a reply. Deploy only images you trust (decided 2026-10-16: one runtime role)"
+   },
+   {
+    "code": "image-keep-digest",
+    "message": "the deployment runs the digest plan pinned, and every copy that starts pulls it again, a wake from 0 copies too: keep that digest in ECR while the deployment exists. An ECR lifecycle rule that expires untagged images deletes it once the tag moves to a new push, and the next start then fails to pull. After a push, plan and deploy again"
+   }
+  ],
+  "excluded": [],
+  "wake": "start",
+  "warm_s": 14400,
+  "idle": "on",
+  "app_dir": "/w/app",
+  "requests": [
+   {
+    "kind": "weights",
+    "name": "s3://gpubox-123456789012-us-east-1/weights/org--m/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-nocode/",
+    "action": "create",
+    "api": "s3:StageWeights",
+    "request": {
+     "Bucket": "gpubox-123456789012-us-east-1",
+     "Prefix": "weights/org--m/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-nocode/",
+     "Repo": "org/m",
+     "Revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "Files": [
+      "model.safetensors"
+     ],
+     "Oids": {},
+     "Sizes": {},
+     "Lease": "leases/weights/org--m/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-nocode/my-app-0a1b2c"
+    }
+   },
+   {
+    "kind": "model",
+    "name": "gpubox-my-app-0a1b2c-afbef167",
+    "action": "create",
+    "api": "sagemaker:CreateModel",
+    "request": {
+     "ModelName": "gpubox-my-app-0a1b2c-afbef167",
+     "ExecutionRoleArn": "arn:aws:iam::123456789012:role/gpubox-runtime",
+     "PrimaryContainer": {
+      "Image": "123456789012.dkr.ecr.us-east-1.amazonaws.com/gpubox/my-server@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "Environment": {
+       "GPUBOX_MODEL_ID": "org/m",
+       "GPUBOX_REVISION": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "HF_HUB_OFFLINE": "1",
+       "GPUBOX_WEIGHTS": "/opt/ml/model",
+       "SAGEMAKER_MODEL_SERVER_WORKERS": "2"
+      },
+      "ModelDataSource": {
+       "S3DataSource": {
+        "S3Uri": "s3://gpubox-123456789012-us-east-1/weights/org--m/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-nocode/",
+        "S3DataType": "S3Prefix",
+        "CompressionType": "None"
+       }
+      }
+     },
+     "EnableNetworkIsolation": true,
+     "Tags": [
+      {
+       "Key": "gpubox:app",
+       "Value": "my-app"
+      },
+      {
+       "Key": "gpubox:deployment",
+       "Value": "my-app-0a1b2c"
+      },
+      {
+       "Key": "gpubox:version",
+       "Value": "0.1.0"
+      }
+     ]
+    }
+   },
+   {
+    "kind": "endpoint-config",
+    "name": "gpubox-my-app-0a1b2c-a4ac0722",
+    "action": "create",
+    "api": "sagemaker:CreateEndpointConfig",
+    "request": {
+     "EndpointConfigName": "gpubox-my-app-0a1b2c-a4ac0722",
+     "ExecutionRoleArn": "arn:aws:iam::123456789012:role/gpubox-runtime",
+     "ProductionVariants": [
+      {
+       "VariantName": "AllTraffic",
+       "InstanceType": "ml.c6i.xlarge",
+       "InitialInstanceCount": 1,
+       "ManagedInstanceScaling": {
+        "Status": "ENABLED",
+        "MinInstanceCount": 0,
+        "MaxInstanceCount": 1,
+        "ScaleInPolicy": {
+         "Strategy": "IDLE_RELEASE"
+        }
+       },
+       "RoutingConfig": {
+        "RoutingStrategy": "LEAST_OUTSTANDING_REQUESTS"
+       }
+      }
+     ],
+     "EnableNetworkIsolation": true,
+     "MetricsConfig": {
+      "EnableEnhancedMetrics": true,
+      "EnableDetailedObservability": true,
+      "MetricPublishFrequencyInSeconds": 60
+     },
+     "Tags": [
+      {
+       "Key": "gpubox:app",
+       "Value": "my-app"
+      },
+      {
+       "Key": "gpubox:deployment",
+       "Value": "my-app-0a1b2c"
+      },
+      {
+       "Key": "gpubox:version",
+       "Value": "0.1.0"
+      }
+     ]
+    }
+   },
+   {
+    "kind": "endpoint",
+    "name": "gpubox-my-app-0a1b2c",
+    "action": "create",
+    "api": "sagemaker:CreateEndpoint",
+    "request": {
+     "EndpointName": "gpubox-my-app-0a1b2c",
+     "EndpointConfigName": "gpubox-my-app-0a1b2c-a4ac0722",
+     "Tags": [
+      {
+       "Key": "gpubox:app",
+       "Value": "my-app"
+      },
+      {
+       "Key": "gpubox:deployment",
+       "Value": "my-app-0a1b2c"
+      },
+      {
+       "Key": "gpubox:version",
+       "Value": "0.1.0"
+      }
+     ]
+    }
+   },
+   {
+    "kind": "inference-component",
+    "name": "gpubox-my-app-0a1b2c",
+    "action": "create",
+    "api": "sagemaker:CreateInferenceComponent",
+    "request": {
+     "InferenceComponentName": "gpubox-my-app-0a1b2c",
+     "EndpointName": "gpubox-my-app-0a1b2c",
+     "VariantName": "AllTraffic",
+     "Specification": {
+      "ModelName": "gpubox-my-app-0a1b2c-afbef167",
+      "ComputeResourceRequirements": {
+       "NumberOfCpuCoresRequired": 2,
+       "MinMemoryRequiredInMb": 4096
+      },
+      "StartupParameters": {
+       "ModelDataDownloadTimeoutInSeconds": 1800,
+       "ContainerStartupHealthCheckTimeoutInSeconds": 1800
+      },
+      "DataCacheConfig": {
+       "EnableCaching": false
+      }
+     },
+     "RuntimeConfig": {
+      "CopyCount": 1
+     },
+     "Tags": [
+      {
+       "Key": "gpubox:app",
+       "Value": "my-app"
+      },
+      {
+       "Key": "gpubox:deployment",
+       "Value": "my-app-0a1b2c"
+      },
+      {
+       "Key": "gpubox:version",
+       "Value": "0.1.0"
+      }
+     ]
+    }
+   },
+   {
+    "kind": "scalable-target",
+    "name": "inference-component/gpubox-my-app-0a1b2c",
+    "action": "create",
+    "api": "application-autoscaling:RegisterScalableTarget",
+    "request": {
+     "ServiceNamespace": "sagemaker",
+     "ResourceId": "inference-component/gpubox-my-app-0a1b2c",
+     "ScalableDimension": "sagemaker:inference-component:DesiredCopyCount",
+     "MinCapacity": 0,
+     "MaxCapacity": 1,
+     "Tags": {
+      "gpubox:app": "my-app",
+      "gpubox:deployment": "my-app-0a1b2c",
+      "gpubox:version": "0.1.0"
+     }
+    }
+   },
+   {
+    "kind": "scaling-policy",
+    "name": "gpubox-my-app-0a1b2c-tt",
+    "action": "create",
+    "api": "application-autoscaling:PutScalingPolicy",
+    "request": {
+     "PolicyName": "gpubox-my-app-0a1b2c-tt",
+     "ServiceNamespace": "sagemaker",
+     "ResourceId": "inference-component/gpubox-my-app-0a1b2c",
+     "ScalableDimension": "sagemaker:inference-component:DesiredCopyCount",
+     "PolicyType": "TargetTrackingScaling",
+     "TargetTrackingScalingPolicyConfiguration": {
+      "TargetValue": 5.0,
+      "ScaleInCooldown": 300,
+      "ScaleOutCooldown": 60,
+      "PredefinedMetricSpecification": {
+       "PredefinedMetricType": "SageMakerInferenceComponentConcurrentRequestsPerCopyHighResolution"
+      }
+     }
+    }
+   },
+   {
+    "kind": "scalable-target",
+    "name": "inference-component/gpubox-my-app-0a1b2c",
+    "action": "update",
+    "api": "application-autoscaling:RegisterScalableTarget",
+    "request": {
+     "ServiceNamespace": "sagemaker",
+     "ResourceId": "inference-component/gpubox-my-app-0a1b2c",
+     "ScalableDimension": "sagemaker:inference-component:DesiredCopyCount",
+     "MinCapacity": 1
+    },
+    "step": "hold"
+   },
+   {
+    "kind": "scalable-target",
+    "name": "inference-component/gpubox-my-app-0a1b2c",
+    "action": "update",
+    "api": "application-autoscaling:RegisterScalableTarget",
+    "request": {
+     "ServiceNamespace": "sagemaker",
+     "ResourceId": "inference-component/gpubox-my-app-0a1b2c",
+     "ScalableDimension": "sagemaker:inference-component:DesiredCopyCount",
+     "MinCapacity": 0
+    },
+    "step": "release"
+   },
+   {
+    "kind": "scheduled-action",
+    "name": "gpubox-my-app-0a1b2c-idle-from",
+    "action": "update",
+    "api": "application-autoscaling:PutScheduledAction",
+    "request": {
+     "ServiceNamespace": "sagemaker",
+     "ScheduledActionName": "gpubox-my-app-0a1b2c-idle-from",
+     "ResourceId": "inference-component/gpubox-my-app-0a1b2c",
+     "ScalableDimension": "sagemaker:inference-component:DesiredCopyCount",
+     "Schedule": "at(${idle-from})",
+     "ScalableTargetAction": {
+      "MinCapacity": 0
+     }
+    },
+    "step": "release-at"
+   }
+  ],
+  "smoke": {
+   "body_base64": "e30=",
+   "content_type": "a/j"
+  },
+  "contract": {
+   "task": "custom",
+   "engine": "image",
+   "routes": [
+    {
+     "path": "/predict",
+     "family": "raw",
+     "shape": "raw",
+     "media": [
+      "*"
+     ],
+     "accept": "*/*",
+     "stream": false,
+     "schema": "",
+     "example": "predict.json",
+     "limits": {},
+     "alias_of": "",
+     "proxy_only": false
+    }
+   ],
+   "models": [],
+   "v": 1
+  },
+  "engine": {
+   "family": "image",
+   "version": "",
+   "image_tag": "v3",
+   "accelerator": "cpu",
+   "network": "isolated",
+   "engine_args": {},
+   "availability": {
+    "copies": 1,
+    "instances": 1,
+    "scale_to_zero": true,
+    "cold_start_min": 10,
+    "update_down_min": 5,
+    "update_down_estimate": true
+   },
+   "startup_s": 1800,
+   "start_bound_min": 65,
+   "metrics": {
+    "detailed": true
+   },
+   "image": {
+    "uri": "123456789012.dkr.ecr.us-east-1.amazonaws.com/gpubox/my-server@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "tag": "v3",
+    "pushed_at": "2026-10-16 10:00:00+00:00",
+    "bytes": 2000000000,
+    "checked": true
+   }
+  },
+  "selection": {
+   "task": "custom",
+   "task_reason": "",
+   "engine_reason": "own image",
+   "goal": "balanced",
+   "pooling": "",
+   "prompts": [],
+   "notes": []
+  },
+  "recommendation_note": "your own image: nothing says what it holds, so no instance fit can be ranked",
+  "plan_hash": "c99cc548acca387a336223facec30f3a9d6e1e428bb2c7db58db6020398cfc4a"
+ },
+ "card": [
+  "Your coding agent runs as you. Consent is a check it agrees to respect, not a lock.",
+  "gpubox deploy my-app-0a1b2c",
+  "  cost:      ml.c6i.xlarge at $0.204/h (static us-east-1 rate, 2026-10-31); warm window 4h; this approval costs about $0.9 (the measured 10 min to the first 200, then the window, then the release; a slower start costs more)",
+  "  deletes:   0",
+  "  idle tail: with no calls, billing stops 30 min after the deploy is done (the copy goes at 15 min, then its instance)",
+  "  wake: start: a call at 0 copies gets 400 and wakes nothing; only an approved gpubox start brings a copy back; warm window 4h, from the end of its smoke request: then it scales in to 0 copies and stays there until an approved gpubox start",
+  "  hold: min copies stays 1 from this deploy's smoke request until 15 min after the deploy is done (the idle tail), when a scheduled action sets it back to 0, so the copy never scales to zero before then; a deploy that fails sets it back at once",
+  "  smoke request: a/j; body 2 bytes, sha256 44136fa355b3",
+  "  warning image-shared-role: your image runs as gpubox-runtime, the one runtime role: its code can read every gpubox app's weights, bundles and deps in this account's bucket, pull every gpubox/* image (other apps' code), and, with network open, write to any SageMaker log group in the account, so it could forge lines in another deployment's logs, which gpubox logs relays. Isolated, it has no egress, but it could return what it reads in a reply. Deploy only images you trust (decided 2026-10-16: one runtime role)",
+  "  warning image-keep-digest: the deployment runs the digest plan pinned, and every copy that starts pulls it again, a wake from 0 copies too: keep that digest in ECR while the deployment exists. An ECR lifecycle rule that expires untagged images deletes it once the tag moves to a new push, and the next start then fails to pull. After a push, plan and deploy again",
+  "  runs:      org/m@f9634218e53580c56edf0de97ca1a7d3f1c2354e on 123456789012.dkr.ecr.us-east-1.amazonaws.com/gpubox/my-server@sha256:1111111111111111111111111111111111111111111111111111111111111111 (network isolated (no egress))",
+  "    env GPUBOX_MODEL_ID=org/m",
+  "    env GPUBOX_REVISION=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "    env GPUBOX_WEIGHTS=/opt/ml/model",
+  "    env HF_HUB_OFFLINE=1",
+  "    env SAGEMAKER_MODEL_SERVER_WORKERS=2",
+  "  hub:       https://huggingface.co/org/m/commit/f9634218e53580c56edf0de97ca1a7d3f1c2354e",
+  "  task:      custom ()",
+  "  engine:    image \\u{0020}on CPU, network isolated (no egress); own image",
+  "  image:     gpubox/my-server@sha256:111111111111 (tag v3, pushed 2026-10-16, 2.0 GB); patching it is yours",
+  "  routes:    your image's /invocations: gpubox invoke sends the body as is",
+  "  metrics:   endpoint metrics: detailed (CloudWatch bills each metric)",
+  "  scale:     one copy on one instance, scales to zero when idle: not highly available; a cold start takes about 10 min",
+  "  time:      this deploy takes about 10 min, an estimate: a cold start, with no weights to move",
+  "  run cost:  about $0.14 if left to scale to zero (10 min to deploy, then billing stops 30 min after it is done); gpubox down right after use stops it sooner",
+  "  timeout:   a copy not started in 30 min has failed; at worst it bills 65 min before gpubox reports it",
+  "  weights:   1 files, 0.0 MB",
+  "    model.safetensors",
+  "  where:     account 123456789012, region us-east-1, app /w/app",
+  "  resources:",
+  "    create  weights                  s3://gpubox-123456789012-us-east-1/weights/org--m/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-nocode/",
+  "    create  model                    gpubox-my-app-0a1b2c-afbef167",
+  "    create  endpoint-config          gpubox-my-app-0a1b2c-a4ac0722",
+  "    create  endpoint                 gpubox-my-app-0a1b2c",
+  "    create  inference-component      gpubox-my-app-0a1b2c",
+  "    create  scalable-target          inference-component/gpubox-my-app-0a1b2c",
+  "    create  scaling-policy           gpubox-my-app-0a1b2c-tt",
+  "    update  scalable-target          inference-component/gpubox-my-app-0a1b2c (the hold: keeps a copy up while the apply runs)",
+  "    update  scalable-target          inference-component/gpubox-my-app-0a1b2c (ends the hold)",
+  "    update  scheduled-action         gpubox-my-app-0a1b2c-idle-from (ends the hold after the idle tail; made if missing)",
+  "  plan:      c99cc548acca387a336223facec30f3a9d6e1e428bb2c7db58db6020398cfc4a"
+ ],
+ "plan_text": [
+  "plan c99cc548acca for my-app-0a1b2c (sagemaker, deploy): ml.c6i.xlarge, $0.204/h",
+  "  task:     custom ()",
+  "  engine:   image  on CPU, network isolated (no egress); own image",
+  "  image:    gpubox/my-server@sha256:111111111111 (tag v3, pushed 2026-10-16, 2.0 GB); patching it is yours",
+  "  routes:   your image's /invocations: gpubox invoke sends the body as is",
+  "  metrics:  endpoint metrics: detailed (CloudWatch bills each metric)",
+  "  scale:    one copy on one instance, scales to zero when idle: not highly available; a cold start takes about 10 min",
+  "  time:     this deploy takes about 10 min, an estimate: a cold start, with no weights to move",
+  "  run cost: about $0.14 if left to scale to zero (10 min to deploy, then billing stops 30 min after it is done); gpubox down right after use stops it sooner",
+  "  timeout:  a copy not started in 30 min has failed; at worst it bills 65 min before gpubox reports it",
+  "  create  weights                  s3://gpubox-123456789012-us-east-1/weights/org--m/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-nocode/",
+  "  create  model                    gpubox-my-app-0a1b2c-afbef167",
+  "  create  endpoint-config          gpubox-my-app-0a1b2c-a4ac0722",
+  "  create  endpoint                 gpubox-my-app-0a1b2c",
+  "  create  inference-component      gpubox-my-app-0a1b2c",
+  "  create  scalable-target          inference-component/gpubox-my-app-0a1b2c",
+  "  create  scaling-policy           gpubox-my-app-0a1b2c-tt",
+  "  update  scalable-target          inference-component/gpubox-my-app-0a1b2c (the hold: keeps a copy up while the apply runs)",
+  "  update  scalable-target          inference-component/gpubox-my-app-0a1b2c (ends the hold)",
+  "  update  scheduled-action         gpubox-my-app-0a1b2c-idle-from (ends the hold after the idle tail; made if missing)",
+  "idle tail: with no calls, billing stops 30 min after the deploy is done (the copy goes at 15 min, then its instance)",
+  "hold: min copies stays 1 from this deploy's smoke request until 15 min after the deploy is done (the idle tail), when a scheduled action sets it back to 0, so the copy never scales to zero before then; a deploy that fails sets it back at once",
+  "smoke request: a/j; body 2 bytes, sha256 44136fa355b3",
+  "warning image-shared-role: your image runs as gpubox-runtime, the one runtime role: its code can read every gpubox app's weights, bundles and deps in this account's bucket, pull every gpubox/* image (other apps' code), and, with network open, write to any SageMaker log group in the account, so it could forge lines in another deployment's logs, which gpubox logs relays. Isolated, it has no egress, but it could return what it reads in a reply. Deploy only images you trust (decided 2026-10-16: one runtime role)",
+  "warning image-keep-digest: the deployment runs the digest plan pinned, and every copy that starts pulls it again, a wake from 0 copies too: keep that digest in ECR while the deployment exists. An ECR lifecycle rule that expires untagged images deletes it once the tag moves to a new push, and the next start then fails to pull. After a push, plan and deploy again"
+ ],
+ "recap": "  approve:   ml.c6i.xlarge at $0.204/h, about $0.9; 0 deletes; plan c99cc548acca"
+}

@@ -1,0 +1,231 @@
+{
+  "S1": {
+    "args": [
+      "ulimit -n ${RAY_START_ULIMIT_OPEN_FILES:-65536}; ray start --head  --block  --dashboard-agent-listen-port=52365  --dashboard-host=0.0.0.0  --memory=4294967296  --metrics-export-port=8080  --num-cpus=0  --num-gpus=0 "
+    ],
+    "boto3_smart_open": "1.43.108 8.0.2",
+    "command": [
+      "/bin/bash",
+      "-c",
+      "--"
+    ],
+    "on_path": {
+      "bash": "/usr/bin/bash",
+      "curl": "/usr/bin/curl",
+      "hf": "/usr/local/bin/hf",
+      "python": "/usr/local/bin/python",
+      "ray": "/usr/local/bin/ray",
+      "wget": ""
+    },
+    "pods_ready": {
+      "ray.io/group=cpu": "True",
+      "ray.io/group=plain": "False",
+      "ray.io/node-type=head": "True"
+    },
+    "uid": "0",
+    "user": "root"
+  },
+  "S2": {
+    "digest": "sha256:d64aac35b963854a0e5ab4be94938d7ec2eb9035a42d274b2d6f51c4d83b77c7",
+    "image_bytes": 4714622002,
+    "k3s_image": "rancher/k3s:v1.36.5-k3s1@sha256:057cfd5a9d51b89f1f0ee139c28d5d5fdd5aa7ddeac2742a0ba90c6dbc0329bb",
+    "other_pulls": [
+      "already present on machine and can be accessed by the pod",
+      "already present on machine and can be accessed by the pod",
+      "already present on machine and can be accessed by the pod"
+    ],
+    "pull_seconds": 156.8
+  },
+  "S3": {
+    "exec": [
+      "v1",
+      "/gpubox/app/config.yaml 644",
+      "/gpubox/app/deployment.py 755",
+      "/gpubox/app/gpubox_serve/x.py 644",
+      "executable"
+    ],
+    "reply": {
+      "echo": "s3",
+      "version": "v1"
+    },
+    "working_dir_in_serve_config": false
+  },
+  "S4": {
+    "cpu_worker": {
+      "liveness": "httpGet :52365/api/healthz",
+      "readiness": {
+        "exec": [
+          "bash",
+          "-c",
+          "python -c \"import urllib.request; r=urllib.request.urlopen('http://localhost:52365/api/healthz', timeout=2); exit(0 if b'success' in r.read() else 1)\" && python -c \"import urllib.request; r=urllib.request.urlopen('http://localhost:8000/-/healthz', timeout=2); exit(0 if b'success' in r.read() else 1)\""
+        ],
+        "failure": 1,
+        "timeout": 2
+      },
+      "ready": "True",
+      "securityContext": {
+        "allowPrivilegeEscalation": false,
+        "capabilities": {
+          "drop": [
+            "ALL"
+          ]
+        }
+      }
+    },
+    "cpu_worker_probe_failures": [],
+    "cpu_worker_probe_runs": [
+      "probe 0 0.115 b'' b''",
+      "probe 0 0.116 b'' b''",
+      "probe 0 0.116 b'' b''",
+      "probe 0 0.119 b'' b''",
+      "probe 0 0.119 b'' b''",
+      "52365/api/healthz 0 0.061 b'' b''",
+      "52365/api/healthz 0 0.061 b'' b''",
+      "52365/api/healthz 0 0.057 b'' b''",
+      "52365/api/healthz 0 0.06 b'' b''",
+      "52365/api/healthz 0 0.06 b'' b''",
+      "8000/-/healthz 0 0.056 b'' b''",
+      "8000/-/healthz 0 0.056 b'' b''",
+      "8000/-/healthz 0 0.056 b'' b''",
+      "8000/-/healthz 0 0.055 b'' b''",
+      "8000/-/healthz 0 0.057 b'' b''"
+    ],
+    "cpu_worker_ready_after_rayservice_ready_s": 3.3,
+    "cpu_worker_started_to_ready_s": 11.0,
+    "head": {
+      "liveness": "httpGet :52365/api/healthz",
+      "readiness": "httpGet :52365/api/healthz",
+      "ready": "True",
+      "securityContext": {
+        "allowPrivilegeEscalation": false,
+        "capabilities": {
+          "drop": [
+            "ALL"
+          ]
+        }
+      }
+    },
+    "plain_worker": {
+      "liveness": "httpGet :52365/api/healthz",
+      "readiness": {
+        "exec": [
+          "bash",
+          "-c",
+          "wget --tries 1 -T 2 -q -O- http://localhost:52365/api/local_raylet_healthz | grep success && wget --tries 1 -T 10 -q -O- http://localhost:8000/-/healthz | grep success"
+        ],
+        "failure": 1,
+        "timeout": 2
+      },
+      "ready": "False",
+      "securityContext": {
+        "allowPrivilegeEscalation": false,
+        "capabilities": {
+          "drop": [
+            "ALL"
+          ]
+        }
+      }
+    },
+    "plain_worker_probe_failures": [
+      "Readiness probe failed: bash: line 1: wget: command not found\n"
+    ]
+  },
+  "S5": {
+    "fail_exit": 1,
+    "fail_message_last_lines": [
+      "Error: File not found in repository.",
+      "URL: https://huggingface.co/hf-internal-testing/tiny-random-bert/resolve/f171d7baecaf37b5da5a3616d8833b9969753535/no-such-file.json",
+      "Hint: set HF_DEBUG=1 as environment variable for full traceback."
+    ],
+    "fail_reason": "Error",
+    "init_state": {
+      "terminated": {
+        "containerID": "containerd://d5f4a249fb04dc4df5f11bb075448d6a7507bf635d1606dab2ccfe6feab34aa7",
+        "exitCode": 0,
+        "finishedAt": "2026-10-22T17:45:46Z",
+        "reason": "Completed",
+        "startedAt": "2026-10-22T17:45:45Z"
+      }
+    },
+    "worker_sees": [
+      ".cache",
+      "config.json",
+      "vocab.txt"
+    ]
+  },
+  "S6": {
+    "after_one_call": {
+      "cpu_worker": {
+        "current_mib": 600,
+        "peak_mib": 615
+      },
+      "head": {
+        "current_mib": 1342,
+        "peak_mib": 1417
+      }
+    },
+    "apply_to_ready_s": 212.2,
+    "configmap_update_to_mount_s": 70.2,
+    "idle": {
+      "cpu_worker": {
+        "current_mib": 601,
+        "peak_mib": 615
+      },
+      "head": {
+        "current_mib": 1342,
+        "peak_mib": 1417
+      }
+    },
+    "kubectl_top": [
+      "spike-2fmzl-cpu-worker-jtnzn ray-worker 816m 592Mi",
+      "spike-2fmzl-head-74w5p ray-head 93m 1323Mi",
+      "spike-2fmzl-plain-worker-nxs2w ray-worker 17m 346Mi"
+    ],
+    "object_store_log": {
+      "cpu_worker": [],
+      "cpu_worker_dev_shm": "tmpfs 8388608 324 8388284 1% /dev/shm",
+      "head": [],
+      "head_dev_shm": "tmpfs 4194304 428 4193876 1% /dev/shm"
+    }
+  },
+  "S7": {
+    "forward_after_ready_s": 0.1,
+    "line": "Forwarding from 127.0.0.1:<port> -> 8000",
+    "listeners": [
+      "127.0.0.1:<port>"
+    ],
+    "reply": {
+      "echo": "s7",
+      "version": "v1"
+    }
+  },
+  "S8": {
+    "serve_svc_endpoints": [
+      "cpu ready=True",
+      "headgroup ready=True",
+      "plain ready=False"
+    ],
+    "services": {
+      "spike-2fmzl-head-svc": "ClusterIP",
+      "spike-head-svc": "ClusterIP",
+      "spike-serve-svc": "ClusterIP"
+    }
+  },
+  "S9": {
+    "phase_after_wrong_uid": "Active",
+    "raw_delete_takes_a_body": true,
+    "reap_seconds": 6.4,
+    "wrong_uid_error": "Error from server (Conflict): Operation cannot be fulfilled on namespaces \"gpubox-test\": Precondition failed: UID in precondition: 00000000-0000-0000-0000-000000000000, UID in object meta: b2627b0d-b6a6-4c11-92cf-23db767a0cf7",
+    "wrong_uid_exit": 1
+  },
+  "kuberay": {
+    "chart_version": "1.7.0",
+    "feature_gates": "RayClusterStatusConditions=true,RayJobDeletionPolicy=true,RayMultiHostIndexing=true,RayServiceIncrementalUpgrade=true,RayCronJob=false,RayClusterMTLS=false,RayClusterNetworkPolicy=false,RayClusterHistoryServer=false",
+    "k3s_image": "rancher/k3s:v1.36.5-k3s1@sha256:057cfd5a9d51b89f1f0ee139c28d5d5fdd5aa7ddeac2742a0ba90c6dbc0329bb",
+    "kubelet": [
+      "v1.36.5+k3s1"
+    ],
+    "operator_image": "quay.io/kuberay/operator:v1.7.0",
+    "set_keys": "none: the 1.7.0 chart's default featureGates enable RayServiceIncrementalUpgrade (featureGates[3]); --set featureGates[3].enabled=true replaces the whole list and helm template fails (nil pointer in templates/role.yaml)"
+  }
+}

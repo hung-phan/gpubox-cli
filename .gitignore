@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+.venv/
+.venv-ray/
+.env
+.env.*
+!.env.example
+*.egg-info/
+dist/
+build/
+# here, not in frontend/: hatchling's sdist reads only this file, so a nested rule would ship the dev tree
+frontend/node_modules/
+infra/node_modules/
+infra/cdk.out/
+.gpubox/
+.DS_Store
+.worktrees/
+.superpowers/
+.scratch/
+.claude/worktrees/
+.integration/

@@ -1,0 +1,26 @@
+v = 3
+deployment = "eks-text-to-video-000000"
+app = "MiniMax-H3"
+model = "MiniMaxAI/MiniMax-H3"
+revision = "0919fb684102ef115126612f3fbb84d1027e7317"
+task = "image-to-video"
+target = "eks"
+idle = "on"
+warm_window = "4h"
+model_files = ["*.json", "*.txt", "FL2VA/*", "LICENSE"]
+
+[eks]
+context = "my-cluster"
+namespace = "gpubox"
+tolerations = []
+
+[eks.node_selector]
+"node.kubernetes.io/instance-type" = "p4d.24xlarge"
+
+[engine_args]
+model_variant = "FL2VA"
+
+[invoke]
+content_type = "application/json"
+accept = "application/json"
+example = "examples/jobs-ping.json"

@@ -1,0 +1,226 @@
+{
+  "passed": false,
+  "run_id": "ft-s3-541a03",
+  "jobs": {
+    "smoke": {
+      "name": "gpubox-ft-s3-541a03-smoke",
+      "arn": "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s3-541a03-smoke",
+      "status": "Failed",
+      "secondary_status": "Failed",
+      "failure_reason": "ClientError: Data download failed:Failed to download data. S3 key: s3://gpubox-<account-id>-us-east-1/weights/fastino--gliner2-base-v1/f9634218e53580c56edf0de97ca1a7d3f1c2354e/ matched no files on s3",
+      "transitions": [
+        {
+          "status": "Starting",
+          "start": "2026-10-12T08:20:52.559000+00:00",
+          "end": "2026-10-12T08:23:32.489000+00:00",
+          "message": "Preparing the instances for training"
+        },
+        {
+          "status": "Downloading",
+          "start": "2026-10-12T08:23:32.489000+00:00",
+          "end": "2026-10-12T08:23:53.142000+00:00",
+          "message": "Downloading input data"
+        },
+        {
+          "status": "Failed",
+          "start": "2026-10-12T08:23:53.142000+00:00",
+          "end": "2026-10-12T08:23:53.142000+00:00",
+          "message": "Training job failed"
+        }
+      ],
+      "creation_time": "2026-10-12T08:20:52.559000+00:00",
+      "training_start_time": "2026-10-12T08:23:32.489000+00:00",
+      "training_end_time": "2026-10-12T08:23:53.142000+00:00",
+      "last_modified_time": "2026-10-12T08:23:53.142000+00:00",
+      "wall_seconds": 180.6,
+      "training_time_s": 21,
+      "billable_time_s": 7,
+      "spot": true,
+      "instance_type": "ml.c5.xlarge",
+      "keep_alive_s": 0,
+      "warm_pool": null,
+      "retained_billable_s": null,
+      "network_isolation": true,
+      "model_artifacts": null,
+      "output_config": {
+        "KmsKeyId": "",
+        "S3OutputPath": "s3://gpubox-<account-id>-us-east-1/runs/test-ft-s3-541a03/smoke/output/",
+        "CompressionType": "NONE"
+      },
+      "final_metrics": [],
+      "cost_usd": 0.0004,
+      "rate_per_h": 0.204,
+      "max_runtime_s": 1800,
+      "summary": null,
+      "step_lines": 0,
+      "val_lines": [],
+      "progress_bar_lines": 0,
+      "log_streams": [],
+      "log_tail": [],
+      "checkpoints": [],
+      "outputs": {
+        "prefix": "runs/test-ft-s3-541a03/smoke/output/gpubox-ft-s3-541a03-smoke/output/model/",
+        "files": {}
+      }
+    }
+  },
+  "instance": "ml.c5.xlarge",
+  "image": {
+    "uri": "763104351884.dkr.ecr.us-east-1.amazonaws.com/pytorch@sha256:6cc1023a3a99fe323224b04023d19c5013ececc6b442aea570e6ba5eeafaf6fd",
+    "tag": "2.14.0-cpu-amzn2023-sagemaker",
+    "digest": "sha256:6cc1023a3a99fe323224b04023d19c5013ececc6b442aea570e6ba5eeafaf6fd"
+  },
+  "stage_weights_s": 0.8,
+  "dataset": {
+    "dataset_sha256": "0053690d5e45a1b88e13cb38f352c07d3d9eb6886a7fcbfef27e9a0657eb1f7f",
+    "seed": 20261012,
+    "dedup": {
+      "rows_in": 812,
+      "exact_duplicates_dropped": 50,
+      "near_duplicate_pairs": 13,
+      "cross_doc_merges": 0,
+      "groups": 58,
+      "jaccard": 0.8
+    },
+    "splits": {
+      "train": {
+        "rows": 544,
+        "docs": 40,
+        "negatives": 54,
+        "mentions": {
+          "ticket_id": 196,
+          "sku": 252,
+          "tracking_number": 196
+        },
+        "base_mentions": {
+          "person": 154,
+          "company": 144,
+          "location": 160
+        }
+      },
+      "val": {
+        "rows": 105,
+        "docs": 9,
+        "negatives": 7,
+        "mentions": {
+          "ticket_id": 56,
+          "sku": 28,
+          "tracking_number": 28
+        },
+        "base_mentions": {
+          "person": 42,
+          "company": 0,
+          "location": 20
+        }
+      },
+      "test": {
+        "rows": 113,
+        "docs": 9,
+        "negatives": 29,
+        "mentions": {
+          "ticket_id": 42,
+          "sku": 70,
+          "tracking_number": 14
+        },
+        "base_mentions": {
+          "person": 56,
+          "company": 28,
+          "location": 84
+        }
+      }
+    },
+    "overlap": {
+      "val": {
+        "texts": 0,
+        "doc_ids": 0,
+        "groups": 0,
+        "mention_strings": 0,
+        "mention_strings_total": 112
+      },
+      "test": {
+        "texts": 0,
+        "doc_ids": 0,
+        "groups": 0,
+        "mention_strings": 0,
+        "mention_strings_total": 126
+      }
+    }
+  },
+  "train_wheels": {
+    "seconds": 7.8,
+    "python": "3.12",
+    "wheels": [
+      "accelerate-1.15.0-py3-none-any.whl",
+      "annotated_doc-0.0.5-py3-none-any.whl",
+      "annotated_types-0.8.0-py3-none-any.whl",
+      "anyio-4.15.1-py3-none-any.whl",
+      "certifi-2026.7.22-py3-none-any.whl",
+      "charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "click-8.5.0-py3-none-any.whl",
+      "filelock-4.1.1-py3-none-any.whl",
+      "fsspec-2026.9.0-py3-none-any.whl",
+      "gliner2-2.1.0-py3-none-any.whl",
+      "h11-0.16.0-py3-none-any.whl",
+      "hf_xet-1.7.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "httpcore-1.0.9-py3-none-any.whl",
+      "httpx-0.28.1-py3-none-any.whl",
+      "huggingface_hub-1.33.0-py3-none-any.whl",
+      "idna-3.20-py3-none-any.whl",
+      "jinja2-3.1.6-py3-none-any.whl",
+      "markdown_it_py-4.2.0-py3-none-any.whl",
+      "markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "mdurl-0.1.2-py3-none-any.whl",
+      "mpmath-1.3.0-py3-none-any.whl",
+      "networkx-3.7-py3-none-any.whl",
+      "numpy-2.5.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "packaging-26.3-py3-none-any.whl",
+      "peft-0.21.2-py3-none-any.whl",
+      "protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl",
+      "psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl",
+      "pydantic-2.14.1-py3-none-any.whl",
+      "pydantic_core-2.50.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "pygments-2.21.0-py3-none-any.whl",
+      "pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "regex-2026.9.29-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "requests-2.34.2-py3-none-any.whl",
+      "rich-15.0.0-py3-none-any.whl",
+      "safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sentencepiece-0.2.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "setuptools-84.0.0-py3-none-any.whl",
+      "shellingham-1.5.4-py2.py3-none-any.whl",
+      "sympy-1.14.0-py3-none-any.whl",
+      "tokenizers-0.23.2-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "torch-2.10.0+cpu-cp312-cp312-manylinux_2_28_x86_64.whl",
+      "tqdm-4.70.1-py3-none-any.whl",
+      "transformers-5.19.0-py3-none-any.whl",
+      "typer-0.27.3-py3-none-any.whl",
+      "typing_extensions-4.16.0-py3-none-any.whl",
+      "typing_inspection-0.4.4-py3-none-any.whl",
+      "urllib3-2.8.0-py3-none-any.whl"
+    ],
+    "non_wheels": [],
+    "bytes": 248480703,
+    "requirements": [
+      "gliner2[train]==2.1.0",
+      "peft==0.21.2",
+      "accelerate==1.15.0",
+      "transformers==5.19.0",
+      "tokenizers==0.23.2",
+      "safetensors==0.8.0",
+      "huggingface_hub==1.33.0",
+      "numpy==2.5.3",
+      "psutil==7.2.2",
+      "torch==2.10.0+cpu",
+      "protobuf==7.36.2",
+      "PyYAML==6.0.3",
+      "sentencepiece==0.2.2"
+    ]
+  },
+  "error": "AssertionError: ('ClientError: Data download failed:Failed to download data. S3 key: s3://gpubox-<account-id>-us-east-1/weights/fastino--gliner2-base-v1/f9634218e53580c56edf0de97ca1a7d3f1c2354e/ matched no files on s3', [])\nassert 'Failed' == 'Completed'\n  \n  \u001b[0m\u001b[91m- Completed\u001b[39;49;00m\u001b[90m\u001b[39;49;00m\n  \u001b[92m+ Failed\u001b[39;49;00m\u001b[90m\u001b[39;49;00m",
+  "leftovers": [],
+  "teardown_s": 25.5,
+  "cost_usd": {
+    "training": 0.0004,
+    "endpoint_upper_bound": 0.0014
+  }
+}

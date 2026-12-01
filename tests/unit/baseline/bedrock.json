@@ -1,0 +1,90 @@
+{
+ "plan": {
+  "v": 1,
+  "deployment": "vendor-model-a1b2c3",
+  "command": "deploy",
+  "target": "bedrock",
+  "account": "123456789012",
+  "region": "us-east-1",
+  "model": "vendor.model-a-v1:0",
+  "revision": "f9634218e53580c56edf0de97ca1a7d3f1c2354e",
+  "template": "",
+  "task": "chat",
+  "resources": [
+   {
+    "kind": "inference-profile",
+    "name": "gpubox-vendor-model-a1b2c3",
+    "action": "create"
+   }
+  ],
+  "instance_type": null,
+  "price_per_hour": "unknown",
+  "idle_tail": "unknown",
+  "quota_checks": [],
+  "warnings": [],
+  "excluded": [],
+  "wake": null,
+  "warm_s": null,
+  "idle": "on",
+  "app_dir": "/w/app",
+  "requests": [
+   {
+    "kind": "inference-profile",
+    "name": "gpubox-vendor-model-a1b2c3",
+    "action": "create",
+    "api": "bedrock:CreateInferenceProfile",
+    "request": {
+     "inferenceProfileName": "gpubox-vendor-model-a1b2c3",
+     "modelSource": {
+      "copyFrom": "arn:aws:bedrock:us-east-1::foundation-model/vendor.model-a-v1:0"
+     },
+     "tags": [
+      {
+       "key": "gpubox:app",
+       "value": "vendor-model"
+      },
+      {
+       "key": "gpubox:deployment",
+       "value": "vendor-model-a1b2c3"
+      },
+      {
+       "key": "gpubox:version",
+       "value": "0.1.0"
+      }
+     ],
+     "description": "gpubox deployment vendor-model-a1b2c3"
+    }
+   }
+  ],
+  "smoke": {
+   "content_type": "application/json",
+   "body_base64": "eyJtZXNzYWdlcyI6IFt7InJvbGUiOiAidXNlciIsICJjb250ZW50IjogIlNheSBoaSJ9XSwgIm1heF90b2tlbnMiOiAxNn0K"
+  },
+  "token_price": {
+   "input_per_1k": "0.003",
+   "output_per_1k": "0.015",
+   "source": "pricing-api",
+   "as_of": "2026-10-20"
+  },
+  "plan_hash": "f1fd5504f71573192ece61de2360cfab093124bebe881e57394181c8bc6ee0a4"
+ },
+ "card": [
+  "Your coding agent runs as you. Consent is a check it agrees to respect, not a lock.",
+  "gpubox deploy vendor-model-a1b2c3",
+  "  cost:      Bedrock on demand at $0.003/1K input, $0.015/1K output tokens (pricing-api, 2026-10-20)",
+  "  deletes:   0",
+  "  bedrock:   per-token spend, no cap: $0.003/1K input, $0.015/1K output tokens (pricing-api, 2026-10-20)",
+  "  smoke request: application/json; body 72 bytes, sha256 42023ffbb49d",
+  "  runs:      vendor.model-a-v1:0@f9634218e53580c56edf0de97ca1a7d3f1c2354e",
+  "  where:     account 123456789012, region us-east-1, app /w/app",
+  "  resources:",
+  "    create  inference-profile        gpubox-vendor-model-a1b2c3",
+  "  plan:      f1fd5504f71573192ece61de2360cfab093124bebe881e57394181c8bc6ee0a4"
+ ],
+ "plan_text": [
+  "plan f1fd5504f715 for vendor-model-a1b2c3 (bedrock, deploy): no instance, $0.003/1K input, $0.015/1K output tokens (pricing-api, 2026-10-20)",
+  "  create  inference-profile        gpubox-vendor-model-a1b2c3",
+  "smoke request: application/json; body 72 bytes, sha256 42023ffbb49d"
+ ],
+ "recap": "  approve:   Bedrock on demand at $0.003/1K input, $0.015/1K output tokens (pricing-api, 2026-10-20); per-token spend, no cap; 0 deletes; plan f1fd5504f715"
+}

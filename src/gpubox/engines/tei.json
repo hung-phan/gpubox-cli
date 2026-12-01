@@ -1,0 +1,107 @@
+{
+ "classifier_sources": {
+  "backends/candle/src/models/bert.rs": "96e7918094f96f6df5c24162eec2480559bbd0352718ffd9b84b78864e27bd4c",
+  "backends/candle/src/models/debertav2.rs": "b2e2b0ad5bd7cadd6bf8a36aa658dee5773a220f19ee3fb2c5331d53b73838a4",
+  "backends/candle/src/models/distilbert.rs": "68e1cf1b953e26e9859b69b3c93ffc13a3e189470a560a83d08404b3ccd1416f",
+  "backends/candle/src/models/flash_bert.rs": "7f6fe247ebeed0b5373868b3c59cd05a040f0e760a0e1f5f80c3328a7316c8d6",
+  "backends/candle/src/models/flash_distilbert.rs": "6dd6d2e612751a84ca295f46a58cd466fd0c02d5530e18011c098116abae062e",
+  "backends/candle/src/models/flash_gte.rs": "fd4e176b7c8ebfa1e2d652502b6c0cb7f855d7c09a0b173942b93805fe15e581",
+  "backends/candle/src/models/flash_mistral.rs": "7929277ea189f070454ba84a287723a11e9094bec30b3b9feb156697b1d118d6",
+  "backends/candle/src/models/flash_modernbert.rs": "9b912ace08bed16556f73c56d1fb0b92553d73ccccb58cc8eb069750afdf39e6",
+  "backends/candle/src/models/flash_nomic.rs": "196f6532a07e26d02a641829eac2898455c5caf19c85c7c0893f5946f8a6adef",
+  "backends/candle/src/models/flash_qwen2.rs": "fa5a13df6effd703fd0a3214a5c51635d59e8c4538c18179efd4f1a66124f091",
+  "backends/candle/src/models/flash_qwen3.rs": "1abd947a4394584c937786cdb140967b1c27613ba27f801fa56781b3f5e5668a",
+  "backends/candle/src/models/gemma3.rs": "44309aab58490b1d79242a8e2b180acc85a538b6dabd1b32924cd0d669357ff7",
+  "backends/candle/src/models/gte.rs": "65601d140058c58de908ab64f16714ffab117d2d00914b35e64ebda25dad4645",
+  "backends/candle/src/models/mod.rs": "168ce358f44ea242a89bc29ebe321a2241bd3ad37eaed05b3d73d3e0516628ac",
+  "backends/candle/src/models/modernbert.rs": "dfff074b2a9d9459269f75d8b6de58b42dfa4c380d7fe4c8d8afca960ff80274",
+  "backends/candle/src/models/mpnet.rs": "80de21a8b7e72b97aa521316f92a9514260b9d66d82234ed8474a8fb5792c7ba",
+  "backends/candle/src/models/nomic.rs": "e384ee680f0f7c672f9ea8b4171a5a924e92e0f71fba78730cb6f7b25bb918d6",
+  "backends/candle/src/models/pplx1.rs": "4aa6ba82c7db630a041c3a9871f70e40bdc704b646ac8db3c9e23a2e6bfd87af",
+  "backends/candle/src/models/qwen3.rs": "468e4b33f27fa561da62857ba3e6702458a477d7681ef3638f7aaa1acf7795c0"
+ },
+ "classifier_types": {
+  "cpu": [
+   "bert",
+   "camembert",
+   "deberta-v2",
+   "distilbert",
+   "gte",
+   "modernbert",
+   "new",
+   "roberta",
+   "xlm-roberta"
+  ],
+  "gpu": [
+   "bert",
+   "camembert",
+   "deberta-v2",
+   "gte",
+   "modernbert",
+   "new",
+   "roberta",
+   "xlm-roberta"
+  ]
+ },
+ "commit": "e80ef225ed0e6cb1717ce632a6a84b6cf211bb67",
+ "fp32_types": {
+  "cpu": [
+   "bidirectional_pplx_qwen3",
+   "gemma3_text"
+  ],
+  "gpu": [
+   "bidirectional_pplx_qwen3",
+   "gemma3_text"
+  ]
+ },
+ "model_types": {
+  "cpu": [
+   "bert",
+   "bidirectional_pplx_qwen3",
+   "camembert",
+   "deberta-v2",
+   "distilbert",
+   "gemma3_text",
+   "gte",
+   "modernbert",
+   "mpnet",
+   "new",
+   "nomic_bert",
+   "qwen3",
+   "roberta",
+   "xlm-roberta"
+  ],
+  "gpu": [
+   "bert",
+   "bidirectional_pplx_qwen3",
+   "camembert",
+   "deberta-v2",
+   "distilbert",
+   "gemma3_text",
+   "gte",
+   "llama",
+   "llama_bidirec",
+   "mistral",
+   "modernbert",
+   "mpnet",
+   "new",
+   "nomic_bert",
+   "qwen2",
+   "qwen3",
+   "roberta",
+   "xlm-roberta"
+  ]
+ },
+ "remote_code_types": [
+  "bidirectional_pplx_qwen3",
+  "llama_bidirec",
+  "new"
+ ],
+ "sha256": "4a2e2b86e2856ec6b7a3c678d90068ddaf554f0606a133e65e5fc0538981b356",
+ "sha256_covers": "this file's keys without sha256, as JSON with sort_keys=True, separators=(',', ':') and ensure_ascii=False, UTF-8 encoded",
+ "source": "https://raw.githubusercontent.com/huggingface/text-embeddings-inference/e80ef225ed0e6cb1717ce632a6a84b6cf211bb67/backends/candle/src/lib.rs",
+ "source_sha256": "525b98df30a8bd449fcc551d9d3955289fd073901fa79eb424c1e8388d89f3ba",
+ "tag": "v1.9.4",
+ "v": 1,
+ "version": "1.9.4"
+}

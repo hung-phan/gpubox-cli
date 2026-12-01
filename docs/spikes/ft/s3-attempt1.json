@@ -1,0 +1,3867 @@
+{
+  "passed": true,
+  "run_id": "ft-s3-6f94b9",
+  "jobs": {
+    "smoke": {
+      "name": "gpubox-ft-s3-6f94b9-smoke",
+      "arn": "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s3-6f94b9-smoke",
+      "status": "Completed",
+      "secondary_status": "Completed",
+      "failure_reason": null,
+      "transitions": [
+        {
+          "status": "Starting",
+          "start": "2026-10-12T07:42:49.406000+00:00",
+          "end": "2026-10-12T07:43:43.126000+00:00",
+          "message": "Preparing the instances for training"
+        },
+        {
+          "status": "Downloading",
+          "start": "2026-10-12T07:43:43.126000+00:00",
+          "end": "2026-10-12T07:44:44.089000+00:00",
+          "message": "Downloading the training image"
+        },
+        {
+          "status": "Training",
+          "start": "2026-10-12T07:44:44.089000+00:00",
+          "end": "2026-10-12T07:46:24.818000+00:00",
+          "message": "Training image download completed. Training in progress."
+        },
+        {
+          "status": "Uploading",
+          "start": "2026-10-12T07:46:24.818000+00:00",
+          "end": "2026-10-12T07:46:32.226000+00:00",
+          "message": "Uploading generated training model"
+        },
+        {
+          "status": "Completed",
+          "start": "2026-10-12T07:46:32.226000+00:00",
+          "end": "2026-10-12T07:46:32.226000+00:00",
+          "message": "Training job completed"
+        }
+      ],
+      "creation_time": "2026-10-12T07:42:49.406000+00:00",
+      "training_start_time": "2026-10-12T07:43:43.126000+00:00",
+      "training_end_time": "2026-10-12T07:46:32.226000+00:00",
+      "last_modified_time": "2026-10-12T07:46:32.226000+00:00",
+      "wall_seconds": 222.8,
+      "training_time_s": 169,
+      "billable_time_s": 55,
+      "spot": true,
+      "instance_type": "ml.c5.xlarge",
+      "keep_alive_s": 0,
+      "warm_pool": null,
+      "retained_billable_s": null,
+      "network_isolation": true,
+      "model_artifacts": "s3://gpubox-<account-id>-us-east-1/runs/test-ft-s3-6f94b9/smoke/output/gpubox-ft-s3-6f94b9-smoke/output/model",
+      "output_config": {
+        "KmsKeyId": "",
+        "S3OutputPath": "s3://gpubox-<account-id>-us-east-1/runs/test-ft-s3-6f94b9/smoke/output/",
+        "CompressionType": "NONE"
+      },
+      "final_metrics": [
+        {
+          "name": "val:micro_f1",
+          "value": 0.7741900086402893
+        },
+        {
+          "name": "val:eval_loss",
+          "value": 25.902679443359375
+        },
+        {
+          "name": "train:loss",
+          "value": 8.643210411071777
+        }
+      ],
+      "cost_usd": 0.00312,
+      "rate_per_h": 0.204,
+      "max_runtime_s": 1800,
+      "summary": {
+        "smoke": true,
+        "train": {
+          "steps": 4,
+          "epochs_run": 1,
+          "seconds": 9.4,
+          "eval_s": [
+            1.95
+          ],
+          "step_s": 1.864,
+          "best_val_micro_f1": 0.7741935483870968,
+          "history": [
+            {
+              "epoch": 1,
+              "val_micro_f1": 0.7741935483870968,
+              "eval_loss": 25.902677536010742
+            }
+          ]
+        },
+        "zero_shot_val": {
+          "raw": 0.8,
+          "described": 1.0
+        },
+        "tuned_val_f1": 0.7741935483870968,
+        "test_f1": {
+          "base": 0.8571428571428572,
+          "tuned": 0.7733333333333334
+        },
+        "bootstrap": {
+          "n": 1000,
+          "docs": 2,
+          "low": -0.1921097770154373,
+          "high": 0.18181818181818188
+        },
+        "gate": {
+          "decision": "insufficient-evidence",
+          "checks": {
+            "size_floor": false,
+            "bootstrap_lower_bound_above_min_delta": false,
+            "base_types_regression_within_2_f1": true,
+            "precision_floor": true
+          },
+          "test_mentions": {
+            "ticket_id": 14,
+            "sku": 14,
+            "tracking_number": 10
+          },
+          "test_docs": 2,
+          "provenance": "synthetic",
+          "evidence_of_skill": false,
+          "deployable_without_override": false
+        },
+        "adapter_bytes": 3314094,
+        "timing": {
+          "install": 26.5,
+          "verify-inputs": 11.5,
+          "baseline": 21.7,
+          "train": 13.4,
+          "select": 9.1,
+          "test": 6.7,
+          "gate": 0.0,
+          "golden": 0.0,
+          "write": 0.0
+        },
+        "install": {
+          "seconds": 26.4,
+          "uninstalled": true,
+          "tail": "f-6.33.6\n  Attempting uninstall: torch\n    Found existing installation: torch 2.14.0+cpu\n    Uninstalling torch-2.14.0+cpu:\n      Successfully uninstalled torch-2.14.0+cpu\n\nSuccessfully installed accelerate-1.15.0 gliner2-2.1.0 hf-xet-1.7.0 huggingface_hub-1.33.0 peft-0.21.2 protobuf-7.36.2 regex-2026.9.29 safetensors-0.8.0 sentencepiece-0.2.2 tokenizers-0.23.2 torch-2.10.0+cpu transformers-5.19.0"
+        },
+        "versions": {
+          "python": "3.12.14",
+          "gliner2": "2.1.0",
+          "peft": "0.21.2",
+          "transformers": "5.19.0",
+          "torch": "2.10.0+cpu",
+          "tokenizers": "0.23.2",
+          "safetensors": "0.8.0",
+          "huggingface_hub": "1.33.0",
+          "numpy": "2.5.3",
+          "accelerate": "1.15.0"
+        },
+        "golden_rows": 20,
+        "rows": {
+          "train": 32,
+          "val": 16,
+          "test": 24
+        }
+      },
+      "step_lines": 4,
+      "val_lines": [
+        "epoch=1 eval_loss=25.90268 val_micro_f1=0.77419"
+      ],
+      "progress_bar_lines": 0,
+      "log_streams": [
+        "gpubox-ft-s3-6f94b9-smoke/algo-1-1791791022"
+      ],
+      "log_tail": [
+        "2026-10-12 07:45:48 - INFO - gliner2.training.trainer - Optimizer: LoRA params only = 184, LR=0.0005",
+        "2026-10-12 07:45:48 - INFO - gliner2.training.trainer - ***** Running Training *****",
+        "2026-10-12 07:45:48 - INFO - gliner2.training.trainer -   Num examples = 32",
+        "2026-10-12 07:45:48 - INFO - gliner2.training.trainer -   Num epochs = 1",
+        "2026-10-12 07:45:48 - INFO - gliner2.training.trainer -   Batch size = 8",
+        "2026-10-12 07:45:48 - INFO - gliner2.training.trainer -   Gradient accumulation steps = 1",
+        "2026-10-12 07:45:48 - INFO - gliner2.training.trainer -   Effective batch size = 8",
+        "2026-10-12 07:45:48 - INFO - gliner2.training.trainer -   Total optimization steps = 4",
+        "2026-10-12 07:45:48 - INFO - gliner2.training.trainer -   Warmup steps = 0",
+        "2026-10-12 07:45:48 - INFO - gliner2.training.trainer -   LoRA enabled: 820,308 trainable / 209,297,129 total (0.39%)",
+        "step=1 loss=30.98035 lr=3.750e-04 epoch=0.00",
+        "step=2 loss=39.22931 lr=2.500e-04 epoch=0.25",
+        "step=3 loss=2.56626 lr=1.250e-04 epoch=0.50",
+        "step=4 loss=8.64321 lr=0.000e+00 epoch=0.75",
+        "2026-10-12 07:45:55 - INFO - gliner2.training.trainer - Epoch 1/1 - Loss: 20.3548",
+        "2026-10-12 07:45:55 - INFO - gliner2.training.trainer - Running evaluation...",
+        "epoch=1 eval_loss=25.90268 val_micro_f1=0.77419",
+        "2026-10-12 07:45:57 - INFO - gliner2.training.trainer - \ud83d\udcbe Saved adapter checkpoint 'best' | step 4 | epoch 1.0 | 820,308 params | 3.2MB | 0.0s",
+        "2026-10-12 07:45:57 - INFO - gliner2.training.trainer - New best val_micro_f1: 0.7742",
+        "2026-10-12 07:45:57 - INFO - gliner2.training.trainer - \ud83d\udcbe Saved adapter checkpoint 'checkpoint-epoch-1' | step 4 | epoch 1.0 | 820,308 params | 3.2MB | 0.0s",
+        "2026-10-12 07:45:57 - INFO - gliner2.training.trainer - \ud83d\udcbe Saved adapter checkpoint 'final' | step 4 | epoch 1.0 | 820,308 params | 3.2MB | 0.0s",
+        "[s3 +   73.1s] phase select",
+        "[transformers] You are using a model of type `extractor` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.",
+        "2026-10-12 07:46:00 - INFO - gliner2.models.span.model - Model configuration: encoder=microsoft/deberta-v3-base counting_layer=count_lstm_v2 token_pooling=first",
+        "[s3 +   82.2s] phase test",
+        "[s3 +   89.0s] phase gate",
+        "[s3 +   89.0s] phase golden",
+        "[s3 +   89.0s] phase write",
+        "[s3 +   89.0s] phase done",
+        "[s3 +   89.2s] total 89.2s"
+      ],
+      "checkpoints": [
+        {
+          "key": "best-adapter/README.md",
+          "bytes": 5172
+        },
+        {
+          "key": "best-adapter/adapter_config.json",
+          "bytes": 1562
+        },
+        {
+          "key": "best-adapter/adapter_model.safetensors",
+          "bytes": 3307360
+        }
+      ],
+      "outputs": {
+        "prefix": "runs/test-ft-s3-6f94b9/smoke/output/gpubox-ft-s3-6f94b9-smoke/output/model/",
+        "files": {
+          "adapter/README.md": 5172,
+          "adapter/adapter_config.json": 1562,
+          "adapter/adapter_model.safetensors": 3307360,
+          "eval.json": 4874,
+          "golden.jsonl": 16167,
+          "gpubox-run.json": 6315
+        },
+        "eval.json": {
+          "status": "complete",
+          "smoke": true,
+          "base_zero_shot_val": {
+            "raw": {
+              "threshold": 0.5,
+              "val_f1": 0.8,
+              "sweep": {
+                "0.3": 0.8,
+                "0.4": 0.8,
+                "0.5": 0.8,
+                "0.6": 0.8,
+                "0.7": 0.8,
+                "0.8": 0.8
+              }
+            },
+            "described": {
+              "threshold": 0.5,
+              "val_f1": 1.0,
+              "sweep": {
+                "0.3": 1.0,
+                "0.4": 1.0,
+                "0.5": 1.0,
+                "0.6": 1.0,
+                "0.7": 1.0,
+                "0.8": 1.0
+              }
+            }
+          },
+          "base_setup": "described",
+          "tuned_val": {
+            "threshold": 0.5,
+            "val_f1": 0.7741935483870968,
+            "sweep": {
+              "0.3": 0.7741935483870968,
+              "0.4": 0.7741935483870968,
+              "0.5": 0.7741935483870968,
+              "0.6": 0.7333333333333334,
+              "0.7": 0.7333333333333334,
+              "0.8": 0.7586206896551725
+            }
+          },
+          "test": {
+            "base": {
+              "precision": 0.8461538461538461,
+              "recall": 0.868421052631579,
+              "f1": 0.8571428571428572,
+              "tp": 33,
+              "fp": 6,
+              "fn": 5,
+              "per_type": {
+                "ticket_id": {
+                  "precision": 1.0,
+                  "recall": 0.7857142857142857,
+                  "f1": 0.88,
+                  "tp": 11,
+                  "fp": 0,
+                  "fn": 3
+                },
+                "sku": {
+                  "precision": 0.7368421052631579,
+                  "recall": 1.0,
+                  "f1": 0.8484848484848484,
+                  "tp": 14,
+                  "fp": 5,
+                  "fn": 0
+                },
+                "tracking_number": {
+                  "precision": 0.8888888888888888,
+                  "recall": 0.8,
+                  "f1": 0.8421052631578948,
+                  "tp": 8,
+                  "fp": 1,
+                  "fn": 2
+                }
+              }
+            },
+            "tuned": {
+              "precision": 0.7837837837837838,
+              "recall": 0.7631578947368421,
+              "f1": 0.7733333333333334,
+              "tp": 29,
+              "fp": 8,
+              "fn": 9,
+              "per_type": {
+                "ticket_id": {
+                  "precision": 1.0,
+                  "recall": 0.7142857142857143,
+                  "f1": 0.8333333333333333,
+                  "tp": 10,
+                  "fp": 0,
+                  "fn": 4
+                },
+                "sku": {
+                  "precision": 0.75,
+                  "recall": 0.6428571428571429,
+                  "f1": 0.6923076923076924,
+                  "tp": 9,
+                  "fp": 3,
+                  "fn": 5
+                },
+                "tracking_number": {
+                  "precision": 0.6666666666666666,
+                  "recall": 1.0,
+                  "f1": 0.8,
+                  "tp": 10,
+                  "fp": 5,
+                  "fn": 0
+                }
+              }
+            },
+            "base_types_slice": {
+              "base": {
+                "precision": 0.8923076923076924,
+                "recall": 1.0,
+                "f1": 0.9430894308943091,
+                "tp": 58,
+                "fp": 7,
+                "fn": 0,
+                "per_type": {
+                  "person": {
+                    "precision": 1.0,
+                    "recall": 1.0,
+                    "f1": 1.0,
+                    "tp": 24,
+                    "fp": 0,
+                    "fn": 0
+                  },
+                  "company": {
+                    "precision": 0.5882352941176471,
+                    "recall": 1.0,
+                    "f1": 0.7407407407407407,
+                    "tp": 10,
+                    "fp": 7,
+                    "fn": 0
+                  },
+                  "location": {
+                    "precision": 1.0,
+                    "recall": 1.0,
+                    "f1": 1.0,
+                    "tp": 24,
+                    "fp": 0,
+                    "fn": 0
+                  }
+                }
+              },
+              "tuned": {
+                "precision": 0.8923076923076924,
+                "recall": 1.0,
+                "f1": 0.9430894308943091,
+                "tp": 58,
+                "fp": 7,
+                "fn": 0,
+                "per_type": {
+                  "person": {
+                    "precision": 1.0,
+                    "recall": 1.0,
+                    "f1": 1.0,
+                    "tp": 24,
+                    "fp": 0,
+                    "fn": 0
+                  },
+                  "company": {
+                    "precision": 0.5882352941176471,
+                    "recall": 1.0,
+                    "f1": 0.7407407407407407,
+                    "tp": 10,
+                    "fp": 7,
+                    "fn": 0
+                  },
+                  "location": {
+                    "precision": 1.0,
+                    "recall": 1.0,
+                    "f1": 1.0,
+                    "tp": 24,
+                    "fp": 0,
+                    "fn": 0
+                  }
+                }
+              },
+              "rows": 24
+            }
+          },
+          "bootstrap": {
+            "n": 1000,
+            "docs": 2,
+            "low": -0.1921097770154373,
+            "high": 0.18181818181818188
+          },
+          "gate": {
+            "decision": "insufficient-evidence",
+            "checks": {
+              "size_floor": false,
+              "bootstrap_lower_bound_above_min_delta": false,
+              "base_types_regression_within_2_f1": true,
+              "precision_floor": true
+            },
+            "test_mentions": {
+              "ticket_id": 14,
+              "sku": 14,
+              "tracking_number": 10
+            },
+            "test_docs": 2,
+            "provenance": "synthetic",
+            "evidence_of_skill": false,
+            "deployable_without_override": false
+          },
+          "train": {
+            "steps": 4,
+            "epochs_run": 1,
+            "seconds": 9.4,
+            "eval_s": [
+              1.95
+            ],
+            "step_s": 1.864,
+            "best_val_micro_f1": 0.7741935483870968,
+            "history": [
+              {
+                "epoch": 1,
+                "val_micro_f1": 0.7741935483870968,
+                "eval_loss": 25.902677536010742
+              }
+            ]
+          }
+        },
+        "gpubox-run.json": {
+          "base": {
+            "repo": "fastino/gliner2-base-v1",
+            "sha": "f9634218e53580c56edf0de97ca1a7d3f1c2354e"
+          },
+          "dataset": {
+            "dataset_sha256": "0053690d5e45a1b88e13cb38f352c07d3d9eb6886a7fcbfef27e9a0657eb1f7f",
+            "files": {
+              "labels.json": "225ed4410cf1b5ef226210d0d61b09d5620646edcda2aac448d3d4ded60633ed",
+              "test.jsonl": "38707593cd031c39d6487269588f5f8d3eec604fb5302e18d7dee54715b733c3",
+              "train.jsonl": "89514cb1043860f9687ef85ed53a4402de6c3c7dedc33bc16082e03d74a6ffb6",
+              "val.jsonl": "f718cdbb194efbedc813164e236b9f9fa4b84d9483d4308bb30cb4ecd67d1ac0"
+            },
+            "seed": 20261012,
+            "provenance": "synthetic",
+            "dedup": {
+              "cross_doc_merges": 0,
+              "exact_duplicates_dropped": 50,
+              "groups": 58,
+              "jaccard": 0.8,
+              "near_duplicate_pairs": 13,
+              "rows_in": 812
+            },
+            "splits": {
+              "test": {
+                "base_mentions": {
+                  "company": 28,
+                  "location": 84,
+                  "person": 56
+                },
+                "docs": 9,
+                "mentions": {
+                  "sku": 70,
+                  "ticket_id": 42,
+                  "tracking_number": 14
+                },
+                "negatives": 29,
+                "rows": 113
+              },
+              "train": {
+                "base_mentions": {
+                  "company": 144,
+                  "location": 160,
+                  "person": 154
+                },
+                "docs": 40,
+                "mentions": {
+                  "sku": 252,
+                  "ticket_id": 196,
+                  "tracking_number": 196
+                },
+                "negatives": 54,
+                "rows": 544
+              },
+              "val": {
+                "base_mentions": {
+                  "company": 0,
+                  "location": 20,
+                  "person": 42
+                },
+                "docs": 9,
+                "mentions": {
+                  "sku": 28,
+                  "ticket_id": 56,
+                  "tracking_number": 28
+                },
+                "negatives": 7,
+                "rows": 105
+              }
+            },
+            "overlap": {
+              "test": {
+                "doc_ids": 0,
+                "groups": 0,
+                "mention_strings": 0,
+                "mention_strings_total": 126,
+                "texts": 0
+              },
+              "val": {
+                "doc_ids": 0,
+                "groups": 0,
+                "mention_strings": 0,
+                "mention_strings_total": 112,
+                "texts": 0
+              }
+            }
+          },
+          "labels": {
+            "schema": [
+              "ticket_id",
+              "sku",
+              "tracking_number"
+            ],
+            "descriptions": {
+              "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+              "ticket_id": "a support ticket or incident identifier such as INC-482913",
+              "tracking_number": "a parcel shipment tracking number from a carrier"
+            },
+            "base_types": [
+              "person",
+              "company",
+              "location"
+            ]
+          },
+          "recipe": {
+            "experiment_name": "gpubox-s3",
+            "num_epochs": 1,
+            "max_steps": -1,
+            "batch_size": 8,
+            "eval_batch_size": 8,
+            "gradient_accumulation_steps": 1,
+            "encoder_lr": 1e-05,
+            "task_lr": 0.0005,
+            "weight_decay": 0.01,
+            "adam_beta1": 0.9,
+            "adam_beta2": 0.999,
+            "adam_epsilon": 1e-08,
+            "max_grad_norm": 1.0,
+            "scheduler_type": "linear",
+            "warmup_ratio": 0.1,
+            "warmup_steps": 0,
+            "num_cycles": 0.5,
+            "fp16": false,
+            "bf16": false,
+            "eval_strategy": "epoch",
+            "eval_steps": 500,
+            "save_total_limit": 1,
+            "save_best": true,
+            "metric_for_best": "val_micro_f1",
+            "greater_is_better": true,
+            "logging_steps": 1,
+            "logging_first_step": true,
+            "report_to_wandb": false,
+            "wandb_project": null,
+            "wandb_entity": null,
+            "wandb_run_name": null,
+            "wandb_tags": [],
+            "wandb_notes": null,
+            "early_stopping": true,
+            "early_stopping_patience": 3,
+            "early_stopping_threshold": 0.0,
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "seed": 42,
+            "deterministic": false,
+            "local_rank": -1,
+            "debug": false,
+            "max_train_samples": -1,
+            "max_eval_samples": -1,
+            "validate_data": true,
+            "max_len": null,
+            "strict_training": true,
+            "ignore_nonfinite_losses": false,
+            "skip_step_errors": false,
+            "allow_invalid_samples": false,
+            "log_proposal_metrics": true,
+            "gold_injection_start": 1.0,
+            "gold_injection_end": 0.25,
+            "gold_injection_hold_frac": 0.15,
+            "diagnostics_every_n_steps": 0,
+            "profile_first_n_steps": 0,
+            "debug_global_steps": [],
+            "ddp_consensus_check": true,
+            "ddp_find_unused_parameters": false,
+            "ddp_static_graph": true,
+            "dry_run_recall_steps": 0,
+            "gate_recall": 0.97,
+            "gate_long_recall": 0.93,
+            "on_capacity_exceeded": "raise",
+            "dedupe_contained_entity_spans": true,
+            "group_by_length": true,
+            "length_group_window_batches": 50,
+            "compile_model": false,
+            "gradient_checkpointing": false,
+            "fused_optimizer": true,
+            "allow_tf32": true,
+            "float32_matmul_precision": "high",
+            "use_lora": true,
+            "lora_r": 4,
+            "lora_alpha": 8.0,
+            "lora_dropout": 0.0,
+            "lora_use_dora": false,
+            "lora_target_modules": [
+              "encoder",
+              "span_rep",
+              "classifier",
+              "count_embed",
+              "count_pred"
+            ],
+            "save_adapter_only": true
+          },
+          "recipe_sha256": "72a90b1cd8e733106f37bf59ad0e40e641d278939aa26fe45b932ff17b967b62",
+          "versions": {
+            "python": "3.12.14",
+            "gliner2": "2.1.0",
+            "peft": "0.21.2",
+            "transformers": "5.19.0",
+            "torch": "2.10.0+cpu",
+            "tokenizers": "0.23.2",
+            "safetensors": "0.8.0",
+            "huggingface_hub": "1.33.0",
+            "numpy": "2.5.3",
+            "accelerate": "1.15.0"
+          },
+          "image": "sha256:6cc1023a3a99fe323224b04023d19c5013ececc6b442aea570e6ba5eeafaf6fd",
+          "adapter": {
+            "files": {
+              "README.md": "f238df63c118b893538358b5ff0c2e55bc4a2be4da58b82cb54e31c8e7593a11",
+              "adapter_config.json": "544494c46747c3c9ebb1ef79fe8fc22fabcbfbab736160c73a9d725845335156",
+              "adapter_model.safetensors": "943318823c728ad3d837aad4d45b59f406b5e43a8209d46da80f19e3e038925f"
+            },
+            "bytes": 3314094
+          },
+          "thresholds": {
+            "base": 0.5,
+            "tuned": 0.5,
+            "base_setup": "described"
+          },
+          "gate": {
+            "decision": "insufficient-evidence",
+            "checks": {
+              "size_floor": false,
+              "bootstrap_lower_bound_above_min_delta": false,
+              "base_types_regression_within_2_f1": true,
+              "precision_floor": true
+            },
+            "test_mentions": {
+              "ticket_id": 14,
+              "sku": 14,
+              "tracking_number": 10
+            },
+            "test_docs": 2,
+            "provenance": "synthetic",
+            "evidence_of_skill": false,
+            "deployable_without_override": false
+          }
+        },
+        "golden": [
+          {
+            "id": "d000-00",
+            "text": "Customer Jonas Lovelace opened INC-33869 about a damaged SKU-RY-29273-RED delivered to Toronto.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "INC-33869",
+                  "start": 31,
+                  "end": 40,
+                  "score": 0.9999836683273315
+                },
+                {
+                  "label": "sku",
+                  "text": "SKU-RY-29273-RED",
+                  "start": 57,
+                  "end": 73,
+                  "score": 0.9999752044677734
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": []
+            }
+          },
+          {
+            "id": "d000-01",
+            "text": "Customer Kofi Mensah opened TCK-1262901 about a damaged SKU-NDX-11002 delivered to Leipzig.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "TCK-1262901",
+                  "start": 28,
+                  "end": 39,
+                  "score": 0.9476473927497864
+                },
+                {
+                  "label": "sku",
+                  "text": "SKU-NDX-11002",
+                  "start": 56,
+                  "end": 69,
+                  "score": 0.9999774694442749
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "TCK-1262901",
+                  "start": 28,
+                  "end": 39,
+                  "score": 0.9954417943954468
+                },
+                {
+                  "label": "sku",
+                  "text": "SKU-NDX-11002",
+                  "start": 56,
+                  "end": 69,
+                  "score": 0.9479371905326843
+                }
+              ]
+            }
+          },
+          {
+            "id": "d000-02",
+            "text": "Customer Sofia Novak opened CASE-1059557 about a damaged SKU-WXD-51335 delivered to Bogota.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "CASE-1059557",
+                  "start": 28,
+                  "end": 40,
+                  "score": 0.9981162548065186
+                },
+                {
+                  "label": "sku",
+                  "text": "SKU-WXD-51335",
+                  "start": 57,
+                  "end": 70,
+                  "score": 0.9989579916000366
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "CASE-1059557",
+                  "start": 28,
+                  "end": 40,
+                  "score": 0.6326380372047424
+                },
+                {
+                  "label": "tracking_number",
+                  "text": "Bogota",
+                  "start": 84,
+                  "end": 90,
+                  "score": 0.9948987364768982
+                }
+              ]
+            }
+          },
+          {
+            "id": "d000-03",
+            "text": "Customer Priya Hopper opened REQ-578658 about a damaged SKU-JX-53230-RED delivered to Mumbai.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "REQ-578658",
+                  "start": 29,
+                  "end": 39,
+                  "score": 0.9999953508377075
+                },
+                {
+                  "label": "sku",
+                  "text": "SKU-JX-53230-RED",
+                  "start": 56,
+                  "end": 72,
+                  "score": 0.9999901056289673
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "REQ-578658",
+                  "start": 29,
+                  "end": 39,
+                  "score": 0.998578667640686
+                },
+                {
+                  "label": "sku",
+                  "text": "SKU-JX-53230-RED",
+                  "start": 56,
+                  "end": 72,
+                  "score": 0.9604054689407349
+                },
+                {
+                  "label": "tracking_number",
+                  "text": "Mumbai",
+                  "start": 86,
+                  "end": 92,
+                  "score": 0.5505406856536865
+                }
+              ]
+            }
+          },
+          {
+            "id": "d000-04",
+            "text": "Customer Lena Hopper opened REQ-8427270 about a damaged MQ-91208 delivered to Toronto.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "REQ-8427270",
+                  "start": 28,
+                  "end": 39,
+                  "score": 0.999997615814209
+                },
+                {
+                  "label": "sku",
+                  "text": "MQ-91208",
+                  "start": 56,
+                  "end": 64,
+                  "score": 0.9999854564666748
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "REQ-8427270",
+                  "start": 28,
+                  "end": 39,
+                  "score": 0.9999575614929199
+                },
+                {
+                  "label": "sku",
+                  "text": "MQ-91208",
+                  "start": 56,
+                  "end": 64,
+                  "score": 0.9998840093612671
+                }
+              ]
+            }
+          },
+          {
+            "id": "d000-06",
+            "text": "Customer Elena Brandt opened CASE-3213053 about a damaged SKU-MC-3687-RED delivered to Toronto.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "SKU-MC-3687-RED",
+                  "start": 58,
+                  "end": 73,
+                  "score": 0.9968879818916321
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": []
+            }
+          },
+          {
+            "id": "d000-07",
+            "text": "Customer Linus Haddad opened CASE-7621336 about a damaged SKU-AXE-55759-BLK delivered to Toronto.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "SKU-AXE-55759-BLK",
+                  "start": 58,
+                  "end": 75,
+                  "score": 0.9982746839523315
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "CASE-7621336",
+                  "start": 29,
+                  "end": 41,
+                  "score": 0.7982769012451172
+                }
+              ]
+            }
+          },
+          {
+            "id": "d000-08",
+            "text": "Customer Mateo Hopper opened INC-2801795 about a damaged EG-23698-BLU delivered to Perth.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "INC-2801795",
+                  "start": 29,
+                  "end": 40,
+                  "score": 0.9999293088912964
+                },
+                {
+                  "label": "sku",
+                  "text": "EG-23698-BLU",
+                  "start": 57,
+                  "end": 69,
+                  "score": 0.9999556541442871
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "INC-2801795",
+                  "start": 29,
+                  "end": 40,
+                  "score": 0.512050986289978
+                },
+                {
+                  "label": "sku",
+                  "text": "EG-23698-BLU",
+                  "start": 57,
+                  "end": 69,
+                  "score": 0.9889703989028931
+                }
+              ]
+            }
+          },
+          {
+            "id": "d000-09",
+            "text": "Customer Kofi Novak opened REQ-2911496 about a damaged TW-33203-M delivered to Osaka.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "REQ-2911496",
+                  "start": 27,
+                  "end": 38,
+                  "score": 0.9999982118606567
+                },
+                {
+                  "label": "sku",
+                  "text": "TW-33203-M",
+                  "start": 55,
+                  "end": 65,
+                  "score": 0.9999878406524658
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "REQ-2911496",
+                  "start": 27,
+                  "end": 38,
+                  "score": 0.9999719858169556
+                },
+                {
+                  "label": "sku",
+                  "text": "TW-33203-M",
+                  "start": 55,
+                  "end": 65,
+                  "score": 0.999996542930603
+                },
+                {
+                  "label": "tracking_number",
+                  "text": "Osaka",
+                  "start": 79,
+                  "end": 84,
+                  "score": 0.6753041744232178
+                }
+              ]
+            }
+          },
+          {
+            "id": "d000-10",
+            "text": "Customer Kofi Nakamura opened INC-1640504 about a damaged SKU-ZA-57349 delivered to Lyon.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "INC-1640504",
+                  "start": 30,
+                  "end": 41,
+                  "score": 0.9999959468841553
+                },
+                {
+                  "label": "sku",
+                  "text": "SKU-ZA-57349",
+                  "start": 58,
+                  "end": 70,
+                  "score": 0.9999947547912598
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "INC-1640504",
+                  "start": 30,
+                  "end": 41,
+                  "score": 0.8107329607009888
+                },
+                {
+                  "label": "sku",
+                  "text": "SKU-ZA-57349",
+                  "start": 58,
+                  "end": 70,
+                  "score": 0.8166521191596985
+                },
+                {
+                  "label": "tracking_number",
+                  "text": "Lyon",
+                  "start": 84,
+                  "end": 88,
+                  "score": 0.8198599815368652
+                }
+              ]
+            }
+          },
+          {
+            "id": "d000-11",
+            "text": "Customer Linus Nakamura opened SR-6877930 about a damaged OVS-52457 delivered to Austin.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "SR-6877930",
+                  "start": 31,
+                  "end": 41,
+                  "score": 0.9999891519546509
+                },
+                {
+                  "label": "sku",
+                  "text": "OVS-52457",
+                  "start": 58,
+                  "end": 67,
+                  "score": 0.9998894929885864
+                },
+                {
+                  "label": "tracking_number",
+                  "text": "Austin",
+                  "start": 81,
+                  "end": 87,
+                  "score": 0.6321916580200195
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "SR-6877930",
+                  "start": 31,
+                  "end": 41,
+                  "score": 0.9999206066131592
+                },
+                {
+                  "label": "sku",
+                  "text": "OVS-52457",
+                  "start": 58,
+                  "end": 67,
+                  "score": 0.9991158843040466
+                },
+                {
+                  "label": "tracking_number",
+                  "text": "Austin",
+                  "start": 81,
+                  "end": 87,
+                  "score": 0.7119917869567871
+                }
+              ]
+            }
+          },
+          {
+            "id": "d000-12",
+            "text": "Customer Linus Hopper opened CASE-2866370 about a damaged SKU-OA-65912-XL delivered to Toronto.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "CASE-2866370",
+                  "start": 29,
+                  "end": 41,
+                  "score": 0.9961203932762146
+                },
+                {
+                  "label": "sku",
+                  "text": "SKU-OA-65912-XL",
+                  "start": 58,
+                  "end": 73,
+                  "score": 0.9993818998336792
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": []
+            }
+          },
+          {
+            "id": "d000-13",
+            "text": "Customer Grace Hopper opened TCK-89308 about a damaged SKU-CS-79266-M delivered to Lisbon.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "TCK-89308",
+                  "start": 29,
+                  "end": 38,
+                  "score": 0.7581847906112671
+                },
+                {
+                  "label": "sku",
+                  "text": "SKU-CS-79266-M",
+                  "start": 55,
+                  "end": 69,
+                  "score": 0.9999115467071533
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "TCK-89308",
+                  "start": 29,
+                  "end": 38,
+                  "score": 0.9560406804084778
+                },
+                {
+                  "label": "sku",
+                  "text": "SKU-CS-79266-M",
+                  "start": 55,
+                  "end": 69,
+                  "score": 0.9500615000724792
+                }
+              ]
+            }
+          },
+          {
+            "id": "d002-00",
+            "text": "Elena Mensah from Wayne Freight says 1ZA7N37IG0PVQ0KE3J has not moved since it left Leipzig.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "tracking_number",
+                  "text": "1ZA7N37IG0PVQ0KE3J",
+                  "start": 37,
+                  "end": 55,
+                  "score": 0.9998094439506531
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "tracking_number",
+                  "text": "1ZA7N37IG0PVQ0KE3J",
+                  "start": 37,
+                  "end": 55,
+                  "score": 0.9990979433059692
+                }
+              ]
+            }
+          },
+          {
+            "id": "d002-02",
+            "text": "Sofia Hopper from Acme Logistics says 1ZKMMBOXT2NKBBQNE1 has not moved since it left Perth.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "1ZKMMBOXT2NKBBQNE1",
+                  "start": 38,
+                  "end": 56,
+                  "score": 0.9996722936630249
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "1ZKMMBOXT2NKBBQNE1",
+                  "start": 38,
+                  "end": 56,
+                  "score": 0.896199643611908
+                },
+                {
+                  "label": "tracking_number",
+                  "text": "1ZKMMBOXT2NKBBQNE1",
+                  "start": 38,
+                  "end": 56,
+                  "score": 0.772466242313385
+                }
+              ]
+            }
+          },
+          {
+            "id": "d002-03",
+            "text": "Grace Haddad from Stark Supply says 9400745023689457415703 has not moved since it left Nairobi.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "tracking_number",
+                  "text": "9400745023689457415703",
+                  "start": 36,
+                  "end": 58,
+                  "score": 0.9843186736106873
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "tracking_number",
+                  "text": "9400745023689457415703",
+                  "start": 36,
+                  "end": 58,
+                  "score": 0.9977368116378784
+                }
+              ]
+            }
+          },
+          {
+            "id": "d002-05",
+            "text": "Grace Lovelace from Acme Logistics says 913623079980 has not moved since it left Austin.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "tracking_number",
+                  "text": "913623079980",
+                  "start": 40,
+                  "end": 52,
+                  "score": 0.9997078776359558
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "tracking_number",
+                  "text": "913623079980",
+                  "start": 40,
+                  "end": 52,
+                  "score": 0.9998108744621277
+                }
+              ]
+            }
+          },
+          {
+            "id": "d002-06",
+            "text": "Sofia Mensah from Stark Supply says 9400880276188838759850 has not moved since it left Leipzig.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "tracking_number",
+                  "text": "9400880276188838759850",
+                  "start": 36,
+                  "end": 58,
+                  "score": 0.9975395202636719
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "tracking_number",
+                  "text": "9400880276188838759850",
+                  "start": 36,
+                  "end": 58,
+                  "score": 0.9984070658683777
+                }
+              ]
+            }
+          },
+          {
+            "id": "d002-07",
+            "text": "Sofia Nakamura from Umbrella Retail says 1ZEVI3SU66KMJ3FHOQ has not moved since it left Leipzig.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "1ZEVI3SU66KMJ3FHOQ",
+                  "start": 41,
+                  "end": 59,
+                  "score": 0.6178885698318481
+                },
+                {
+                  "label": "tracking_number",
+                  "text": "1ZEVI3SU66KMJ3FHOQ",
+                  "start": 41,
+                  "end": 59,
+                  "score": 0.9987493753433228
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "tracking_number",
+                  "text": "1ZEVI3SU66KMJ3FHOQ",
+                  "start": 41,
+                  "end": 59,
+                  "score": 0.9976891279220581
+                }
+              ]
+            }
+          },
+          {
+            "id": "d002-08",
+            "text": "Hiro Brandt from Stark Supply says 1ZCXZOWZJGA9FF24Z5 has not moved since it left Austin.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "1ZCXZOWZJGA9FF24Z5",
+                  "start": 35,
+                  "end": 53,
+                  "score": 0.9983242154121399
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "1ZCXZOWZJGA9FF24Z5",
+                  "start": 35,
+                  "end": 53,
+                  "score": 0.7877301573753357
+                },
+                {
+                  "label": "tracking_number",
+                  "text": "1ZCXZOWZJGA9FF24Z5",
+                  "start": 35,
+                  "end": 53,
+                  "score": 0.6840455532073975
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "full": {
+      "name": "gpubox-ft-s3-6f94b9-full",
+      "arn": "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s3-6f94b9-full",
+      "status": "Completed",
+      "secondary_status": "Completed",
+      "failure_reason": null,
+      "transitions": [
+        {
+          "status": "Starting",
+          "start": "2026-10-12T07:46:42.316000+00:00",
+          "end": "2026-10-12T07:47:24.669000+00:00",
+          "message": "Preparing the instances for training"
+        },
+        {
+          "status": "Downloading",
+          "start": "2026-10-12T07:47:24.669000+00:00",
+          "end": "2026-10-12T07:48:25.556000+00:00",
+          "message": "Downloading the training image"
+        },
+        {
+          "status": "Training",
+          "start": "2026-10-12T07:48:25.556000+00:00",
+          "end": "2026-10-12T08:03:34.847000+00:00",
+          "message": "Training image download completed. Training in progress."
+        },
+        {
+          "status": "Uploading",
+          "start": "2026-10-12T08:03:34.847000+00:00",
+          "end": "2026-10-12T08:03:47.316000+00:00",
+          "message": "Uploading generated training model"
+        },
+        {
+          "status": "Completed",
+          "start": "2026-10-12T08:03:47.316000+00:00",
+          "end": "2026-10-12T08:03:47.316000+00:00",
+          "message": "Training job completed"
+        }
+      ],
+      "creation_time": "2026-10-12T07:46:42.316000+00:00",
+      "training_start_time": "2026-10-12T07:47:24.669000+00:00",
+      "training_end_time": "2026-10-12T08:03:47.316000+00:00",
+      "last_modified_time": "2026-10-12T08:03:47.316000+00:00",
+      "wall_seconds": 1025.0,
+      "training_time_s": 983,
+      "billable_time_s": 355,
+      "spot": true,
+      "instance_type": "ml.c5.xlarge",
+      "keep_alive_s": 0,
+      "warm_pool": null,
+      "retained_billable_s": null,
+      "network_isolation": true,
+      "model_artifacts": "s3://gpubox-<account-id>-us-east-1/runs/test-ft-s3-6f94b9/full/output/gpubox-ft-s3-6f94b9-full/output/model",
+      "output_config": {
+        "KmsKeyId": "",
+        "S3OutputPath": "s3://gpubox-<account-id>-us-east-1/runs/test-ft-s3-6f94b9/full/output/",
+        "CompressionType": "NONE"
+      },
+      "final_metrics": [
+        {
+          "name": "val:micro_f1",
+          "value": 0.9532700181007385
+        },
+        {
+          "name": "val:eval_loss",
+          "value": 0.0
+        },
+        {
+          "name": "train:loss",
+          "value": 0.0
+        }
+      ],
+      "cost_usd": 0.02012,
+      "rate_per_h": 0.204,
+      "max_runtime_s": 2951,
+      "summary": {
+        "smoke": false,
+        "train": {
+          "steps": 340,
+          "epochs_run": 5,
+          "seconds": 672.8,
+          "eval_s": [
+            12.6,
+            12.45,
+            12.5,
+            12.48,
+            12.55
+          ],
+          "step_s": 1.795,
+          "best_val_micro_f1": 1.0,
+          "history": [
+            {
+              "epoch": 1,
+              "val_micro_f1": 0.8755364806866952,
+              "eval_loss": 7.936723661531736
+            },
+            {
+              "epoch": 2,
+              "val_micro_f1": 1.0,
+              "eval_loss": 0.00025399047878745966
+            },
+            {
+              "epoch": 3,
+              "val_micro_f1": 1.0,
+              "eval_loss": 0.00025616250970553596
+            },
+            {
+              "epoch": 4,
+              "val_micro_f1": 1.0,
+              "eval_loss": 1.5380803363989834e-10
+            },
+            {
+              "epoch": 5,
+              "val_micro_f1": 0.9532710280373832,
+              "eval_loss": 4.0412809747643034e-11
+            }
+          ]
+        },
+        "zero_shot_val": {
+          "raw": 0.6729857819905213,
+          "described": 0.8444444444444443
+        },
+        "tuned_val_f1": 1.0,
+        "test_f1": {
+          "base": 0.9055118110236221,
+          "tuned": 0.9920634920634921
+        },
+        "bootstrap": {
+          "n": 1000,
+          "docs": 9,
+          "low": 0.009009009009009139,
+          "high": 0.180327868852459
+        },
+        "gate": {
+          "decision": "insufficient-evidence",
+          "checks": {
+            "size_floor": false,
+            "bootstrap_lower_bound_above_min_delta": true,
+            "base_types_regression_within_2_f1": true,
+            "precision_floor": true
+          },
+          "test_mentions": {
+            "ticket_id": 42,
+            "sku": 70,
+            "tracking_number": 14
+          },
+          "test_docs": 9,
+          "provenance": "synthetic",
+          "evidence_of_skill": false,
+          "deployable_without_override": false
+        },
+        "adapter_bytes": 3314094,
+        "timing": {
+          "install": 26.0,
+          "verify-inputs": 13.0,
+          "baseline": 116.0,
+          "train": 676.7,
+          "select": 40.8,
+          "test": 26.5,
+          "gate": 0.0,
+          "golden": 0.0,
+          "write": 0.0
+        },
+        "install": {
+          "seconds": 26.0,
+          "uninstalled": true,
+          "tail": "f-6.33.6\n  Attempting uninstall: torch\n    Found existing installation: torch 2.14.0+cpu\n    Uninstalling torch-2.14.0+cpu:\n      Successfully uninstalled torch-2.14.0+cpu\n\nSuccessfully installed accelerate-1.15.0 gliner2-2.1.0 hf-xet-1.7.0 huggingface_hub-1.33.0 peft-0.21.2 protobuf-7.36.2 regex-2026.9.29 safetensors-0.8.0 sentencepiece-0.2.2 tokenizers-0.23.2 torch-2.10.0+cpu transformers-5.19.0"
+        },
+        "versions": {
+          "python": "3.12.14",
+          "gliner2": "2.1.0",
+          "peft": "0.21.2",
+          "transformers": "5.19.0",
+          "torch": "2.10.0+cpu",
+          "tokenizers": "0.23.2",
+          "safetensors": "0.8.0",
+          "huggingface_hub": "1.33.0",
+          "numpy": "2.5.3",
+          "accelerate": "1.15.0"
+        },
+        "golden_rows": 20,
+        "rows": {
+          "train": 544,
+          "val": 105,
+          "test": 113
+        }
+      },
+      "step_lines": 68,
+      "val_lines": [
+        "epoch=1 eval_loss=7.93672 val_micro_f1=0.87554",
+        "epoch=2 eval_loss=0.00025 val_micro_f1=1.00000",
+        "epoch=3 eval_loss=0.00026 val_micro_f1=1.00000",
+        "epoch=4 eval_loss=0.00000 val_micro_f1=1.00000",
+        "epoch=5 eval_loss=0.00000 val_micro_f1=0.95327"
+      ],
+      "progress_bar_lines": 0,
+      "log_streams": [
+        "gpubox-ft-s3-6f94b9-full/algo-1-1791791244"
+      ],
+      "log_tail": [
+        "2026-10-12 07:59:06 - INFO - gliner2.training.trainer - \ud83d\udcbe Saved adapter checkpoint 'checkpoint-epoch-4' | step 272 | epoch 4.0 | 820,308 params | 3.2MB | 0.0s",
+        "2026-10-12 07:59:06 - INFO - gliner2.training.trainer - Removed old checkpoint: checkpoint-epoch-3",
+        "step=275 loss=0.00071 lr=3.309e-04 epoch=4.03",
+        "step=280 loss=2.09587 lr=3.268e-04 epoch=4.10",
+        "step=285 loss=0.00142 lr=3.227e-04 epoch=4.18",
+        "step=290 loss=18.85888 lr=3.186e-04 epoch=4.25",
+        "step=295 loss=0.00011 lr=3.145e-04 epoch=4.32",
+        "step=300 loss=0.19633 lr=3.105e-04 epoch=4.40",
+        "step=305 loss=0.00000 lr=3.064e-04 epoch=4.47",
+        "step=310 loss=0.00000 lr=3.023e-04 epoch=4.54",
+        "step=315 loss=0.60280 lr=2.982e-04 epoch=4.62",
+        "step=320 loss=1.79658 lr=2.941e-04 epoch=4.69",
+        "step=325 loss=0.00010 lr=2.900e-04 epoch=4.76",
+        "step=330 loss=0.00000 lr=2.859e-04 epoch=4.84",
+        "step=335 loss=0.00176 lr=2.819e-04 epoch=4.91",
+        "step=340 loss=0.00000 lr=2.778e-04 epoch=4.99",
+        "2026-10-12 08:02:04 - INFO - gliner2.training.trainer - Epoch 5/10 - Loss: 1.7319",
+        "2026-10-12 08:02:04 - INFO - gliner2.training.trainer - Running evaluation...",
+        "epoch=5 eval_loss=0.00000 val_micro_f1=0.95327",
+        "2026-10-12 08:02:17 - INFO - gliner2.training.trainer - Early stopping triggered at epoch 5",
+        "2026-10-12 08:02:17 - INFO - gliner2.training.trainer - \ud83d\udcbe Saved adapter checkpoint 'final' | step 340 | epoch 5.0 | 820,308 params | 3.2MB | 0.0s",
+        "[s3 +  831.8s] phase select",
+        "[transformers] You are using a model of type `extractor` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.",
+        "2026-10-12 08:02:20 - INFO - gliner2.models.span.model - Model configuration: encoder=microsoft/deberta-v3-base counting_layer=count_lstm_v2 token_pooling=first",
+        "[s3 +  872.5s] phase test",
+        "[s3 +  899.1s] phase gate",
+        "[s3 +  899.1s] phase golden",
+        "[s3 +  899.1s] phase write",
+        "[s3 +  899.1s] phase done",
+        "[s3 +  899.3s] total 899.3s"
+      ],
+      "checkpoints": [
+        {
+          "key": "best-adapter/README.md",
+          "bytes": 5172
+        },
+        {
+          "key": "best-adapter/adapter_config.json",
+          "bytes": 1562
+        },
+        {
+          "key": "best-adapter/adapter_model.safetensors",
+          "bytes": 3307360
+        }
+      ],
+      "outputs": {
+        "prefix": "runs/test-ft-s3-6f94b9/full/output/gpubox-ft-s3-6f94b9-full/output/model/",
+        "files": {
+          "adapter/README.md": 5172,
+          "adapter/adapter_config.json": 1562,
+          "adapter/adapter_model.safetensors": 3307360,
+          "eval.json": 5599,
+          "golden.jsonl": 15091,
+          "gpubox-run.json": 6315
+        },
+        "eval.json": {
+          "status": "complete",
+          "smoke": false,
+          "base_zero_shot_val": {
+            "raw": {
+              "threshold": 0.5,
+              "val_f1": 0.6729857819905213,
+              "sweep": {
+                "0.3": 0.6547085201793722,
+                "0.4": 0.6604651162790698,
+                "0.5": 0.6729857819905213,
+                "0.6": 0.6666666666666666,
+                "0.7": 0.6634146341463415,
+                "0.8": 0.6534653465346534
+              }
+            },
+            "described": {
+              "threshold": 0.3,
+              "val_f1": 0.8444444444444443,
+              "sweep": {
+                "0.3": 0.8444444444444443,
+                "0.4": 0.8340807174887893,
+                "0.5": 0.8378378378378378,
+                "0.6": 0.8363636363636364,
+                "0.7": 0.8401826484018264,
+                "0.8": 0.8440366972477065
+              }
+            }
+          },
+          "base_setup": "described",
+          "tuned_val": {
+            "threshold": 0.5,
+            "val_f1": 1.0,
+            "sweep": {
+              "0.3": 1.0,
+              "0.4": 1.0,
+              "0.5": 1.0,
+              "0.6": 1.0,
+              "0.7": 1.0,
+              "0.8": 1.0
+            }
+          },
+          "test": {
+            "base": {
+              "precision": 0.8984375,
+              "recall": 0.9126984126984127,
+              "f1": 0.9055118110236221,
+              "tp": 115,
+              "fp": 13,
+              "fn": 11,
+              "per_type": {
+                "ticket_id": {
+                  "precision": 1.0,
+                  "recall": 0.8333333333333334,
+                  "f1": 0.9090909090909091,
+                  "tp": 35,
+                  "fp": 0,
+                  "fn": 7
+                },
+                "sku": {
+                  "precision": 0.8625,
+                  "recall": 0.9857142857142858,
+                  "f1": 0.9200000000000002,
+                  "tp": 69,
+                  "fp": 11,
+                  "fn": 1
+                },
+                "tracking_number": {
+                  "precision": 0.8461538461538461,
+                  "recall": 0.7857142857142857,
+                  "f1": 0.8148148148148148,
+                  "tp": 11,
+                  "fp": 2,
+                  "fn": 3
+                }
+              }
+            },
+            "tuned": {
+              "precision": 0.9920634920634921,
+              "recall": 0.9920634920634921,
+              "f1": 0.9920634920634921,
+              "tp": 125,
+              "fp": 1,
+              "fn": 1,
+              "per_type": {
+                "ticket_id": {
+                  "precision": 0.9767441860465116,
+                  "recall": 1.0,
+                  "f1": 0.988235294117647,
+                  "tp": 42,
+                  "fp": 1,
+                  "fn": 0
+                },
+                "sku": {
+                  "precision": 1.0,
+                  "recall": 0.9857142857142858,
+                  "f1": 0.9928057553956835,
+                  "tp": 69,
+                  "fp": 0,
+                  "fn": 1
+                },
+                "tracking_number": {
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "tp": 14,
+                  "fp": 0,
+                  "fn": 0
+                }
+              }
+            },
+            "base_types_slice": {
+              "base": {
+                "precision": 0.8106796116504854,
+                "recall": 0.9940476190476191,
+                "f1": 0.8930481283422461,
+                "tp": 167,
+                "fp": 39,
+                "fn": 1,
+                "per_type": {
+                  "person": {
+                    "precision": 0.8461538461538461,
+                    "recall": 0.9821428571428571,
+                    "f1": 0.9090909090909091,
+                    "tp": 55,
+                    "fp": 10,
+                    "fn": 1
+                  },
+                  "company": {
+                    "precision": 0.49122807017543857,
+                    "recall": 1.0,
+                    "f1": 0.6588235294117647,
+                    "tp": 28,
+                    "fp": 29,
+                    "fn": 0
+                  },
+                  "location": {
+                    "precision": 1.0,
+                    "recall": 1.0,
+                    "f1": 1.0,
+                    "tp": 84,
+                    "fp": 0,
+                    "fn": 0
+                  }
+                }
+              },
+              "tuned": {
+                "precision": 0.8743455497382199,
+                "recall": 0.9940476190476191,
+                "f1": 0.9303621169916435,
+                "tp": 167,
+                "fp": 24,
+                "fn": 1,
+                "per_type": {
+                  "person": {
+                    "precision": 1.0,
+                    "recall": 0.9821428571428571,
+                    "f1": 0.9909909909909909,
+                    "tp": 55,
+                    "fp": 0,
+                    "fn": 1
+                  },
+                  "company": {
+                    "precision": 0.5384615384615384,
+                    "recall": 1.0,
+                    "f1": 0.7000000000000001,
+                    "tp": 28,
+                    "fp": 24,
+                    "fn": 0
+                  },
+                  "location": {
+                    "precision": 1.0,
+                    "recall": 1.0,
+                    "f1": 1.0,
+                    "tp": 84,
+                    "fp": 0,
+                    "fn": 0
+                  }
+                }
+              },
+              "rows": 84
+            }
+          },
+          "bootstrap": {
+            "n": 1000,
+            "docs": 9,
+            "low": 0.009009009009009139,
+            "high": 0.180327868852459
+          },
+          "gate": {
+            "decision": "insufficient-evidence",
+            "checks": {
+              "size_floor": false,
+              "bootstrap_lower_bound_above_min_delta": true,
+              "base_types_regression_within_2_f1": true,
+              "precision_floor": true
+            },
+            "test_mentions": {
+              "ticket_id": 42,
+              "sku": 70,
+              "tracking_number": 14
+            },
+            "test_docs": 9,
+            "provenance": "synthetic",
+            "evidence_of_skill": false,
+            "deployable_without_override": false
+          },
+          "train": {
+            "steps": 340,
+            "epochs_run": 5,
+            "seconds": 672.8,
+            "eval_s": [
+              12.6,
+              12.45,
+              12.5,
+              12.48,
+              12.55
+            ],
+            "step_s": 1.795,
+            "best_val_micro_f1": 1.0,
+            "history": [
+              {
+                "epoch": 1,
+                "val_micro_f1": 0.8755364806866952,
+                "eval_loss": 7.936723661531736
+              },
+              {
+                "epoch": 2,
+                "val_micro_f1": 1.0,
+                "eval_loss": 0.00025399047878745966
+              },
+              {
+                "epoch": 3,
+                "val_micro_f1": 1.0,
+                "eval_loss": 0.00025616250970553596
+              },
+              {
+                "epoch": 4,
+                "val_micro_f1": 1.0,
+                "eval_loss": 1.5380803363989834e-10
+              },
+              {
+                "epoch": 5,
+                "val_micro_f1": 0.9532710280373832,
+                "eval_loss": 4.0412809747643034e-11
+              }
+            ]
+          }
+        },
+        "gpubox-run.json": {
+          "base": {
+            "repo": "fastino/gliner2-base-v1",
+            "sha": "f9634218e53580c56edf0de97ca1a7d3f1c2354e"
+          },
+          "dataset": {
+            "dataset_sha256": "0053690d5e45a1b88e13cb38f352c07d3d9eb6886a7fcbfef27e9a0657eb1f7f",
+            "files": {
+              "labels.json": "225ed4410cf1b5ef226210d0d61b09d5620646edcda2aac448d3d4ded60633ed",
+              "test.jsonl": "38707593cd031c39d6487269588f5f8d3eec604fb5302e18d7dee54715b733c3",
+              "train.jsonl": "89514cb1043860f9687ef85ed53a4402de6c3c7dedc33bc16082e03d74a6ffb6",
+              "val.jsonl": "f718cdbb194efbedc813164e236b9f9fa4b84d9483d4308bb30cb4ecd67d1ac0"
+            },
+            "seed": 20261012,
+            "provenance": "synthetic",
+            "dedup": {
+              "cross_doc_merges": 0,
+              "exact_duplicates_dropped": 50,
+              "groups": 58,
+              "jaccard": 0.8,
+              "near_duplicate_pairs": 13,
+              "rows_in": 812
+            },
+            "splits": {
+              "test": {
+                "base_mentions": {
+                  "company": 28,
+                  "location": 84,
+                  "person": 56
+                },
+                "docs": 9,
+                "mentions": {
+                  "sku": 70,
+                  "ticket_id": 42,
+                  "tracking_number": 14
+                },
+                "negatives": 29,
+                "rows": 113
+              },
+              "train": {
+                "base_mentions": {
+                  "company": 144,
+                  "location": 160,
+                  "person": 154
+                },
+                "docs": 40,
+                "mentions": {
+                  "sku": 252,
+                  "ticket_id": 196,
+                  "tracking_number": 196
+                },
+                "negatives": 54,
+                "rows": 544
+              },
+              "val": {
+                "base_mentions": {
+                  "company": 0,
+                  "location": 20,
+                  "person": 42
+                },
+                "docs": 9,
+                "mentions": {
+                  "sku": 28,
+                  "ticket_id": 56,
+                  "tracking_number": 28
+                },
+                "negatives": 7,
+                "rows": 105
+              }
+            },
+            "overlap": {
+              "test": {
+                "doc_ids": 0,
+                "groups": 0,
+                "mention_strings": 0,
+                "mention_strings_total": 126,
+                "texts": 0
+              },
+              "val": {
+                "doc_ids": 0,
+                "groups": 0,
+                "mention_strings": 0,
+                "mention_strings_total": 112,
+                "texts": 0
+              }
+            }
+          },
+          "labels": {
+            "schema": [
+              "ticket_id",
+              "sku",
+              "tracking_number"
+            ],
+            "descriptions": {
+              "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+              "ticket_id": "a support ticket or incident identifier such as INC-482913",
+              "tracking_number": "a parcel shipment tracking number from a carrier"
+            },
+            "base_types": [
+              "person",
+              "company",
+              "location"
+            ]
+          },
+          "recipe": {
+            "experiment_name": "gpubox-s3",
+            "num_epochs": 10,
+            "max_steps": -1,
+            "batch_size": 8,
+            "eval_batch_size": 8,
+            "gradient_accumulation_steps": 1,
+            "encoder_lr": 1e-05,
+            "task_lr": 0.0005,
+            "weight_decay": 0.01,
+            "adam_beta1": 0.9,
+            "adam_beta2": 0.999,
+            "adam_epsilon": 1e-08,
+            "max_grad_norm": 1.0,
+            "scheduler_type": "linear",
+            "warmup_ratio": 0.1,
+            "warmup_steps": 0,
+            "num_cycles": 0.5,
+            "fp16": false,
+            "bf16": false,
+            "eval_strategy": "epoch",
+            "eval_steps": 500,
+            "save_total_limit": 1,
+            "save_best": true,
+            "metric_for_best": "val_micro_f1",
+            "greater_is_better": true,
+            "logging_steps": 5,
+            "logging_first_step": true,
+            "report_to_wandb": false,
+            "wandb_project": null,
+            "wandb_entity": null,
+            "wandb_run_name": null,
+            "wandb_tags": [],
+            "wandb_notes": null,
+            "early_stopping": true,
+            "early_stopping_patience": 3,
+            "early_stopping_threshold": 0.0,
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "seed": 42,
+            "deterministic": false,
+            "local_rank": -1,
+            "debug": false,
+            "max_train_samples": -1,
+            "max_eval_samples": -1,
+            "validate_data": true,
+            "max_len": null,
+            "strict_training": true,
+            "ignore_nonfinite_losses": false,
+            "skip_step_errors": false,
+            "allow_invalid_samples": false,
+            "log_proposal_metrics": true,
+            "gold_injection_start": 1.0,
+            "gold_injection_end": 0.25,
+            "gold_injection_hold_frac": 0.15,
+            "diagnostics_every_n_steps": 0,
+            "profile_first_n_steps": 0,
+            "debug_global_steps": [],
+            "ddp_consensus_check": true,
+            "ddp_find_unused_parameters": false,
+            "ddp_static_graph": true,
+            "dry_run_recall_steps": 0,
+            "gate_recall": 0.97,
+            "gate_long_recall": 0.93,
+            "on_capacity_exceeded": "raise",
+            "dedupe_contained_entity_spans": true,
+            "group_by_length": true,
+            "length_group_window_batches": 50,
+            "compile_model": false,
+            "gradient_checkpointing": false,
+            "fused_optimizer": true,
+            "allow_tf32": true,
+            "float32_matmul_precision": "high",
+            "use_lora": true,
+            "lora_r": 4,
+            "lora_alpha": 8.0,
+            "lora_dropout": 0.0,
+            "lora_use_dora": false,
+            "lora_target_modules": [
+              "encoder",
+              "span_rep",
+              "classifier",
+              "count_embed",
+              "count_pred"
+            ],
+            "save_adapter_only": true
+          },
+          "recipe_sha256": "aaed7481861eafb9adf5f13d0393652d48aded6766ac0f1cbe3fb6fdc3371cd8",
+          "versions": {
+            "python": "3.12.14",
+            "gliner2": "2.1.0",
+            "peft": "0.21.2",
+            "transformers": "5.19.0",
+            "torch": "2.10.0+cpu",
+            "tokenizers": "0.23.2",
+            "safetensors": "0.8.0",
+            "huggingface_hub": "1.33.0",
+            "numpy": "2.5.3",
+            "accelerate": "1.15.0"
+          },
+          "image": "sha256:6cc1023a3a99fe323224b04023d19c5013ececc6b442aea570e6ba5eeafaf6fd",
+          "adapter": {
+            "files": {
+              "README.md": "f238df63c118b893538358b5ff0c2e55bc4a2be4da58b82cb54e31c8e7593a11",
+              "adapter_config.json": "c5a68735e83906832c6d5e82532d4e1f7c9431b4d5d895e8660aff6ee354da48",
+              "adapter_model.safetensors": "da2b40a8d398d62633e7a05a46380b49ed1f872c62c4ae119d16061baad2150c"
+            },
+            "bytes": 3314094
+          },
+          "thresholds": {
+            "base": 0.3,
+            "tuned": 0.5,
+            "base_setup": "described"
+          },
+          "gate": {
+            "decision": "insufficient-evidence",
+            "checks": {
+              "size_floor": false,
+              "bootstrap_lower_bound_above_min_delta": true,
+              "base_types_regression_within_2_f1": true,
+              "precision_floor": true
+            },
+            "test_mentions": {
+              "ticket_id": 42,
+              "sku": 70,
+              "tracking_number": 14
+            },
+            "test_docs": 9,
+            "provenance": "synthetic",
+            "evidence_of_skill": false,
+            "deployable_without_override": false
+          }
+        },
+        "golden": [
+          {
+            "id": "d000-03",
+            "text": "Customer Priya Hopper opened REQ-578658 about a damaged SKU-JX-53230-RED delivered to Mumbai.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.3,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "REQ-578658",
+                  "start": 29,
+                  "end": 39,
+                  "score": 0.9999953508377075
+                },
+                {
+                  "label": "sku",
+                  "text": "SKU-JX-53230-RED",
+                  "start": 56,
+                  "end": 72,
+                  "score": 0.9999901056289673
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "REQ-578658",
+                  "start": 29,
+                  "end": 39,
+                  "score": 0.9999995231628418
+                },
+                {
+                  "label": "sku",
+                  "text": "SKU-JX-53230-RED",
+                  "start": 56,
+                  "end": 72,
+                  "score": 0.9999998807907104
+                }
+              ]
+            }
+          },
+          {
+            "id": "d000-04",
+            "text": "Customer Lena Hopper opened REQ-8427270 about a damaged MQ-91208 delivered to Toronto.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.3,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "REQ-8427270",
+                  "start": 28,
+                  "end": 39,
+                  "score": 0.999997615814209
+                },
+                {
+                  "label": "sku",
+                  "text": "MQ-91208",
+                  "start": 56,
+                  "end": 64,
+                  "score": 0.9999854564666748
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "REQ-8427270",
+                  "start": 28,
+                  "end": 39,
+                  "score": 0.9999997615814209
+                },
+                {
+                  "label": "sku",
+                  "text": "MQ-91208",
+                  "start": 56,
+                  "end": 64,
+                  "score": 0.9999998807907104
+                }
+              ]
+            }
+          },
+          {
+            "id": "d000-11",
+            "text": "Customer Linus Nakamura opened SR-6877930 about a damaged OVS-52457 delivered to Austin.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.3,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "SR-6877930",
+                  "start": 31,
+                  "end": 41,
+                  "score": 0.9999891519546509
+                },
+                {
+                  "label": "sku",
+                  "text": "OVS-52457",
+                  "start": 58,
+                  "end": 67,
+                  "score": 0.9998894929885864
+                },
+                {
+                  "label": "tracking_number",
+                  "text": "Austin",
+                  "start": 81,
+                  "end": 87,
+                  "score": 0.6321916580200195
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "SR-6877930",
+                  "start": 31,
+                  "end": 41,
+                  "score": 0.9999998807907104
+                },
+                {
+                  "label": "sku",
+                  "text": "OVS-52457",
+                  "start": 58,
+                  "end": 67,
+                  "score": 0.9999996423721313
+                }
+              ]
+            }
+          },
+          {
+            "id": "d000-13",
+            "text": "Customer Grace Hopper opened TCK-89308 about a damaged SKU-CS-79266-M delivered to Lisbon.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.3,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "TCK-89308",
+                  "start": 29,
+                  "end": 38,
+                  "score": 0.7581847906112671
+                },
+                {
+                  "label": "sku",
+                  "text": "SKU-CS-79266-M",
+                  "start": 55,
+                  "end": 69,
+                  "score": 0.9999115467071533
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "TCK-89308",
+                  "start": 29,
+                  "end": 38,
+                  "score": 0.9999995231628418
+                },
+                {
+                  "label": "sku",
+                  "text": "SKU-CS-79266-M",
+                  "start": 55,
+                  "end": 69,
+                  "score": 0.9999997615814209
+                }
+              ]
+            }
+          },
+          {
+            "id": "d002-00",
+            "text": "Elena Mensah from Wayne Freight says 1ZA7N37IG0PVQ0KE3J has not moved since it left Leipzig.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.3,
+              "entities": [
+                {
+                  "label": "tracking_number",
+                  "text": "1ZA7N37IG0PVQ0KE3J",
+                  "start": 37,
+                  "end": 55,
+                  "score": 0.9998094439506531
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "tracking_number",
+                  "text": "1ZA7N37IG0PVQ0KE3J",
+                  "start": 37,
+                  "end": 55,
+                  "score": 0.9999998807907104
+                }
+              ]
+            }
+          },
+          {
+            "id": "d002-03",
+            "text": "Grace Haddad from Stark Supply says 9400745023689457415703 has not moved since it left Nairobi.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.3,
+              "entities": [
+                {
+                  "label": "tracking_number",
+                  "text": "9400745023689457415703",
+                  "start": 36,
+                  "end": 58,
+                  "score": 0.9843186736106873
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "tracking_number",
+                  "text": "9400745023689457415703",
+                  "start": 36,
+                  "end": 58,
+                  "score": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "d002-13",
+            "text": "Lena Ivanova from Wayne Freight says 1Z7XS5MHWEYJLMBWA4 has not moved since it left Mumbai.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.3,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "1Z7XS5MHWEYJLMBWA4",
+                  "start": 37,
+                  "end": 55,
+                  "score": 0.5469942688941956
+                },
+                {
+                  "label": "tracking_number",
+                  "text": "1Z7XS5MHWEYJLMBWA4",
+                  "start": 37,
+                  "end": 55,
+                  "score": 0.9982749223709106
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "tracking_number",
+                  "text": "1Z7XS5MHWEYJLMBWA4",
+                  "start": 37,
+                  "end": 55,
+                  "score": 0.9999988079071045
+                }
+              ]
+            }
+          },
+          {
+            "id": "d003-00",
+            "text": "Refund approved for SKU-JEN-64261-RED on ticket TCK-333830.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.3,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "SKU-JEN-64261-RED",
+                  "start": 20,
+                  "end": 37,
+                  "score": 0.9999994039535522
+                },
+                {
+                  "label": "ticket_id",
+                  "text": "TCK-333830",
+                  "start": 48,
+                  "end": 58,
+                  "score": 1.0
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "SKU-JEN-64261-RED",
+                  "start": 20,
+                  "end": 37,
+                  "score": 1.0
+                },
+                {
+                  "label": "ticket_id",
+                  "text": "TCK-333830",
+                  "start": 48,
+                  "end": 58,
+                  "score": 0.9999998807907104
+                }
+              ]
+            }
+          },
+          {
+            "id": "d003-01",
+            "text": "Refund approved for SKU-HZX-2644-RED on ticket CASE-918193.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.3,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "SKU-HZX-2644-RED",
+                  "start": 20,
+                  "end": 36,
+                  "score": 0.9995852112770081
+                },
+                {
+                  "label": "ticket_id",
+                  "text": "CASE-918193",
+                  "start": 47,
+                  "end": 58,
+                  "score": 0.9955322742462158
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "SKU-HZX-2644-RED",
+                  "start": 20,
+                  "end": 36,
+                  "score": 1.0
+                },
+                {
+                  "label": "ticket_id",
+                  "text": "CASE-918193",
+                  "start": 47,
+                  "end": 58,
+                  "score": 0.9999992847442627
+                }
+              ]
+            }
+          },
+          {
+            "id": "d003-03",
+            "text": "Refund approved for YL-97374 on ticket SR-107319.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.3,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "YL-97374",
+                  "start": 20,
+                  "end": 28,
+                  "score": 0.998749852180481
+                },
+                {
+                  "label": "ticket_id",
+                  "text": "SR-107319",
+                  "start": 39,
+                  "end": 48,
+                  "score": 1.0
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "YL-97374",
+                  "start": 20,
+                  "end": 28,
+                  "score": 1.0
+                },
+                {
+                  "label": "ticket_id",
+                  "text": "SR-107319",
+                  "start": 39,
+                  "end": 48,
+                  "score": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "d003-07",
+            "text": "Refund approved for SKU-KI-74231 on ticket SR-3248081.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.3,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "SKU-KI-74231",
+                  "start": 20,
+                  "end": 32,
+                  "score": 1.0
+                },
+                {
+                  "label": "ticket_id",
+                  "text": "SR-3248081",
+                  "start": 43,
+                  "end": 53,
+                  "score": 1.0
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "SKU-KI-74231",
+                  "start": 20,
+                  "end": 32,
+                  "score": 1.0
+                },
+                {
+                  "label": "ticket_id",
+                  "text": "SR-3248081",
+                  "start": 43,
+                  "end": 53,
+                  "score": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "d026-12",
+            "text": "The FN-34498 recall notice went out to every store in Nairobi.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.3,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "FN-34498",
+                  "start": 4,
+                  "end": 12,
+                  "score": 0.9893278479576111
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "FN-34498",
+                  "start": 4,
+                  "end": 12,
+                  "score": 0.9984133243560791
+                }
+              ]
+            }
+          },
+          {
+            "id": "d033-08",
+            "text": "Pick list error: QQN-85007 was pulled instead of the requested item.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.3,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "QQN-85007",
+                  "start": 17,
+                  "end": 26,
+                  "score": 0.9988031387329102
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "QQN-85007",
+                  "start": 17,
+                  "end": 26,
+                  "score": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "d033-13",
+            "text": "Pick list error: BSB-66684-L was pulled instead of the requested item.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.3,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "BSB-66684-L",
+                  "start": 17,
+                  "end": 28,
+                  "score": 0.9999021291732788
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "BSB-66684-L",
+                  "start": 17,
+                  "end": 28,
+                  "score": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "d035-01",
+            "text": "Weekly summary: CASE-3253739 resolved, SKU-JT-87905-RED restocked, nothing pending in Austin.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.3,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "CASE-3253739",
+                  "start": 16,
+                  "end": 28,
+                  "score": 0.9973242282867432
+                },
+                {
+                  "label": "sku",
+                  "text": "SKU-JT-87905-RED",
+                  "start": 39,
+                  "end": 55,
+                  "score": 0.9993613362312317
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "CASE-3253739",
+                  "start": 16,
+                  "end": 28,
+                  "score": 0.9999998807907104
+                },
+                {
+                  "label": "sku",
+                  "text": "SKU-JT-87905-RED",
+                  "start": 39,
+                  "end": 55,
+                  "score": 0.9999996423721313
+                }
+              ]
+            }
+          },
+          {
+            "id": "d035-05",
+            "text": "Weekly summary: INC-7031014 resolved, TXW-8756-WHT restocked, nothing pending in Leipzig.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.3,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "INC-7031014",
+                  "start": 16,
+                  "end": 27,
+                  "score": 1.0
+                },
+                {
+                  "label": "sku",
+                  "text": "TXW-8756-WHT",
+                  "start": 38,
+                  "end": 50,
+                  "score": 0.9999996423721313
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "INC-7031014",
+                  "start": 16,
+                  "end": 27,
+                  "score": 1.0
+                },
+                {
+                  "label": "sku",
+                  "text": "TXW-8756-WHT",
+                  "start": 38,
+                  "end": 50,
+                  "score": 0.9999995231628418
+                }
+              ]
+            }
+          },
+          {
+            "id": "d035-07",
+            "text": "Weekly summary: CASE-6492790 resolved, WA-15135-BLK restocked, nothing pending in Nairobi.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.3,
+              "entities": [
+                {
+                  "label": "sku",
+                  "text": "WA-15135-BLK",
+                  "start": 39,
+                  "end": 51,
+                  "score": 0.999795138835907
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "CASE-6492790",
+                  "start": 16,
+                  "end": 28,
+                  "score": 0.9999996423721313
+                },
+                {
+                  "label": "sku",
+                  "text": "WA-15135-BLK",
+                  "start": 39,
+                  "end": 51,
+                  "score": 0.9999992847442627
+                }
+              ]
+            }
+          },
+          {
+            "id": "d035-11",
+            "text": "Weekly summary: SR-5984344 resolved, SKU-VW-80485 restocked, nothing pending in Leipzig.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.3,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "SR-5984344",
+                  "start": 16,
+                  "end": 26,
+                  "score": 1.0
+                },
+                {
+                  "label": "sku",
+                  "text": "SKU-VW-80485",
+                  "start": 37,
+                  "end": 49,
+                  "score": 0.9999990463256836
+                }
+              ]
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": [
+                {
+                  "label": "ticket_id",
+                  "text": "SR-5984344",
+                  "start": 16,
+                  "end": 26,
+                  "score": 1.0
+                },
+                {
+                  "label": "sku",
+                  "text": "SKU-VW-80485",
+                  "start": 37,
+                  "end": 49,
+                  "score": 0.9999985694885254
+                }
+              ]
+            }
+          },
+          {
+            "id": "d048-02",
+            "text": "Sofia Hopper joined Wayne Freight as head of logistics in Perth.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.3,
+              "entities": []
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": []
+            }
+          },
+          {
+            "id": "d048-10",
+            "text": "Kofi Mensah joined Umbrella Retail as head of logistics in Mumbai.",
+            "base": {
+              "labels": {
+                "ticket_id": "a support ticket or incident identifier such as INC-482913",
+                "sku": "a product stock keeping unit code such as SKU-4821-BLK",
+                "tracking_number": "a parcel shipment tracking number from a carrier"
+              },
+              "threshold": 0.3,
+              "entities": []
+            },
+            "tuned": {
+              "labels": [
+                "ticket_id",
+                "sku",
+                "tracking_number"
+              ],
+              "threshold": 0.5,
+              "entities": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  "instance": "ml.c5.xlarge",
+  "image": {
+    "uri": "763104351884.dkr.ecr.us-east-1.amazonaws.com/pytorch@sha256:6cc1023a3a99fe323224b04023d19c5013ececc6b442aea570e6ba5eeafaf6fd",
+    "tag": "2.14.0-cpu-amzn2023-sagemaker",
+    "digest": "sha256:6cc1023a3a99fe323224b04023d19c5013ececc6b442aea570e6ba5eeafaf6fd"
+  },
+  "stage_weights_s": 10.9,
+  "dataset": {
+    "dataset_sha256": "0053690d5e45a1b88e13cb38f352c07d3d9eb6886a7fcbfef27e9a0657eb1f7f",
+    "seed": 20261012,
+    "dedup": {
+      "rows_in": 812,
+      "exact_duplicates_dropped": 50,
+      "near_duplicate_pairs": 13,
+      "cross_doc_merges": 0,
+      "groups": 58,
+      "jaccard": 0.8
+    },
+    "splits": {
+      "train": {
+        "rows": 544,
+        "docs": 40,
+        "negatives": 54,
+        "mentions": {
+          "ticket_id": 196,
+          "sku": 252,
+          "tracking_number": 196
+        },
+        "base_mentions": {
+          "person": 154,
+          "company": 144,
+          "location": 160
+        }
+      },
+      "val": {
+        "rows": 105,
+        "docs": 9,
+        "negatives": 7,
+        "mentions": {
+          "ticket_id": 56,
+          "sku": 28,
+          "tracking_number": 28
+        },
+        "base_mentions": {
+          "person": 42,
+          "company": 0,
+          "location": 20
+        }
+      },
+      "test": {
+        "rows": 113,
+        "docs": 9,
+        "negatives": 29,
+        "mentions": {
+          "ticket_id": 42,
+          "sku": 70,
+          "tracking_number": 14
+        },
+        "base_mentions": {
+          "person": 56,
+          "company": 28,
+          "location": 84
+        }
+      }
+    },
+    "overlap": {
+      "val": {
+        "texts": 0,
+        "doc_ids": 0,
+        "groups": 0,
+        "mention_strings": 0,
+        "mention_strings_total": 112
+      },
+      "test": {
+        "texts": 0,
+        "doc_ids": 0,
+        "groups": 0,
+        "mention_strings": 0,
+        "mention_strings_total": 126
+      }
+    }
+  },
+  "train_wheels": {
+    "seconds": 7.6,
+    "python": "3.12",
+    "wheels": [
+      "accelerate-1.15.0-py3-none-any.whl",
+      "annotated_doc-0.0.5-py3-none-any.whl",
+      "annotated_types-0.8.0-py3-none-any.whl",
+      "anyio-4.15.1-py3-none-any.whl",
+      "certifi-2026.7.22-py3-none-any.whl",
+      "charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "click-8.5.0-py3-none-any.whl",
+      "filelock-4.1.1-py3-none-any.whl",
+      "fsspec-2026.9.0-py3-none-any.whl",
+      "gliner2-2.1.0-py3-none-any.whl",
+      "h11-0.16.0-py3-none-any.whl",
+      "hf_xet-1.7.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "httpcore-1.0.9-py3-none-any.whl",
+      "httpx-0.28.1-py3-none-any.whl",
+      "huggingface_hub-1.33.0-py3-none-any.whl",
+      "idna-3.20-py3-none-any.whl",
+      "jinja2-3.1.6-py3-none-any.whl",
+      "markdown_it_py-4.2.0-py3-none-any.whl",
+      "markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "mdurl-0.1.2-py3-none-any.whl",
+      "mpmath-1.3.0-py3-none-any.whl",
+      "networkx-3.7-py3-none-any.whl",
+      "numpy-2.5.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "packaging-26.3-py3-none-any.whl",
+      "peft-0.21.2-py3-none-any.whl",
+      "protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl",
+      "psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl",
+      "pydantic-2.14.1-py3-none-any.whl",
+      "pydantic_core-2.50.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "pygments-2.21.0-py3-none-any.whl",
+      "pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "regex-2026.9.29-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "requests-2.34.2-py3-none-any.whl",
+      "rich-15.0.0-py3-none-any.whl",
+      "safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sentencepiece-0.2.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "setuptools-84.0.0-py3-none-any.whl",
+      "shellingham-1.5.4-py2.py3-none-any.whl",
+      "sympy-1.14.0-py3-none-any.whl",
+      "tokenizers-0.23.2-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "torch-2.10.0+cpu-cp312-cp312-manylinux_2_28_x86_64.whl",
+      "tqdm-4.70.1-py3-none-any.whl",
+      "transformers-5.19.0-py3-none-any.whl",
+      "typer-0.27.3-py3-none-any.whl",
+      "typing_extensions-4.16.0-py3-none-any.whl",
+      "typing_inspection-0.4.4-py3-none-any.whl",
+      "urllib3-2.8.0-py3-none-any.whl"
+    ],
+    "non_wheels": [],
+    "bytes": 248480703,
+    "requirements": [
+      "gliner2[train]==2.1.0",
+      "peft==0.21.2",
+      "accelerate==1.15.0",
+      "transformers==5.19.0",
+      "tokenizers==0.23.2",
+      "safetensors==0.8.0",
+      "huggingface_hub==1.33.0",
+      "numpy==2.5.3",
+      "psutil==7.2.2",
+      "torch==2.10.0+cpu",
+      "protobuf==7.36.2",
+      "PyYAML==6.0.3",
+      "sentencepiece==0.2.2"
+    ]
+  },
+  "estimate": {
+    "steps": 680,
+    "parts": {
+      "install": 26.5,
+      "verify": 11.5,
+      "baseline": 142.4,
+      "train_steps": 1267.5,
+      "train_evals": 128.0,
+      "select": 59.7,
+      "test": 31.5,
+      "overhead": 300
+    },
+    "seconds": 1967.2,
+    "max_runtime_s": 2951,
+    "worst_case_usd": 0.167
+  },
+  "eval": {
+    "base_zero_shot_val": {
+      "raw": {
+        "threshold": 0.5,
+        "val_f1": 0.6729857819905213,
+        "sweep": {
+          "0.3": 0.6547085201793722,
+          "0.4": 0.6604651162790698,
+          "0.5": 0.6729857819905213,
+          "0.6": 0.6666666666666666,
+          "0.7": 0.6634146341463415,
+          "0.8": 0.6534653465346534
+        }
+      },
+      "described": {
+        "threshold": 0.3,
+        "val_f1": 0.8444444444444443,
+        "sweep": {
+          "0.3": 0.8444444444444443,
+          "0.4": 0.8340807174887893,
+          "0.5": 0.8378378378378378,
+          "0.6": 0.8363636363636364,
+          "0.7": 0.8401826484018264,
+          "0.8": 0.8440366972477065
+        }
+      }
+    },
+    "base_setup": "described",
+    "tuned_val": {
+      "threshold": 0.5,
+      "val_f1": 1.0,
+      "sweep": {
+        "0.3": 1.0,
+        "0.4": 1.0,
+        "0.5": 1.0,
+        "0.6": 1.0,
+        "0.7": 1.0,
+        "0.8": 1.0
+      }
+    },
+    "test": {
+      "base": {
+        "precision": 0.8984375,
+        "recall": 0.9126984126984127,
+        "f1": 0.9055118110236221,
+        "tp": 115,
+        "fp": 13,
+        "fn": 11,
+        "per_type": {
+          "ticket_id": {
+            "precision": 1.0,
+            "recall": 0.8333333333333334,
+            "f1": 0.9090909090909091,
+            "tp": 35,
+            "fp": 0,
+            "fn": 7
+          },
+          "sku": {
+            "precision": 0.8625,
+            "recall": 0.9857142857142858,
+            "f1": 0.9200000000000002,
+            "tp": 69,
+            "fp": 11,
+            "fn": 1
+          },
+          "tracking_number": {
+            "precision": 0.8461538461538461,
+            "recall": 0.7857142857142857,
+            "f1": 0.8148148148148148,
+            "tp": 11,
+            "fp": 2,
+            "fn": 3
+          }
+        }
+      },
+      "tuned": {
+        "precision": 0.9920634920634921,
+        "recall": 0.9920634920634921,
+        "f1": 0.9920634920634921,
+        "tp": 125,
+        "fp": 1,
+        "fn": 1,
+        "per_type": {
+          "ticket_id": {
+            "precision": 0.9767441860465116,
+            "recall": 1.0,
+            "f1": 0.988235294117647,
+            "tp": 42,
+            "fp": 1,
+            "fn": 0
+          },
+          "sku": {
+            "precision": 1.0,
+            "recall": 0.9857142857142858,
+            "f1": 0.9928057553956835,
+            "tp": 69,
+            "fp": 0,
+            "fn": 1
+          },
+          "tracking_number": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 14,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      "base_types_slice": {
+        "base": {
+          "precision": 0.8106796116504854,
+          "recall": 0.9940476190476191,
+          "f1": 0.8930481283422461,
+          "tp": 167,
+          "fp": 39,
+          "fn": 1,
+          "per_type": {
+            "person": {
+              "precision": 0.8461538461538461,
+              "recall": 0.9821428571428571,
+              "f1": 0.9090909090909091,
+              "tp": 55,
+              "fp": 10,
+              "fn": 1
+            },
+            "company": {
+              "precision": 0.49122807017543857,
+              "recall": 1.0,
+              "f1": 0.6588235294117647,
+              "tp": 28,
+              "fp": 29,
+              "fn": 0
+            },
+            "location": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 84,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        },
+        "tuned": {
+          "precision": 0.8743455497382199,
+          "recall": 0.9940476190476191,
+          "f1": 0.9303621169916435,
+          "tp": 167,
+          "fp": 24,
+          "fn": 1,
+          "per_type": {
+            "person": {
+              "precision": 1.0,
+              "recall": 0.9821428571428571,
+              "f1": 0.9909909909909909,
+              "tp": 55,
+              "fp": 0,
+              "fn": 1
+            },
+            "company": {
+              "precision": 0.5384615384615384,
+              "recall": 1.0,
+              "f1": 0.7000000000000001,
+              "tp": 28,
+              "fp": 24,
+              "fn": 0
+            },
+            "location": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "tp": 84,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        },
+        "rows": 84
+      }
+    },
+    "bootstrap": {
+      "n": 1000,
+      "docs": 9,
+      "low": 0.009009009009009139,
+      "high": 0.180327868852459
+    },
+    "gate": {
+      "decision": "insufficient-evidence",
+      "checks": {
+        "size_floor": false,
+        "bootstrap_lower_bound_above_min_delta": true,
+        "base_types_regression_within_2_f1": true,
+        "precision_floor": true
+      },
+      "test_mentions": {
+        "ticket_id": 42,
+        "sku": 70,
+        "tracking_number": 14
+      },
+      "test_docs": 9,
+      "provenance": "synthetic",
+      "evidence_of_skill": false,
+      "deployable_without_override": false
+    },
+    "train": {
+      "steps": 340,
+      "epochs_run": 5,
+      "seconds": 672.8,
+      "eval_s": [
+        12.6,
+        12.45,
+        12.5,
+        12.48,
+        12.55
+      ],
+      "step_s": 1.795,
+      "best_val_micro_f1": 1.0,
+      "history": [
+        {
+          "epoch": 1,
+          "val_micro_f1": 0.8755364806866952,
+          "eval_loss": 7.936723661531736
+        },
+        {
+          "epoch": 2,
+          "val_micro_f1": 1.0,
+          "eval_loss": 0.00025399047878745966
+        },
+        {
+          "epoch": 3,
+          "val_micro_f1": 1.0,
+          "eval_loss": 0.00025616250970553596
+        },
+        {
+          "epoch": 4,
+          "val_micro_f1": 1.0,
+          "eval_loss": 1.5380803363989834e-10
+        },
+        {
+          "epoch": 5,
+          "val_micro_f1": 0.9532710280373832,
+          "eval_loss": 4.0412809747643034e-11
+        }
+      ]
+    }
+  },
+  "adapter": {
+    "files": {
+      "README.md": "f238df63c118b893538358b5ff0c2e55bc4a2be4da58b82cb54e31c8e7593a11",
+      "adapter_config.json": "c5a68735e83906832c6d5e82532d4e1f7c9431b4d5d895e8660aff6ee354da48",
+      "adapter_model.safetensors": "da2b40a8d398d62633e7a05a46380b49ed1f872c62c4ae119d16061baad2150c"
+    },
+    "bytes": 3314094
+  },
+  "versions_train": {
+    "python": "3.12.14",
+    "gliner2": "2.1.0",
+    "peft": "0.21.2",
+    "transformers": "5.19.0",
+    "torch": "2.10.0+cpu",
+    "tokenizers": "0.23.2",
+    "safetensors": "0.8.0",
+    "huggingface_hub": "1.33.0",
+    "numpy": "2.5.3",
+    "accelerate": "1.15.0"
+  },
+  "promoted": {
+    "uri": "s3://gpubox-<account-id>-us-east-1/weights/gpubox-run--ft-s3-6f94b9/da2b40a8d398d62633e7a05a46380b49ed1f872c62c4ae119d16061baad2150c/",
+    "run": "ft-s3-6f94b9",
+    "adapter_sha256": "da2b40a8d398d62633e7a05a46380b49ed1f872c62c4ae119d16061baad2150c",
+    "files": [
+      "adapter/README.md",
+      "adapter/adapter_config.json",
+      "adapter/adapter_model.safetensors",
+      "gpubox-run.json",
+      "eval.json",
+      "golden.jsonl"
+    ],
+    "base": {
+      "repo": "fastino/gliner2-base-v1",
+      "sha": "f9634218e53580c56edf0de97ca1a7d3f1c2354e"
+    }
+  },
+  "serve_wheels": {
+    "seconds": 21.0,
+    "python": "3.13",
+    "wheels": [
+      "accelerate-1.15.0-py3-none-any.whl",
+      "annotated_doc-0.0.5-py3-none-any.whl",
+      "annotated_types-0.8.0-py3-none-any.whl",
+      "anyio-4.15.1-py3-none-any.whl",
+      "certifi-2026.7.22-py3-none-any.whl",
+      "charset_normalizer-3.5.2-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "click-8.5.0-py3-none-any.whl",
+      "filelock-4.1.1-py3-none-any.whl",
+      "fsspec-2026.9.0-py3-none-any.whl",
+      "gliner2-2.1.0-py3-none-any.whl",
+      "h11-0.16.0-py3-none-any.whl",
+      "hf_xet-1.7.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "httpcore2-2.13.1-py3-none-any.whl",
+      "httpx2-2.13.1-py3-none-any.whl",
+      "huggingface_hub-2.2.0-py3-none-any.whl",
+      "idna-3.20-py3-none-any.whl",
+      "jinja2-3.1.6-py3-none-any.whl",
+      "markdown_it_py-4.2.0-py3-none-any.whl",
+      "markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "mdurl-0.1.2-py3-none-any.whl",
+      "mpmath-1.3.0-py3-none-any.whl",
+      "networkx-3.7-py3-none-any.whl",
+      "numpy-2.5.4-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "nvidia_cublas_cu12-12.6.4.1-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "nvidia_cuda_cupti_cu12-12.6.80-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "nvidia_cuda_nvrtc_cu12-12.6.77-py3-none-manylinux2014_x86_64.whl",
+      "nvidia_cuda_runtime_cu12-12.6.77-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "nvidia_cudnn_cu12-9.5.1.17-py3-none-manylinux_2_28_x86_64.whl",
+      "nvidia_cufft_cu12-11.3.0.4-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "nvidia_cufile_cu12-1.11.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "nvidia_curand_cu12-10.3.7.77-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "nvidia_cusolver_cu12-11.7.1.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "nvidia_cusparse_cu12-12.5.4.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "nvidia_cusparselt_cu12-0.6.3-py3-none-manylinux2014_x86_64.whl",
+      "nvidia_nccl_cu12-2.26.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "nvidia_nvjitlink_cu12-12.6.85-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+      "nvidia_nvtx_cu12-12.6.77-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "packaging-26.3-py3-none-any.whl",
+      "peft-0.21.2-py3-none-any.whl",
+      "psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl",
+      "pydantic-2.14.1-py3-none-any.whl",
+      "pydantic_core-2.50.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "pygments-2.21.0-py3-none-any.whl",
+      "pyyaml-6.0.3-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "regex-2026.9.29-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "requests-2.34.2-py3-none-any.whl",
+      "rich-15.0.0-py3-none-any.whl",
+      "safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "setuptools-84.0.0-py3-none-any.whl",
+      "shellingham-1.5.4-py2.py3-none-any.whl",
+      "sympy-1.14.0-py3-none-any.whl",
+      "tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "torch-2.7.1-cp313-cp313-manylinux_2_28_x86_64.whl",
+      "tqdm-4.70.1-py3-none-any.whl",
+      "transformers-5.19.0-py3-none-any.whl",
+      "triton-3.3.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "truststore-0.10.4-py3-none-any.whl",
+      "typer-0.27.3-py3-none-any.whl",
+      "typing_extensions-4.16.0-py3-none-any.whl",
+      "typing_inspection-0.4.4-py3-none-any.whl",
+      "urllib3-2.8.0-py3-none-any.whl"
+    ],
+    "non_wheels": [],
+    "bytes": 3042506649,
+    "requirements": [
+      "gliner2==2.1.0",
+      "peft==0.21.2",
+      "accelerate==1.15.0",
+      "psutil==7.2.2"
+    ]
+  },
+  "endpoint_s": 121.3,
+  "ic_s": 244.1,
+  "serve_info": {
+    "info": {
+      "base": "fastino/gliner2-base-v1@f9634218e53580c56edf0de97ca1a7d3f1c2354e",
+      "python": "3.13.12",
+      "versions": {
+        "gliner2": "2.1.0",
+        "peft": "0.21.2",
+        "transformers": "5.19.0",
+        "torch": "2.10.0",
+        "tokenizers": "0.23.2",
+        "safetensors": "0.8.0",
+        "huggingface_hub": "1.33.0",
+        "numpy": "2.5.3",
+        "accelerate": "1.15.0"
+      },
+      "train_versions": {
+        "python": "3.12.14",
+        "gliner2": "2.1.0",
+        "peft": "0.21.2",
+        "transformers": "5.19.0",
+        "torch": "2.10.0+cpu",
+        "tokenizers": "0.23.2",
+        "safetensors": "0.8.0",
+        "huggingface_hub": "1.33.0",
+        "numpy": "2.5.3",
+        "accelerate": "1.15.0"
+      },
+      "adapter_files": [
+        "README.md",
+        "adapter_config.json",
+        "adapter_model.safetensors"
+      ]
+    },
+    "error": null,
+    "loaded": [
+      "none",
+      "tuned"
+    ],
+    "after_s": 0.7
+  },
+  "loading_seen": [],
+  "ic_to_both_handles_s": 245.6,
+  "golden_replay": {
+    "requests": 40,
+    "rows": 20,
+    "tol": 0.001,
+    "max_abs_score_delta": 1.1920928955078125e-07,
+    "mismatches": [],
+    "borderline": [],
+    "passed": true,
+    "seconds": 26.5
+  },
+  "endpoint_live_s": 395.0,
+  "leftovers": [],
+  "teardown_s": 241.1,
+  "cost_usd": {
+    "training": 0.0232,
+    "endpoint_upper_bound": 0.036
+  }
+}

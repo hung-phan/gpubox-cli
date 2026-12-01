@@ -1,0 +1,52 @@
+name: release
+
+# A tag `v<version>` publishes that version. Nothing else publishes: there is no manual run, so a release is
+# always a tag in the history. The gates are not run again here, because ci.yml ran them on the pull request that
+# put this commit on main, and a tag adds no code. The version step is the one check that is new: it refuses a tag
+# that disagrees with the version the wheel will carry.
+#
+# PyPI takes the upload through trusted publishing, which signs it with this workflow's own OIDC token, so the
+# repository holds no PyPI token at all. PyPI's publisher for `gpubox-cli` must name this repository, the workflow
+# file `release.yml` and the environment `pypi`, or the upload is refused. The repository is gpubox-cli, the
+# same name as the distribution.
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+jobs:
+  release:
+    name: build and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: pypi
+    permissions:
+      id-token: write # the OIDC token PyPI checks
+      contents: write # the GitHub release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          lfs: false # the demo video is a Git LFS object no build reads
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      # The wheel takes its version from the code, so a tag that disagrees would publish a surprise.
+      - name: The tag is the version in the code
+        run: |
+          code="$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' src/gpubox/__init__.py)"
+          tag="${GITHUB_REF_NAME#v}"
+          echo "code $code, tag $tag"
+          test "$code" = "$tag"
+
+      - name: Build the wheel and the sdist
+        run: make build
+
+      # PyPI first: a failed upload leaves no release pointing at a version nobody can install.
+      - name: Publish to PyPI
+        run: uv publish --trusted-publishing always
+      - name: The GitHub release, with both artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes

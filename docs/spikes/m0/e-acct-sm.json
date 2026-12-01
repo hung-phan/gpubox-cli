@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "ami_used": "al2-ami-sagemaker-inference-gpu-3-1",
+  "placement": [
+    {
+      "ic": "gpubox-m0e-4818b3",
+      "ok": true,
+      "seconds": 198.4,
+      "copies": 1
+    }
+  ],
+  "ic_s": 198.4,
+  "png_bytes": 517610,
+  "leftovers": []
+}

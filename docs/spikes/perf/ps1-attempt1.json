@@ -1,0 +1,38 @@
+{
+  "cpu": {
+    "status": "error",
+    "run": "perf-ps1c-03117d",
+    "account": "<account-id>",
+    "instance": "ml.c6i.xlarge",
+    "image": "763104351884.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:1034b43dc77db55e45752be37ba487e1feb0d4ed7c5ab700ed28dded9aa4cb2d",
+    "app": "tests/spike/perf/apps/gliner2 (no knobs: the template's behavior)",
+    "client": {
+      "host": "<client-host>",
+      "region": "us-west-2",
+      "tcp_connect_ms": [
+        59.9,
+        60.2,
+        61.3,
+        65.0,
+        72.3
+      ]
+    },
+    "endpoint_s": 136.7,
+    "ic_s": 213.5,
+    "error": "TimeoutError: no 200 from gpubox-perf-ps1c-03117d after 900s: {424: 389}",
+    "teardown_left": [],
+    "leftovers": [],
+    "cost": {
+      "upper_usd": 0.081,
+      "estimate_usd": 0.081,
+      "endpoints": {
+        "gpubox-perf-ps1c-03117d": {
+          "type": "ml.c6i.xlarge",
+          "minutes": 23.8,
+          "upper_usd": 0.081,
+          "estimate_usd": 0.081
+        }
+      }
+    }
+  }
+}

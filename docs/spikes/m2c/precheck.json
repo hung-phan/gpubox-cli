@@ -1,0 +1,242 @@
+{
+ "bedrock": {
+  "ai21.jamba-1-5-mini-v1:0": {
+   "error": "An error occurred (ValidationException) when calling the GetFoundationModelAvailability operation: The provided model identifier is invalid."
+  },
+  "meta.llama3-1-8b-instruct-v1:0": {
+   "agreementAvailability": {
+    "status": "AVAILABLE"
+   },
+   "authorizationStatus": "AUTHORIZED",
+   "entitlementAvailability": "AVAILABLE",
+   "regionAvailability": "AVAILABLE"
+  },
+  "openai.gpt-oss-20b-1:0": {
+   "agreementAvailability": {
+    "status": "AVAILABLE"
+   },
+   "authorizationStatus": "AUTHORIZED",
+   "entitlementAvailability": "AVAILABLE",
+   "regionAvailability": "AVAILABLE"
+  },
+  "us_profile_models": [
+   "arn:aws:bedrock:us-east-1::foundation-model/meta.llama3-1-8b-instruct-v1:0",
+   "arn:aws:bedrock:us-east-2::foundation-model/meta.llama3-1-8b-instruct-v1:0",
+   "arn:aws:bedrock:us-west-2::foundation-model/meta.llama3-1-8b-instruct-v1:0"
+  ]
+ },
+ "date": "2026-10-21",
+ "free": {
+  "bucket gpubox-<account-id>-us-west-2": true,
+  "role gpubox-runtime-us-west-2": true,
+  "role gpubox-train-us-west-2": true,
+  "role gpubox-us-west-2": true,
+  "stack gpubox": true
+ },
+ "images": {
+  "huggingface-vllm": {
+   "failures": [],
+   "registry": "763104351884",
+   "same_digest": true
+  },
+  "ray-cpu": {
+   "failures": [],
+   "registry": "763104351884",
+   "same_digest": true
+  },
+  "ray-cuda": {
+   "failures": [],
+   "registry": "763104351884",
+   "same_digest": true
+  },
+  "tei-cpu": {
+   "failures": [],
+   "registry": "246618743249",
+   "same_digest": true
+  },
+  "tei-cuda": {
+   "failures": [],
+   "registry": "246618743249",
+   "same_digest": true
+  },
+  "vllm": {
+   "failures": [],
+   "registry": "763104351884",
+   "same_digest": true
+  }
+ },
+ "quotas": {
+  "instances_across_endpoints": 200.0,
+  "instances_per_endpoint": 200.0,
+  "ml.c5.xlarge spot training": 20.0,
+  "ml.c5.xlarge training": 30.0,
+  "ml.c6i.xlarge endpoint": 8.0,
+  "ml.c7i.xlarge endpoint": 0.0,
+  "ml.g6.xlarge endpoint": 1.0,
+  "ml.g6.xlarge spot training": 0.0,
+  "ml.g6.xlarge training": 1.0,
+  "ml.p4d.24xlarge endpoint": 0.0
+ },
+ "region": "us-west-2",
+ "storage": {
+  "us-east-1": {
+   "ml_storage_gp2": [
+    {
+     "begin": "0",
+     "description": "$0.14 per GB-Mo of Endpoint ML storage",
+     "unit": "GB-Mo",
+     "usagetype": "USE1-Host:VolumeUsage.gp2",
+     "usd": "0.1400000000"
+    },
+    {
+     "begin": "0",
+     "description": "$0.14 per GB-Mo of Training Job ML storage",
+     "unit": "GB-Mo",
+     "usagetype": "USE1-Train:VolumeUsage.gp2",
+     "usd": "0.1400000000"
+    },
+    {
+     "begin": "0",
+     "description": "$0.125 per GB-Mo of Data Wrangler ML storage in US East (N. Virginia)",
+     "unit": "GB-Mo",
+     "usagetype": "USE1-Processing_DW:VolumeUsage.gp2",
+     "usd": "0.1250000000"
+    },
+    {
+     "begin": "0",
+     "description": "$0.14 per GB-Mo of Cluster storage",
+     "unit": "GB-Mo",
+     "usagetype": "USE1-Cluster:VolumeUsage.gp2",
+     "usd": "0.1400000000"
+    },
+    {
+     "begin": "0",
+     "description": "$0.100 per GB-Mo of Processing ML storage",
+     "unit": "GB-Mo",
+     "usagetype": "USE1-Processing:VolumeUsage.gp2",
+     "usd": "0.1000000000"
+    },
+    {
+     "begin": "0",
+     "description": "$0.00 for SageMaker Debugger Built-in Rule Volume",
+     "unit": "GB-Mo",
+     "usagetype": "USE1-TrainDebugFreeTier:VolumeUsage.gp2",
+     "usd": "0.0000000000"
+    },
+    {
+     "begin": "0",
+     "description": "$0.14 per GB-Mo of Notebook Instance ML storage",
+     "unit": "GB-Mo",
+     "usagetype": "USE1-Notebk:VolumeUsage.gp2",
+     "usd": "0.1400000000"
+    }
+   ],
+   "s3_standard": [
+    {
+     "begin": "51200",
+     "description": "$0.022 per GB - next 450 TB / month of storage used",
+     "unit": "GB-Mo",
+     "usagetype": "TimedStorage-ByteHrs",
+     "usd": "0.0220000000"
+    },
+    {
+     "begin": "512000",
+     "description": "$0.021 per GB - storage used / month over 500 TB",
+     "unit": "GB-Mo",
+     "usagetype": "TimedStorage-ByteHrs",
+     "usd": "0.0210000000"
+    },
+    {
+     "begin": "0",
+     "description": "$0.023 per GB - first 50 TB / month of storage used",
+     "unit": "GB-Mo",
+     "usagetype": "TimedStorage-ByteHrs",
+     "usd": "0.0230000000"
+    }
+   ]
+  },
+  "us-west-2": {
+   "ml_storage_gp2": [
+    {
+     "begin": "0",
+     "description": "$0.100 per GB-Mo of geospatial Processing ML storage",
+     "unit": "GB-Mo",
+     "usagetype": "USW2-Processing_Geo:VolumeUsage.gp2",
+     "usd": "0.1000000000"
+    },
+    {
+     "begin": "0",
+     "description": "$0.14 per GB-Mo of Cluster storage",
+     "unit": "GB-Mo",
+     "usagetype": "USW2-Cluster:VolumeUsage.gp2",
+     "usd": "0.1400000000"
+    },
+    {
+     "begin": "0",
+     "description": "$0.14 per GB-Mo of Notebook Instance ML storage",
+     "unit": "GB-Mo",
+     "usagetype": "USW2-Notebk:VolumeUsage.gp2",
+     "usd": "0.1400000000"
+    },
+    {
+     "begin": "0",
+     "description": "$0.14 per GB-Mo of Endpoint ML storage",
+     "unit": "GB-Mo",
+     "usagetype": "USW2-Host:VolumeUsage.gp2",
+     "usd": "0.1400000000"
+    },
+    {
+     "begin": "0",
+     "description": "$0.14 per GB-Mo of Training Job ML storage",
+     "unit": "GB-Mo",
+     "usagetype": "USW2-Train:VolumeUsage.gp2",
+     "usd": "0.1400000000"
+    },
+    {
+     "begin": "0",
+     "description": "$0.00 for SageMaker Debugger Built-in Rule Volume",
+     "unit": "GB-Mo",
+     "usagetype": "USW2-TrainDebugFreeTier:VolumeUsage.gp2",
+     "usd": "0.0000000000"
+    },
+    {
+     "begin": "0",
+     "description": "$0.100 per GB-Mo of Processing ML storage",
+     "unit": "GB-Mo",
+     "usagetype": "USW2-Processing:VolumeUsage.gp2",
+     "usd": "0.1000000000"
+    },
+    {
+     "begin": "0",
+     "description": "$0.125 per GB-Mo of Data Wrangler ML storage in US West (Oregon)",
+     "unit": "GB-Mo",
+     "usagetype": "USW2-Processing_DW:VolumeUsage.gp2",
+     "usd": "0.1250000000"
+    }
+   ],
+   "s3_standard": [
+    {
+     "begin": "512000",
+     "description": "$0.021 per GB - storage used / month over 500 TB",
+     "unit": "GB-Mo",
+     "usagetype": "USW2-TimedStorage-ByteHrs",
+     "usd": "0.0210000000"
+    },
+    {
+     "begin": "0",
+     "description": "$0.023 per GB - first 50 TB / month of storage used",
+     "unit": "GB-Mo",
+     "usagetype": "USW2-TimedStorage-ByteHrs",
+     "usd": "0.0230000000"
+    },
+    {
+     "begin": "51200",
+     "description": "$0.022 per GB - next 450 TB / month of storage used",
+     "unit": "GB-Mo",
+     "usagetype": "USW2-TimedStorage-ByteHrs",
+     "usd": "0.0220000000"
+    }
+   ]
+  }
+ }
+}

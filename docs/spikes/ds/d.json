@@ -1,0 +1,252 @@
+{
+  "passed": true,
+  "run_id": "ds-d-c09f54",
+  "params": {
+    "RequireNetworkIsolation": "true",
+    "AllowedInstanceTypes": "ml.c6i.xlarge,ml.c7i.xlarge,ml.g6.xlarge"
+  },
+  "simulated": {
+    "isolation_true": {
+      "CreateModel": {
+        "sagemaker:CreateModel": {
+          "decision": "allowed",
+          "statements": [
+            "role_gpubox-ds-spike-operator_gpubox-ds-spike-operator"
+          ]
+        }
+      },
+      "CreateEndpointConfig": {
+        "sagemaker:CreateEndpointConfig": {
+          "decision": "allowed",
+          "statements": [
+            "role_gpubox-ds-spike-operator_gpubox-ds-spike-operator"
+          ]
+        }
+      }
+    },
+    "isolation_false": {
+      "CreateModel": {
+        "sagemaker:CreateModel": {
+          "decision": "explicitDeny",
+          "statements": [
+            "role_gpubox-ds-spike-operator_gpubox-ds-spike-operator"
+          ]
+        }
+      },
+      "CreateEndpointConfig": {
+        "sagemaker:CreateEndpointConfig": {
+          "decision": "explicitDeny",
+          "statements": [
+            "role_gpubox-ds-spike-operator_gpubox-ds-spike-operator"
+          ]
+        }
+      }
+    },
+    "isolation_omitted": {
+      "CreateModel": {
+        "sagemaker:CreateModel": {
+          "decision": "explicitDeny",
+          "statements": [
+            "role_gpubox-ds-spike-operator_gpubox-ds-spike-operator"
+          ]
+        }
+      },
+      "CreateEndpointConfig": {
+        "sagemaker:CreateEndpointConfig": {
+          "decision": "explicitDeny",
+          "statements": [
+            "role_gpubox-ds-spike-operator_gpubox-ds-spike-operator"
+          ]
+        }
+      }
+    },
+    "instance_c6i": {
+      "sagemaker:CreateEndpointConfig": {
+        "decision": "allowed",
+        "statements": [
+          "role_gpubox-ds-spike-operator_gpubox-ds-spike-operator"
+        ]
+      }
+    },
+    "instance_g6": {
+      "sagemaker:CreateEndpointConfig": {
+        "decision": "allowed",
+        "statements": [
+          "role_gpubox-ds-spike-operator_gpubox-ds-spike-operator"
+        ]
+      }
+    },
+    "instance_off_list": {
+      "sagemaker:CreateEndpointConfig": {
+        "decision": "explicitDeny",
+        "statements": [
+          "role_gpubox-ds-spike-operator_gpubox-ds-spike-operator"
+        ]
+      }
+    },
+    "instance_mixed": {
+      "sagemaker:CreateEndpointConfig": {
+        "decision": "explicitDeny",
+        "statements": [
+          "role_gpubox-ds-spike-operator_gpubox-ds-spike-operator"
+        ]
+      }
+    },
+    "instance_omitted": {
+      "sagemaker:CreateEndpointConfig": {
+        "decision": "explicitDeny",
+        "statements": [
+          "role_gpubox-ds-spike-operator_gpubox-ds-spike-operator"
+        ]
+      }
+    },
+    "operator_reads": {
+      "gpubox/*": {
+        "ecr:DescribeImages": "allowed",
+        "ecr:BatchGetImage": "allowed",
+        "ecr:GetDownloadUrlForLayer": "allowed",
+        "ecr:DescribeRepositories": "allowed"
+      },
+      "outside gpubox/*": {
+        "ecr:DescribeImages": "implicitDeny",
+        "ecr:BatchGetImage": "implicitDeny",
+        "ecr:GetDownloadUrlForLayer": "implicitDeny",
+        "ecr:DescribeRepositories": "implicitDeny"
+      },
+      "another prefix": {
+        "ecr:DescribeImages": "implicitDeny",
+        "ecr:BatchGetImage": "implicitDeny",
+        "ecr:GetDownloadUrlForLayer": "implicitDeny",
+        "ecr:DescribeRepositories": "implicitDeny"
+      },
+      "AWS DLC 763104351884": {
+        "ecr:DescribeImages": "implicitDeny",
+        "ecr:BatchGetImage": "implicitDeny",
+        "ecr:GetDownloadUrlForLayer": "implicitDeny",
+        "ecr:DescribeRepositories": "implicitDeny"
+      },
+      "gpubox/* other region": {
+        "ecr:DescribeImages": "implicitDeny",
+        "ecr:BatchGetImage": "implicitDeny",
+        "ecr:GetDownloadUrlForLayer": "implicitDeny",
+        "ecr:DescribeRepositories": "implicitDeny"
+      }
+    },
+    "operator_writes_gpubox": {
+      "ecr:PutImage": "implicitDeny",
+      "ecr:InitiateLayerUpload": "implicitDeny",
+      "ecr:UploadLayerPart": "implicitDeny",
+      "ecr:CompleteLayerUpload": "implicitDeny",
+      "ecr:BatchDeleteImage": "implicitDeny",
+      "ecr:DeleteRepository": "implicitDeny",
+      "ecr:SetRepositoryPolicy": "implicitDeny",
+      "ecr:CreateRepository": "implicitDeny"
+    },
+    "runtime_pulls": {
+      "gpubox/*": {
+        "ecr:BatchCheckLayerAvailability": "allowed",
+        "ecr:GetDownloadUrlForLayer": "allowed",
+        "ecr:BatchGetImage": "allowed"
+      },
+      "outside gpubox/*": {
+        "ecr:BatchCheckLayerAvailability": "implicitDeny",
+        "ecr:GetDownloadUrlForLayer": "implicitDeny",
+        "ecr:BatchGetImage": "implicitDeny"
+      },
+      "another prefix": {
+        "ecr:BatchCheckLayerAvailability": "implicitDeny",
+        "ecr:GetDownloadUrlForLayer": "implicitDeny",
+        "ecr:BatchGetImage": "implicitDeny"
+      },
+      "AWS DLC 763104351884": {
+        "ecr:BatchCheckLayerAvailability": "allowed",
+        "ecr:GetDownloadUrlForLayer": "allowed",
+        "ecr:BatchGetImage": "allowed"
+      },
+      "gpubox/* other region": {
+        "ecr:BatchCheckLayerAvailability": "implicitDeny",
+        "ecr:GetDownloadUrlForLayer": "implicitDeny",
+        "ecr:BatchGetImage": "implicitDeny"
+      }
+    },
+    "runtime_reads_gpubox": {
+      "ecr:DescribeImages": "implicitDeny",
+      "ecr:DescribeRepositories": "implicitDeny"
+    },
+    "runtime_writes_gpubox": {
+      "ecr:PutImage": "implicitDeny",
+      "ecr:InitiateLayerUpload": "implicitDeny",
+      "ecr:UploadLayerPart": "implicitDeny",
+      "ecr:CompleteLayerUpload": "implicitDeny",
+      "ecr:BatchDeleteImage": "implicitDeny",
+      "ecr:DeleteRepository": "implicitDeny",
+      "ecr:SetRepositoryPolicy": "implicitDeny",
+      "ecr:CreateRepository": "implicitDeny"
+    }
+  },
+  "real": {
+    "CreateModel_isolation_false": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ds-spike-operator/ds-d-c09f54 is not authorized to perform: sagemaker:CreateModel on resource: arn:aws:sagemaker:us-east-1:<account-id>:model/gpubox-ds-d-c09f54-m-false with an explicit deny in an identity-based policy",
+      "explicit_deny": true
+    },
+    "CreateModel_isolation_omitted": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ds-spike-operator/ds-d-c09f54 is not authorized to perform: sagemaker:CreateModel on resource: arn:aws:sagemaker:us-east-1:<account-id>:model/gpubox-ds-d-c09f54-m-omitted with an explicit deny in an identity-based policy",
+      "explicit_deny": true
+    },
+    "CreateModel_isolation_true": {
+      "result": "allowed",
+      "seconds": 1.1
+    },
+    "CreateEndpointConfig_isolation_false": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ds-spike-operator/ds-d-c09f54 is not authorized to perform: sagemaker:CreateEndpointConfig on resource: arn:aws:sagemaker:us-east-1:<account-id>:endpoint-config/gpubox-ds-d-c09f54-c-isolation-false with an explicit deny in an identity-based policy",
+      "explicit_deny": true
+    },
+    "CreateEndpointConfig_isolation_omitted": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ds-spike-operator/ds-d-c09f54 is not authorized to perform: sagemaker:CreateEndpointConfig on resource: arn:aws:sagemaker:us-east-1:<account-id>:endpoint-config/gpubox-ds-d-c09f54-c-isolation-omitted with an explicit deny in an identity-based policy",
+      "explicit_deny": true
+    },
+    "CreateEndpointConfig_off_list": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ds-spike-operator/ds-d-c09f54 is not authorized to perform: sagemaker:CreateEndpointConfig on resource: arn:aws:sagemaker:us-east-1:<account-id>:endpoint-config/gpubox-ds-d-c09f54-c-off-list with an explicit deny in an identity-based policy",
+      "explicit_deny": true
+    },
+    "CreateEndpointConfig_mixed": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ds-spike-operator/ds-d-c09f54 is not authorized to perform: sagemaker:CreateEndpointConfig on resource: arn:aws:sagemaker:us-east-1:<account-id>:endpoint-config/gpubox-ds-d-c09f54-c-mixed with an explicit deny in an identity-based policy",
+      "explicit_deny": true
+    },
+    "CreateEndpointConfig_isolation_true_c6i": {
+      "result": "allowed",
+      "seconds": 0.5
+    },
+    "DescribeImages gpubox/*": {
+      "result": "error",
+      "code": "RepositoryNotFoundException",
+      "message": "The repository with name 'gpubox/test-ds-d-c09f54-absent' does not exist in the registry with id '<test-account>'",
+      "explicit_deny": false
+    },
+    "DescribeImages outside gpubox/*": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ds-spike-operator/ds-d-c09f54 is not authorized to perform: ecr:DescribeImages on resource: arn:aws:ecr:us-east-1:<account-id>:repository/gpubox-test-foreign-ds-d-c09f54-absent because no identity-based policy allows the ecr:DescribeImages action",
+      "explicit_deny": false
+    },
+    "DescribeImages AWS DLC 763104351884": {
+      "result": "denied",
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ds-spike-operator/ds-d-c09f54 is not authorized to perform: ecr:DescribeImages on resource: arn:aws:ecr:us-east-1:763104351884:repository/ray because no identity-based policy allows the ecr:DescribeImages action",
+      "explicit_deny": false
+    }
+  },
+  "leftovers": []
+}

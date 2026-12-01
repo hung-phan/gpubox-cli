@@ -1,0 +1,8 @@
+{
+  "passed": false,
+  "app": "gliner2-ray",
+  "iam_changes": [],
+  "stop_s": 22.4,
+  "error": "ClientError: An error occurred (ValidationException) when calling the UpdateInferenceComponentRuntimeConfig operation: Cannot update inference component \"arn:aws:sagemaker:us-east-1:<account-id>:inference-component/gpubox-m0h-9f76e4\" while it is in state \"UPDATE_RC_IN_PROGRESS\".",
+  "leftovers": []
+}

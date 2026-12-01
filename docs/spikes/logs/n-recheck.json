@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "watch_s": 1800,
+  "poll_s": 10,
+  "returns": [],
+  "group_made": {
+    "creation": 1795106506495,
+    "bytes": 0
+  },
+  "streams": [
+    "EtTtckJcNHWEmU5h03ooJSNchbq9PlliOMOk"
+  ],
+  "ic_status_before_delete": "Failed",
+  "ic_gone_s": 30.7,
+  "endpoint_gone_s": 15.4,
+  "last_return_s": null,
+  "returns_n": 0,
+  "verdict": "no return inside the watch: the window is enough and the T2 saw something rarer",
+  "orphans": [
+    {
+      "kind": "endpoint-config",
+      "name": "gpubox-m0n-647ce0-cfg",
+      "arn": "arn:aws:sagemaker:us-east-1:<account-id>:endpoint-config/gpubox-m0n-647ce0-cfg",
+      "deployment": "m0n-647ce0"
+    },
+    {
+      "kind": "model",
+      "name": "gpubox-m0n-647ce0-model",
+      "arn": "arn:aws:sagemaker:us-east-1:<account-id>:model/gpubox-m0n-647ce0-model",
+      "deployment": "m0n-647ce0"
+    },
+    {
+      "kind": "action",
+      "name": "gpubox-m0n-647ce0-1795106299-1-aws-endpoint",
+      "arn": "arn:aws:sagemaker:us-east-1:<account-id>:action/gpubox-m0n-647ce0-1795106299-1-aws-endpoint",
+      "app": "test-m0n-647ce0",
+      "deployment": "m0n-647ce0"
+    },
+    {
+      "kind": "action",
+      "name": "gpubox-m0n-647ce0-1795106437-aws-inference-component",
+      "arn": "arn:aws:sagemaker:us-east-1:<account-id>:action/gpubox-m0n-647ce0-1795106437-aws-inference-component",
+      "app": "test-m0n-647ce0",
+      "deployment": "m0n-647ce0"
+    },
+    {
+      "kind": "context",
+      "name": "gpubox-m0n-647ce0-1795106437-aws-inference-component",
+      "arn": "arn:aws:sagemaker:us-east-1:<account-id>:context/gpubox-m0n-647ce0-1795106437-aws-inference-component",
+      "app": "test-m0n-647ce0",
+      "deployment": "m0n-647ce0"
+    },
+    {
+      "kind": "context",
+      "name": "gpubox-m0n-647ce0-1795106299-aws-endpoint",
+      "arn": "arn:aws:sagemaker:us-east-1:<account-id>:context/gpubox-m0n-647ce0-1795106299-aws-endpoint",
+      "app": "test-m0n-647ce0",
+      "deployment": "m0n-647ce0"
+    }
+  ],
+  "leftovers": []
+}

@@ -1,0 +1,47 @@
+{
+ "$defs": {
+  "SummarizationParameters": {
+   "properties": {
+    "clean_up_tokenization_spaces": {
+     "description": "Whether to clean up the potential extra spaces in the text output.",
+     "type": "boolean"
+    },
+    "generate_parameters": {
+     "description": "Additional parametrization of the text generation algorithm.",
+     "title": "generateParameters",
+     "type": "object"
+    },
+    "truncation": {
+     "description": "The truncation strategy to use.",
+     "enum": [
+      "do_not_truncate",
+      "longest_first",
+      "only_first",
+      "only_second"
+     ],
+     "title": "SummarizationTruncationStrategy",
+     "type": "string"
+    }
+   },
+   "title": "SummarizationParameters",
+   "type": "object"
+  }
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "description": "Inputs for Summarization inference",
+ "properties": {
+  "inputs": {
+   "description": "The input text to summarize.",
+   "type": "string"
+  },
+  "parameters": {
+   "$ref": "#/$defs/SummarizationParameters",
+   "description": "Additional inference parameters for summarization."
+  }
+ },
+ "required": [
+  "inputs"
+ ],
+ "title": "SummarizationInput",
+ "type": "object"
+}

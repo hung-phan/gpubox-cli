@@ -1,0 +1,21 @@
+v = 3
+deployment = "iris-serve-000000"
+app = "iris-serve"
+model = ""
+revision = ""
+target = "eks"
+idle = "on"
+warm_window = "4h"
+
+[eks]
+context = "my-cluster"
+namespace = "gpubox"
+tolerations = []
+
+[eks.node_selector]
+
+[invoke]
+content_type = "application/json"
+accept = "application/json"
+custom_attributes = "route=/predict"
+example = "examples/request.json"

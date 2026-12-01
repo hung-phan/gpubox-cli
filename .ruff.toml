@@ -1,0 +1,129 @@
+line-length = 120
+output-format = "grouped"
+target-version = "py310"
+
+exclude = [
+    ".ipynb_checkpoints",
+    ".mypy_cache",
+    "*.ipynb",
+]
+
+[format]
+indent-style = "space"
+docstring-code-format = true
+skip-magic-trailing-comma = false
+
+
+[lint]
+select = [
+    "E", # pycodestyle
+    "W", # pycodestyle
+    "F", # Pyflakes
+    "I", # isort
+    "B", # flake8-bugbear
+    "A", # flake8-builtins
+    "S", # flake8-bandit
+    "ISC", # flake8-implicit-str-concat
+    "PIE", # flake8-pie
+    "PL", # Pylint
+    "Q", # flake8-quotes
+    "RSE", # flake8-raise
+    "RET", # flake8-return
+    "SLF", # flake8-self
+    "SIM", # flake8-simplify
+    "TC", # flake8-type-checking
+    "TID", # flake8-tidy-imports
+    "T10", # flake8-debugger
+    "RUF", # Ruff-specific rules
+    "UP", # pyupgrade
+    "C4", # flake8-comprehensions
+    "PTH", # flake8-use-pathlib
+    "INP", # flake8-no-pep420
+    "ASYNC", # flake8-async
+    "DTZ", # flake8-datetimez
+    "ICN", # flake8-import-conventions
+    "PYI", # flake8-pyi
+    "ARG", # flake8-unused-arguments
+    "N", # flake8-naming
+    "TRY", # tryceratops
+]
+ignore = [
+    "ARG001", # unused function argument
+    "ASYNC119", # streaming generators are closed by their framework consumers
+    "B017", # Do not assert blind exception: `Exception`
+    "E501", # Line too long
+    "RUF001", # ambiguous-unicode-character-string
+    "RUF105", # retain standard noqa comments across Ruff and other tooling
+    "rule-codes-in-selectors", # keep compact selectors compatible with older Ruff releases
+    "N999", # invalid-module-name
+    "N806", # non-lowercase-variable-in-function
+    "PLC0415", # lazy imports are used for optional and expensive dependencies
+    "PLC1901", # explicit empty-string comparisons are clearer in validation and tests
+    "PLC2701", # private imports are required by framework integrations and tests
+    "PLC2801", # explicit dunder calls are required by proxy and test helpers
+    "PLR0904", # service and state classes intentionally expose broad interfaces
+    "PLR0911", # early returns keep routing and validation paths readable
+    "PLR0912", # workflow and routing branches reflect modeled outcomes
+    "PLR0913", # request and workflow functions use explicit dependencies
+    "PLR0914", # orchestration functions retain named intermediate state
+    "PLR0915", # orchestration functions keep sequential logic together
+    "PLR0916", # validation predicates intentionally express all constraints
+    "PLR0917", # explicit positional signatures are part of existing interfaces
+    "PLR1702", # workflow nesting follows event and response structure
+    "PLR2004", # domain constants and test expectations are readable inline
+    "PLR6301", # instance methods implement framework and proxy interfaces
+    "PLW0603", # command-line scripts intentionally maintain signal-handler state
+    "PLW0717", # cleanup and orchestration try blocks must remain atomic
+    "PLW3201", # framework protocols require their documented dunder names
+    "TRY003", # raise-vanilla-args
+    "TRY300", # early returns inside try blocks are the readable form for lookups and probes
+    "TRY301", # raising inside try is how typed errors are routed to one handler
+    "ARG002", # unused method arguments implement the Target/protocol interfaces
+    "RUF067", # detect/ and targets/ __init__ modules hold the registry and wiring
+]
+preview = true
+
+
+[lint.per-file-ignores]
+"tests/**/*.py" = [
+    "S101", # Use of `assert` detected
+    "S106", # Possible hardcoded password
+    "S311", # Standard pseudo-random generators are not suitable for cryptographic purposes
+    "N802", # Function name lower case
+    "S105", # test fixture tokens are not secrets
+    "S104", # "0.0.0.0" is an env value for the container under test, not a bind in the test
+    "S404", # tests run the gpubox CLI and child-process helpers as subprocesses
+    "S603", # subprocess calls use fixed argument lists
+    "PLW1510", # subprocess.run results are asserted on, not raised on
+    "SLF001", # tests exercise private helpers
+    "RUF069", # exact comparison of hard-coded price table constants
+    "TID251", # tests validate against schemas of their own (the banned-api below is product code's)
+]
+# gpubox validates documents only against its own fixed schemas (merge re-review N1, N2): the banned-api below
+"src/gpubox/events.py" = ["TID251"] # the events and documents
+"src/gpubox/templates/playground.py" = ["TID251"] # playground.json's own shape
+"src/gpubox/serve_runtime/validate.py" = ["TID251"] # the contract's vendored schemas, on an empty registry
+"src/gpubox/templates/apps/**" = ["INP001"] # the generic app skeleton init writes, not a package
+"tests/fixtures/apps/**" = ["INP001"] # user-code app fixtures the T2 tests deploy, not packages
+"tests/spike/apps/**" = ["INP001"] # app fixtures deployed as scripts, not packages
+"src/gpubox/ship/vendor.py" = [
+    "S404", # the CLI's one subprocess: the pinned uv
+    "S603", # run with a fixed argument list, no shell and a scrubbed environment
+]
+"src/gpubox/ui/server.py" = ["RUF029"] # Starlette handlers must be async
+"scripts/**" = [
+    "INP001", # one-file maintenance scripts, not a package
+    "S404",   # they run docker and git as child processes
+    "S603",   # with fixed argument lists
+    "S607",   # docker resolved from PATH (shutil.which first)
+]
+
+
+[lint.flake8-tidy-imports.banned-api]
+"jsonschema".msg = "gpubox never evaluates a project-supplied schema: validate in events.py, templates/playground.py or serve_runtime/validate.py"
+"referencing".msg = "the only registry is serve_runtime/validate.py's empty one (no retrieval): no $ref reaches the network"
+
+
+[lint.isort]
+combine-as-imports = true
+extra-standard-library = ["typing_extensions"]

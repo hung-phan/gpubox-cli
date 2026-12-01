@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "to_zero_s": 158.6,
+  "swap_s": 153.0,
+  "model_after": "gpubox-m0g-6d319a-m2",
+  "wake_s": 41.3,
+  "leftovers": []
+}

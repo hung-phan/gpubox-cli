@@ -1,0 +1,1520 @@
+{
+ "spike": "Ray Serve HAProxy ingress + interdeployment gRPC on EKS Auto Mode (2026-11-09/10)",
+ "model": "Qwen/Qwen3-8B",
+ "engine": "ray-llm (Ray 2.58, vLLM 0.26, ray-haproxy 2.8.25)",
+ "instance_type": "p4d.24xlarge",
+ "cluster": "gpubox-made private Auto Mode cluster (test_hold.py, GPUBOX_TEST_HYPERPOD_GPU=1), namespace gpubox-test",
+ "how": "gpubox init on EKS, gpus=1; variants by kubectl patch of the live object's head + worker Ray container env; nothing in src/ changed",
+ "one_node": {
+  "shape": "1 x p4d, 8 copies of 1 GPU (preset warm, idle off), gpubox recommend --benchmark (its own in-cluster client pod, sweep 1/4/16/64)",
+  "variants": {
+   "baseline": {
+    "env": {},
+    "deploy_s": 929,
+    "bench_s": 1119,
+    "steps": [
+     {
+      "calls": 115,
+      "concurrency": 1,
+      "failed": {},
+      "in_flight": 1.0,
+      "itl_p50_ms": 13.2,
+      "ok": 115,
+      "p50_ms": 3487,
+      "p95_ms": null,
+      "rps": 0.29,
+      "seconds": 401.1,
+      "tokens_per_s": 73.4,
+      "ttft_p50_ms": 114,
+      "ttft_p95_ms": null
+     },
+     {
+      "calls": 300,
+      "concurrency": 4,
+      "failed": {},
+      "in_flight": 4.0,
+      "itl_p50_ms": 13.2,
+      "ok": 300,
+      "p50_ms": 3485,
+      "p95_ms": 3521,
+      "rps": 1.15,
+      "seconds": 261.5,
+      "tokens_per_s": 293.7,
+      "ttft_p50_ms": 113,
+      "ttft_p95_ms": 117
+     },
+     {
+      "calls": 300,
+      "concurrency": 16,
+      "failed": {},
+      "in_flight": 15.8,
+      "itl_p50_ms": 13.3,
+      "ok": 300,
+      "p50_ms": 3522,
+      "p95_ms": 3585,
+      "rps": 4.48,
+      "seconds": 67.0,
+      "tokens_per_s": 1146.1,
+      "ttft_p50_ms": 113,
+      "ttft_p95_ms": 165
+     },
+     {
+      "calls": 300,
+      "concurrency": 64,
+      "failed": {},
+      "in_flight": 59.8,
+      "itl_p50_ms": 14.2,
+      "ok": 300,
+      "p50_ms": 3906,
+      "p95_ms": 4111,
+      "rps": 15.32,
+      "seconds": 19.6,
+      "tokens_per_s": 3922.9,
+      "ttft_p50_ms": 253,
+      "ttft_p95_ms": 468
+     }
+    ]
+   },
+   "haproxy_grpc": {
+    "env": {
+     "RAY_SERVE_ENABLE_HA_PROXY": "1",
+     "RAY_SERVE_USE_GRPC_BY_DEFAULT": "1"
+    },
+    "how": "kubectl patch rayservice (NewCluster upgrade: a second p4d, Ready again in ~17 min)",
+    "bench_s": 1079,
+    "steps": [
+     {
+      "calls": 115,
+      "concurrency": 1,
+      "failed": {},
+      "in_flight": 1.0,
+      "itl_p50_ms": 13.2,
+      "ok": 115,
+      "p50_ms": 3482,
+      "p95_ms": null,
+      "rps": 0.29,
+      "seconds": 400.2,
+      "tokens_per_s": 73.6,
+      "ttft_p50_ms": 108,
+      "ttft_p95_ms": null
+     },
+     {
+      "calls": 300,
+      "concurrency": 4,
+      "failed": {},
+      "in_flight": 4.0,
+      "itl_p50_ms": 13.2,
+      "ok": 300,
+      "p50_ms": 3481,
+      "p95_ms": 3516,
+      "rps": 1.15,
+      "seconds": 261.3,
+      "tokens_per_s": 293.9,
+      "ttft_p50_ms": 107,
+      "ttft_p95_ms": 109
+     },
+     {
+      "calls": 300,
+      "concurrency": 16,
+      "failed": {},
+      "in_flight": 15.8,
+      "itl_p50_ms": 13.3,
+      "ok": 300,
+      "p50_ms": 3514,
+      "p95_ms": 3578,
+      "rps": 4.48,
+      "seconds": 67.0,
+      "tokens_per_s": 1146.3,
+      "ttft_p50_ms": 107,
+      "ttft_p95_ms": 158
+     },
+     {
+      "calls": 300,
+      "concurrency": 64,
+      "failed": {},
+      "in_flight": 59.7,
+      "itl_p50_ms": 14.1,
+      "ok": 300,
+      "p50_ms": 3852,
+      "p95_ms": 3988,
+      "rps": 15.56,
+      "seconds": 19.3,
+      "tokens_per_s": 3982.6,
+      "ttft_p50_ms": 213,
+      "ttft_p95_ms": 391
+     }
+    ],
+    "first_attempt": "failed: invoke/timeout, the benchmark pod was Evicted (Karpenter 'Underutilized' consolidation of the old head's CPU node, ~6 min in); rerun after the nodes settled"
+   },
+   "throughput_opt": {
+    "env": {
+     "RAY_SERVE_ENABLE_HA_PROXY": "1",
+     "RAY_SERVE_USE_GRPC_BY_DEFAULT": "1",
+     "RAY_SERVE_THROUGHPUT_OPTIMIZED": "1",
+     "RAY_SERVE_LOG_TO_STDERR": "1"
+    },
+    "how": "kubectl patch rayservice again (a new RayCluster)",
+    "bench_s": 1084,
+    "steps": [
+     {
+      "calls": 116,
+      "concurrency": 1,
+      "failed": {},
+      "in_flight": 1.0,
+      "itl_p50_ms": 13.2,
+      "ok": 116,
+      "p50_ms": 3481,
+      "p95_ms": null,
+      "rps": 0.29,
+      "seconds": 403.5,
+      "tokens_per_s": 73.6,
+      "ttft_p50_ms": 106,
+      "ttft_p95_ms": null
+     },
+     {
+      "calls": 300,
+      "concurrency": 4,
+      "failed": {},
+      "in_flight": 4.0,
+      "itl_p50_ms": 13.2,
+      "ok": 300,
+      "p50_ms": 3479,
+      "p95_ms": 3511,
+      "rps": 1.15,
+      "seconds": 261.1,
+      "tokens_per_s": 294.2,
+      "ttft_p50_ms": 105,
+      "ttft_p95_ms": 109
+     },
+     {
+      "calls": 300,
+      "concurrency": 16,
+      "failed": {},
+      "in_flight": 15.8,
+      "itl_p50_ms": 13.3,
+      "ok": 300,
+      "p50_ms": 3522,
+      "p95_ms": 3578,
+      "rps": 4.48,
+      "seconds": 66.9,
+      "tokens_per_s": 1147.6,
+      "ttft_p50_ms": 105,
+      "ttft_p95_ms": 156
+     },
+     {
+      "calls": 300,
+      "concurrency": 64,
+      "failed": {},
+      "in_flight": 59.7,
+      "itl_p50_ms": 14.1,
+      "ok": 300,
+      "p50_ms": 3844,
+      "p95_ms": 3984,
+      "rps": 15.6,
+      "seconds": 19.2,
+      "tokens_per_s": 3994.2,
+      "ttft_p50_ms": 207,
+      "ttft_p95_ms": 373
+     }
+    ]
+   }
+  }
+ },
+ "five_nodes": {
+  "shape": "5 x p4d (one AZ, capacity reservation), [scale] preset fixed max 40: 40 LLMServer replicas of 1 GPU, 8 per node; OpenAiIngress 1 replica",
+  "weights": "[eks] ship = \"s3\" (Pod Identity); the first try in ConfigMap mode pulled from the Hub unauthenticated in every pod and stalled",
+  "placement_workers_per_node": {
+   "node-1": 8,
+   "node-2": 8,
+   "node-3": 8,
+   "node-4": 8,
+   "node-5": 8
+  },
+  "serve_replicas": {
+   "LLMServer": 40,
+   "OpenAiIngress": 1
+  },
+  "load": "8 client pods of gpubox's own bench_client (the filed benchmark plan's pod, same request: salted prompt, 256 streamed output tokens, warm-up dropped), started together at the serve Service's in-cluster address; per step 60 s, concurrency split evenly; merged and summarized by gpubox bench.in_cluster",
+  "mode_switch": "in place: kubectl patch raycluster env + delete its pods (a RayService patch would make a second 5-node cluster: 10 p4d, over the cap); GCS FT kept the app",
+  "modes": {
+   "default": {
+    "pods": 8,
+    "pod_cpu_request": 2,
+    "step_s": 60,
+    "phases": [
+     "Succeeded",
+     "Succeeded",
+     "Succeeded",
+     "Succeeded",
+     "Succeeded",
+     "Succeeded",
+     "Succeeded",
+     "Succeeded"
+    ],
+    "steps": [
+     {
+      "concurrency": 64,
+      "calls": 800,
+      "ok": 800,
+      "failed": {},
+      "seconds": 92.9,
+      "rps": 8.61,
+      "p50_ms": 3547,
+      "p95_ms": 12937,
+      "in_flight": 46.9,
+      "tokens_per_s": 2204.7,
+      "ttft_p50_ms": 167,
+      "ttft_p95_ms": 1929,
+      "itl_p50_ms": 13.3,
+      "pods_finished": 8
+     },
+     {
+      "concurrency": 256,
+      "calls": 2176,
+      "ok": 2176,
+      "failed": {},
+      "seconds": 79.1,
+      "rps": 27.5,
+      "p50_ms": 3946,
+      "p95_ms": 26188,
+      "in_flight": 220.0,
+      "tokens_per_s": 7040.2,
+      "ttft_p50_ms": 516,
+      "ttft_p95_ms": 2664,
+      "itl_p50_ms": 13.4,
+      "pods_finished": 8
+     },
+     {
+      "concurrency": 1024,
+      "calls": 5380,
+      "ok": 5380,
+      "failed": {},
+      "seconds": 65.5,
+      "rps": 82.11,
+      "p50_ms": 11399,
+      "p95_ms": 37265,
+      "in_flight": 1000.9,
+      "tokens_per_s": 21019.6,
+      "ttft_p50_ms": 1510,
+      "ttft_p95_ms": 7577,
+      "itl_p50_ms": 37.8,
+      "pods_finished": 8
+     },
+     {
+      "concurrency": 2048,
+      "calls": 3618,
+      "ok": 3618,
+      "failed": {},
+      "seconds": 68.1,
+      "rps": 53.16,
+      "p50_ms": 27456,
+      "p95_ms": 38525,
+      "in_flight": 1445.2,
+      "tokens_per_s": 13608.6,
+      "ttft_p50_ms": 4005,
+      "ttft_p95_ms": 6251,
+      "itl_p50_ms": 88.8,
+      "pods_finished": 8
+     }
+    ],
+    "client_cpu_peak_cores_per_pod": [
+     0.1,
+     0.1,
+     0.11,
+     0.15,
+     0.15,
+     0.15,
+     0.17,
+     0.19
+    ]
+   },
+   "haproxy_grpc": {
+    "pods": 8,
+    "pod_cpu_request": 2,
+    "step_s": 60,
+    "phases": [
+     "Succeeded",
+     "Succeeded",
+     "Succeeded",
+     "Succeeded",
+     "Succeeded",
+     "Succeeded",
+     "Succeeded",
+     "Succeeded"
+    ],
+    "steps": [
+     {
+      "concurrency": 64,
+      "calls": 793,
+      "ok": 793,
+      "failed": {},
+      "seconds": 89.5,
+      "rps": 8.86,
+      "p50_ms": 3526,
+      "p95_ms": 11466,
+      "in_flight": 46.9,
+      "tokens_per_s": 2268.9,
+      "ttft_p50_ms": 132,
+      "ttft_p95_ms": 1092,
+      "itl_p50_ms": 13.3,
+      "pods_finished": 8
+     },
+     {
+      "concurrency": 256,
+      "calls": 2431,
+      "ok": 2431,
+      "failed": {},
+      "seconds": 82.3,
+      "rps": 29.52,
+      "p50_ms": 3676,
+      "p95_ms": 20604,
+      "in_flight": 206.4,
+      "tokens_per_s": 7557.3,
+      "ttft_p50_ms": 220,
+      "ttft_p95_ms": 1588,
+      "itl_p50_ms": 13.6,
+      "pods_finished": 8
+     },
+     {
+      "concurrency": 1024,
+      "calls": 6458,
+      "ok": 6458,
+      "failed": {},
+      "seconds": 70.1,
+      "rps": 92.07,
+      "p50_ms": 9338,
+      "p95_ms": 27917,
+      "in_flight": 965.5,
+      "tokens_per_s": 23570.3,
+      "ttft_p50_ms": 1135,
+      "ttft_p95_ms": 3358,
+      "itl_p50_ms": 31.5,
+      "pods_finished": 8
+     },
+     {
+      "concurrency": 2048,
+      "calls": 5036,
+      "ok": 5036,
+      "failed": {},
+      "seconds": 73.8,
+      "rps": 68.25,
+      "p50_ms": 21789,
+      "p95_ms": 28474,
+      "in_flight": 1304.9,
+      "tokens_per_s": 17473.3,
+      "ttft_p50_ms": 2398,
+      "ttft_p95_ms": 4112,
+      "itl_p50_ms": 73.1,
+      "pods_finished": 8
+     }
+    ],
+    "client_cpu_peak_cores_per_pod": [
+     0.17,
+     0.22,
+     0.23,
+     0.25,
+     0.25,
+     0.26,
+     0.34,
+     0.43
+    ]
+   }
+  }
+ },
+ "checks": {
+  "haproxy_on": "env on head and workers; ray::HAProxyManager + ray_haproxy/bin/haproxy on every node, bind *:8000 (pod network only), backends = the ingress replica, Python proxy as backup",
+  "worker_readiness_probe": "passes (52365/api/healthz and 8000/-/healthz both 200 through HAProxy); but with HAProxy on, workers went Ready ~2 min after restart while all 40 LLMServer replicas were still STARTING (ready 4-5 min later)",
+  "gpubox_status": "serving, workers ready = desired; no drift complaint after the live patch",
+  "gpubox_invoke": "answers in every variant",
+  "gpubox_benchmark": "runs; gpubox's checks did not refuse the patched object",
+  "gpubox_logs": "lines still arrive with RAY_SERVE_THROUGHPUT_OPTIMIZED=1 + RAY_SERVE_LOG_TO_STDERR=1"
+ },
+ "five_nodes_scaled": {
+  "when": "2026-11-10, main at 80169c68 (no product change)",
+  "shape": "5 x p4d (us-east-1b: 1 on the capacity reservation, 4 on demand), [scale] preset fixed max 40, gpus 1: 40 LLMServer replicas, 8 per node (kubectl get pods -o wide); OpenAiIngress autoscaling 1..5, target 64 ongoing each; HAProxy + gRPC on (render's LLM_SERVE_ENV); S3 ship (default)",
+  "deploy": {
+   "approve_to_ready_s": 1004,
+   "stage_weights_s": 129,
+   "pods_scheduled_s": 362,
+   "image_pull_s": 97,
+   "serve_deploy_s": 320,
+   "workers_ready": "0 of 40 Ready while all 40 LLMServer replicas were STARTING; all 40 Ready within 10 s of all RUNNING"
+  },
+  "load": "8 pods of gpubox's bench_client (bench.client_pod's pod, max_calls raised), steps 8/32/128/256 per pod, 60 s each, merged with bench.in_cluster; every pod waits for one wall-clock start (a barrier in its command), so all 8 run each step together",
+  "pods": 8,
+  "pod_cpu_request": 2,
+  "step_s": 60,
+  "phases": [
+   "Succeeded",
+   "Succeeded",
+   "Succeeded",
+   "Succeeded",
+   "Succeeded",
+   "Succeeded",
+   "Succeeded",
+   "Succeeded"
+  ],
+  "steps": [
+   {
+    "concurrency": 64,
+    "calls": 1148,
+    "ok": 1148,
+    "failed": {},
+    "seconds": 63.7,
+    "rps": 18.04,
+    "p50_ms": 3513,
+    "p95_ms": 3589,
+    "in_flight": 63.5,
+    "tokens_per_s": 4617.1,
+    "ttft_p50_ms": 111,
+    "ttft_p95_ms": 168,
+    "itl_p50_ms": 13.3,
+    "pods_finished": 8,
+    "ingress_replicas": "1"
+   },
+   {
+    "concurrency": 256,
+    "calls": 4076,
+    "ok": 4076,
+    "failed": {},
+    "seconds": 64.2,
+    "rps": 63.51,
+    "p50_ms": 3905,
+    "p95_ms": 4118,
+    "in_flight": 248.3,
+    "tokens_per_s": 16258.6,
+    "ttft_p50_ms": 218,
+    "ttft_p95_ms": 400,
+    "itl_p50_ms": 14.3,
+    "pods_finished": 8,
+    "ingress_replicas": "1 -> 4 (scaled up mid-step)"
+   },
+   {
+    "concurrency": 1024,
+    "calls": 12414,
+    "ok": 12414,
+    "failed": {},
+    "seconds": 65.1,
+    "rps": 190.56,
+    "p50_ms": 5083,
+    "p95_ms": 5555,
+    "in_flight": 966.1,
+    "tokens_per_s": 48784.5,
+    "ttft_p50_ms": 261,
+    "ttft_p95_ms": 432,
+    "itl_p50_ms": 18.7,
+    "pods_finished": 8,
+    "ingress_replicas": "4 -> 5"
+   },
+   {
+    "concurrency": 2048,
+    "calls": 12305,
+    "ok": 12305,
+    "failed": {},
+    "seconds": 54.2,
+    "rps": 226.84,
+    "p50_ms": 8644,
+    "p95_ms": 9950,
+    "in_flight": 1957.5,
+    "tokens_per_s": 58072.2,
+    "ttft_p50_ms": 491,
+    "ttft_p95_ms": 878,
+    "itl_p50_ms": 31.3,
+    "pods_finished": 8,
+    "ingress_replicas": "5"
+   }
+  ],
+  "client_cpu_peak_cores_per_pod": [
+   0.31,
+   0.35,
+   0.43,
+   0.44,
+   0.45,
+   0.65,
+   0.66,
+   0.66
+  ],
+  "head_serve_api_ms": {
+   "steady_40_replicas": "29-49 (one 78)",
+   "new_head_first_answer": 2499
+  },
+  "discarded_first_try": {
+   "why": "no start barrier: 3 pods started on the head's CPU node, 5 waited 2.5-3.5 min for new CPU nodes and an image pull, so their steps did not overlap and the merged sums overstate",
+   "tokens_per_s": {
+    "64": 4199.7,
+    "256": 16777.8,
+    "1024": 58212.8,
+    "2048": 105344.1
+   }
+  },
+  "checks": {
+   "worker_restart": "deleted 1 worker: the new pod was Ready at about +100 s while its LLMServer replica stayed STARTING until about +340 s. The probe asks for a RUNNING replica per deployment, and the other 39 were RUNNING, so it does not hold back one restarted worker (it does hold a whole cold start). Traffic is not hurt: Serve routes only to RUNNING replicas",
+   "head_deleted": "workers did NOT all stay Ready: 19 of 40 Ready at +16 s, 13 of 40 at +26..36 s, 39 at +56 s, 40 at +66 s. 243 probe failures were 'TimeoutError: timed out' on the probe's local checks (line 2: localhost:52365/api/healthz or :8000/-/healthz), 1 was the 2 s 'command timed out'; none came from the head Serve API call (its OSError fallback worked). gpubox invoke during the restart (+7 s) answered",
+   "ingress_scale_in": "5 -> 1 about 10 min after the load (Ray's downscale_delay 600 s), twice; the second time the head restart reset the delay (19 min after load, 10.5 min after the new controller). LLM workers stayed 40 of 40 (fixed preset): the 'GPU worker kept up only by an ingress replica' case cannot happen on this shape and was not tested on an autoscaling LLM",
+   "benchmark_pods": "karpenter.sh/do-not-disrupt on every client pod; all 16 (2 runs) Succeeded, none evicted",
+   "gpubox_status": "serving, workers 40 of 40 ready",
+   "gpubox_invoke": "answers (also during the head restart)",
+   "gpubox_logs": "head lines arrive (HAProxy reload after the head restart)",
+   "probe_timeout_head_api": "no timeouts from the Serve API part at 40 replicas (29-49 ms against a 1 s urlopen timeout); the new head's first answer took 2.5 s, which falls back to the local checks"
+  },
+  "cost_p4d_minutes": "about 345 (5 nodes x ~69 min, 05:43-06:52 UTC)"
+ },
+ "ingress_ratio": {
+  "when": "2026-11-10, main at 8c906a82 (no product change; the variants were set by patching the live RayService)",
+  "shape": "5 x p4d.24xlarge, all 5 on the capacity reservation (us-east-1b); Qwen/Qwen3-8B, gpus 1, [scale] preset fixed max 40: 40 LLMServer replicas, 8 per node (kubectl get pods -o wide); HAProxy + gRPC on; S3 ship (Pod Identity bootstrap as printed by gpubox bootstrap print --eks); a gpubox-made private Auto Mode cluster (test_hold.py), namespace gpubox-test",
+  "deploy": {
+   "approve_to_ready_s": 981,
+   "p4d_nodes_ready": "about 10 min after approve; 40 workers Ready 09:04, all 40 replicas RUNNING"
+  },
+  "how_set": "kubectl patch rayservice --type=merge on spec.serveConfigV2 only (the llm app's args.ingress_deployment_config: max_replicas, target_ongoing_requests, ray_actor_options.num_cpus); the RayCluster stayed the same each time (activeServiceStatus.rayClusterName unchanged)",
+  "patch_cost": "every patch rolled ALL 40 LLMServer replicas, not just the ingress: ingress_deployment_config lives in the app's args, and Serve treats an args change as a code update (a new version for every deployment). 12-13 min per patch (about 145 s per vLLM replica start, a few batches); traffic kept flowing on the old replicas. The new ingress version starts at 1 replica, so each variant started from 1",
+  "load": "8 pods of gpubox's bench_client (bench.client_pod's pod, max_calls 1,000,000, steps 8/32/128/256/512 per pod, 60 s each, warm-up as gpubox's). Start barrier: every pod waits for /tmp/go (written by kubectl exec once all 8 are Running), then each step starts at the same wall-clock second on every pod (go + 70 + k x 100 s; measured lateness <= 0.01 s), so the steps overlap exactly. bench_client's own one-deadline loop was replaced in the pod (only in this spike) because it cut the later steps short (first V1 below: one pod's 2048 step 83.9 s, 4096 cut to 52 s). Steps merged with bench.in_cluster (all pods' calls, the longest pod's took)",
+  "metrics": "tokens_per_s / rps / latencies: gpubox's summary (tokens over the longest pod's step including its drain, so it reads a little low at high c); steady_tok_s: tokens of calls ending 30-60 s into the step (all 8 pods loaded); worker CPU from each worker container's cgroup cpu.stat usage_usec over the step (cores, per pod and summed per node; each pod requests 9, no limit); client CPU peak from the client pods' cgroup over 10 s samples; ingress replicas RUNNING from the head's Serve API every ~10 s",
+  "variants": {
+   "v1_1to8": {
+    "ingress": "as shipped: max 5, target 64 (8 x the LLM's 8), num_cpus 1",
+    "run": "last (drift check)",
+    "phases": [
+     "Succeeded"
+    ],
+    "barrier_late_s_max": 0.006,
+    "client_pods_running_after_s": 251,
+    "steps": [
+     {
+      "concurrency": 64,
+      "calls": 1134,
+      "ok": 1134,
+      "failed": {},
+      "seconds": 63.5,
+      "rps": 17.86,
+      "tokens_per_s": 4573.3,
+      "steady_tok_s": 4753.1,
+      "ttft_p50_ms": 113,
+      "ttft_p95_ms": 214,
+      "itl_p50_ms": 13.3,
+      "p50_ms": 3512,
+      "p95_ms": 3604,
+      "in_flight": 62.9,
+      "pods_finished": 8,
+      "ingress_running": "1-1",
+      "worker_cpu_cores_per_pod": {
+       "mean": 1.8,
+       "max": 2.46
+      },
+      "worker_cpu_cores_per_node": [
+       13.5,
+       14.3,
+       14.5,
+       14.7,
+       15.0
+      ],
+      "client_cpu_peak_cores": 0.03,
+      "step_start_late_s_max": 0.01
+     },
+     {
+      "concurrency": 256,
+      "calls": 3584,
+      "ok": 3584,
+      "failed": {},
+      "seconds": 63.1,
+      "rps": 56.81,
+      "tokens_per_s": 14543.7,
+      "steady_tok_s": 14395.7,
+      "ttft_p50_ms": 285,
+      "ttft_p95_ms": 524,
+      "itl_p50_ms": 15.6,
+      "p50_ms": 4380,
+      "p95_ms": 4789,
+      "in_flight": 248.0,
+      "pods_finished": 8,
+      "ingress_running": "1-1",
+      "worker_cpu_cores_per_pod": {
+       "mean": 2.03,
+       "max": 3.12
+      },
+      "worker_cpu_cores_per_node": [
+       15.8,
+       15.9,
+       16.0,
+       16.1,
+       17.4
+      ],
+      "client_cpu_peak_cores": 0.14,
+      "step_start_late_s_max": 0.01
+     },
+     {
+      "concurrency": 1024,
+      "calls": 12283,
+      "ok": 12283,
+      "failed": {},
+      "seconds": 63.9,
+      "rps": 192.32,
+      "tokens_per_s": 49234.2,
+      "steady_tok_s": 52121.6,
+      "ttft_p50_ms": 272,
+      "ttft_p95_ms": 1077,
+      "itl_p50_ms": 18.7,
+      "p50_ms": 5118,
+      "p95_ms": 6067,
+      "in_flight": 994.0,
+      "pods_finished": 8,
+      "ingress_running": "4-5",
+      "worker_cpu_cores_per_pod": {
+       "mean": 2.27,
+       "max": 3.35
+      },
+      "worker_cpu_cores_per_node": [
+       17.1,
+       17.1,
+       18.4,
+       18.7,
+       19.6
+      ],
+      "client_cpu_peak_cores": 0.57,
+      "step_start_late_s_max": 0.01
+     },
+     {
+      "concurrency": 2048,
+      "calls": 14338,
+      "ok": 14338,
+      "failed": {},
+      "seconds": 64.6,
+      "rps": 221.91,
+      "tokens_per_s": 56807.8,
+      "steady_tok_s": 55688.5,
+      "ttft_p50_ms": 621,
+      "ttft_p95_ms": 1740,
+      "itl_p50_ms": 32.4,
+      "p50_ms": 9097,
+      "p95_ms": 10776,
+      "in_flight": 2031.3,
+      "pods_finished": 8,
+      "ingress_running": "5-5",
+      "worker_cpu_cores_per_pod": {
+       "mean": 2.24,
+       "max": 3.32
+      },
+      "worker_cpu_cores_per_node": [
+       16.5,
+       16.7,
+       18.1,
+       19.2,
+       19.2
+      ],
+      "client_cpu_peak_cores": 0.64,
+      "step_start_late_s_max": 0.01
+     },
+     {
+      "concurrency": 4096,
+      "calls": 12420,
+      "ok": 12420,
+      "failed": {},
+      "seconds": 77.0,
+      "rps": 161.35,
+      "tokens_per_s": 41305.7,
+      "steady_tok_s": 40678.4,
+      "ttft_p50_ms": 1193,
+      "ttft_p95_ms": 3984,
+      "itl_p50_ms": 89.1,
+      "p50_ms": 24648,
+      "p95_ms": 30337,
+      "in_flight": 3974.0,
+      "pods_finished": 8,
+      "ingress_running": "5-5",
+      "worker_cpu_cores_per_pod": {
+       "mean": 1.78,
+       "max": 2.83
+      },
+      "worker_cpu_cores_per_node": [
+       13.0,
+       13.3,
+       14.2,
+       15.2,
+       15.3
+      ],
+      "client_cpu_peak_cores": 0.62,
+      "step_start_late_s_max": 0.0
+     }
+    ]
+   },
+   "v2_1to1": {
+    "ingress": "max 40, target 8 (= the LLM's), num_cpus 1",
+    "phases": [
+     "Succeeded"
+    ],
+    "barrier_late_s_max": 0.007,
+    "client_pods_running_after_s": 255,
+    "steps": [
+     {
+      "concurrency": 64,
+      "calls": 1132,
+      "ok": 1132,
+      "failed": {},
+      "seconds": 63.5,
+      "rps": 17.83,
+      "tokens_per_s": 4564.8,
+      "steady_tok_s": 4744.5,
+      "ttft_p50_ms": 114,
+      "ttft_p95_ms": 209,
+      "itl_p50_ms": 13.3,
+      "p50_ms": 3512,
+      "p95_ms": 3615,
+      "in_flight": 62.8,
+      "pods_finished": 8,
+      "ingress_running": "1-8",
+      "worker_cpu_cores_per_pod": {
+       "mean": 1.88,
+       "max": 2.37
+      },
+      "worker_cpu_cores_per_node": [
+       14.8,
+       14.8,
+       15.2,
+       15.2,
+       15.2
+      ],
+      "client_cpu_peak_cores": 0.03,
+      "step_start_late_s_max": 0.0
+     },
+     {
+      "concurrency": 256,
+      "calls": 4102,
+      "ok": 4102,
+      "failed": {},
+      "seconds": 63.5,
+      "rps": 64.61,
+      "tokens_per_s": 16539.9,
+      "steady_tok_s": 17459.2,
+      "ttft_p50_ms": 108,
+      "ttft_p95_ms": 308,
+      "itl_p50_ms": 14.3,
+      "p50_ms": 3799,
+      "p95_ms": 4048,
+      "in_flight": 245.9,
+      "pods_finished": 8,
+      "ingress_running": "8-32",
+      "worker_cpu_cores_per_pod": {
+       "mean": 2.22,
+       "max": 2.4
+      },
+      "worker_cpu_cores_per_node": [
+       17.4,
+       17.4,
+       17.7,
+       18.1,
+       18.2
+      ],
+      "client_cpu_peak_cores": 0.12,
+      "step_start_late_s_max": 0.01
+     },
+     {
+      "concurrency": 1024,
+      "calls": 12707,
+      "ok": 12707,
+      "failed": {},
+      "seconds": 64.0,
+      "rps": 198.52,
+      "tokens_per_s": 50819.9,
+      "steady_tok_s": 52480.0,
+      "ttft_p50_ms": 157,
+      "ttft_p95_ms": 673,
+      "itl_p50_ms": 18.8,
+      "p50_ms": 4984,
+      "p95_ms": 5652,
+      "in_flight": 986.6,
+      "pods_finished": 8,
+      "ingress_running": "32-40",
+      "worker_cpu_cores_per_pod": {
+       "mean": 2.52,
+       "max": 2.56
+      },
+      "worker_cpu_cores_per_node": [
+       20.0,
+       20.1,
+       20.2,
+       20.2,
+       20.2
+      ],
+      "client_cpu_peak_cores": 0.46,
+      "step_start_late_s_max": 0.01
+     },
+     {
+      "concurrency": 2048,
+      "calls": 19261,
+      "ok": 19261,
+      "failed": {},
+      "seconds": 64.5,
+      "rps": 298.74,
+      "tokens_per_s": 76477.8,
+      "steady_tok_s": 77021.9,
+      "ttft_p50_ms": 207,
+      "ttft_p95_ms": 1223,
+      "itl_p50_ms": 24.9,
+      "p50_ms": 6678,
+      "p95_ms": 7825,
+      "in_flight": 1969.2,
+      "pods_finished": 8,
+      "ingress_running": "40-40",
+      "worker_cpu_cores_per_pod": {
+       "mean": 2.8,
+       "max": 2.85
+      },
+      "worker_cpu_cores_per_node": [
+       22.4,
+       22.4,
+       22.4,
+       22.4,
+       22.5
+      ],
+      "client_cpu_peak_cores": 0.94,
+      "step_start_late_s_max": 0.01
+     },
+     {
+      "concurrency": 4096,
+      "calls": 24025,
+      "ok": 24025,
+      "failed": {},
+      "seconds": 65.9,
+      "rps": 364.51,
+      "tokens_per_s": 93315.6,
+      "steady_tok_s": 94062.9,
+      "ttft_p50_ms": 483,
+      "ttft_p95_ms": 2764,
+      "itl_p50_ms": 38.5,
+      "p50_ms": 10903,
+      "p95_ms": 13356,
+      "in_flight": 3800.0,
+      "pods_finished": 8,
+      "ingress_running": "40-40",
+      "worker_cpu_cores_per_pod": {
+       "mean": 3.16,
+       "max": 3.23
+      },
+      "worker_cpu_cores_per_node": [
+       25.2,
+       25.2,
+       25.3,
+       25.3,
+       25.3
+      ],
+      "client_cpu_peak_cores": 2.48,
+      "step_start_late_s_max": 0.0
+     }
+    ]
+   },
+   "v3_2to1": {
+    "ingress": "max 80, target 4 (LLM's / 2, Ray's docs), num_cpus 1",
+    "phases": [
+     "Succeeded"
+    ],
+    "barrier_late_s_max": 0.001,
+    "client_pods_running_after_s": 259,
+    "steps": [
+     {
+      "concurrency": 64,
+      "calls": 1121,
+      "ok": 1121,
+      "failed": {},
+      "seconds": 63.5,
+      "rps": 17.64,
+      "tokens_per_s": 4516.2,
+      "steady_tok_s": 4650.7,
+      "ttft_p50_ms": 107,
+      "ttft_p95_ms": 199,
+      "itl_p50_ms": 13.3,
+      "p50_ms": 3514,
+      "p95_ms": 3628,
+      "in_flight": 62.2,
+      "pods_finished": 8,
+      "ingress_running": "2-16",
+      "worker_cpu_cores_per_pod": {
+       "mean": 1.82,
+       "max": 2.23
+      },
+      "worker_cpu_cores_per_node": [
+       14.2,
+       14.3,
+       14.5,
+       14.6,
+       15.1
+      ],
+      "client_cpu_peak_cores": 0.03,
+      "step_start_late_s_max": 0.0
+     },
+     {
+      "concurrency": 256,
+      "calls": 4104,
+      "ok": 4104,
+      "failed": {},
+      "seconds": 63.5,
+      "rps": 64.61,
+      "tokens_per_s": 16539.5,
+      "steady_tok_s": 17399.5,
+      "ttft_p50_ms": 108,
+      "ttft_p95_ms": 262,
+      "itl_p50_ms": 14.3,
+      "p50_ms": 3789,
+      "p95_ms": 4054,
+      "in_flight": 245.7,
+      "pods_finished": 8,
+      "ingress_running": "16-65",
+      "worker_cpu_cores_per_pod": {
+       "mean": 2.42,
+       "max": 2.61
+      },
+      "worker_cpu_cores_per_node": [
+       18.9,
+       19.1,
+       19.5,
+       19.5,
+       19.6
+      ],
+      "client_cpu_peak_cores": 0.12,
+      "step_start_late_s_max": 0.0
+     },
+     {
+      "concurrency": 1024,
+      "calls": 12754,
+      "ok": 12754,
+      "failed": {},
+      "seconds": 64.0,
+      "rps": 199.26,
+      "tokens_per_s": 51009.6,
+      "steady_tok_s": 52881.1,
+      "ttft_p50_ms": 158,
+      "ttft_p95_ms": 704,
+      "itl_p50_ms": 18.6,
+      "p50_ms": 4957,
+      "p95_ms": 5631,
+      "in_flight": 988.7,
+      "pods_finished": 8,
+      "ingress_running": "65-80",
+      "worker_cpu_cores_per_pod": {
+       "mean": 2.61,
+       "max": 2.69
+      },
+      "worker_cpu_cores_per_node": [
+       20.8,
+       20.9,
+       20.9,
+       20.9,
+       21.0
+      ],
+      "client_cpu_peak_cores": 0.46,
+      "step_start_late_s_max": 0.0
+     },
+     {
+      "concurrency": 2048,
+      "calls": 19367,
+      "ok": 19367,
+      "failed": {},
+      "seconds": 64.4,
+      "rps": 300.82,
+      "tokens_per_s": 77008.7,
+      "steady_tok_s": 78267.7,
+      "ttft_p50_ms": 206,
+      "ttft_p95_ms": 1238,
+      "itl_p50_ms": 24.5,
+      "p50_ms": 6572,
+      "p95_ms": 7869,
+      "in_flight": 1973.0,
+      "pods_finished": 8,
+      "ingress_running": "80-80",
+      "worker_cpu_cores_per_pod": {
+       "mean": 2.88,
+       "max": 2.91
+      },
+      "worker_cpu_cores_per_node": [
+       23.0,
+       23.0,
+       23.0,
+       23.1,
+       23.1
+      ],
+      "client_cpu_peak_cores": 1.0,
+      "step_start_late_s_max": 0.0
+     },
+     {
+      "concurrency": 4096,
+      "calls": 24318,
+      "ok": 24318,
+      "failed": {},
+      "seconds": 66.4,
+      "rps": 366.08,
+      "tokens_per_s": 93717.4,
+      "steady_tok_s": 96068.3,
+      "ttft_p50_ms": 401,
+      "ttft_p95_ms": 2740,
+      "itl_p50_ms": 38.5,
+      "p50_ms": 10760,
+      "p95_ms": 13389,
+      "in_flight": 3795.2,
+      "pods_finished": 8,
+      "ingress_running": "80-80",
+      "worker_cpu_cores_per_pod": {
+       "mean": 3.32,
+       "max": 3.39
+      },
+      "worker_cpu_cores_per_node": [
+       26.4,
+       26.5,
+       26.6,
+       26.6,
+       26.7
+      ],
+      "client_cpu_peak_cores": 2.57,
+      "step_start_late_s_max": 0.0
+     }
+    ]
+   },
+   "v4_2to1_quarter_cpu": "not run: V3 placed all 80 replicas and the workers' CPU stayed at about 3.3 of the 9 cores each pod asks"
+  },
+  "v1_first_run": {
+   "note": "the first V1, before the per-step barrier: bench_client's one deadline compressed and skewed 2048 and 4096, so only 64-1024 compare (drift vs the last V1 within 1-3%)",
+   "steps": [
+    {
+     "concurrency": 64,
+     "tokens_per_s": 4625.3,
+     "rps": 18.07,
+     "ttft_p50_ms": 112,
+     "ttft_p95_ms": 171,
+     "itl_p50_ms": 13.3,
+     "p50_ms": 3512,
+     "p95_ms": 3582,
+     "failed": {},
+     "ingress_running": "1-1",
+     "worker_cpu_cores_per_pod": {
+      "mean": 2.0,
+      "max": 2.8
+     },
+     "client_cpu_peak_cores": 0.05
+    },
+    {
+     "concurrency": 256,
+     "tokens_per_s": 14460.2,
+     "rps": 56.49,
+     "ttft_p50_ms": 341,
+     "ttft_p95_ms": 530,
+     "itl_p50_ms": 15.5,
+     "p50_ms": 4396,
+     "p95_ms": 4681,
+     "failed": {},
+     "ingress_running": "1-4",
+     "worker_cpu_cores_per_pod": {
+      "mean": 2.28,
+      "max": 3.47
+     },
+     "client_cpu_peak_cores": 0.49
+    },
+    {
+     "concurrency": 1024,
+     "tokens_per_s": 47979.2,
+     "rps": 187.42,
+     "ttft_p50_ms": 261,
+     "ttft_p95_ms": 424,
+     "itl_p50_ms": 18.9,
+     "p50_ms": 5120,
+     "p95_ms": 5805,
+     "failed": {},
+     "ingress_running": "4-5",
+     "worker_cpu_cores_per_pod": {
+      "mean": 2.5,
+      "max": 3.68
+     },
+     "client_cpu_peak_cores": 0.59
+    },
+    {
+     "concurrency": 2048,
+     "tokens_per_s": 44489.5,
+     "rps": 173.79,
+     "ttft_p50_ms": 476,
+     "ttft_p95_ms": 853,
+     "itl_p50_ms": 32.3,
+     "p50_ms": 8915,
+     "p95_ms": 10304,
+     "failed": {},
+     "ingress_running": "5-5",
+     "worker_cpu_cores_per_pod": {
+      "mean": 2.26,
+      "max": 3.43
+     },
+     "client_cpu_peak_cores": 0.69
+    },
+    {
+     "concurrency": 4096,
+     "tokens_per_s": 41420.2,
+     "rps": 161.8,
+     "ttft_p50_ms": 1352,
+     "ttft_p95_ms": 3096,
+     "itl_p50_ms": 83.3,
+     "p50_ms": 23385,
+     "p95_ms": 27394,
+     "failed": {},
+     "ingress_running": "5-5",
+     "worker_cpu_cores_per_pod": {
+      "mean": 1.79,
+      "max": 2.97
+     },
+     "client_cpu_peak_cores": 0.6
+    }
+   ]
+  },
+  "pick": {
+   "default": "1:1 at num_cpus 1: OpenAiIngress max_replicas = the LLM's max, target_ongoing_requests = the LLM's (render.INGRESS_PER 8 -> 1; INGRESS_CPUS stays 1)",
+   "why": "vs the shipped 1:8: c=2048 +35% tok/s (76,478 vs 56,808), TTFT p50 207 vs 621 ms, ITL 24.9 vs 32.4 ms, request p95 7.8 vs 10.8 s; c=4096 2.3x (93,316 vs 41,306), ITL 38.5 vs 89.1 ms; c=256 +14% (TTFT p50 108 vs 285 ms); c=64 the same (one replica either way). Ray's 2:1 (V3) is within noise of 1:1 at every step (+0.7% at 2048, +0.4% at 4096) while holding twice the replicas and Ray CPUs (80 vs 40) and ramping 16 at c=64 vs 8; worker CPU was not the limit in either (about 3.2-3.3 of the 9 requested cores per pod at 4096, 25-27 of 96 per node)",
+   "caveat": "at c=4096 the client pods peaked at about 2.5 cores (request 2, no CPU limit), so 4096 may be partly client-bound and does not separate 1:1 from 2:1; up to 2048 the clients stayed at or under 1 core"
+  },
+  "probe_checks": {
+   "worker_deleted": "deleted 1 worker pod: its replacement was seen at +14 s, Running at +60 s, its own LLMServer replica STARTING at +95 s and RUNNING at +340 s; the pod became Ready at +345 s (not before): the per-node replica check holds a restarted worker back (the 2026-11-10 gap is fixed)",
+   "worker_deleted_side_effects": "while that one replica was down, Serve marked LLMServer and the app UNHEALTHY ('A replica's health check failed'): gpubox status said 'failed, workers 39 of 40' with the fix 'fix app/, then gpubox down and deploy again', and gpubox invoke refused before any call with invoke/waking 'waking up from zero copies' (invoke.eks.at_zero needs every desired worker Ready) although 39 copies served. Both were right again once the pod was Ready",
+   "head_deleted": "deleted the head pod, counted every ~4 s for 150 s: 40 of 40 workers Ready at every sample (none dropped); the new head was Ready at about +62 s. The only Unhealthy events were the two head pods' own (connection refused on :52365/api/healthz while the head started), none on a worker",
+   "gpubox_status": "serving, workers 40 of 40 ready (after both checks)",
+   "gpubox_invoke": "answered after both checks (refused during the worker restart, above)",
+   "gpubox_logs": "worker lines arrive (LLMServer CALL chat OK, OpenAiIngress POST 200)"
+  },
+  "cost_p4d_minutes": "about 650 (5 nodes x about 130 min, 08:57-11:07 UTC)"
+ },
+ "product_benchmark": {
+  "when": "2026-11-10, main at 10a76eee (no product change)",
+  "shape": "5 x p4d.24xlarge, all 5 on the capacity reservation (us-east-1b); Qwen/Qwen3-8B, gpus 1, [scale] preset fixed max 40, 8 workers per node (checked); S3 ship (Pod Identity bootstrap as gpubox bootstrap print --eks prints it); a gpubox-made private Auto Mode cluster (test_hold.py), namespace gpubox-test",
+  "how": "gpubox recommend --benchmark, approved with gpubox approve on a pty; the product's own client pod (bench.client_pod: 8 processes for 2048 in flight, requests 8 CPU / 8Gi, on a c6a.4xlarge CPU node Auto Mode launched for it). Numbers are gpubox recommend's own lines and --json benchmark block",
+  "deploy_1to1": {
+   "approve_to_ready_s": 1088,
+   "phases": "stage-weights 3.6 min, pods-scheduled 5 min 38 s, image-pull 1 min 38 s, serve-deploy 5 min 33 s"
+  },
+  "run_1to1": {
+   "at": "2026-11-10T19:01:57.970Z",
+   "engine": "vllm",
+   "copies": 40,
+   "instance_type": "p4d.24xlarge",
+   "max_s": 5260,
+   "steps": [
+    {
+     "calls": 115,
+     "concurrency": 1,
+     "failed": {},
+     "in_flight": 1.0,
+     "ingress_max": 40,
+     "ingress_replicas": 1,
+     "itl_p50_ms": 13.2,
+     "ok": 115,
+     "p50_ms": 3489,
+     "p95_ms": null,
+     "rps": 0.29,
+     "seconds": 401.7,
+     "tokens_per_s": 73.3,
+     "ttft_p50_ms": 111,
+     "ttft_p95_ms": null
+    },
+    {
+     "calls": 300,
+     "concurrency": 4,
+     "failed": {},
+     "in_flight": 4.0,
+     "ingress_max": 40,
+     "ingress_replicas": 1,
+     "itl_p50_ms": 13.2,
+     "ok": 300,
+     "p50_ms": 3486,
+     "p95_ms": 3518,
+     "rps": 1.15,
+     "seconds": 261.6,
+     "tokens_per_s": 293.6,
+     "ttft_p50_ms": 108,
+     "ttft_p95_ms": 113
+    },
+    {
+     "calls": 304,
+     "concurrency": 16,
+     "failed": {},
+     "in_flight": 16.0,
+     "ingress_max": 40,
+     "ingress_replicas": 2,
+     "itl_p50_ms": 13.2,
+     "ok": 304,
+     "p50_ms": 3485,
+     "p95_ms": 3524,
+     "rps": 4.58,
+     "seconds": 66.4,
+     "tokens_per_s": 1171.4,
+     "ttft_p50_ms": 107,
+     "ttft_p95_ms": 155
+    },
+    {
+     "calls": 1024,
+     "concurrency": 64,
+     "failed": {},
+     "in_flight": 63.7,
+     "ingress_max": 40,
+     "ingress_replicas": 8,
+     "itl_p50_ms": 13.3,
+     "ok": 1024,
+     "p50_ms": 3514,
+     "p95_ms": 3611,
+     "rps": 18.07,
+     "seconds": 56.7,
+     "tokens_per_s": 4625.2,
+     "ttft_p50_ms": 107,
+     "ttft_p95_ms": 195
+    },
+    {
+     "calls": 2048,
+     "concurrency": 128,
+     "failed": {},
+     "in_flight": 126.2,
+     "ingress_max": 40,
+     "ingress_replicas": 8,
+     "itl_p50_ms": 13.6,
+     "ok": 2048,
+     "p50_ms": 3606,
+     "p95_ms": 3790,
+     "rps": 34.87,
+     "seconds": 58.7,
+     "tokens_per_s": 8926.0,
+     "ttft_p50_ms": 107,
+     "ttft_p95_ms": 214
+    },
+    {
+     "calls": 4096,
+     "concurrency": 256,
+     "failed": {},
+     "in_flight": 250.9,
+     "ingress_max": 40,
+     "ingress_replicas": 18,
+     "itl_p50_ms": 14.3,
+     "ok": 4096,
+     "p50_ms": 3788,
+     "p95_ms": 4046,
+     "rps": 66.03,
+     "seconds": 62.0,
+     "tokens_per_s": 16904.0,
+     "ttft_p50_ms": 107,
+     "ttft_p95_ms": 256
+    },
+    {
+     "calls": 8192,
+     "concurrency": 512,
+     "failed": {},
+     "in_flight": 500.1,
+     "ingress_max": 40,
+     "ingress_replicas": 40,
+     "itl_p50_ms": 15.8,
+     "ok": 8192,
+     "p50_ms": 4183,
+     "p95_ms": 4594,
+     "rps": 119.33,
+     "seconds": 68.6,
+     "tokens_per_s": 30548.7,
+     "ttft_p50_ms": 110,
+     "ttft_p95_ms": 359
+    },
+    {
+     "calls": 16384,
+     "concurrency": 1024,
+     "failed": {},
+     "in_flight": 1001.0,
+     "ingress_max": 40,
+     "ingress_replicas": 40,
+     "itl_p50_ms": 18.9,
+     "ok": 16384,
+     "p50_ms": 5000,
+     "p95_ms": 5658,
+     "rps": 200.26,
+     "seconds": 81.8,
+     "tokens_per_s": 51267.2,
+     "ttft_p50_ms": 156,
+     "ttft_p95_ms": 513
+    },
+    {
+     "calls": 32768,
+     "concurrency": 2048,
+     "failed": {},
+     "in_flight": 2002.3,
+     "ingress_max": 40,
+     "ingress_replicas": 40,
+     "itl_p50_ms": 25.5,
+     "ok": 32768,
+     "p50_ms": 6735,
+     "p95_ms": 7770,
+     "rps": 300.55,
+     "seconds": 109.0,
+     "tokens_per_s": 76940.8,
+     "ttft_p50_ms": 167,
+     "ttft_p95_ms": 713
+    }
+   ]
+  },
+  "switch_to_2to1": {
+   "card": "plan: update rayservice (no new RayCluster); warning eks-ingress: '[eks] ingress_per_copy 2 (default 1): up to 80 OpenAiIngress replicas, 1 CPU each on the GPU nodes and no GPU; a change of it changes the app's Serve arguments, so Serve restarts every model copy'",
+   "in_place": "same RayCluster before and after; 40 worker pods kept (0 restarts); Serve rolled every LLMServer replica in batches of 8 and the ingress to its new version (which then went to 1 replica idle)",
+   "approve_to_ready_s": 858,
+   "serve_deploy_s": 773,
+   "serve_config_after": "OpenAiIngress autoscaling min 1, max 80, target_ongoing_requests 4.0, num_cpus 1; LLMServer min=max=40, target 8"
+  },
+  "run_2to1": {
+   "at": "2026-11-10T19:44:33.137Z",
+   "engine": "vllm",
+   "copies": 40,
+   "instance_type": "p4d.24xlarge",
+   "max_s": 5260,
+   "steps": [
+    {
+     "calls": 115,
+     "concurrency": 1,
+     "failed": {},
+     "in_flight": 1.0,
+     "ingress_max": 80,
+     "ingress_replicas": 1,
+     "itl_p50_ms": 13.3,
+     "ok": 115,
+     "p50_ms": 3492,
+     "p95_ms": null,
+     "rps": 0.29,
+     "seconds": 401.9,
+     "tokens_per_s": 73.2,
+     "ttft_p50_ms": 111,
+     "ttft_p95_ms": null
+    },
+    {
+     "calls": 300,
+     "concurrency": 4,
+     "failed": {},
+     "in_flight": 4.0,
+     "ingress_max": 80,
+     "ingress_replicas": 1,
+     "itl_p50_ms": 13.3,
+     "ok": 300,
+     "p50_ms": 3488,
+     "p95_ms": 3518,
+     "rps": 1.15,
+     "seconds": 261.8,
+     "tokens_per_s": 293.3,
+     "ttft_p50_ms": 107,
+     "ttft_p95_ms": 114
+    },
+    {
+     "calls": 304,
+     "concurrency": 16,
+     "failed": {},
+     "in_flight": 16.0,
+     "ingress_max": 80,
+     "ingress_replicas": 4,
+     "itl_p50_ms": 13.2,
+     "ok": 304,
+     "p50_ms": 3486,
+     "p95_ms": 3538,
+     "rps": 4.57,
+     "seconds": 66.5,
+     "tokens_per_s": 1170.3,
+     "ttft_p50_ms": 107,
+     "ttft_p95_ms": 157
+    },
+    {
+     "calls": 1024,
+     "concurrency": 64,
+     "failed": {},
+     "in_flight": 63.6,
+     "ingress_max": 80,
+     "ingress_replicas": 12,
+     "itl_p50_ms": 13.3,
+     "ok": 1024,
+     "p50_ms": 3515,
+     "p95_ms": 3622,
+     "rps": 18.02,
+     "seconds": 56.8,
+     "tokens_per_s": 4613.4,
+     "ttft_p50_ms": 107,
+     "ttft_p95_ms": 158
+    },
+    {
+     "calls": 2048,
+     "concurrency": 128,
+     "failed": {},
+     "in_flight": 126.3,
+     "ingress_max": 80,
+     "ingress_replicas": 32,
+     "itl_p50_ms": 13.6,
+     "ok": 2048,
+     "p50_ms": 3602,
+     "p95_ms": 3794,
+     "rps": 34.93,
+     "seconds": 58.6,
+     "tokens_per_s": 8941.2,
+     "ttft_p50_ms": 107,
+     "ttft_p95_ms": 225
+    },
+    {
+     "calls": 4096,
+     "concurrency": 256,
+     "failed": {},
+     "in_flight": 251.4,
+     "ingress_max": 80,
+     "ingress_replicas": 59,
+     "itl_p50_ms": 14.3,
+     "ok": 4096,
+     "p50_ms": 3784,
+     "p95_ms": 4045,
+     "rps": 66.24,
+     "seconds": 61.8,
+     "tokens_per_s": 16956.3,
+     "ttft_p50_ms": 108,
+     "ttft_p95_ms": 282
+    },
+    {
+     "calls": 8192,
+     "concurrency": 512,
+     "failed": {},
+     "in_flight": 501.3,
+     "ingress_max": 80,
+     "ingress_replicas": 80,
+     "itl_p50_ms": 15.8,
+     "ok": 8192,
+     "p50_ms": 4177,
+     "p95_ms": 4593,
+     "rps": 119.71,
+     "seconds": 68.4,
+     "tokens_per_s": 30646.5,
+     "ttft_p50_ms": 109,
+     "ttft_p95_ms": 366
+    },
+    {
+     "calls": 16384,
+     "concurrency": 1024,
+     "failed": {},
+     "in_flight": 999.1,
+     "ingress_max": 80,
+     "ingress_replicas": 80,
+     "itl_p50_ms": 18.8,
+     "ok": 16384,
+     "p50_ms": 4975,
+     "p95_ms": 5656,
+     "rps": 200.45,
+     "seconds": 81.7,
+     "tokens_per_s": 51316.1,
+     "ttft_p50_ms": 157,
+     "ttft_p95_ms": 483
+    },
+    {
+     "calls": 32768,
+     "concurrency": 2048,
+     "failed": {},
+     "in_flight": 1999.7,
+     "ingress_max": 80,
+     "ingress_replicas": 80,
+     "itl_p50_ms": 25.2,
+     "ok": 32768,
+     "p50_ms": 6648,
+     "p95_ms": 8006,
+     "rps": 300.82,
+     "seconds": 108.9,
+     "tokens_per_s": 77011.1,
+     "ttft_p50_ms": 165,
+     "ttft_p95_ms": 614
+    }
+   ]
+  },
+  "client_pod_cpu": "cgroup cpu.stat every ~11 s: peak 4.11 cores (1:1 run) and 4.16 (2:1) of the 8 requested, nr_throttled 0 throughout; each of the 8 processes about 0.5 core at 2048 in flight (256 each), so about 0.5 core per 256 in flight, half the PROC_CALLS estimate. In every step from 128 up all 8 processes were busy in the same samples with equal CPU (0.13, 0.26, 0.51 core each at 512, 1024, 2048): the barrier starts them together",
+  "against_spike": "2048 in flight: 1:1 76,941 tok/s (spike 76,478), 2:1 77,011 (spike 77,009); TTFT p95 713 / 614 ms (spike 1223 / 1238), ITL p50 25.5 / 25.2 ms (spike 24.9 / 24.5). 1:1 and 2:1 within 0.5% at every step from 64 up; tok/s still rose 1.5x from 1024 to 2048 on both",
+  "ingress_reported": "each step's ingress_replicas of ingress_max: 1:1 1,1,2,8,8,18,40,40,40 of 40; 2:1 1,1,4,12,32,59,80,80,80 of 80 (at its max from 512 in flight on both)"
+ }
+}

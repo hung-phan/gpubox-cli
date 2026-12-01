@@ -1,0 +1,17 @@
+v = 3
+deployment = "iris-run-000000"
+app = "iris-run"
+model = ""
+revision = ""
+target = "sagemaker-training"
+instance_type = "ml.c5.xlarge"
+
+[code]
+dir = "train"
+
+[train]
+data = "data"
+test = "test.jsonl"
+spot = false
+max_runtime = "30m"
+max_cost_usd = 2.0

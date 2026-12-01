@@ -1,0 +1,30 @@
+v = 3
+deployment = "eks-nemotron-rerank-000000"
+app = "Nemotron-3.5-Rerank-8B-BF16"
+model = "nvidia/Nemotron-3.5-Rerank-8B-BF16"
+revision = "f88f8d9104726747791283ab156d2fcdb29e90a7"
+task = "text-ranking"
+target = "eks"
+idle = "on"
+warm_window = "4h"
+# The repo brings its own model code (auto_map, model type mistral3, which TEI does not implement), so this is the
+# human's opt-in to running it. Without it plan refuses with `remote-code`.
+trust_remote_code = true
+# What the model's own chat template renders for a query/document pair, so the Ray rerank app scores pairs in the
+# format the model was trained on. Without it the app would encode the tokenizer's default pair, which ranks subtly
+# wrong rather than failing.
+rerank_template = "query: {query}\n\npassage: {text}"
+
+[eks]
+context = "my-cluster"
+namespace = "gpubox"
+tolerations = []
+
+[eks.node_selector]
+"node.kubernetes.io/instance-type" = "p4d.24xlarge"
+
+[invoke]
+content_type = "application/json"
+accept = "application/json"
+custom_attributes = "route=/rerank"
+example = "examples/rerank.json"

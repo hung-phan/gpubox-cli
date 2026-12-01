@@ -1,0 +1,409 @@
+{
+  "cpu": {
+    "status": "complete",
+    "run": "perf-ps1c-38cc2a",
+    "ic": "gpubox-perf-ps1c-38cc2a",
+    "ps3": {
+      "status": 200,
+      "facts": {
+        "pid": 430,
+        "time": 1791828946.0873885,
+        "nproc": "1",
+        "nproc_without_omp_env": "4",
+        "nproc_all": "4",
+        "os_cpu_count": 4,
+        "sched_getaffinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cgroup": {
+          "cpu/cpu.cfs_quota_us": "200000",
+          "cpu/cpu.cfs_period_us": "100000",
+          "cpu/cpu.shares": "512",
+          "cpuset/cpuset.cpus": "0-3",
+          "memory/memory.limit_in_bytes": "6967787520"
+        },
+        "proc_self_cgroup": "11:cpuset:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n10:perf_event:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n9:memory:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n8:pids:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n7:freezer:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n6:devices:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n5:net_cls,net_prio:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n4:blkio:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n3:cpu,cpuacct:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n2:hugetlb:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n1:name=systemd:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e",
+        "topology": {
+          "model name": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+          "siblings": "4",
+          "cpu cores": "2",
+          "thread_siblings_cpu0": "0,2",
+          "online": "0-3",
+          "mem_total": "8004964 kB"
+        },
+        "env": {
+          "OMP_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "TORCH_NUM_THREADS": null,
+          "CUDA_VISIBLE_DEVICES": null,
+          "NVIDIA_VISIBLE_DEVICES": null,
+          "RAY_SERVE_RUN_USER_CODE_IN_SEPARATE_THREAD": null,
+          "SM_VLLM_MODEL": null,
+          "GPUBOX_THREADS": null,
+          "GPUBOX_NUM_CPUS": null,
+          "GPUBOX_BATCH": null,
+          "GPUBOX_OFFLOAD": null
+        },
+        "torch_num_threads": 1,
+        "torch_num_interop_threads": 2,
+        "processes": [
+          {
+            "pid": 116,
+            "cmd": "/usr/local/bin/python3 -u /usr/local/lib/python3.13/site-packages/ray/_private/log_monitor.py --session-dir=/tmp/ray/session_2026-10-12_18-14-58_835417_16 --log",
+            "Name": "python3",
+            "VmRSS": "83456 kB",
+            "Threads": "17",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 117,
+            "cmd": "/usr/local/lib/python3.13/site-packages/ray/core/src/ray/raylet/raylet --raylet_socket_name=/tmp/ray/session_2026-10-12_18-14-58_835417_16/sockets/raylet --stor",
+            "Name": "raylet",
+            "VmRSS": "31480 kB",
+            "Threads": "30",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 142,
+            "cmd": "ray::DashboardAgent",
+            "Name": "ray::DashboardA",
+            "VmRSS": "140724 kB",
+            "Threads": "29",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 144,
+            "cmd": "ray::RuntimeEnvAgent",
+            "Name": "ray::RuntimeEnv",
+            "VmRSS": "89700 kB",
+            "Threads": "18",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 22,
+            "cmd": "/usr/local/lib/python3.13/site-packages/ray/core/src/ray/gcs/gcs_server --log_dir=/tmp/ray/session_2026-10-12_18-14-58_835417_16/logs --config_list=eyJhdXRvbWF0",
+            "Name": "gcs_server",
+            "VmRSS": "50448 kB",
+            "Threads": "28",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 258,
+            "cmd": "ray::ServeController.listen_for_change",
+            "Name": "ray::ServeContr",
+            "VmRSS": "169716 kB",
+            "Threads": "30",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 292,
+            "cmd": "ray::ProxyActor.receive_asgi_messages",
+            "Name": "ray::ProxyActor",
+            "VmRSS": "172780 kB",
+            "Threads": "37",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 332,
+            "cmd": "/usr/local/bin/python3 /usr/local/bin/serve run /opt/ml/model/config.yaml",
+            "Name": "serve",
+            "VmRSS": "173204 kB",
+            "Threads": "31",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 430,
+            "cmd": "ray::ServeReplica:gliner2:Gliner2.handle_request_with_rejection",
+            "Name": "ray::ServeRepli",
+            "VmRSS": "1903064 kB",
+            "Threads": "39",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 474,
+            "cmd": "python /app/sagemaker_serve.py",
+            "Name": "python",
+            "VmRSS": "67324 kB",
+            "Threads": "5",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 58,
+            "cmd": "/usr/local/bin/python3 -u /usr/local/lib/python3.13/site-packages/ray/autoscaler/_private/monitor.py --logs-dir=/tmp/ray/session_2026-10-12_18-14-58_835417_16/l",
+            "Name": "python3",
+            "VmRSS": "87060 kB",
+            "Threads": "20",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 59,
+            "cmd": "/usr/local/bin/python3 -m ray.util.client.server --address=169.254.181.82:6379 --host=169.254.181.82 --port=10001 --mode=proxy --runtime-env-agent-address=http:",
+            "Name": "python3",
+            "VmRSS": "94616 kB",
+            "Threads": "21",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 60,
+            "cmd": "/usr/local/bin/python3 /usr/local/lib/python3.13/site-packages/ray/dashboard/dashboard.py --host=127.0.0.1 --port=8265 --port-retries=0 --temp-dir=/tmp/ray --lo",
+            "Name": "python3",
+            "VmRSS": "121988 kB",
+            "Threads": "18",
+            "Cpus_allowed_list": "0-3"
+          }
+        ],
+        "ray_cluster_resources": {
+          "object_store_memory": 1983563366.0,
+          "node:169.254.181.82": 1.0,
+          "CPU": 2.0,
+          "node:__internal_head__": 1.0,
+          "memory": 4628314522.0
+        },
+        "ray_available_resources": {
+          "object_store_memory": 1983341050.0,
+          "node:169.254.181.82": 1.0,
+          "CPU": 1.0,
+          "node:__internal_head__": 0.999,
+          "memory": 4628314522.0
+        },
+        "replica": {
+          "num_cpus": 1.0,
+          "threads_knob": 0,
+          "batch": 0,
+          "offload": false,
+          "max_ongoing_requests": 5
+        },
+        "torch_threads_event_loop": 1,
+        "torch_threads_worker_thread": 1
+      }
+    },
+    "ps3-burn": {
+      "status": 200,
+      "facts": {
+        "pid": 430,
+        "time": 1791828946.1870303,
+        "nproc": "1",
+        "nproc_without_omp_env": "4",
+        "nproc_all": "4",
+        "os_cpu_count": 4,
+        "sched_getaffinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cgroup": {
+          "cpu/cpu.cfs_quota_us": "200000",
+          "cpu/cpu.cfs_period_us": "100000",
+          "cpu/cpu.shares": "512",
+          "cpuset/cpuset.cpus": "0-3",
+          "memory/memory.limit_in_bytes": "6967787520"
+        },
+        "proc_self_cgroup": "11:cpuset:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n10:perf_event:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n9:memory:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n8:pids:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n7:freezer:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n6:devices:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n5:net_cls,net_prio:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n4:blkio:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n3:cpu,cpuacct:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n2:hugetlb:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\n1:name=systemd:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e",
+        "topology": {
+          "model name": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+          "siblings": "4",
+          "cpu cores": "2",
+          "thread_siblings_cpu0": "0,2",
+          "online": "0-3",
+          "mem_total": "8004964 kB"
+        },
+        "env": {
+          "OMP_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": null,
+          "OPENBLAS_NUM_THREADS": null,
+          "TORCH_NUM_THREADS": null,
+          "CUDA_VISIBLE_DEVICES": null,
+          "NVIDIA_VISIBLE_DEVICES": null,
+          "RAY_SERVE_RUN_USER_CODE_IN_SEPARATE_THREAD": null,
+          "SM_VLLM_MODEL": null,
+          "GPUBOX_THREADS": null,
+          "GPUBOX_NUM_CPUS": null,
+          "GPUBOX_BATCH": null,
+          "GPUBOX_OFFLOAD": null
+        },
+        "torch_num_threads": 1,
+        "torch_num_interop_threads": 2,
+        "processes": [
+          {
+            "pid": 116,
+            "cmd": "/usr/local/bin/python3 -u /usr/local/lib/python3.13/site-packages/ray/_private/log_monitor.py --session-dir=/tmp/ray/session_2026-10-12_18-14-58_835417_16 --log",
+            "Name": "python3",
+            "VmRSS": "83456 kB",
+            "Threads": "17",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 117,
+            "cmd": "/usr/local/lib/python3.13/site-packages/ray/core/src/ray/raylet/raylet --raylet_socket_name=/tmp/ray/session_2026-10-12_18-14-58_835417_16/sockets/raylet --stor",
+            "Name": "raylet",
+            "VmRSS": "31480 kB",
+            "Threads": "30",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 142,
+            "cmd": "ray::DashboardAgent",
+            "Name": "ray::DashboardA",
+            "VmRSS": "140724 kB",
+            "Threads": "29",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 144,
+            "cmd": "ray::RuntimeEnvAgent",
+            "Name": "ray::RuntimeEnv",
+            "VmRSS": "89700 kB",
+            "Threads": "18",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 22,
+            "cmd": "/usr/local/lib/python3.13/site-packages/ray/core/src/ray/gcs/gcs_server --log_dir=/tmp/ray/session_2026-10-12_18-14-58_835417_16/logs --config_list=eyJhdXRvbWF0",
+            "Name": "gcs_server",
+            "VmRSS": "50448 kB",
+            "Threads": "28",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 258,
+            "cmd": "ray::ServeController.listen_for_change",
+            "Name": "ray::ServeContr",
+            "VmRSS": "169716 kB",
+            "Threads": "30",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 292,
+            "cmd": "ray::ProxyActor.receive_asgi_messages",
+            "Name": "ray::ProxyActor",
+            "VmRSS": "172784 kB",
+            "Threads": "37",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 332,
+            "cmd": "/usr/local/bin/python3 /usr/local/bin/serve run /opt/ml/model/config.yaml",
+            "Name": "serve",
+            "VmRSS": "173204 kB",
+            "Threads": "31",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 430,
+            "cmd": "ray::ServeReplica:gliner2:Gliner2.handle_request_with_rejection",
+            "Name": "ray::ServeRepli",
+            "VmRSS": "1903064 kB",
+            "Threads": "41",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 474,
+            "cmd": "python /app/sagemaker_serve.py",
+            "Name": "python",
+            "VmRSS": "67324 kB",
+            "Threads": "5",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 58,
+            "cmd": "/usr/local/bin/python3 -u /usr/local/lib/python3.13/site-packages/ray/autoscaler/_private/monitor.py --logs-dir=/tmp/ray/session_2026-10-12_18-14-58_835417_16/l",
+            "Name": "python3",
+            "VmRSS": "87060 kB",
+            "Threads": "20",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 59,
+            "cmd": "/usr/local/bin/python3 -m ray.util.client.server --address=169.254.181.82:6379 --host=169.254.181.82 --port=10001 --mode=proxy --runtime-env-agent-address=http:",
+            "Name": "python3",
+            "VmRSS": "94616 kB",
+            "Threads": "21",
+            "Cpus_allowed_list": "0-3"
+          },
+          {
+            "pid": 60,
+            "cmd": "/usr/local/bin/python3 /usr/local/lib/python3.13/site-packages/ray/dashboard/dashboard.py --host=127.0.0.1 --port=8265 --port-retries=0 --temp-dir=/tmp/ray --lo",
+            "Name": "python3",
+            "VmRSS": "121988 kB",
+            "Threads": "18",
+            "Cpus_allowed_list": "0-3"
+          }
+        ],
+        "burn": {
+          "procs": 4,
+          "seconds": 4.0,
+          "wall_s": 4.03,
+          "cpu_s": [
+            1.96,
+            1.99,
+            1.96,
+            1.95
+          ],
+          "effective_cores": 1.96
+        },
+        "ray_cluster_resources": {
+          "object_store_memory": 1983563366.0,
+          "node:169.254.181.82": 1.0,
+          "CPU": 2.0,
+          "node:__internal_head__": 1.0,
+          "memory": 4628314522.0
+        },
+        "ray_available_resources": {
+          "object_store_memory": 1983341050.0,
+          "node:__internal_head__": 0.999,
+          "CPU": 1.0,
+          "node:169.254.181.82": 1.0,
+          "memory": 4628314522.0
+        },
+        "replica": {
+          "num_cpus": 1.0,
+          "threads_knob": 0,
+          "batch": 0,
+          "offload": false,
+          "max_ongoing_requests": 5
+        },
+        "torch_threads_event_loop": 1,
+        "torch_threads_worker_thread": 1
+      }
+    },
+    "import_log": [
+      "#033[36m(ServeReplica:gliner2:Gliner2 pid=430)#033[0m GPUBOX-PS3-PROBE {\"pid\": 430, \"time\": 1791828946.0501602, \"nproc\": \"1\", \"nproc_without_omp_env\": \"4\", \"nproc_all\": \"4\", \"os_cpu_count\": 4, \"sched_getaffinity\": [0, 1, 2, 3], \"cgroup\": {\"cpu/cpu.cfs_quota_us\": \"200000\", \"cpu/cpu.cfs_period_us\": \"100000\", \"cpu/cpu.shares\": \"512\", \"cpuset/cpuset.cpus\": \"0-3\", \"memory/memory.limit_in_bytes\": \"6967787520\"}, \"proc_self_cgroup\": \"11:cpuset:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\\n10:perf_event:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\\n9:memory:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\\n8:pids:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\\n7:freezer:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\\n6:devices:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\\n5:net_cls,net_prio:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\\n4:blkio:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\\n3:cpu,cpuacct:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\\n2:hugetlb:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\\n1:name=systemd:/goldfinchmodelcontainers/366c580f72687fc53a5d25058e982576076a9af9c20c3f2c47d2cf3b96964a8e\", \"topology\": {\"model name\": \"Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz\", \"siblings\": \"4\", \"cpu cores\": \"2\", \"thread_siblings_cpu0\": \"0,2\", \"online\": \"0-3\", \"mem_total\": \"8004964 kB\"}, \"env\": {\"OMP_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": null, \"OPENBLAS_NUM_THREADS\": null, \"TORCH_NUM_THREADS\": null, \"CUDA_VISIBLE_DEVICES\": null, \"NVIDIA_VISIBLE_DEVICES\": null, \"RAY_SERVE_RUN_USER_CODE_IN_SEPARATE_THREAD\": null, \"SM_VLLM_MODEL\": null, \"GPUBOX_THREADS\": null, \"GPUBOX_NUM_CPUS\": null, \"GPUBOX_BATCH\": null, \"GPUBOX_OFFLOAD\": null}, \"torch_num_threads\": 1, \"torch_num_interop_threads\": 2, \"processes\": [{\"pid\": 116, \"cmd\": \"/usr/local/bin/python3 -u /usr/local/lib/python3.13/site-packages/ray/_private/log_monitor.py --session-dir=/tmp/ray/session_2026-10-12_18-14-58_835417_16 --log\", \"Name\": \"python3\", \"VmRSS\": \"83456 kB\", \"Threads\": \"17\", \"Cpus_allowed_list\": \"0-3\"}, {\"pid\": 117, \"cmd\": \"/usr/local/lib/python3.13/site-packages/ray/core/src/ray/raylet/raylet --raylet_socket_name=/tmp/ray/session_2026-10-12_18-14-58_835417_16/sockets/raylet --stor\", \"Name\": \"raylet\", \"VmRSS\": \"31480 kB\", \"Threads\": \"30\", \"Cpus_allowed_list\": \"0-3\"}, {\"pid\": 142, \"cmd\": \"ray::DashboardAgent\", \"Name\": \"ray::DashboardA\", \"VmRSS\": \"140724 kB\", \"Threads\": \"29\", \"Cpus_allowed_list\": \"0-3\"}, {\"pid\": 144, \"cmd\": \"ray::RuntimeEnvAgent\", \"Name\": \"ray::RuntimeEnv\", \"VmRSS\": \"89700 kB\", \"Threads\": \"18\", \"Cpus_allowed_list\": \"0-3\"}, {\"pid\": 22, \"cmd\": \"/usr/local/lib/python3.13/site-packages/ray/core/src/ray/gcs/gcs_server --log_dir=/tmp/ray/session_2026-10-12_18-14-58_835417_16/logs --config_list=eyJhdXRvbWF0\", \"Name\": \"gcs_server\", \"VmRSS\": \"50448 kB\", \"Threads\": \"28\", \"Cpus_allowed_list\": \"0-3\"}, {\"pid\": 258, \"cmd\": \"ray::ServeController.listen_for_change\", \"Name\": \"ray::ServeContr\", \"VmRSS\": \"169716 kB\", \"Threads\": \"30\", \"Cpus_allowed_list\": \"0-3\"}, {\"pid\": 292, \"cmd\": \"ray::ProxyActor.receive_asgi_messages\", \"Name\": \"ray::ProxyActor\", \"VmRSS\": \"172780 kB\", \"Threads\": \"37\", \"Cpus_allowed_list\": \"0-3\"}, {\"pid\": 332, \"cmd\": \"/usr/local/bin/python3 /usr/local/bin/serve run /opt/ml/model/config.yaml\", \"Name\": \"serve\", \"VmRSS\": \"173204 kB\", \"Threads\": \"31\", \"Cpus_allowed_list\": \"0-3\"}, {\"pid\": 430, \"cmd\": \"ray::ServeReplica:gliner2:Gliner2.handle_request_with_rejection\", \"Name\": \"ray::ServeRepli\", \"VmRSS\": \"1903064 kB\", \"Threads\": \"38\", \"Cpus_allowed_list\": \"0-3\"}, {\"pid\": 474, \"cmd\": \"python /app/sagemaker_serve.py\", \"Name\": "
+    ],
+    "serial_check": {
+      "single_s": [
+        0.333,
+        0.332,
+        0.33,
+        0.372,
+        0.328
+      ],
+      "concurrent_n": 8,
+      "concurrent_codes": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "concurrent_latencies_sorted_s": [
+        0.336,
+        0.592,
+        0.833,
+        1.075,
+        1.331,
+        1.572,
+        1.806,
+        2.052
+      ],
+      "max_over_single_median": 6.18
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "passed": false,
+  "to_zero_s": 21.4,
+  "error": "ClientError: An error occurred (ValidationException) when calling the UpdateInferenceComponent operation: Cannot update in-progress inference component \"arn:aws:sagemaker:us-east-1:<account-id>:inference-component/gpubox-m0g-e9a53a\".",
+  "leftovers": []
+}

@@ -1,0 +1,1136 @@
+{
+ "status": "passed",
+ "run": "m1bl-723d62",
+ "started": "2026-10-16T19:33:38+00:00",
+ "instance": "ml.c6i.xlarge",
+ "rate_usd_h": 0.204,
+ "cap_usd": 1.0,
+ "stop_usd": 0.85,
+ "image": {
+  "key": "tei-cpu",
+  "digest": "sha256:0c2a795db4354fe80f7bb42a50a43c2c9acc3d9d27d6f98315009261368afd54"
+ },
+ "model": "BAAI/bge-small-en-v1.5",
+ "tei_env": {
+  "HF_MODEL_ID": "/opt/ml/model",
+  "HF_HUB_OFFLINE": "1",
+  "MAX_BATCH_TOKENS": "16384",
+  "MAX_CLIENT_BATCH_SIZE": "32",
+  "AUTO_TRUNCATE": "true",
+  "MAX_CONCURRENT_REQUESTS": "94",
+  "RAYON_NUM_THREADS": "2",
+  "MKL_NUM_THREADS": "2",
+  "OMP_NUM_THREADS": "2",
+  "POOLING": "cls"
+ },
+ "ic": {
+  "NumberOfCpuCoresRequired": 2,
+  "MinMemoryRequiredInMb": 4096
+ },
+ "ic_rate": {
+  "input": "maximum length (truncated at 512 tokens)",
+  "inputs_per_s": 1.966,
+  "measured": "2026-10-16",
+  "model": "BAAI/bge-small-en-v1.5",
+  "weights_bytes": 133442048,
+  "where": "ml.c6i.xlarge IC through gpubox ui's /r/ and SageMaker"
+ },
+ "traffic": {
+  "TrafficType": "PHASES",
+  "Phases": [
+   {
+    "InitialNumberOfUsers": 1,
+    "SpawnRate": 1,
+    "DurationInSeconds": 120
+   },
+   {
+    "InitialNumberOfUsers": 3,
+    "SpawnRate": 1,
+    "DurationInSeconds": 120
+   }
+  ]
+ },
+ "stopping": {
+  "MaxInvocations": 3000,
+  "FlatInvocations": "Stop",
+  "ModelLatencyThresholds": [
+   {
+    "Percentile": "P95",
+    "ValueInMilliseconds": 5000
+   }
+  ]
+ },
+ "steps": {
+  "A": {
+   "attempts": [
+    {
+     "job": "gpubox-m1bl-723d62-a0",
+     "framework": {},
+     "endpoints": null,
+     "t_call": 91.5,
+     "accepted": false,
+     "error": {
+      "http": 400,
+      "code": "ValidationException",
+      "message": "Provided role ARN cannot be assumed and an AWSSecurityTokenServiceException error occurred. RoleArn: <arn>, statusCode: 403, errorCode: AccessDenied, requestId: 1bbb6b2f-d10a-4842-9f87-2ec622d370f0, proxyHost: null"
+     },
+     "call_s": 0.79
+    },
+    {
+     "job": "gpubox-m1bl-723d62-a1",
+     "framework": {},
+     "endpoints": null,
+     "t_call": 139.3,
+     "accepted": false,
+     "error": {
+      "http": 400,
+      "code": "ValidationException",
+      "message": "Provided role ARN cannot be assumed and an AWSSecurityTokenServiceException error occurred. RoleArn: <arn>, statusCode: 403, errorCode: AccessDenied, requestId: 20e5f860-e20e-4167-a73f-f9720a6b14d3, proxyHost: null"
+     },
+     "call_s": 0.75
+    }
+   ],
+   "framework_used": {}
+  },
+  "B": {
+   "endpoint_s": 136.6,
+   "ic_s": 46.2,
+   "first_200_s": 0.8,
+   "scale_to_zero_armed": true,
+   "B1": {
+    "job": "gpubox-m1bl-723d62-b1",
+    "framework": {},
+    "endpoints": [
+     {
+      "EndpointName": "gpubox-m1bl-723d62"
+     }
+    ],
+    "t_call": 328.0,
+    "accepted": false,
+    "error": {
+     "http": 400,
+     "code": "ValidationException",
+     "message": "Provided role ARN cannot be assumed and an AWSSecurityTokenServiceException error occurred. RoleArn: <arn>, statusCode: 403, errorCode: AccessDenied, requestId: 4211d3b4-7534-486e-a532-<account-id>, proxyHost: null"
+    },
+    "call_s": 0.9
+   }
+  },
+  "C": {
+   "wake": {
+    "copies_before": 1,
+    "ready_s": 0.3
+   },
+   "spec": {
+    "benchmark": {
+     "type": "aiperf"
+    },
+    "parameters": {
+     "concurrency": 2,
+     "request_count": 100,
+     "streaming": false,
+     "tokenizer": "s3://gpubox-<account>-us-east-1/spike/m1bl-723d62/bench/tokenizer/",
+     "prompt_input_tokens_mean": 512,
+     "output_tokens_mean": 1,
+     "extra_inputs": "payload_template:/opt/ml/input/data/template/tei.jinja response_field:to_string([0][0])"
+    }
+   },
+   "workload_config": {
+    "name": "gpubox-m1bl-723d62-wl",
+    "accepted": true
+   },
+   "job": {
+    "name": "gpubox-m1bl-723d62-bench",
+    "accepted": true,
+    "t_call": 330.9,
+    "status": "Failed",
+    "failure_reason": "Failed to create SageMaker training job: AccessDeniedException",
+    "timeline": [
+     [
+      332.4,
+      "Pending"
+     ],
+     [
+      362.6,
+      "Failed"
+     ]
+    ],
+    "watchdog_stopped": false,
+    "describe": {
+     "AIBenchmarkJobName": "gpubox-m1bl-723d62-bench",
+     "AIBenchmarkJobStatus": "Failed",
+     "FailureReason": "Failed to create SageMaker training job: AccessDeniedException",
+     "BenchmarkTarget": {
+      "Endpoint": {
+       "Identifier": "gpubox-m1bl-723d62",
+       "InferenceComponents": [
+        {
+         "Identifier": "gpubox-m1bl-723d62-ic"
+        }
+       ]
+      }
+     },
+     "OutputConfig": {
+      "S3OutputLocation": "s3://gpubox-<account>-us-east-1/spike/m1bl-723d62/bench/out/",
+      "CloudWatchLogs": []
+     },
+     "AIWorkloadConfigIdentifier": "gpubox-m1bl-723d62-wl",
+     "CreationTime": "2026-10-16 19:39:09.138000+00:00",
+     "EndTime": "2026-10-16 19:39:12.822000+00:00",
+     "Tags": [
+      {
+       "Key": "gpubox:deployment",
+       "Value": "m1bl-723d62"
+      },
+      {
+       "Key": "gpubox:app",
+       "Value": "test-m1bl-723d62"
+      },
+      {
+       "Key": "gpubox:version",
+       "Value": "spike"
+      }
+     ]
+    },
+    "run_s": 3.7
+   },
+   "outputs": {
+    "objects": [
+     {
+      "key": ".aiperf-config/<account>-gpubox-m1bl-723d62-bench/aiperf-config.yaml",
+      "bytes": 413
+     }
+    ],
+    "archive": {}
+   },
+   "log_lines": [],
+   "ic_metrics": [
+    {
+     "metric": "InvocationModelErrors",
+     "dims": {
+      "EndpointConfigName": "gpubox-m1bl-723d62-cfg",
+      "InferenceComponentName": "gpubox-m1bl-723d62-ic"
+     },
+     "series": {
+      "Sum": [
+       [
+        "2026-10-16T19:39:00+00:00",
+        0.0
+       ]
+      ],
+      "Maximum": [
+       [
+        "2026-10-16T19:39:00+00:00",
+        0.0
+       ]
+      ]
+     }
+    },
+    {
+     "metric": "OverheadLatency",
+     "dims": {
+      "EndpointConfigName": "gpubox-m1bl-723d62-cfg",
+      "InferenceComponentName": "gpubox-m1bl-723d62-ic"
+     },
+     "series": {
+      "p50": [
+       [
+        "2026-10-16T19:39:00+00:00",
+        47574.411
+       ]
+      ],
+      "p95": [
+       [
+        "2026-10-16T19:39:00+00:00",
+        79285.105
+       ]
+      ],
+      "p99": [
+       [
+        "2026-10-16T19:39:00+00:00",
+        79526.529
+       ]
+      ],
+      "Average": [
+       [
+        "2026-10-16T19:39:00+00:00",
+        62373.0
+       ]
+      ],
+      "SampleCount": [
+       [
+        "2026-10-16T19:39:00+00:00",
+        2.0
+       ]
+      ]
+     }
+    },
+    {
+     "metric": "Invocation4XXErrors",
+     "dims": {
+      "EndpointConfigName": "gpubox-m1bl-723d62-cfg",
+      "InferenceComponentName": "gpubox-m1bl-723d62-ic"
+     },
+     "series": {
+      "Sum": [
+       [
+        "2026-10-16T19:39:00+00:00",
+        0.0
+       ]
+      ],
+      "Maximum": [
+       [
+        "2026-10-16T19:39:00+00:00",
+        0.0
+       ]
+      ]
+     }
+    },
+    {
+     "metric": "ModelLatency",
+     "dims": {
+      "EndpointConfigName": "gpubox-m1bl-723d62-cfg",
+      "InferenceComponentName": "gpubox-m1bl-723d62-ic"
+     },
+     "series": {
+      "p50": [
+       [
+        "2026-10-16T19:39:00+00:00",
+        7778.796
+       ]
+      ],
+      "p95": [
+       [
+        "2026-10-16T19:39:00+00:00",
+        410755.031
+       ]
+      ],
+      "p99": [
+       [
+        "2026-10-16T19:39:00+00:00",
+        412910.394
+       ]
+      ],
+      "Average": [
+       [
+        "2026-10-16T19:39:00+00:00",
+        210380.5
+       ]
+      ],
+      "SampleCount": [
+       [
+        "2026-10-16T19:39:00+00:00",
+        2.0
+       ]
+      ]
+     }
+    },
+    {
+     "metric": "Invocations",
+     "dims": {
+      "EndpointConfigName": "gpubox-m1bl-723d62-cfg",
+      "InferenceComponentName": "gpubox-m1bl-723d62-ic"
+     },
+     "series": {
+      "Sum": [
+       [
+        "2026-10-16T19:39:00+00:00",
+        2.0
+       ]
+      ],
+      "Maximum": [
+       [
+        "2026-10-16T19:39:00+00:00",
+        1.0
+       ]
+      ]
+     }
+    },
+    {
+     "metric": "ConcurrentRequestsPerCopy",
+     "dims": {
+      "InferenceComponentName": "gpubox-m1bl-723d62-ic"
+     },
+     "series": {
+      "Sum": [
+       [
+        "2026-10-16T19:38:00+00:00",
+        0.0
+       ],
+       [
+        "2026-10-16T19:39:00+00:00",
+        1.0
+       ],
+       [
+        "2026-10-16T19:40:00+00:00",
+        0.0
+       ]
+      ],
+      "Maximum": [
+       [
+        "2026-10-16T19:38:00+00:00",
+        0.0
+       ],
+       [
+        "2026-10-16T19:39:00+00:00",
+        1.0
+       ],
+       [
+        "2026-10-16T19:40:00+00:00",
+        0.0
+       ]
+      ]
+     }
+    },
+    {
+     "metric": "ConcurrentRequestsPerCopy",
+     "dims": {
+      "AvailabilityZone": "us-east-1h",
+      "Region": "us-east-1",
+      "InferenceComponentName": "gpubox-m1bl-723d62-ic",
+      "InstanceType": "ml.c6i.xlarge"
+     },
+     "series": {
+      "Sum": [
+       [
+        "2026-10-16T19:38:00+00:00",
+        0.0
+       ],
+       [
+        "2026-10-16T19:39:00+00:00",
+        1.0
+       ],
+       [
+        "2026-10-16T19:40:00+00:00",
+        0.0
+       ]
+      ],
+      "Maximum": [
+       [
+        "2026-10-16T19:38:00+00:00",
+        0.0
+       ],
+       [
+        "2026-10-16T19:39:00+00:00",
+        1.0
+       ],
+       [
+        "2026-10-16T19:40:00+00:00",
+        0.0
+       ]
+      ]
+     }
+    },
+    {
+     "metric": "Invocations",
+     "dims": {
+      "AvailabilityZone": "us-east-1h",
+      "Region": "us-east-1",
+      "InferenceComponentName": "gpubox-m1bl-723d62-ic",
+      "InstanceType": "ml.c6i.xlarge"
+     },
+     "series": {
+      "Sum": [
+       [
+        "2026-10-16T19:38:00+00:00",
+        0.0
+       ],
+       [
+        "2026-10-16T19:39:00+00:00",
+        2.0
+       ],
+       [
+        "2026-10-16T19:40:00+00:00",
+        0.0
+       ]
+      ],
+      "Maximum": [
+       [
+        "2026-10-16T19:38:00+00:00",
+        0.0
+       ],
+       [
+        "2026-10-16T19:39:00+00:00",
+        1.0
+       ],
+       [
+        "2026-10-16T19:40:00+00:00",
+        0.0
+       ]
+      ]
+     }
+    },
+    {
+     "metric": "Invocations",
+     "dims": {
+      "InferenceComponentName": "gpubox-m1bl-723d62-ic"
+     },
+     "series": {
+      "Sum": [
+       [
+        "2026-10-16T19:38:00+00:00",
+        0.0
+       ],
+       [
+        "2026-10-16T19:39:00+00:00",
+        2.0
+       ],
+       [
+        "2026-10-16T19:40:00+00:00",
+        0.0
+       ]
+      ],
+      "Maximum": [
+       [
+        "2026-10-16T19:38:00+00:00",
+        0.0
+       ],
+       [
+        "2026-10-16T19:39:00+00:00",
+        1.0
+       ],
+       [
+        "2026-10-16T19:40:00+00:00",
+        0.0
+       ]
+      ]
+     }
+    },
+    {
+     "metric": "InvocationsPerCopy",
+     "dims": {
+      "AvailabilityZone": "us-east-1h",
+      "Region": "us-east-1",
+      "InferenceComponentName": "gpubox-m1bl-723d62-ic",
+      "InstanceType": "ml.c6i.xlarge"
+     },
+     "series": {
+      "Sum": [
+       [
+        "2026-10-16T19:38:00+00:00",
+        0.0
+       ],
+       [
+        "2026-10-16T19:39:00+00:00",
+        2.0
+       ],
+       [
+        "2026-10-16T19:40:00+00:00",
+        0.0
+       ]
+      ],
+      "Maximum": [
+       [
+        "2026-10-16T19:38:00+00:00",
+        0.0
+       ],
+       [
+        "2026-10-16T19:39:00+00:00",
+        1.0
+       ],
+       [
+        "2026-10-16T19:40:00+00:00",
+        0.0
+       ]
+      ]
+     }
+    },
+    {
+     "metric": "InvocationsPerCopy",
+     "dims": {
+      "InferenceComponentName": "gpubox-m1bl-723d62-ic"
+     },
+     "series": {
+      "Sum": [
+       [
+        "2026-10-16T19:38:00+00:00",
+        0.0
+       ],
+       [
+        "2026-10-16T19:39:00+00:00",
+        2.0
+       ],
+       [
+        "2026-10-16T19:40:00+00:00",
+        0.0
+       ]
+      ],
+      "Maximum": [
+       [
+        "2026-10-16T19:38:00+00:00",
+        0.0
+       ],
+       [
+        "2026-10-16T19:39:00+00:00",
+        1.0
+       ],
+       [
+        "2026-10-16T19:40:00+00:00",
+        0.0
+       ]
+      ]
+     }
+    },
+    {
+     "metric": "Invocation5XXErrors",
+     "dims": {
+      "AvailabilityZone": "us-east-1h",
+      "Region": "us-east-1",
+      "InferenceComponentName": "gpubox-m1bl-723d62-ic",
+      "InstanceType": "ml.c6i.xlarge"
+     },
+     "series": {
+      "Sum": [
+       [
+        "2026-10-16T19:39:00+00:00",
+        0.0
+       ]
+      ],
+      "Maximum": [
+       [
+        "2026-10-16T19:39:00+00:00",
+        0.0
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "inventory_t0_counts": {
+  "endpoint": 40,
+  "endpoint-config": 283,
+  "model": 300,
+  "inference-component": 0,
+  "ir-job": 0,
+  "ai-benchmark-job": 0,
+  "ai-workload-config": 0,
+  "stack": 27
+ },
+ "ir_log_group_existed": false,
+ "quotas": {
+  "Maximum number of parallel AI benchmark jobs": 2.0,
+  "ml.c6i.xlarge for endpoint usage": 8.0,
+  "Maximum number of parallel AI recommendation jobs": 2.0
+ },
+ "ml.c6i.xlarge_in_use_at_start": 0,
+ "iam": {
+  "stack": "gpubox-test-m1bl-723d62",
+  "roles": [
+   "gpubox-test-m1bl-723d62-ir",
+   "gpubox-test-m1bl-723d62-bench"
+  ],
+  "trust_condition": false,
+  "template": {
+   "AWSTemplateFormatVersion": "2010-09-09",
+   "Description": "gpubox spike L (m1bl-723d62): the roles IR and the AI benchmark job assume. Test only.",
+   "Resources": {
+    "IrRole": {
+     "Type": "AWS::IAM::Role",
+     "Properties": {
+      "RoleName": "gpubox-test-m1bl-723d62-ir",
+      "MaxSessionDuration": 3600,
+      "AssumeRolePolicyDocument": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Principal": {
+          "Service": "sagemaker.amazonaws.com"
+         },
+         "Action": "sts:AssumeRole",
+         "Condition": {
+          "StringEquals": {
+           "aws:SourceAccount": {
+            "Ref": "AWS::AccountId"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "Policies": [
+       {
+        "PolicyName": "gpubox-test-m1bl-723d62-ir",
+        "PolicyDocument": {
+         "Version": "2012-10-17",
+         "Statement": [
+          {
+           "Sid": "CreateWhatIrNames",
+           "Effect": "Allow",
+           "Action": [
+            "sagemaker:CreateModel",
+            "sagemaker:CreateEndpoint",
+            "sagemaker:AddTags"
+           ],
+           "Resource": [
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:model/*"
+            },
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:endpoint-config/*"
+            },
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:endpoint/*"
+            }
+           ]
+          },
+          {
+           "Sid": "CreateEndpointConfigCapped",
+           "Effect": "Allow",
+           "Action": "sagemaker:CreateEndpointConfig",
+           "Resource": {
+            "Fn::Sub": "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:endpoint-config/*"
+           },
+           "Condition": {
+            "ForAllValues:StringEquals": {
+             "sagemaker:InstanceTypes": [
+              "ml.c6i.xlarge"
+             ]
+            },
+            "Null": {
+             "sagemaker:InstanceTypes": "false"
+            }
+           }
+          },
+          {
+           "Sid": "InstanceTypeCap",
+           "Effect": "Deny",
+           "Action": "sagemaker:CreateEndpointConfig",
+           "Resource": "*",
+           "Condition": {
+            "ForAnyValue:StringNotEquals": {
+             "sagemaker:InstanceTypes": [
+              "ml.c6i.xlarge"
+             ]
+            }
+           }
+          },
+          {
+           "Sid": "InstanceTypePresent",
+           "Effect": "Deny",
+           "Action": "sagemaker:CreateEndpointConfig",
+           "Resource": "*",
+           "Condition": {
+            "Null": {
+             "sagemaker:InstanceTypes": "true"
+            }
+           }
+          },
+          {
+           "Sid": "ReadAndInvoke",
+           "Effect": "Allow",
+           "Action": [
+            "sagemaker:DescribeModel",
+            "sagemaker:DescribeEndpoint",
+            "sagemaker:DescribeEndpointConfig",
+            "sagemaker:InvokeEndpoint",
+            "sagemaker:ListTags"
+           ],
+           "Resource": [
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:model/*"
+            },
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:endpoint-config/*"
+            },
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:endpoint/*"
+            }
+           ]
+          },
+          {
+           "Sid": "DeleteIrNamesAndThisRun",
+           "Effect": "Allow",
+           "Action": [
+            "sagemaker:DeleteModel",
+            "sagemaker:DeleteEndpointConfig",
+            "sagemaker:DeleteEndpoint"
+           ],
+           "Resource": [
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:model/sm-*"
+            },
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:model/gpubox-m1bl-723d62*"
+            },
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:endpoint-config/sm-*"
+            },
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:endpoint-config/gpubox-m1bl-723d62*"
+            },
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:endpoint/sm-*"
+            },
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:endpoint/gpubox-m1bl-723d62*"
+            }
+           ]
+          },
+          {
+           "Sid": "ThisRunsIc",
+           "Effect": "Allow",
+           "Action": [
+            "sagemaker:DescribeInferenceComponent",
+            "sagemaker:InvokeEndpoint"
+           ],
+           "Resource": {
+            "Fn::Sub": "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:inference-component/gpubox-m1bl-723d62*"
+           }
+          },
+          {
+           "Sid": "PassOnlyRuntimeAndSelf",
+           "Effect": "Allow",
+           "Action": "iam:PassRole",
+           "Resource": [
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/gpubox-runtime"
+            },
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/gpubox-test-m1bl-723d62-ir"
+            }
+           ],
+           "Condition": {
+            "StringEquals": {
+             "iam:PassedToService": "sagemaker.amazonaws.com"
+            }
+           }
+          },
+          {
+           "Sid": "ReadPayloadAndWeights",
+           "Effect": "Allow",
+           "Action": "s3:GetObject",
+           "Resource": [
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:s3:::gpubox-${AWS::AccountId}-${AWS::Region}/spike/m1bl-723d62/*"
+            },
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:s3:::gpubox-${AWS::AccountId}-${AWS::Region}/weights/BAAI--bge-small-en-v1.5/*"
+            }
+           ]
+          },
+          {
+           "Sid": "ListPayloadAndWeights",
+           "Effect": "Allow",
+           "Action": "s3:ListBucket",
+           "Resource": {
+            "Fn::Sub": "arn:${AWS::Partition}:s3:::gpubox-${AWS::AccountId}-${AWS::Region}"
+           },
+           "Condition": {
+            "StringLike": {
+             "s3:prefix": [
+              "spike/m1bl-723d62/*",
+              "weights/BAAI--bge-small-en-v1.5/*"
+             ]
+            }
+           }
+          },
+          {
+           "Sid": "EcrToken",
+           "Effect": "Allow",
+           "Action": "ecr:GetAuthorizationToken",
+           "Resource": "*"
+          },
+          {
+           "Sid": "PullDlcImages",
+           "Effect": "Allow",
+           "Action": [
+            "ecr:BatchCheckLayerAvailability",
+            "ecr:GetDownloadUrlForLayer",
+            "ecr:BatchGetImage"
+           ],
+           "Resource": [
+            "<arn>",
+            "<arn>"
+           ]
+          },
+          {
+           "Sid": "Logs",
+           "Effect": "Allow",
+           "Resource": {
+            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/sagemaker/*"
+           },
+           "Action": [
+            "logs:CreateLogGroup",
+            "logs:CreateLogStream",
+            "logs:PutLogEvents",
+            "logs:DescribeLogStreams"
+           ]
+          },
+          {
+           "Sid": "Metrics",
+           "Effect": "Allow",
+           "Action": [
+            "cloudwatch:PutMetricData",
+            "cloudwatch:GetMetricData",
+            "cloudwatch:GetMetricStatistics",
+            "cloudwatch:ListMetrics"
+           ],
+           "Resource": "*"
+          }
+         ]
+        }
+       }
+      ],
+      "Tags": [
+       {
+        "Key": "gpubox:app",
+        "Value": "test-m1bl-723d62"
+       },
+       {
+        "Key": "gpubox:deployment",
+        "Value": "m1bl-723d62"
+       },
+       {
+        "Key": "gpubox:version",
+        "Value": "spike"
+       }
+      ]
+     }
+    },
+    "BenchRole": {
+     "Type": "AWS::IAM::Role",
+     "Properties": {
+      "RoleName": "gpubox-test-m1bl-723d62-bench",
+      "MaxSessionDuration": 3600,
+      "AssumeRolePolicyDocument": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Principal": {
+          "Service": "sagemaker.amazonaws.com"
+         },
+         "Action": "sts:AssumeRole",
+         "Condition": {
+          "StringEquals": {
+           "aws:SourceAccount": {
+            "Ref": "AWS::AccountId"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "Policies": [
+       {
+        "PolicyName": "gpubox-test-m1bl-723d62-bench",
+        "PolicyDocument": {
+         "Version": "2012-10-17",
+         "Statement": [
+          {
+           "Sid": "DescribeTarget",
+           "Effect": "Allow",
+           "Action": [
+            "sagemaker:DescribeEndpoint",
+            "sagemaker:DescribeEndpointConfig",
+            "sagemaker:DescribeInferenceComponent",
+            "sagemaker:DescribeModel",
+            "sagemaker:ListTags"
+           ],
+           "Resource": [
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:model/gpubox-m1bl-723d62*"
+            },
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:endpoint-config/gpubox-m1bl-723d62*"
+            },
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:endpoint/gpubox-m1bl-723d62*"
+            },
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:inference-component/gpubox-m1bl-723d62*"
+            }
+           ]
+          },
+          {
+           "Sid": "InvokeTarget",
+           "Effect": "Allow",
+           "Action": [
+            "sagemaker:InvokeEndpoint",
+            "sagemaker:InvokeEndpointWithResponseStream"
+           ],
+           "Resource": [
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:endpoint/gpubox-m1bl-723d62*"
+            },
+            {
+             "Fn::Sub": "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:inference-component/gpubox-m1bl-723d62*"
+            }
+           ]
+          },
+          {
+           "Sid": "ReadInputs",
+           "Effect": "Allow",
+           "Action": "s3:GetObject",
+           "Resource": {
+            "Fn::Sub": "arn:${AWS::Partition}:s3:::gpubox-${AWS::AccountId}-${AWS::Region}/spike/m1bl-723d62/bench/*"
+           }
+          },
+          {
+           "Sid": "ListInputs",
+           "Effect": "Allow",
+           "Action": "s3:ListBucket",
+           "Resource": {
+            "Fn::Sub": "arn:${AWS::Partition}:s3:::gpubox-${AWS::AccountId}-${AWS::Region}"
+           },
+           "Condition": {
+            "StringLike": {
+             "s3:prefix": [
+              "spike/m1bl-723d62/bench/*"
+             ]
+            }
+           }
+          },
+          {
+           "Sid": "WriteOutput",
+           "Effect": "Allow",
+           "Action": [
+            "s3:PutObject",
+            "s3:AbortMultipartUpload"
+           ],
+           "Resource": {
+            "Fn::Sub": "arn:${AWS::Partition}:s3:::gpubox-${AWS::AccountId}-${AWS::Region}/spike/m1bl-723d62/bench/out/*"
+           }
+          },
+          {
+           "Sid": "EcrToken",
+           "Effect": "Allow",
+           "Action": "ecr:GetAuthorizationToken",
+           "Resource": "*"
+          },
+          {
+           "Sid": "PullRunnerImage",
+           "Effect": "Allow",
+           "Action": [
+            "ecr:BatchCheckLayerAvailability",
+            "ecr:GetDownloadUrlForLayer",
+            "ecr:BatchGetImage"
+           ],
+           "Resource": {
+            "Fn::Sub": "arn:${AWS::Partition}:ecr:${AWS::Region}:*:repository/*"
+           }
+          },
+          {
+           "Sid": "Logs",
+           "Effect": "Allow",
+           "Resource": {
+            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/sagemaker/*"
+           },
+           "Action": [
+            "logs:CreateLogGroup",
+            "logs:CreateLogStream",
+            "logs:PutLogEvents",
+            "logs:DescribeLogStreams"
+           ]
+          },
+          {
+           "Sid": "Metrics",
+           "Effect": "Allow",
+           "Action": "cloudwatch:PutMetricData",
+           "Resource": "*"
+          }
+         ]
+        }
+       }
+      ],
+      "Tags": [
+       {
+        "Key": "gpubox:app",
+        "Value": "test-m1bl-723d62"
+       },
+       {
+        "Key": "gpubox:deployment",
+        "Value": "m1bl-723d62"
+       },
+       {
+        "Key": "gpubox:version",
+        "Value": "spike"
+       }
+      ]
+     }
+    }
+   },
+   "Outputs": {}
+  },
+  "create_s": 46.9,
+  "trust_dropped_after": "gpubox-m1bl-723d62-a0"
+ },
+ "bench_inputs": {
+  "tokenizer_files": [
+   "tokenizer.json",
+   "tokenizer_config.json",
+   "special_tokens_map.json",
+   "vocab.txt",
+   "config.json"
+  ],
+  "tokenizer_missing": []
+ },
+ "teardown": {
+  "ir_cleanup": {},
+  "bench": {
+   "ai-benchmark-job": "deleted",
+   "ai-workload-config": "deleted"
+  },
+  "roles_stack": {
+   "stack": "deleted",
+   "delete_s": 21.0,
+   "roles_left": []
+  },
+  "leftovers": [],
+  "ir_jobs_kept": [],
+  "inventory_new_ours": {},
+  "inventory_new_others_count": {
+   "endpoint": 0,
+   "endpoint-config": 0,
+   "model": 0,
+   "inference-component": 0,
+   "ai-benchmark-job": 0,
+   "ai-workload-config": 0,
+   "stack": 0
+  },
+  "teardown_s": 268.5
+ },
+ "cost": {
+  "instance_minutes_observed": 7.86,
+  "instance_minutes_upper": 10.09,
+  "usd_observed": 0.027,
+  "usd_upper": 0.037,
+  "bench_runner_allowance_usd": 0.002,
+  "minutes": 13.1,
+  "note": "upper: every tracked endpoint billed at max(1, its counts) from its creation to gone, plus BENCH_USD_H for C's runner while its job ran"
+ },
+ "endpoints": [
+  {
+   "kind": "ours",
+   "name": "gpubox-m1bl-723d62",
+   "job": null,
+   "statuses": [
+    [
+     153.0,
+     "Creating"
+    ],
+    [
+     275.7,
+     "InService"
+    ]
+   ],
+   "created_s": 141.4,
+   "gone_s": 747.1
+  }
+ ],
+ "ir_configs": [],
+ "ir_models": [],
+ "watch": {
+  "aborted": null,
+  "errors": [],
+  "rejected": 0
+ },
+ "cloudtrail": {
+  "by_resource": {},
+  "by_role": {},
+  "denied": {},
+  "sessions": 0
+ },
+ "finished": "2026-10-16T19:46:42+00:00"
+}

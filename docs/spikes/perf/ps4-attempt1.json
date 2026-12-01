@@ -1,0 +1,44 @@
+{
+  "gliner2": {
+    "status": "error",
+    "run": "perf-ps4-c03876",
+    "account": "<account-id>",
+    "instance": "ml.c6i.xlarge",
+    "image": "763104351884.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:1034b43dc77db55e45752be37ba487e1feb0d4ed7c5ab700ed28dded9aa4cb2d",
+    "gliner2": "gliner2[local]==2.1.0, fastino/gliner2-base-v1@f9634218e53580c56edf0de97ca1a7d3f1c2354e",
+    "reservation": {
+      "cpus": 2,
+      "memory_mb": 4096
+    },
+    "skipped": {
+      "c7i_and_bf16": "ml.c7i.xlarge endpoint quota is 0 in <account-id> (AMX is c7i-only)"
+    },
+    "client": {
+      "host": "<client-host>",
+      "region": "us-west-2",
+      "tcp_connect_ms": [
+        59.3,
+        64.6,
+        65.3,
+        65.6,
+        72.0
+      ]
+    },
+    "variants": {},
+    "error": "TimeoutError: no 200 from gpubox-perf-ps4-c03876-v0 after 900s: {424: 390}",
+    "drop_all_left": [],
+    "leftovers": [],
+    "cost": {
+      "upper_usd": 0.081,
+      "estimate_usd": 0.081,
+      "endpoints": {
+        "gpubox-perf-ps4-c03876-v0": {
+          "type": "ml.c6i.xlarge",
+          "minutes": 23.8,
+          "upper_usd": 0.081,
+          "estimate_usd": 0.081
+        }
+      }
+    }
+  }
+}

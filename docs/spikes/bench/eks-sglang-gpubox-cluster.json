@@ -1,0 +1,45 @@
+{
+  "cause": "UNKNOWN, and the cause first recorded here was wrong. This file claimed gpubox told SGLang the world was one node's 8 GPUs (sagemaker/engine_env.py:314) while the adapter added --nnodes 2. The deployment's own plan.json says otherwise: --num-gpus 16, --ulysses-degree 8, --ring-degree 2, --hsdp-shard-dim 8, --hsdp-replicate-dim 2 -- the job's whole world and the 2026-11-11 spike's own 1.81x split, because eks/sglang.spread() rewrites the argv over the nodes before the StatefulSet is rendered. Three things still differ from the spike, and the third is gpubox's: 50 steps against 10; Ref2VA with an image condition against text-to-video; and above one node gpubox forces NODE_FLAGS (performance-mode manual, layerwise-offload-components default, warmup-mode off, encoder-parallel replicate) while the 1-node run used auto -- so this pair changed the performance mode and the node count at once.",
+  "conditions": {
+    "cluster": "a gpubox-made EKS Auto Mode cluster, us-east-1, capacity reservation on the GPU pools",
+    "instance": "p4d.24xlarge",
+    "model": "MiniMaxAI/MiniMax-H3",
+    "model_variant": "Ref2VA",
+    "prompt": "the same prompt in both runs",
+    "request": "15 s, short_edge 768, aspect 16:9, 50 steps, seed 9100, one 1280x720 image condition",
+    "revision": "0919fb684102",
+    "task": "ref2va"
+  },
+  "date": "2026-11-17",
+  "efa": "real, and confirmed the right way: 'NET/OFI Selected provider is efa' x16 with 'Using network Libfabric' x208 and no Socket line. 'Using network Libfabric' alone is NOT proof, since libfabric also runs over the tcp provider -- the Selected-provider line is the test (montage's catch; gpubox's nccl_network checks both).",
+  "fix": "0c8b588e (Jobs.fanout): the real cause was that a conditioned job's input file existed only on the pod that took the HTTP request, because SGLang is handed its PATH and every rank opens it locally while each StatefulSet pod has its own /tmp. Confirmed fixed on the same cluster and clip: the 1.1 MB PNG present with the same name and byte count on BOTH pods, and all 16 GPUs at 100% two minutes after submit, where every earlier pair run showed 0% on all 16 with an empty input dir on pod-1. Deploy on 0c8b588e reused the staged weights and was ready in 8 min with smoke network=efa. The 2-node job_s for the identical clip is still to come.",
+  "next": "Separate the confound before buying another pair: one node with [engine_args] performance_mode = \"manual\", same prompt and seed, against the 903.1 s auto-mode baseline. If manual alone is the slowdown, NODE_FLAGS is the bug; if it is not, time the denoise steps and the VAE decode from the pod log on the pair (the 4-node spike measured decode at 479 s against 34 s on 2, so decode is the first suspect at 50 steps). Threading [eks] nodes into sglang_layout is NOT needed: spread() already does the node arithmetic, and the layout is called per node, so its host-memory rank count is already per node.",
+  "node_condition": "both p4d reported NetworkingReady=False (InterfaceNotUp, eth1) throughout both runs, with no effect on either. An EFA-only interface takes no IP by design, so the EKS node monitoring agent calls it down while RDMA runs over it. A deploy gate on that condition was written and removed the same day.",
+  "node_repair": "Measured 2026-11-18 on this cluster (read-only, by both sessions): every p4d reports NetworkingReady False with reason InterfaceNotUp from launch, because an EFA-only interface takes no IP. EKS Auto Mode REPLACES a node in that state after 30 minutes -- the reason is ignored there, the pods are deleted with a minimal grace period, and PodDisruptionBudgets and karpenter.sh/do-not-disrupt are both bypassed (node-repair.html). Every run so far survived only because repair stops above 20% unhealthy nodes in a pool and a GPU pool of EFA nodes only is 100% unhealthy: NodeRepairBlocked warnings were read on two earlier GPU nodes. That protection is accidental and ends as soon as the pool also runs healthy non-EFA GPU nodes, where one p4d among five healthy nodes is 16.7%. The 8.69 min job is well inside the window; a 4-node or higher-resolution job would not be. The card now warns (eks-sglang-node-repair). Auto Mode has no per-condition override (nodeRepairConfigOverrides is managed node groups only) and no karpenter.sh/do-not-repair (self-managed Karpenter v1.15+ only).",
+  "papercut_fixed": "A correct two-node override ([engine_args] ulysses_degree = 8, ring_degree = 2) was refused as gpus-dont-split against 'a replica's 8 GPUs', because the layout runs before the nodes rule and measures one node. sglang.plan now asks refuse_layout_args first, so the message names the rule the user hit: [eks] nodes sets the layout itself.",
+  "result": "AFTER the fan-out fix (0c8b588e): 2 nodes 521.3 s against 903.1 s on one node, 1.73x faster at 1.15x the node cost a job, clip returned whole (3290390 bytes, 15.08 s 1344x768 24fps with stereo audio), both pods held the input, all 16 GPUs at 100%. BEFORE it, the same pair hung three times: 1 node delivered the clip in 903.1 s while the 2-node runs sat at 0% on all 16 GPUs with the input file on one pod only. End to end on the same clip and seed: SageMaker ml.p4d.24xlarge 24.9 min (20 clips) -> EKS 1 node 903.1 s -> EKS 2 nodes EFA 521.3 s, 2.86x.",
+  "runs": [
+    {
+      "clip": true,
+      "job_s": 903.1,
+      "nodes": 1,
+      "note": "15.05 min, clip good",
+      "workload": "RayService"
+    },
+    {
+      "clip": false,
+      "job_s": null,
+      "nodes": 2,
+      "note": "submitted 22:14:12, still running at 22:37 when the deployment was stopped: >= 23.9 min, no clip. The invoke ended invoke/unreachable because the approved stop removed the pods mid-job, which is the operator's doing and not a failure of the run. No pod restart and no NCCL error.",
+      "workload": "StatefulSet"
+    },
+    {
+      "clip": true,
+      "job_s": 521.3,
+      "nodes": 2,
+      "note": "on 0c8b588e, the first conditioned multi-node job that ran: fanout placed the input on both pods, all 16 GPUs at 100%, 8.69 min, clip valid. Same prompt, seed 9100, 50 steps, 768, Ref2VA.",
+      "workload": "StatefulSet"
+    }
+  ],
+  "what": "1 node against 2 nodes for the same clip on a gpubox-MADE EKS Auto Mode cluster, run through gpubox itself (not the hand-made StatefulSet of the 2026-11-11 spike). Measured by the montage session; conditions theirs."
+}

@@ -1,0 +1,243 @@
+{
+  "run": "p6-s458-08ba5b",
+  "policy_chars": 1349,
+  "passed": true,
+  "started": "2026-10-12T23:51:32.789757+00:00",
+  "attempt1": {
+    "run": "p6-s458-e8dc5a",
+    "started": "2026-10-12T22:49:28.173619+00:00",
+    "ended": "2026-10-12T23:46:26.470600+00:00",
+    "error": "ValidationException: An error occurred (ValidationException) when calling the RegisterScalableTarget operation: The scalable target that you tried to tag already exists. To update tags on an existing scalable target, use the TagResource API.",
+    "leftovers": []
+  },
+  "s5": {
+    "idle_to_zero_s": 883.1,
+    "max_capacity_at_invoke": 1,
+    "wake_alarm_present": false,
+    "invoke_status": 400,
+    "invoke_message": "Inference Component has no capacity to process this request. ApplicationAutoScaling may be in-progress (if configured) or try to increase the capacity by invoking UpdateInferenceComponentRuntimeConfig",
+    "copies_after": [
+      {
+        "t": 0,
+        "copies": 0
+      },
+      {
+        "t": 30,
+        "copies": 0
+      },
+      {
+        "t": 61,
+        "copies": 0
+      },
+      {
+        "t": 91,
+        "copies": 0
+      },
+      {
+        "t": 122,
+        "copies": 0
+      },
+      {
+        "t": 152,
+        "copies": 0
+      },
+      {
+        "t": 183,
+        "copies": 0
+      },
+      {
+        "t": 213,
+        "copies": 0
+      },
+      {
+        "t": 244,
+        "copies": 0
+      },
+      {
+        "t": 274,
+        "copies": 0
+      },
+      {
+        "t": 304,
+        "copies": 0
+      },
+      {
+        "t": 335,
+        "copies": 0
+      },
+      {
+        "t": 365,
+        "copies": 0
+      },
+      {
+        "t": 396,
+        "copies": 0
+      }
+    ],
+    "passed": true,
+    "run": "p6-s458-e8dc5a"
+  },
+  "s4": {
+    "window_s": 600,
+    "put_at": "2026-10-12T23:21:30.049493+00:00",
+    "copies_zero_after_put_s": 650.7,
+    "max_capacity_after": 0,
+    "window_caused_scale_in": true,
+    "instance_released_after_zero_s": 760.0,
+    "invoke_after_status": 400,
+    "activities": [
+      {
+        "cause": "maximum capacity was set to 0",
+        "status": "InProgress",
+        "message": "Successfully set desired copy count to 0. Waiting for change to be fulfilled by sagemaker.",
+        "start": "2026-10-12T23:32:02.249000+00:00",
+        "end": null
+      },
+      {
+        "cause": "scheduled action name gpubox-p6-s458-e8dc5a-warm-until was triggered",
+        "status": "Successful",
+        "message": "Successfully set min capacity to 0 and max capacity to 0",
+        "start": "2026-10-12T23:32:01.896000+00:00",
+        "end": "2026-10-12T23:32:01.902000+00:00"
+      },
+      {
+        "cause": "monitor alarm TargetTracking-inference-component/gpubox-p6-s458-e8dc5a-AlarmLow-9314ab4b-dc85-4755-8ace-01e5516bfdbb in state ALARM triggered policy gpubox-p6-s458-e8dc5a-tt",
+        "status": "Successful",
+        "message": "Successfully set desired copy count to 0. Change successfully fulfilled by sagemaker.",
+        "start": "2026-10-12T23:09:41.684000+00:00",
+        "end": "2026-10-12T23:10:14.672000+00:00"
+      }
+    ],
+    "seconds_from_put_to_check": 1411.9,
+    "passed": true,
+    "waited_for_second_action_s": 0.0,
+    "run": "p6-s458-e8dc5a"
+  },
+  "s8": {
+    "policy": {
+      "ic_own": "ValidationException",
+      "ic_sibling": "AccessDeniedException",
+      "ic_foreign": "AccessDeniedException",
+      "logs_own": "ResourceNotFoundException",
+      "logs_sibling": "AccessDeniedException",
+      "logs_foreign": "AccessDeniedException"
+    },
+    "control": {
+      "ic_own": "ValidationException",
+      "ic_sibling": "ValidationException",
+      "ic_foreign": "ValidationException",
+      "logs_own": "ResourceNotFoundException",
+      "logs_sibling": "ResourceNotFoundException",
+      "logs_foreign": "ResourceNotFoundException"
+    },
+    "wildcard_sibling_ic": "ValidationException",
+    "attempt1": {
+      "policy": {
+        "ic_own": "ValidationException",
+        "ic_sibling": "AccessDeniedException",
+        "ic_foreign": "AccessDeniedException",
+        "logs_own": "ResourceNotFoundException",
+        "logs_sibling": "AccessDeniedException",
+        "logs_foreign": "AccessDeniedException"
+      },
+      "control": {
+        "ic_own": "ValidationException",
+        "ic_sibling": "ValidationException",
+        "ic_foreign": "ValidationException",
+        "logs_own": "ResourceNotFoundException",
+        "logs_sibling": "ResourceNotFoundException",
+        "logs_foreign": "ResourceNotFoundException"
+      },
+      "wildcard_sibling_ic": "ValidationException",
+      "register_and_policy": "allowed"
+    },
+    "register_and_policy": "allowed",
+    "reregister_untagged": "allowed",
+    "before_deletes": {
+      "ic_settled_s": 139.4,
+      "ic_status": "InService",
+      "scheduled_listed_after_running": [
+        "gpubox-p6-s458-08ba5b-warm-until",
+        "gpubox-p6-s458-08ba5b-warm-until-2"
+      ]
+    },
+    "deletes": {
+      "gpubox-p6-s458-08ba5b-warm-until": "allowed",
+      "gpubox-p6-s458-08ba5b-warm-until-2": "allowed",
+      "deregister": "allowed",
+      "ic": "allowed"
+    },
+    "passed": true
+  },
+  "endpoint_s": 136.7,
+  "ic_s": 198.5,
+  "first_200_after_in_service_s": 0.8,
+  "s4_updating": {
+    "wake_s": null,
+    "put_at": "2026-10-12T23:57:28.545265+00:00",
+    "samples": [
+      {
+        "t": 91,
+        "status": "Updating"
+      },
+      {
+        "t": 107,
+        "status": "Updating"
+      },
+      {
+        "t": 122,
+        "status": "Updating"
+      },
+      {
+        "t": 138,
+        "status": "Updating"
+      },
+      {
+        "t": 154,
+        "status": "Updating"
+      },
+      {
+        "t": 169,
+        "status": "Updating"
+      },
+      {
+        "t": 185,
+        "status": "Updating"
+      },
+      {
+        "t": 201,
+        "status": "Updating"
+      }
+    ],
+    "copies_zero_after_put_s": 110.5,
+    "activities": [
+      {
+        "cause": "maximum capacity was set to 0",
+        "status": "Successful",
+        "message": "Successfully set desired copy count to 0. Change successfully fulfilled by sagemaker.",
+        "start": "2026-10-12T23:59:39.276000+00:00",
+        "end": "2026-10-13T00:00:45.408000+00:00"
+      },
+      {
+        "cause": "scheduled action name gpubox-p6-s458-08ba5b-warm-until was triggered",
+        "status": "Successful",
+        "message": "Successfully set min capacity to 0 and max capacity to 0",
+        "start": "2026-10-12T23:59:38.850000+00:00",
+        "end": "2026-10-12T23:59:38.856000+00:00"
+      }
+    ],
+    "updating_when_first_fired": true,
+    "first_action": {
+      "cause": "scheduled action name gpubox-p6-s458-08ba5b-warm-until was triggered",
+      "status": "Successful",
+      "message": "Successfully set min capacity to 0 and max capacity to 0",
+      "start": "2026-10-12T23:59:38.850000+00:00",
+      "end": "2026-10-12T23:59:38.856000+00:00"
+    },
+    "exercised": false,
+    "passed": null,
+    "run": "p6-s458-08ba5b"
+  },
+  "leftovers": [],
+  "ended": "2026-10-13T00:04:17.232896+00:00"
+}

@@ -1,0 +1,21 @@
+{
+  "measured": "2026-10-22",
+  "what": "test_t2_vllm.py's five recreate swaps on one ml.g6.xlarge (vllm server-sagemaker-cuda-v2.7, vLLM 0.31.1). The run printed its MEASURED line only under -s, so these come from the deployment's events.ndjson: deploy_s is timed_swap's span (the deploy's first event, stage-weights started, to smoke succeeded); ic_to_smoke_s leaves out staging the new weights (update-ic started to smoke succeeded).",
+  "instance": "ml.g6.xlarge",
+  "deploy_s": {
+    "vision": 1666.6,
+    "embed": 687.1,
+    "encoder": 644.1,
+    "rerank": 752.5,
+    "asr": 704.2
+  },
+  "ic_to_smoke_s": {
+    "vision": 1654.7,
+    "embed": 668.3,
+    "encoder": 637.5,
+    "rerank": 715.2,
+    "asr": 683.4
+  },
+  "median_deploy_s": 704.2,
+  "median_ic_to_smoke_s": 683.4
+}

@@ -1,0 +1,32 @@
+{
+  "ray-cpu": {
+    "uri": "763104351884.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:1034b43dc77db55e45752be37ba487e1feb0d4ed7c5ab700ed28dded9aa4cb2d",
+    "digest": "sha256:1034b43dc77db55e45752be37ba487e1feb0d4ed7c5ab700ed28dded9aa4cb2d",
+    "tag": "serve-ml-sagemaker-cpu-v1",
+    "catalog": "ray/2.59-cpu-sagemaker.yml"
+  },
+  "ray-cuda": {
+    "uri": "763104351884.dkr.ecr.us-east-1.amazonaws.com/ray@sha256:751de62bdcd8e76b39452dd5ef5bd3eb165ce9f22b202cb78378fc4d1ff1e343",
+    "digest": "sha256:751de62bdcd8e76b39452dd5ef5bd3eb165ce9f22b202cb78378fc4d1ff1e343",
+    "tag": "serve-ml-sagemaker-cuda-v1",
+    "catalog": "ray/2.59-gpu-sagemaker.yml"
+  },
+  "vllm": {
+    "uri": "763104351884.dkr.ecr.us-east-1.amazonaws.com/huggingface-vllm@sha256:9429cd9d17eca19939b054063bf93348b09b04ce22a1d45b6cea72be5e46d782",
+    "digest": "sha256:9429cd9d17eca19939b054063bf93348b09b04ce22a1d45b6cea72be5e46d782",
+    "tag": "0.30.0-transformers5.15.0-gpu-py312-cu130-ubuntu24.04",
+    "catalog": "huggingface-vllm/0.30.0-gpu-sagemaker.yml"
+  },
+  "tei-cpu": {
+    "uri": "683313688378.dkr.ecr.us-east-1.amazonaws.com/tei-cpu@sha256:0c2a795db4354fe80f7bb42a50a43c2c9acc3d9d27d6f98315009261368afd54",
+    "digest": "sha256:0c2a795db4354fe80f7bb42a50a43c2c9acc3d9d27d6f98315009261368afd54",
+    "tag": "2.0.1-tei1.9.4-cpu-py310-ubuntu24.04",
+    "catalog": "huggingface-tei/1.9.4-cpu-sagemaker.yml"
+  },
+  "vllm-al2023": {
+    "uri": "763104351884.dkr.ecr.us-east-1.amazonaws.com/vllm@sha256:64fa565e864edb53c376b754bd3813935a78298edc1b9ed940d052bda7c63c4f",
+    "digest": "sha256:64fa565e864edb53c376b754bd3813935a78298edc1b9ed940d052bda7c63c4f",
+    "tag": "server-sagemaker-cuda-v2.6",
+    "catalog": "vllm-server (AL2023 v2.6)"
+  }
+}

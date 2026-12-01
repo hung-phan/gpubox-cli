@@ -1,0 +1,11 @@
+{
+  "ClusterSummaries": [
+    {
+      "ClusterArn": "arn:aws:sagemaker:us-east-1:123456789012:cluster/abcdefgh1234",
+      "ClusterName": "gpubox-test-real-0a1b2c",
+      "ClusterStatus": "InService",
+      "CreationTime": "2026-11-26 09:24:45+00:00",
+      "TrainingPlanArns": []
+    }
+  ]
+}

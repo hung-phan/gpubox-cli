@@ -1,0 +1,11 @@
+{"v": 1, "why": "the deployment is the model: `model` is optional, as vLLM makes it; and the bounds OpenAI's SDK type states only in prose (input and instructions at most 4096 characters, speed 0.25 to 4.0)", "patch": [
+  {"op": "test", "path": "/required", "value": ["input", "model", "voice"]},
+  {"op": "replace", "path": "/required", "value": ["input", "voice"]},
+  {"op": "test", "path": "/properties/input/type", "value": "string"},
+  {"op": "add", "path": "/properties/input/maxLength", "value": 4096},
+  {"op": "test", "path": "/properties/instructions/type", "value": "string"},
+  {"op": "add", "path": "/properties/instructions/maxLength", "value": 4096},
+  {"op": "test", "path": "/properties/speed/type", "value": "number"},
+  {"op": "add", "path": "/properties/speed/minimum", "value": 0.25},
+  {"op": "add", "path": "/properties/speed/maximum", "value": 4.0}
+]}

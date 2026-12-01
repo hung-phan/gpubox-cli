@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>gpubox: deployment</title>
+<style nonce="{{nonce}}">
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 2rem; color: #1b1f24; }
+  h1 { margin: 0; font-size: 1.5rem; }
+  h1 .sep { color: #57606a; font-weight: 400; }
+  h2 { font-size: 1rem; margin: 0; }
+  .muted { color: #57606a; }
+  #meta { margin: .2rem 0 0; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; margin-top: 1rem; }
+  @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  section { border: 1px solid #d0d7de; border-radius: 6px; padding: 1rem; min-width: 0; }
+  [hidden] { display: none !important; }
+  label { display: block; font-weight: 600; margin: .8rem 0 .2rem; }
+  input, textarea, select { width: 100%; box-sizing: border-box; font: inherit; padding: .35rem .5rem; color: inherit;
+    border: 1px solid #d0d7de; border-radius: 4px; }
+  textarea:disabled { background: #f6f8fa; color: #57606a; }
+  #response-image { display: block; max-width: 100%; margin-top: .6rem; border: 1px solid #d0d7de; }
+  #response-audio { display: block; width: 100%; margin-top: .6rem; }
+  #response-video { display: block; max-width: 100%; margin-top: .6rem; }
+  textarea, pre, code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+  textarea { min-height: 16rem; resize: vertical; tab-size: 2; }
+  .hint { display: block; margin-top: .2rem; font-size: 12px; }
+  .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .8rem; }
+  button { font: inherit; padding: .3rem .9rem; border: 1px solid #d0d7de; border-radius: 4px; background: #f6f8fa;
+    color: #1b1f24; cursor: pointer; }
+  button.primary { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+  button:disabled { opacity: .55; cursor: default; }
+  :focus-visible { outline: 2px solid #0969da; outline-offset: 2px; }
+  kbd { font: 12px ui-monospace, monospace; border: 1px solid #d0d7de; border-bottom-width: 2px; border-radius: 3px;
+    padding: 0 .3rem; }
+  pre { background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 4px; padding: .8rem; margin: .6rem 0 0;
+    overflow: auto; max-height: 28rem; white-space: pre-wrap; word-break: break-word; }
+  pre:empty { display: none; }
+  #status-line { margin: .6rem 0 0; }
+  .ok { color: #1a7f37; }
+  .bad { color: #cf222e; }
+  .banner { padding: .6rem .8rem; border-radius: 6px; margin: 1rem 0 0; border: 1px solid #d0d7de; }
+  .banner.warn { background: #fff8c5; border-color: #d4a72c; }
+  .banner.error { background: #ffebe9; border-color: #ff8182; }
+  .banner strong { display: block; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  #script-section { margin-top: 1.5rem; }
+  #script-section p { margin: .4rem 0 0; }
+  [role="tablist"] { display: flex; gap: .25rem; border-bottom: 1px solid #d0d7de; margin-top: .8rem; }
+  [role="tab"] { border: 1px solid transparent; border-bottom: none; border-radius: 4px 4px 0 0; background: none;
+    margin-bottom: -1px; }
+  [role="tab"][aria-selected="true"] { border-color: #d0d7de; background: #fff; font-weight: 600; }
+  #script { margin-top: 0; border-top-left-radius: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="/">gpubox</a> <span class="sep">/</span> <span id="dep"></span></h1>
+  <p><a id="overview">Overview</a></p>
+  <p id="meta" class="muted">Loading the deployment...</p>
+</header>
+<p class="muted">Requests go through this local server and are signed as the gpubox role; nothing here is public.
+  On a deployment set to wake on traffic, a call at 0 copies wakes one billed instance and its copies; on any other this page wakes nothing.</p>
+<div id="banner" class="banner" role="status" aria-live="polite" hidden>
+  <strong id="banner-title"></strong><span id="banner-fix"></span>
+</div>
+<div class="grid">
+  <section aria-labelledby="request-h">
+    <h2 id="request-h">Request</h2>
+    <label for="route" id="route-label" hidden>Route</label>
+    <select id="route" hidden aria-describedby="route-hint"></select>
+    <span id="route-hint" class="hint muted" hidden>The deployment's standard routes; picking one sets route= and its
+      example.</span>
+    <label for="file">File (image or audio routes)</label>
+    <input id="file" type="file" aria-describedby="file-hint">
+    <span id="file-hint" class="hint muted">Sent as the raw body, with the file's type as Content-Type, up to 6 MiB.
+      Clear it to send the text body again.</span>
+    <div class="actions"><button id="clear-file" type="button" hidden>Clear the file</button></div>
+    <label for="content-type">Content-Type</label>
+    <input id="content-type" class="mono" list="content-types" spellcheck="false" autocomplete="off">
+    <datalist id="content-types">
+      <option value="application/json"></option>
+      <option value="text/plain"></option>
+      <option value="text/csv"></option>
+    </datalist>
+    <label for="accept">Accept</label>
+    <input id="accept" class="mono" spellcheck="false" autocomplete="off" aria-describedby="accept-hint">
+    <span id="accept-hint" class="hint muted">The reply type you ask for; leave it empty to send none.</span>
+    <label for="custom-attributes">CustomAttributes</label>
+    <input id="custom-attributes" class="mono" spellcheck="false" autocomplete="off" aria-describedby="attrs-hint">
+    <span id="attrs-hint" class="hint muted">Passed to the container as it is; gpubox apps route on route=. Leave it
+      empty to send none.</span>
+    <label for="body">Body</label>
+    <textarea id="body" spellcheck="false" aria-describedby="body-hint"></textarea>
+    <span id="body-hint" class="hint muted">It starts from the app's [invoke] example. A JSON body must parse as
+      JSON (the app checks the rest itself); any other content type is sent as the text you typed.
+      Up to 6 MiB.</span>
+    <div class="actions">
+      <button id="send" class="primary" type="button" disabled>Send</button>
+      <button id="reset" type="button" disabled>Reset to example</button>
+      <span class="muted"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> sends</span>
+    </div>
+  </section>
+  <section id="response-section" aria-labelledby="response-h">
+    <h2 id="response-h">Response</h2>
+    <p id="status-line" class="muted" role="status" aria-live="polite">Nothing sent yet.</p>
+    <p id="response-note" class="hint muted"></p>
+    <pre id="response" tabindex="0" aria-label="Response body"></pre>
+    <img id="response-image" alt="The response image" hidden>
+    <audio id="response-audio" controls hidden></audio>
+    <video id="response-video" controls hidden></video>
+    <div class="actions"><button id="download" type="button" hidden>Download the body</button></div>
+  </section>
+</div>
+<section id="script-section" aria-labelledby="script-h">
+  <div class="bar">
+    <h2 id="script-h">Script</h2>
+    <button id="copy" type="button" disabled>Copy</button>
+  </div>
+  <p class="muted">The request above as code for a script of your own. It needs an AWS profile that assumes the
+    gpubox role; <code>gpubox bootstrap print</code> shows one.</p>
+  <p id="script-file-note" class="hint muted" hidden></p>
+  <div id="tabs" role="tablist" aria-label="Language"></div>
+  <pre id="script" role="tabpanel" tabindex="0"></pre>
+</section>
+<script nonce="{{nonce}}">
+"use strict";
+const dep = decodeURIComponent(location.pathname.split("/")[2] || "");
+const api = `/api/d/${encodeURIComponent(dep)}`;
+// gpubox ui's own port, filled in by the server (web.page): behind a local port forward location.port is the
+// forward's, and the cookie carries the server's, so reading location.port sent no token (human 2026-11-17).
+const csrf = ((document.cookie.split("; ").find(c => c.startsWith(`gpubox_csrf_{{port}}=`)) || "").split("=")[1]) || "";
+const $ = id => document.getElementById(id);
+const PRINTABLE = /^[\x20-\x7e]*$/;
+let example = "{}", defaults = {type: "application/json", accept: "", attrs: ""};
+let tabs = [], current = "", sending = false, timer = null, generation = 0;
+let jobMode = false;  // a video or image app (engine sglang): Send submits a job, polls it and shows its result
+let blobUrl = null, replyBlob = null, blobName = "response";  // the last reply's blob, as keep() made it
+// The deployed contract's routes (the picker), and the file sent instead of the text body (chosen, or an example's).
+let routes = [], takesRoute = true, picking = 0, pendingFile = null, typeBeforeFile = null, appExample = false;
+let maxBody = 6291456;  // the request cap (InvokeEndpoint's), as GET playground says it
+
+const FILE_HINT = $("file-hint").textContent;
+
+function banner(kind, title, fix) {
+  const b = $("banner");
+  b.hidden = !kind;
+  b.className = `banner ${kind || ""}`;
+  $("banner-title").textContent = title || "";
+  $("banner-fix").textContent = fix || "";
+}
+function sentence(text) { return text ? text + (/[.!?]$/.test(text) ? "" : ".") : ""; }
+// gpubox's error ({code, cause, fix}), or an engine's OpenAI-style one ({message, type, code}): a stream the engine
+// refused before its first event comes back as the engine sent it.
+function errorOf(r, data) {
+  const e = data && data.error;
+  if (!e || typeof e !== "object") return {code: `http-${r.status}`, cause: r.statusText || "the request failed", fix: ""};
+  return {code: String(e.code || e.type || `http-${r.status}`), cause: String(e.cause || e.message || ""), fix: String(e.fix || "")};
+}
+function parsed(bytes) { try { return JSON.parse(new TextDecoder().decode(bytes)); } catch { return null; } }
+function headerProblem() {
+  const type = $("content-type").value.trim(), attrs = $("custom-attributes").value, accept = $("accept").value.trim();
+  if (type.length > 1024 || !PRINTABLE.test(type)) return "Content-Type must be at most 1024 printable ASCII characters.";
+  if (accept.length > 1024 || !PRINTABLE.test(accept)) return "Accept must be at most 1024 printable ASCII characters.";
+  if (attrs.length > 1024 || !PRINTABLE.test(attrs)) return "CustomAttributes must be at most 1024 printable ASCII characters.";
+  return "";
+}
+// pure:begin (no DOM: tests/integration/local/test_ui_pages_js.py runs this block in Node)
+// At zero copies: gpubox start files a plan (it never prompts, R10), which the person approves, then sends again.
+const ZERO_COPIES = ["Scaled to zero: no copy is running, and this call started none.",
+  "Run gpubox start, approve it with gpubox approve in your own terminal (or on the consent page), then send again."];
+function isJson(type) { return /^application\/([\w.-]+\+)?json$/i.test(type.split(";")[0].trim()); }
+function isText(type) { return /^text\//i.test(type) || /[+/](xml|csv|javascript|x-ndjson)\b/i.test(type) || /charset=/i.test(type); }
+
+const PRETTY_MAX = 1048576;  // bytes: a larger JSON reply is shown as sent (formatting it would stall the tab)
+const PRETTY_DEPTH_MAX = 512;  // nesting levels: deeper JSON is shown as sent (indent strings grow with the depth)
+const INDENTS = [""];
+function indent(depth) {
+  while (INDENTS.length <= depth) INDENTS.push(INDENTS[INDENTS.length - 1] + "  ");
+  return "\n" + INDENTS[depth];
+}
+// Re-indents JSON text token by token, in one pass: it parses no number and merges no key, so every token shows
+// exactly as the deployment sent it (JSON.stringify(JSON.parse(...)) would round big integers and drop repeated keys).
+function pretty(raw) {
+  const out = [];
+  let depth = 0, opened = false;  // opened: a { or [ waits for its first item, or for its close (then {} stays {})
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch === " " || ch === "\n" || ch === "\r" || ch === "\t") continue;
+    if (ch === "}" || ch === "]") {
+      depth -= 1;
+      if (!opened) out.push(indent(depth));
+      out.push(ch);
+      opened = false;
+      continue;
+    }
+    if (opened) { out.push(indent(depth)); opened = false; }
+    if (ch === "{" || ch === "[") {
+      depth += 1;
+      if (depth > PRETTY_DEPTH_MAX) throw new RangeError("nested too deeply");
+      out.push(ch);
+      opened = true;
+    }
+    else if (ch === ",") out.push(",", indent(depth));
+    else if (ch === ":") out.push(": ");
+    else if (ch === '"') {
+      let j = i + 1;
+      while (j < raw.length && raw[j] !== '"') j += raw[j] === "\\" ? 2 : 1;
+      out.push(raw.slice(i, j + 1));
+      i = j;
+    } else {
+      let j = i;
+      while (j < raw.length && !' \n\r\t,:{}[]"'.includes(raw[j])) j += 1;
+      out.push(raw.slice(i, j));
+      i = j - 1;
+    }
+  }
+  return out.join("");
+}
+// The response view of a JSON reply of `size` bytes: re-indented when it is valid and small enough, else as sent.
+function jsonView(text, size) {
+  if (size > PRETTY_MAX) {
+    return {text, note: `Shown as sent: at ${size} bytes it is too large to pretty-print here (the cap is ${PRETTY_MAX}).`};
+  }
+  try { JSON.parse(text); } catch { return {text, note: "Shown as sent: the reply says JSON but is not valid JSON."}; }
+  try { return {text: pretty(text), note: ""}; } catch {
+    return {text, note: `Shown as sent: the reply is nested too deeply to pretty-print here (the cap is ${PRETTY_DEPTH_MAX} levels).`};
+  }
+}
+// route=<path> first, then the other attributes, comma-joined: serve_runtime/routes.py with_route, mirrored.
+function withRoute(attrs, path) {
+  const kept = (attrs || "").split(/[,;]/).map(p => p.trim())
+    .filter(p => p && p.split("=")[0].trim() !== "route");
+  return [`route=${path}`, ...kept].join(",");
+}
+// The route CustomAttributes name, as written, or null: serve_runtime/routes.py route_of (ROUTE_RE), mirrored.
+function routeOf(attrs) {
+  const m = /(?:^|[,;\s])route=(\/[^\s,;]+)/.exec(attrs || "");
+  return m ? m[1] : null;
+}
+// The picker's route for CustomAttributes: the one route= names, or the one an alias it names belongs to (Ray's
+// /predict); -1 for none.
+function routeIndex(list, attrs) {
+  const named = routeOf(attrs);
+  return named === null ? -1 : list.findIndex(r => r.path === named || (r.aliases || []).includes(named));
+}
+// The Content-Type of a route's text body once an example file is cleared: JSON where the route takes it (an image
+// route takes base64 in JSON too), else its own first media type.
+function textType(route) {
+  const media = route.media || [];
+  return !media.length || media.includes("*") || media.includes("application/json") ? "application/json" : media[0];
+}
+// The reply types shown inline, each from a blob: URL the page makes of the reply's bytes: raster images, plain audio
+// and the two web video types (a job's result), an allowlist. Any other type, every other image or audio type included, is a download: an SVG, say, runs its
+// script on gpubox ui's origin when its blob: URL is opened as a document of its own (Task 17 review I1).
+const INLINE_IMAGE = ["image/png", "image/jpeg", "image/gif", "image/webp"];
+const INLINE_AUDIO = ["audio/wav", "audio/x-wav", "audio/mpeg", "audio/ogg", "audio/flac", "audio/webm"];
+const INLINE_VIDEO = ["video/mp4", "video/webm"];
+function mediaType(type) { return (type || "").split(";")[0].trim().toLowerCase(); }
+function responseKind(type) {
+  const t = mediaType(type);
+  if (t === "text/event-stream") return "sse";
+  if (isJson(t)) return "json";
+  if (INLINE_IMAGE.includes(t)) return "image";
+  if (INLINE_AUDIO.includes(t)) return "audio";
+  if (INLINE_VIDEO.includes(t)) return "video";
+  if (/^(image|audio|video)\//.test(t)) return "binary";
+  if (!t || isText(type)) return "text";
+  return "binary";
+}
+// The type of the blob the page makes of a reply: an inline view's bare type, else application/octet-stream, so no
+// blob: URL of the page's is a document that can run script.
+function blobType(type) {
+  const kind = responseKind(type);
+  return kind === "image" || kind === "audio" || kind === "video" ? mediaType(type) : "application/octet-stream";
+}
+// Why a chosen file can't be sent, or "": one over the request cap is refused here, before any upload (the server
+// would answer 413 only after reading all of it).
+function fileProblem(size, cap) {
+  return size <= cap ? "" : `The file is ${size} bytes, over the ${cap}-byte (${cap / 1048576} MiB) cap on a request.`;
+}
+// The text of an OpenAI token stream (chat deltas or completion text), its event count, and its error event if any.
+function sseText(raw) {
+  let text = "", events = 0, error = "";
+  for (const block of raw.replace(/\r\n/g, "\n").split("\n\n")) {
+    const line = block.split("\n").find(l => l.startsWith("data:"));
+    if (!line) continue;
+    const data = line.slice(5).trim();
+    if (data === "[DONE]") continue;
+    events += 1;
+    try {
+      const chunk = JSON.parse(data);
+      if (chunk.error) { error = `${chunk.error.code || chunk.error.type || "error"}: ${chunk.error.message || ""}`; continue; }
+      for (const c of chunk.choices || []) text += (c.delta && c.delta.content) || c.text || "";
+    } catch { /* a non-JSON data line is shown in the raw view only */ }
+  }
+  return {text, events, error};
+}
+// A token stream read part by part: feed(bytes) and end() return only the text the stream adds, so the view grows by
+// appends. The work is linear in the stream's length: each part is searched for an event's end on its own, the parts
+// of an unfinished event wait in a list (never one growing string, which every search would copy whole), and each
+// whole event is joined and parsed once. The raw bytes are kept for the download up to `cap`; state().cut says when
+// there were more.
+function sseReader(cap) {
+  const decoder = new TextDecoder(), parts = [];
+  let size = 0, kept = 0, pending = [], newline = false, carry = "", events = 0, error = "";
+  const take = raw => {
+    const s = sseText(raw);
+    events += s.events;
+    error = s.error || error;
+    return s.text;
+  };
+  const lines = text => {  // CRLF as LF; a CR that ends a part waits for the next part's LF
+    const t = carry + text;
+    carry = t.endsWith("\r") ? "\r" : "";
+    return (carry ? t.slice(0, -1) : t).replace(/\r\n/g, "\n");
+  };
+  return {
+    feed(bytes) {
+      size += bytes.length;
+      if (kept < cap) {
+        const part = bytes.subarray(0, cap - kept);
+        parts.push(part);
+        kept += part.length;
+      }
+      const piece = lines(decoder.decode(bytes, {stream: true}));
+      if (!piece) return "";
+      const last = piece.lastIndexOf("\n\n");  // the last event's end in this part, or one the parts split ("\n" + "\n")
+      const at = last >= 0 ? last + 2 : newline && piece[0] === "\n" ? 1 : -1;
+      newline = piece.endsWith("\n");
+      if (at < 0) {
+        pending.push(piece);
+        return "";
+      }
+      pending.push(piece.slice(0, at));
+      const whole = pending.join("");
+      pending = [piece.slice(at)];
+      return take(whole);
+    },
+    end() {
+      const tail = pending.join("") + lines(decoder.decode()) + carry;
+      pending = [];
+      carry = "";
+      return take(tail);
+    },
+    state() { return {size, events, error, parts, cut: size > cap}; },
+  };
+}
+// pure:end
+
+function statusHead(r) {
+  const type = r.headers.get("content-type") || "";
+  return `${r.status} ${r.statusText || ""}`.trim() + ` · ${type || "no Content-Type"}`;
+}
+// The previous reply's view gone: its blob URL revoked, its image, player and download hidden.
+function clearResponse() {
+  if (blobUrl) URL.revokeObjectURL(blobUrl);
+  blobUrl = replyBlob = null;
+  for (const id of ["download", "response-image", "response-audio", "response-video"]) $(id).hidden = true;
+  for (const id of ["response-image", "response-audio", "response-video"]) $(id).removeAttribute("src");
+  $("response").textContent = "";
+  $("response-note").textContent = "";
+}
+// The reply's bytes as a blob: URL the page made, for its download and an inline view (CSP: img-src and media-src take
+// blob:). The blob's type is blobType's: an allowlisted image or audio type, else application/octet-stream.
+function keep(parts, type) {
+  replyBlob = new Blob(parts, {type: blobType(type)});
+  blobUrl = URL.createObjectURL(replyBlob);
+  blobName = "response." + (type.split(";")[0].split("/")[1] || "bin").replace(/[^\w.-]/g, "");
+  $("download").hidden = false;
+}
+
+function showResponse(r, ms, bytes) {
+  const type = r.headers.get("content-type") || "";
+  const line = $("status-line");
+  line.className = r.ok ? "ok" : "bad";
+  // RT4-A: the reply's CustomAttributes (gpubox-cut=max_time when the deadline cut it), escaped by gpubox ui
+  const attrs = r.headers.get("x-gpubox-custom-attributes");
+  line.textContent = `${statusHead(r)} · ${ms} ms · ${bytes.length} bytes` + (attrs ? ` · ${attrs}` : "");
+  clearResponse();
+  const kind = responseKind(type);
+  if (kind === "json") {
+    const view = jsonView(new TextDecoder().decode(bytes), bytes.length);
+    $("response").textContent = view.text;
+    $("response-note").textContent = view.note;
+  } else if (kind === "text" || kind === "sse") {
+    $("response").textContent = new TextDecoder().decode(bytes);
+  } else {
+    keep([bytes], type);
+    if (kind === "image" || kind === "audio" || kind === "video") {
+      const view = $(`response-${kind}`);
+      view.src = blobUrl;
+      view.hidden = false;
+      $("response-note").textContent = `${bytes.length} bytes of ${type}.`;
+    } else {
+      $("response").textContent = `(${bytes.length} bytes of ${type}, not shown as text)`;
+    }
+  }
+}
+
+// A token stream, shown as it arrives: its text appended to the response view as each part adds some (never a
+// rewrite of all of it: sseReader), its raw events in the download, kept up to the request cap.
+async function readStream(r, t0) {
+  const type = r.headers.get("content-type") || "text/event-stream";
+  const line = $("status-line"), head = statusHead(r), view = $("response");
+  line.className = "ok";
+  line.textContent = `${head} · streaming...`;
+  clearResponse();
+  const reader = r.body.getReader(), stream = sseReader(maxBody);
+  const show = text => { if (text) view.append(text); };
+  let cut = false;
+  try {
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      show(stream.feed(value));
+    }
+  } catch { cut = true; }
+  show(stream.end());
+  const s = stream.state(), error = s.error;
+  const kept = s.cut ? ` · the download keeps its first ${maxBody} bytes` : "";
+  line.textContent = `${head} · ${Math.round(performance.now() - t0)} ms · ${s.size} bytes · ${s.events} events${kept}`;
+  keep(s.parts, type);
+  if (cut) {
+    line.className = "bad";
+    banner("error", "The stream was cut before it finished.", "What arrived is above; send again for the rest.");
+  } else if (error) {
+    line.className = "bad";
+    banner("error", `The stream ended with an error: ${sentence(error)}`, "");
+  }
+}
+
+function explain(r, e) {
+  const after = r.headers.get("retry-after");
+  if (e.code === "zero-copies") {
+    banner("warn", ...ZERO_COPIES);
+  } else if ((r.status === 503 || r.status === 429) && after) {
+    banner("warn", sentence(e.cause), `Try again in ${after} s.`);
+  } else {
+    banner("error", `${e.code}: ${sentence(e.cause)}`, e.fix ? `Fix: ${sentence(e.fix)}` : "");
+  }
+}
+
+// A job app's call (gpubox invoke --job's, over the page): the body goes to gpubox ui, which submits the job and runs
+// it on a thread of its own; this polls it until it is done or failed, then shows its result (a video plays here). The
+// job's ID is kept in the address (#job=ID), so a page that reloads resumes it: a POST of just the ID. `resume`: that ID.
+const JOB_POLL_MS = 2000;
+async function runJob(resume, t0) {
+  const r = await fetch(`${api}/job`, {
+    method: "POST",
+    body: resume ? JSON.stringify({id: resume}) : $("body").value,
+    headers: {"content-type": "application/json", "x-gpubox-csrf": csrf}});
+  const bytes = new Uint8Array(await r.arrayBuffer());
+  if (!r.ok) {
+    showResponse(r, Math.round(performance.now() - t0), bytes);
+    explain(r, errorOf(r, parsed(bytes)));
+    return;
+  }
+  const id = parsed(bytes).id;
+  history.replaceState(null, "", `#job=${encodeURIComponent(id)}`);
+  for (;;) {
+    const s = await fetch(`${api}/job/${encodeURIComponent(id)}`), doc = await s.json();
+    if (!s.ok) {
+      explain(s, errorOf(s, doc));
+      $("status-line").className = "bad";
+      $("status-line").textContent = `${statusHead(s)} · job ${id}`;
+      return;
+    }
+    if (doc.status === "running") {
+      $("status-line").textContent = `Job ${id} is running · ${doc.elapsed_s} s`;
+      await new Promise(done => setTimeout(done, JOB_POLL_MS));
+      continue;
+    }
+    if (doc.status === "failed") {
+      const e = errorOf(s, doc);
+      clearResponse();
+      $("status-line").className = "bad";
+      $("status-line").textContent = `Job ${id} failed after ${doc.elapsed_s} s`;
+      banner("error", `${e.code}: ${sentence(e.cause)}`, e.fix ? `Fix: ${sentence(e.fix)}` : "");
+      return;
+    }
+    const got = await fetch(`${api}/job/${encodeURIComponent(id)}/result`);
+    const result = new Uint8Array(await got.arrayBuffer());
+    showResponse(got, Math.round(doc.elapsed_s * 1000), result);
+    if (!got.ok) explain(got, errorOf(got, parsed(result)));
+    return;
+  }
+}
+
+async function send(resume = null) {
+  if (sending || $("send").disabled) return;
+  const problem = headerProblem();
+  if (problem) { banner("error", problem, ""); return; }
+  sending = true;
+  $("send").disabled = true;
+  $("send").textContent = jobMode ? "Running..." : "Sending...";
+  $("response-section").setAttribute("aria-busy", "true");
+  banner(null);
+  $("status-line").className = "muted";
+  $("status-line").textContent = "Waiting for the deployment...";
+  const t0 = performance.now();
+  try {
+    if (jobMode) {
+      await runJob(resume, t0);
+      return;
+    }
+    const r = await fetch(`${api}/invoke`, {
+      method: "POST",
+      body: pendingFile || $("body").value,
+      headers: {"content-type": $("content-type").value.trim() || "application/json", "x-gpubox-csrf": csrf,
+                "x-gpubox-custom-attributes": $("custom-attributes").value,
+                "x-gpubox-accept": $("accept").value.trim()}});
+    if (r.ok && r.body && responseKind(r.headers.get("content-type") || "") === "sse") {
+      await readStream(r, t0);
+      return;
+    }
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    showResponse(r, Math.round(performance.now() - t0), bytes);
+    if (!r.ok) explain(r, errorOf(r, parsed(bytes)));
+  } catch {
+    $("status-line").className = "bad";
+    $("status-line").textContent = "No answer.";
+    banner("error", "gpubox ui didn't answer.", "Check that it is still running in your terminal, then send again.");
+  } finally {
+    sending = false;
+    $("send").disabled = false;
+    $("send").textContent = "Send";
+    $("response-section").removeAttribute("aria-busy");
+  }
+}
+
+function renderTabs() {
+  const list = $("tabs");
+  if (!tabs.some(t => t.id === current)) current = tabs.length ? tabs[0].id : "";
+  if ([...list.children].map(b => b.dataset.id).join() !== tabs.map(t => t.id).join()) {
+    list.replaceChildren(...tabs.map(t => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.id = `tab-${t.id}`;
+      b.dataset.id = t.id;
+      b.textContent = t.label;
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-controls", "script");
+      b.addEventListener("click", () => select(t.id, false));
+      return b;
+    }));
+  }
+  for (const b of list.children) {
+    const on = b.dataset.id === current;
+    b.setAttribute("aria-selected", String(on));
+    b.tabIndex = on ? 0 : -1;
+  }
+  const t = tabs.find(x => x.id === current);
+  $("script").setAttribute("aria-labelledby", `tab-${current}`);
+  $("script").textContent = t ? t.code : "";
+  $("copy").disabled = !t;
+}
+function select(id, focus) {
+  current = id;
+  renderTabs();
+  if (focus) $(`tab-${id}`).focus();
+}
+function noScript(text) {
+  tabs = [];
+  renderTabs();
+  $("script").textContent = text;
+}
+function scheduleScript(delay) {
+  clearTimeout(timer);
+  timer = setTimeout(refreshScript, delay);
+}
+async function refreshScript() {
+  const mine = ++generation;
+  const problem = headerProblem();
+  // A file goes as its bytes, which the script reads itself: its code sends no text body in their place.
+  const note = $("script-file-note");
+  note.hidden = !pendingFile;
+  note.textContent = pendingFile ? `A file is chosen (${pendingFile.name}): the script sends an empty body in its place; ` +
+    `read the file's bytes as the body (in Python: open("${pendingFile.name}", "rb").read()).` : "";
+  if (problem) { noScript(`No script: ${problem}`); return; }
+  let r = null, data = null;
+  try {
+    r = await fetch(`${api}/snippets`, {
+      method: "POST",
+      headers: {"content-type": "application/json", "x-gpubox-csrf": csrf},
+      body: JSON.stringify({body: pendingFile ? "" : $("body").value,
+                            content_type: $("content-type").value.trim() || "application/json",
+                            custom_attributes: $("custom-attributes").value, accept: $("accept").value.trim()})});
+    data = await r.json();
+  } catch { data = null; }
+  if (mine !== generation) return;  // a newer edit has its own request on the way
+  if (!r || !r.ok || !data) {
+    noScript(`No script: ${r ? sentence(errorOf(r, data).cause) : "gpubox ui didn't answer."}`);
+    return;
+  }
+  tabs = data.snippets;
+  renderTabs();
+}
+
+async function load() {
+  $("dep").textContent = dep;
+  $("overview").href = `/d/${encodeURIComponent(dep)}`;
+  document.title = `gpubox: ${dep}`;
+  let r = null, data = null;
+  try {
+    r = await fetch(`${api}/playground`);
+    data = await r.json();
+  } catch { data = null; }
+  if (!r || !r.ok || !data) {
+    const e = r ? errorOf(r, data) : {cause: "gpubox ui didn't answer", fix: "check that it is still running"};
+    $("meta").textContent = "This deployment can't be called from here.";
+    banner("error", sentence(e.cause), e.fix ? `Fix: ${sentence(e.fix)}` : "");
+    noScript("No script for a deployment that can't be called.");
+    return;
+  }
+  // The app's [invoke] defaults (its own playground.json fills the gaps); the same for every model.
+  jobMode = data.engine === "sglang";
+  const facts = [data.task && `task ${data.task}`, data.output && `replies ${data.output}`,
+                 jobMode && "a job app: Send submits a job, and its result shows here when it is done"];
+  $("meta").textContent = facts.filter(Boolean).join(" · ");
+  if (data.warning) banner("warn", sentence(data.warning), "");  // gpubox.toml didn't load: the defaults that are left
+  appExample = typeof data.example === "string";
+  if (appExample) example = isJson(data.content_type || "") ? prettyExample(data.example) : data.example;
+  defaults = {type: data.content_type || "application/json", accept: data.accept || "", attrs: data.custom_attributes || ""};
+  // The deployed contract's routes, keyed by path and media type only (never by model); TEI takes no route=.
+  routes = Array.isArray(data.routes) ? data.routes : [];
+  takesRoute = data.takes_route !== false;
+  if (Number.isInteger(data.max_body) && data.max_body > 0) maxBody = data.max_body;
+  $("route").replaceChildren(...routes.map((r, i) => {
+    const o = document.createElement("option");
+    o.value = String(i);
+    o.textContent = r.path + (r.stream ? " (streams)" : "");
+    return o;
+  }));
+  for (const id of ["route", "route-label", "route-hint"]) $(id).hidden = !(takesRoute && routes.length > 1);
+  reset();
+  $("send").disabled = false;
+  $("reset").disabled = false;
+  const job = /^#job=([\w-]{1,128})$/.exec(location.hash);
+  if (jobMode && job) send(job[1]);  // a reload: the job it had
+}
+function prettyExample(text) { try { return JSON.stringify(JSON.parse(text), null, 2); } catch { return text; } }
+function reset() {
+  picking += 1;  // an example still loading for an earlier pick lands nowhere
+  clearFile();
+  $("content-type").value = defaults.type;
+  $("accept").value = defaults.accept;
+  $("custom-attributes").value = defaults.attrs;
+  $("route").selectedIndex = routeIndex(routes, defaults.attrs);  // -1: none of them
+  $("body").value = example;
+  // No text example from the app (none, or an image or audio file the editor can't hold): the route's own, so the
+  // first Send is a request the route takes.
+  const r = routeOf(defaults.attrs) ? routes[$("route").selectedIndex] : routes[0];
+  if (!appExample && r) loadExample(r);
+  else scheduleScript(0);
+}
+
+// The file sent as the raw body in place of the text, with its type as Content-Type. Cleared, it gives the text body
+// back with `back` (an example's: its route's textType) or else the Content-Type from before it.
+function setFile(file, note, back = null) {
+  if (!pendingFile) typeBeforeFile = back || $("content-type").value;
+  pendingFile = file;
+  $("content-type").value = file.type || "application/octet-stream";
+  $("body").disabled = true;
+  $("file-hint").textContent = note;
+  $("clear-file").hidden = false;
+}
+function clearFile() {
+  if (pendingFile && typeBeforeFile !== null) $("content-type").value = typeBeforeFile;
+  pendingFile = null;
+  typeBeforeFile = null;
+  $("file").value = "";
+  $("body").disabled = false;
+  $("file-hint").textContent = FILE_HINT;
+  $("clear-file").hidden = true;
+}
+
+// A route picked: route= in CustomAttributes (the others kept), its media type and reply type, then its example.
+async function pickRoute() {
+  const r = routes[$("route").selectedIndex];
+  if (!r) return;
+  clearFile();
+  $("custom-attributes").value = withRoute($("custom-attributes").value, r.path);
+  const media = (r.media || [])[0] || "application/json";
+  $("content-type").value = media === "*" ? "application/json" : media;
+  $("accept").value = isJson(r.accept || "") ? "" : (r.accept || "");
+  await loadExample(r);
+}
+// A route's example from gpubox ui (GET examples/<name>): JSON or text in the body, a PNG, WAV or form as the file.
+async function loadExample(r) {
+  const mine = ++picking;
+  scheduleScript(0);
+  if (!r.example) return;
+  let res = null, blob = null;
+  try {
+    res = await fetch(`${api}/examples/${encodeURIComponent(r.example)}`);
+    blob = await res.blob();
+  } catch { blob = null; }
+  if (mine !== picking) return;  // another pick, a reset or a file came after this one
+  if (!res || !res.ok || !blob) {
+    const data = blob ? parsed(new Uint8Array(await blob.arrayBuffer())) : null;
+    const cause = res ? errorOf(res, data).cause : "gpubox ui didn't answer";
+    banner("error", `The example ${r.example} didn't load: ${sentence(cause)}`, "");
+    return;
+  }
+  const type = res.headers.get("content-type") || "application/octet-stream", kind = responseKind(type);
+  if (kind === "json" || kind === "text") {
+    const text = await blob.text();
+    if (mine !== picking) return;
+    $("body").value = kind === "json" ? prettyExample(text) : text;
+  } else {
+    setFile(new File([blob], r.example, {type}), `example file: ${r.example}`, textType(r));
+  }
+  scheduleScript(0);
+}
+
+$("tabs").addEventListener("keydown", ev => {
+  const i = tabs.findIndex(t => t.id === current);
+  const to = {ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1}[ev.key];
+  if (to === undefined || !tabs.length) return;
+  ev.preventDefault();
+  select(tabs[(to + tabs.length) % tabs.length].id, true);
+});
+$("copy").addEventListener("click", async () => {
+  const t = tabs.find(x => x.id === current);
+  if (!t) return;
+  const b = $("copy");
+  try {
+    await navigator.clipboard.writeText(t.code);
+    b.textContent = "Copied";
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents($("script"));
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    b.textContent = "Selected: press Ctrl+C";
+  }
+  setTimeout(() => { b.textContent = "Copy"; }, 2000);
+});
+$("download").addEventListener("click", () => {
+  if (!blobUrl) return;
+  const a = document.createElement("a");
+  a.href = blobUrl;
+  a.download = blobName;
+  a.click();
+});
+for (const id of ["body", "content-type", "accept", "custom-attributes"]) $(id).addEventListener("input", () => scheduleScript(300));
+$("route").addEventListener("change", pickRoute);
+$("file").addEventListener("change", () => {
+  picking += 1;  // the file chosen wins over an example still loading
+  const file = $("file").files[0] || null, problem = file ? fileProblem(file.size, maxBody) : "";
+  if (file && !problem) {
+    setFile(file, `file: ${file.name} (${file.size} bytes)`);
+  } else {
+    clearFile();  // over the cap: never sent, so nothing is uploaded to be refused
+    if (problem) banner("error", problem, "Send a smaller one: a deployment takes at most that much per request.");
+  }
+  scheduleScript(0);
+});
+$("clear-file").addEventListener("click", () => {
+  picking += 1;
+  clearFile();
+  scheduleScript(0);
+});
+$("send").addEventListener("click", () => send());
+$("reset").addEventListener("click", reset);
+document.addEventListener("keydown", ev => {
+  if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); send(); }
+});
+load();
+</script>
+</body>
+</html>

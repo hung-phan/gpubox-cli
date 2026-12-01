@@ -1,0 +1,19 @@
+v = 3
+deployment = "image-to-video-000000"
+app = "MiniMax-H3"
+model = "MiniMaxAI/MiniMax-H3"
+revision = "42ed227ee7df40d41602854ae760620d6eb651fe"
+task = "image-to-video"
+target = "sagemaker"
+instance_type = "ml.p4d.24xlarge"
+idle = "on"
+warm_window = "10h"
+model_files = ["*.json", "*.txt", "Ref2VA/*", "LICENSE"]
+
+[invoke]
+content_type = "application/json"
+accept = "application/json"
+example = "examples/jobs-ping.json"
+
+[engine_args]
+model_variant = "Ref2VA"

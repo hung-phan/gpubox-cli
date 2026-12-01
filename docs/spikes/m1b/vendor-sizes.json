@@ -1,0 +1,20 @@
+{
+  "ray-cuda": {
+    "bytes": 5336518,
+    "files": 1175,
+    "measured": "2026-10-16",
+    "provided": 48,
+    "requirements": [
+      "diffusers==0.41.0",
+      "accelerate==1.15.0"
+    ],
+    "seconds": 1.6,
+    "shipped": [
+      "accelerate==1.15.0",
+      "diffusers==0.41.0",
+      "importlib-metadata==9.0.1",
+      "zipp==4.1.1"
+    ],
+    "ulimit_v_kb": 8000000
+  }
+}

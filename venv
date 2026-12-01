@@ -1,0 +1,6 @@
+# Activate gpubox's development virtualenv from the repo root: `source venv`.
+# It is the same .venv that `make` and `uv run` use; the first time, it is created with every dependency group.
+if [ ! -d .venv ]; then
+  uv sync --all-groups || return 1
+fi
+. .venv/bin/activate

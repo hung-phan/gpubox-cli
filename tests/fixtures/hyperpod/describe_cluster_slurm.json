@@ -1,0 +1,44 @@
+{
+  "ClusterArn": "arn:aws:sagemaker:us-east-1:123456789012:cluster/yzabcdefghij",
+  "ClusterName": "team-slurm",
+  "ClusterStatus": "InService",
+  "CreationTime": "2026-10-01T12:00:00Z",
+  "InstanceGroups": [
+    {
+      "InstanceGroupName": "login",
+      "InstanceType": "ml.m5.xlarge",
+      "CurrentCount": 1,
+      "TargetCount": 1,
+      "MinCount": 0,
+      "Status": "InService",
+      "ExecutionRole": "arn:aws:iam::123456789012:role/hyperpod-node",
+      "ThreadsPerCore": 1,
+      "InstanceStorageConfigs": [
+        {
+          "EbsVolumeConfig": {
+            "VolumeSizeInGB": 500
+          }
+        }
+      ],
+      "KubernetesConfig": {
+        "CurrentLabels": {},
+        "CurrentTaints": []
+      }
+    }
+  ],
+  "NodeRecovery": "Automatic",
+  "NodeProvisioningMode": "Continuous",
+  "Orchestrator": {
+    "Slurm": {
+      "SlurmConfigStrategy": "Managed"
+    }
+  },
+  "VpcConfig": {
+    "SecurityGroupIds": [
+      "sg-0a1b2c3d4e5f60718"
+    ],
+    "Subnets": [
+      "subnet-0a1b2c3d4e5f60718"
+    ]
+  }
+}

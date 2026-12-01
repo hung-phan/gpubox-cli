@@ -1,0 +1,140 @@
+{
+ "$defs": {
+  "parameters": {
+   "title": "parameters",
+   "type": "object",
+   "x-examples": {}
+  },
+  "request_input": {
+   "properties": {
+    "data": {
+     "$ref": "#/$defs/tensor_data"
+    },
+    "datatype": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "parameters": {
+     "$ref": "#/$defs/parameters"
+    },
+    "shape": {
+     "items": {
+      "type": "integer"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "name",
+    "shape",
+    "datatype",
+    "data"
+   ],
+   "title": "request_input",
+   "type": "object"
+  },
+  "request_output": {
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "parameters": {
+     "$ref": "#/$defs/parameters"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "title": "request_output",
+   "type": "object"
+  },
+  "tensor_data": {
+   "type": "array"
+  }
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "properties": {
+  "id": {
+   "type": "string"
+  },
+  "inputs": {
+   "items": {
+    "$ref": "#/$defs/request_input"
+   },
+   "type": "array"
+  },
+  "outputs": {
+   "items": {
+    "$ref": "#/$defs/request_output"
+   },
+   "type": "array"
+  },
+  "parameters": {
+   "$ref": "#/$defs/parameters"
+  }
+ },
+ "required": [
+  "inputs"
+ ],
+ "title": "inference_request",
+ "type": "object",
+ "x-examples": {
+  "Example 1": {
+   "id": "42",
+   "inputs": [
+    {
+     "data": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "datatype": "UINT32",
+     "name": "input0",
+     "shape": [
+      2,
+      2
+     ]
+    },
+    {
+     "data": [
+      true
+     ],
+     "datatype": "BOOL",
+     "name": "input1",
+     "shape": [
+      3
+     ]
+    }
+   ],
+   "outputs": [
+    {
+     "name": "output0"
+    }
+   ]
+  },
+  "Example 2": {
+   "id": "42",
+   "outputs": [
+    {
+     "data": [
+      1,
+      1.1,
+      2,
+      2.1,
+      3,
+      3.1
+     ],
+     "datatype": "FP32",
+     "name": "output0",
+     "shape": [
+      3,
+      2
+     ]
+    }
+   ]
+  }
+ }
+}

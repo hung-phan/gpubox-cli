@@ -1,0 +1,4 @@
+gliner2[local]==2.1.0
+# Pinned to the Ray 2.59 SageMaker DLC (docker/ray/pyproject.toml) so pip keeps the preinstalled CPU torch.
+torch==2.10.0
+transformers==5.19.0

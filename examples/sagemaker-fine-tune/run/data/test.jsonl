@@ -1,0 +1,100 @@
+{"id": "t0", "text": "Could you please activate my card", "label": "activate_my_card"}
+{"id": "t1", "text": "I need to activate my card can you do that now?", "label": "activate_my_card"}
+{"id": "t2", "text": "What do I need to do to activate my new card?", "label": "activate_my_card"}
+{"id": "t3", "text": "Tell me how to go about activating my new card?", "label": "activate_my_card"}
+{"id": "t4", "text": "How can I activate my card so I can start using it?", "label": "activate_my_card"}
+{"id": "t5", "text": "How long will it take to activate my new card?", "label": "activate_my_card"}
+{"id": "t6", "text": "What's the right way to activate my card?", "label": "activate_my_card"}
+{"id": "t7", "text": "I received my new card, how is it activated?", "label": "activate_my_card"}
+{"id": "t8", "text": "Is there a way my new card can be renewed?", "label": "activate_my_card"}
+{"id": "t9", "text": "How do I activate a card I received?", "label": "activate_my_card"}
+{"id": "t10", "text": "how old do i need to be to get an account for myself", "label": "age_limit"}
+{"id": "t11", "text": "How young can I be to open my own account?", "label": "age_limit"}
+{"id": "t12", "text": "How old do I have to be?", "label": "age_limit"}
+{"id": "t13", "text": "Can I open an account for a child?", "label": "age_limit"}
+{"id": "t14", "text": "How old do we have to be?", "label": "age_limit"}
+{"id": "t15", "text": "How do I go about setting up an account for my daughter?", "label": "age_limit"}
+{"id": "t16", "text": "Is there an age minimum?", "label": "age_limit"}
+{"id": "t17", "text": "What is the youngest age in order to have an account?", "label": "age_limit"}
+{"id": "t18", "text": "What age do I have to be?", "label": "age_limit"}
+{"id": "t19", "text": "Can my daughter open an account?", "label": "age_limit"}
+{"id": "t20", "text": "Is the top up feature available on the Apple Watch?", "label": "apple_pay_or_google_pay"}
+{"id": "t21", "text": "Can I use the system Google Pay for top-ups?", "label": "apple_pay_or_google_pay"}
+{"id": "t22", "text": "My top-up for Google Pay isn't working", "label": "apple_pay_or_google_pay"}
+{"id": "t23", "text": "Can I add money with Apple Pay?", "label": "apple_pay_or_google_pay"}
+{"id": "t24", "text": "Can I use my Apple Watch to to top up?", "label": "apple_pay_or_google_pay"}
+{"id": "t25", "text": "Does Apple Pay give the option to top up?", "label": "apple_pay_or_google_pay"}
+{"id": "t26", "text": "Top up on my Google Pay isn't working.", "label": "apple_pay_or_google_pay"}
+{"id": "t27", "text": "Is it possible to top up with Apple Pay?", "label": "apple_pay_or_google_pay"}
+{"id": "t28", "text": "do i have to setup apple pay to use it", "label": "apple_pay_or_google_pay"}
+{"id": "t29", "text": "Can I use Apple Pay to top up?", "label": "apple_pay_or_google_pay"}
+{"id": "t30", "text": "Do all ATMs take this card?", "label": "atm_support"}
+{"id": "t31", "text": "Which ATMs accept this card?", "label": "atm_support"}
+{"id": "t32", "text": "Where is the closest Mastercard ATM?", "label": "atm_support"}
+{"id": "t33", "text": "Is there a list of ATM machines?", "label": "atm_support"}
+{"id": "t34", "text": "Are there any specific ATMs that this card can be used at?", "label": "atm_support"}
+{"id": "t35", "text": "How do I know which ATMs will accept this card?", "label": "atm_support"}
+{"id": "t36", "text": "Which ATM's accept my card?", "label": "atm_support"}
+{"id": "t37", "text": "Is there any nearby ATM's?", "label": "atm_support"}
+{"id": "t38", "text": "Where are the locations of ATMs that accept this card?", "label": "atm_support"}
+{"id": "t39", "text": "Which ATMs accept this placard ?", "label": "atm_support"}
+{"id": "t40", "text": "When traveling, can I auto top-up my card at certain times?", "label": "automatic_top_up"}
+{"id": "t41", "text": "Is there a limit when using auto top-up?", "label": "automatic_top_up"}
+{"id": "t42", "text": "Will it automatically top-up or do I need to do that manually if there isn't much cash left?", "label": "automatic_top_up"}
+{"id": "t43", "text": "I'm running out of money, can I  auto top up?", "label": "automatic_top_up"}
+{"id": "t44", "text": "How do I use auto top up?", "label": "automatic_top_up"}
+{"id": "t45", "text": "Can it automatically top-up money if there isn't much left?", "label": "automatic_top_up"}
+{"id": "t46", "text": "If there isn't much money left can it automatically top-up?", "label": "automatic_top_up"}
+{"id": "t47", "text": "I read about the auto-top up function, but can't find it in the app.", "label": "automatic_top_up"}
+{"id": "t48", "text": "Can I have it add money at certain time intervals when I travel?", "label": "automatic_top_up"}
+{"id": "t49", "text": "I'm going to be away for awhile, can I have it add money automatically in certain intervals?", "label": "automatic_top_up"}
+{"id": "t50", "text": "I made a transfer a few hours ago from a UK banking account.  I do not yet see the transfer.  Please check on this for me.", "label": "balance_not_updated_after_bank_transfer"}
+{"id": "t51", "text": "the balance on my account didnt change when i transferred money", "label": "balance_not_updated_after_bank_transfer"}
+{"id": "t52", "text": "How long will it take for my transferred money to show up?", "label": "balance_not_updated_after_bank_transfer"}
+{"id": "t53", "text": "Why didn't my balance change after I transferred some money?", "label": "balance_not_updated_after_bank_transfer"}
+{"id": "t54", "text": "When will my balance update after a transfer?", "label": "balance_not_updated_after_bank_transfer"}
+{"id": "t55", "text": "How long does it take for an international transfer into my account?", "label": "balance_not_updated_after_bank_transfer"}
+{"id": "t56", "text": "The amount of time that transfers usually take from a UK account is what?I just completed a transfer and it is not showing up at all. I'm wondering at this point if everything is actually okay.", "label": "balance_not_updated_after_bank_transfer"}
+{"id": "t57", "text": "When will my transfer be available in my account.", "label": "balance_not_updated_after_bank_transfer"}
+{"id": "t58", "text": "I didn't get the money I transferred", "label": "balance_not_updated_after_bank_transfer"}
+{"id": "t59", "text": "I just completed a bank transfer and the balance didn't update", "label": "balance_not_updated_after_bank_transfer"}
+{"id": "t60", "text": "I tried making an update to my balance using cheque just yesterday but it doesn't appear to have worked. Should this not be a faster process? I need you to please check over my account because something has went wrong.", "label": "balance_not_updated_after_cheque_or_cash_deposit"}
+{"id": "t61", "text": "How come I don't see my deposit in my account yet?", "label": "balance_not_updated_after_cheque_or_cash_deposit"}
+{"id": "t62", "text": "Is there a reason why my account isn't updating because I used a check to  balance my account?", "label": "balance_not_updated_after_cheque_or_cash_deposit"}
+{"id": "t63", "text": "I don't know why the deposit I made a week ago still hasn't showed up, I really need the money now.", "label": "balance_not_updated_after_cheque_or_cash_deposit"}
+{"id": "t64", "text": "I made a cash deposit almost a week ago but it's still not there!! please sort this out asap I need the money", "label": "balance_not_updated_after_cheque_or_cash_deposit"}
+{"id": "t65", "text": "Where is my cash deposit?", "label": "balance_not_updated_after_cheque_or_cash_deposit"}
+{"id": "t66", "text": "How can I get the cash deposit to show up on my account?", "label": "balance_not_updated_after_cheque_or_cash_deposit"}
+{"id": "t67", "text": "When will I see the cash I deposited this morning as available?", "label": "balance_not_updated_after_cheque_or_cash_deposit"}
+{"id": "t68", "text": "cash from this morning has not deposited", "label": "balance_not_updated_after_cheque_or_cash_deposit"}
+{"id": "t69", "text": "Where is the cash from my cheque I recently deposited?", "label": "balance_not_updated_after_cheque_or_cash_deposit"}
+{"id": "t70", "text": "I've tried numerous times to submit a transfer of funds. Why isn't it going through?", "label": "beneficiary_not_allowed"}
+{"id": "t71", "text": "I've transferred money before without issue but now I am encountering an error stating that it isn't possible. Why is that?", "label": "beneficiary_not_allowed"}
+{"id": "t72", "text": "I am not able to do a transfer to an account", "label": "beneficiary_not_allowed"}
+{"id": "t73", "text": "I was unable to make a transfer to another account.", "label": "beneficiary_not_allowed"}
+{"id": "t74", "text": "I had a transfer blocked", "label": "beneficiary_not_allowed"}
+{"id": "t75", "text": "Can you please help me with this exchange?  I am trying to get crypto and the app won't let me.", "label": "beneficiary_not_allowed"}
+{"id": "t76", "text": "How do I do a successful transfer to an account?", "label": "beneficiary_not_allowed"}
+{"id": "t77", "text": "Why did I get a message saying that my transfer is not possible?  I have done this before no problem.  Please fix.", "label": "beneficiary_not_allowed"}
+{"id": "t78", "text": "Hey I want to buy some crypto but the app doesn't allow me to! What's the issue, I really want to exchange this", "label": "beneficiary_not_allowed"}
+{"id": "t79", "text": "I tried to transfer money but it said it wasn't possible? I've done this before and it worked why isn't it working now?", "label": "beneficiary_not_allowed"}
+{"id": "t80", "text": "I made a transaction this morning and would like to revert it.", "label": "cancel_transfer"}
+{"id": "t81", "text": "Can i cancel a charge?", "label": "cancel_transfer"}
+{"id": "t82", "text": "Can I cancel my transaction?", "label": "cancel_transfer"}
+{"id": "t83", "text": "I made a transaction but did it to the wrong account.", "label": "cancel_transfer"}
+{"id": "t84", "text": "Tell me how to cancel a transfer.", "label": "cancel_transfer"}
+{"id": "t85", "text": "I need you to cancel a transfer that I made.  It is the wrong account number and the app won't let me stop the transaction.  Please stop it!", "label": "cancel_transfer"}
+{"id": "t86", "text": "I need to cancel my recent transfer immediately, I made a mistake there, please help quickly before it goes through", "label": "cancel_transfer"}
+{"id": "t87", "text": "I would like to revert a transaction I did this morning", "label": "cancel_transfer"}
+{"id": "t88", "text": "If I make a transaction can I cancel it?", "label": "cancel_transfer"}
+{"id": "t89", "text": "How can I cancel a transfer?", "label": "cancel_transfer"}
+{"id": "t90", "text": "Am I able to order a new card and have it sent to me in China?", "label": "card_about_to_expire"}
+{"id": "t91", "text": "Will you be able to send the new card to China?", "label": "card_about_to_expire"}
+{"id": "t92", "text": "When my card expires what happens to my account?", "label": "card_about_to_expire"}
+{"id": "t93", "text": "What do I do when my card expires?", "label": "card_about_to_expire"}
+{"id": "t94", "text": "The expiration date on my card is coming up", "label": "card_about_to_expire"}
+{"id": "t95", "text": "My card's expiring, what happens now?", "label": "card_about_to_expire"}
+{"id": "t96", "text": "My card is about to expire. What do I need to do?", "label": "card_about_to_expire"}
+{"id": "t97", "text": "how long and how much does it cost for new card", "label": "card_about_to_expire"}
+{"id": "t98", "text": "What do I do if my card is expiring soon?", "label": "card_about_to_expire"}
+{"id": "t99", "text": "How much does it cost to get a new card?  Mine is almost expired.  How fast does it come?", "label": "card_about_to_expire"}

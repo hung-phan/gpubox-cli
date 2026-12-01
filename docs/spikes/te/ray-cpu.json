@@ -1,0 +1,23 @@
+{
+  "asr": {
+    "audio_s": 60,
+    "clip": "the catalog's 1 s tone, tiled",
+    "cpu_bytes": 151042560,
+    "cpus": 2,
+    "decoded_tokens": 438,
+    "measured": "2026-10-15",
+    "model": "openai/whisper-tiny",
+    "protocol": "slowest of 5 runs, one container start",
+    "runs_s": [
+      16.8,
+      17.2,
+      16.9,
+      17.0,
+      16.8
+    ],
+    "seconds": 17.2,
+    "token_cap": 220,
+    "weights_bytes": 155434424,
+    "where": "local Docker on AMD EPYC 9R14: --cpus 2 (a CFS quota, as an IC), 32 CPUs visible"
+  }
+}

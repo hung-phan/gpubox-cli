@@ -1,0 +1,15 @@
+{
+  "cluster": {
+    "name": "team-eks",
+    "arn": "arn:aws:eks:us-east-1:123456789012:cluster/team-eks",
+    "status": "ACTIVE",
+    "version": "1.33",
+    "computeConfig": {
+      "enabled": true,
+      "nodePools": [
+        "system"
+      ],
+      "nodeRoleArn": "arn:aws:iam::123456789012:role/eks-auto-node"
+    }
+  }
+}

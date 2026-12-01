@@ -1,0 +1,1281 @@
+{
+  "eks_sglang": {
+    "two_nodes": {
+      "denoise_s": [
+        99.2077,
+        65.4023
+      ],
+      "deploy_s": 1589.9,
+      "down": {
+        "deleted": [
+          "configmap",
+          "model-dir",
+          "service",
+          "serviceaccount",
+          "statefulset",
+          "weights"
+        ],
+        "leftovers": []
+      },
+      "jobs": [
+        {
+          "bytes": 3937310,
+          "job_s": 167.9
+        },
+        {
+          "bytes": 3937307,
+          "job_s": 116.6
+        }
+      ],
+      "network": "efa",
+      "nodes_line": "one job runs over 2 nodes ([eks] nodes): a pod on each, all 2 nodes bill whole; Ulysses 8 in a node x ring 2, hybrid FSDP; EFA: in use, 4 devices a node (the deploy checks that NCCL takes EFA, and fails if it fell back to TCP); measured on a 144 GB video model (15 s of 1344x768, 10 steps, p4d.24xlarge): a job takes 110 s on 2 nodes against 199 s on 1 (1.8x faster, 1.1x the node cost a job); a short job gains nothing (a distilled 8-step model's 5 s video: 16 s on 1 or 2)"
+    }
+  },
+  "eks_sglang_copies": {
+    "date": "2026-11-11",
+    "h3": {
+      "copies_line": "2 copies ([scale] max), each its own 1 node(s): all 2 nodes bill whole; gpubox invoke --job and gpubox ui send a new job to a copy with a free GPU set (each queues 2 a GPU set when all are busy), and its later calls to that copy. A pod in the cluster calls copy k at gpubox-<id>-<k x 1>.gpubox-<id>.<namespace>.svc:8000 (POST /invocations): it submits with \"queue\": false to each copy in turn, then without it on busy (429), and sends the job's status, fetch and delete to the copy that took it",
+      "deploy_s": 3053.4,
+      "down": {
+        "deleted": [
+          "configmap",
+          "model-dir",
+          "service",
+          "serviceaccount",
+          "statefulset",
+          "weights"
+        ],
+        "leftovers": []
+      },
+      "four_at_once": {
+        "jobs": [
+          {
+            "bytes": 3957998,
+            "job_s": 206.7
+          },
+          {
+            "bytes": 3957998,
+            "job_s": 215.0
+          },
+          {
+            "bytes": 3957998,
+            "job_s": 413.4
+          },
+          {
+            "bytes": 3957998,
+            "job_s": 401.4
+          }
+        ],
+        "jobs_per_copy": {
+          "gpubox-minimax-h3-3c3617-0": 2,
+          "gpubox-minimax-h3-3c3617-1": 2
+        },
+        "jobs_per_h": 34.7,
+        "one_copy_jobs_per_h_from_one_job": 16.9,
+        "wall_s": 415.4
+      },
+      "layout": "SGLang on p4d.24xlarge: 1 replica(s) of 8 GPUs (video: each job over every GPU of its replica; FSDP shards the 72.0 GB DiT over the 8 GPUs, one replica); the pod asks 8 nvidia.com/gpu, 72 CPU and 864Gi; Karpenter picks the node, not gpubox; price unknown (the cluster's)",
+      "one_job": {
+        "bytes": 3957998,
+        "job_s": 212.7
+      },
+      "rank_restarted": {
+        "fix": "pod gpubox-minimax-h3-3c3617-1 restarted 1 time(s), and the other nodes' ranks lost it, so jobs hang; gpubox stop, then gpubox start",
+        "state": "failed"
+      },
+      "redeploy_one_node_s": 450.0,
+      "redeploy_two_nodes_s": 467.7,
+      "service_gone": true,
+      "stale_recovery_s": 296.7,
+      "two_nodes_job": {
+        "bytes": 3937310,
+        "job_s": 169.8
+      }
+    },
+    "tries_wan": {
+      "run1": {
+        "copies_line": "2 copies ([scale] max), each its own 1 node(s): all 2 nodes bill whole; gpubox invoke --job and gpubox ui send a new job to a copy with a free GPU set (each queues 2 a GPU set when all are busy), and its later calls to that copy. A pod in the cluster calls copy k at gpubox-<id>-<k x 1>.gpubox-<id>.<namespace>.svc:8000 (POST /invocations): it submits with \"queue\": false to each copy in turn, then without it on busy (429), and sends the job's status, fetch and delete to the copy that took it",
+        "deploy_s": 667.5,
+        "down": {
+          "deleted": [
+            "configmap",
+            "model-dir",
+            "service",
+            "serviceaccount",
+            "statefulset",
+            "weights"
+          ],
+          "leftovers": []
+        },
+        "ended": "serve-deploy timed out on the redeploy to 2 nodes: every pod on the new revision, but OnDelete never moves currentRevision, so sglang.stale() (revisions differ) kept ready() false; fixed (updatedReplicas only)",
+        "four_at_once": {
+          "jobs": [
+            {
+              "bytes": 534835,
+              "job_s": 29.4
+            },
+            {
+              "bytes": 534835,
+              "job_s": 16.6
+            },
+            {
+              "bytes": 534835,
+              "job_s": 18.8
+            },
+            {
+              "bytes": 534835,
+              "job_s": 27.2
+            }
+          ],
+          "jobs_per_copy": {
+            "gpubox-wan2-1-t2v-1-3b-diffuser-349e8a-0": 2,
+            "gpubox-wan2-1-t2v-1-3b-diffuser-349e8a-1": 2
+          },
+          "jobs_per_h": 458.3,
+          "one_copy_jobs_per_h_from_one_job": 218.2,
+          "wall_s": 31.4
+        },
+        "layout": "SGLang on p4d.24xlarge: 1 replica(s) of 8 GPUs (video: each job over every GPU of its replica; Ulysses 4 x ring 2: the DiT's 12 heads don't split 8 ways); the pod asks 8 nvidia.com/gpu, 72 CPU and 864Gi; Karpenter picks the node, not gpubox; price unknown (the cluster's)",
+        "one_job": {
+          "bytes": 534835,
+          "job_s": 16.5
+        }
+      },
+      "run2": {
+        "copies_line": "2 copies ([scale] max), each its own 1 node(s): all 2 nodes bill whole; gpubox invoke --job and gpubox ui send a new job to a copy with a free GPU set (each queues 2 a GPU set when all are busy), and its later calls to that copy. A pod in the cluster calls copy k at gpubox-<id>-<k x 1>.gpubox-<id>.<namespace>.svc:8000 (POST /invocations): it submits with \"queue\": false to each copy in turn, then without it on busy (429), and sends the job's status, fetch and delete to the copy that took it",
+        "deploy_s": 663.1,
+        "down": {
+          "deleted": [
+            "configmap",
+            "model-dir",
+            "service",
+            "serviceaccount",
+            "statefulset",
+            "weights"
+          ],
+          "leftovers": []
+        },
+        "ended": "the 2-node redeploy passed (EFA); the test harness refused `kubectl patch statefulset` (statefulset not in its NAMESPACED kinds); fixed in tests/harness/kube_harness.py",
+        "four_at_once": {
+          "jobs": [
+            {
+              "bytes": 534835,
+              "job_s": 16.6
+            },
+            {
+              "bytes": 534835,
+              "job_s": 18.9
+            },
+            {
+              "bytes": 534835,
+              "job_s": 29.4
+            },
+            {
+              "bytes": 534835,
+              "job_s": 27.2
+            }
+          ],
+          "jobs_per_copy": {
+            "gpubox-wan2-1-t2v-1-3b-diffuser-5d15dd-0": 2,
+            "gpubox-wan2-1-t2v-1-3b-diffuser-5d15dd-1": 2
+          },
+          "jobs_per_h": 458.1,
+          "one_copy_jobs_per_h_from_one_job": 216.9,
+          "wall_s": 31.4
+        },
+        "layout": "SGLang on p4d.24xlarge: 1 replica(s) of 8 GPUs (video: each job over every GPU of its replica; Ulysses 4 x ring 2: the DiT's 12 heads don't split 8 ways); the pod asks 8 nvidia.com/gpu, 72 CPU and 864Gi; Karpenter picks the node, not gpubox; price unknown (the cluster's)",
+        "one_job": {
+          "bytes": 534835,
+          "job_s": 16.6
+        },
+        "redeploy_two_nodes_s": 376.5
+      }
+    },
+    "wan": {
+      "copies_line": "2 copies ([scale] max), each its own 1 node(s): all 2 nodes bill whole; gpubox invoke --job and gpubox ui send a new job to a copy with a free GPU set (each queues 2 a GPU set when all are busy), and its later calls to that copy. A pod in the cluster calls copy k at gpubox-<id>-<k x 1>.gpubox-<id>.<namespace>.svc:8000 (POST /invocations): it submits with \"queue\": false to each copy in turn, then without it on busy (429), and sends the job's status, fetch and delete to the copy that took it",
+      "deploy_s": 804.4,
+      "down": {
+        "deleted": [
+          "configmap",
+          "model-dir",
+          "service",
+          "serviceaccount",
+          "statefulset",
+          "weights"
+        ],
+        "leftovers": []
+      },
+      "four_at_once": {
+        "jobs": [
+          {
+            "bytes": 534835,
+            "job_s": 19.1
+          },
+          {
+            "bytes": 534835,
+            "job_s": 29.6
+          },
+          {
+            "bytes": 534835,
+            "job_s": 27.3
+          },
+          {
+            "bytes": 534835,
+            "job_s": 16.7
+          }
+        ],
+        "jobs_per_copy": {
+          "gpubox-wan2-1-t2v-1-3b-diffuser-ac93e6-0": 2,
+          "gpubox-wan2-1-t2v-1-3b-diffuser-ac93e6-1": 2
+        },
+        "jobs_per_h": 456.1,
+        "one_copy_jobs_per_h_from_one_job": 218.2,
+        "wall_s": 31.6
+      },
+      "layout": "SGLang on p4d.24xlarge: 1 replica(s) of 8 GPUs (video: each job over every GPU of its replica; Ulysses 4 x ring 2: the DiT's 12 heads don't split 8 ways); the pod asks 8 nvidia.com/gpu, 72 CPU and 864Gi; Karpenter picks the node, not gpubox; price unknown (the cluster's)",
+      "one_job": {
+        "bytes": 534835,
+        "job_s": 16.5
+      },
+      "rank_restarted": {
+        "fix": "pod gpubox-wan2-1-t2v-1-3b-diffuser-ac93e6-1 restarted 1 time(s), and the other nodes' ranks lost it, so jobs hang; gpubox stop, then gpubox start",
+        "state": "failed"
+      },
+      "redeploy_one_node_s": 246.1,
+      "redeploy_two_nodes_s": 376.7,
+      "service_gone": true,
+      "stale_recovery_s": 186.7,
+      "two_nodes_job": {
+        "bytes": 546031,
+        "job_s": 45.0
+      }
+    }
+  },
+  "eks_sglang_statefulset_1node": {
+    "deploy_s": 1767.2,
+    "down": {
+      "deleted": [
+        "configmap",
+        "model-dir",
+        "serviceaccount",
+        "statefulset",
+        "weights"
+      ],
+      "leftovers": []
+    },
+    "job": {
+      "bytes": 4292748,
+      "extra": {
+        "target": {
+          "aspect_ratio": "16:9",
+          "duration_seconds": 15,
+          "short_edge": 768
+        },
+        "task": "t2va"
+      },
+      "job_s": 341.1,
+      "media_type": "video/mp4",
+      "num_inference_steps": 20,
+      "prompt": "A red fox runs through fresh snow at dawn, cinematic.",
+      "s_per_step": [
+        15.23,
+        14.11,
+        13.59,
+        13.28,
+        13.12,
+        13.03,
+        12.95,
+        12.92,
+        12.91,
+        12.89,
+        12.91,
+        12.9,
+        12.9,
+        12.92,
+        12.93,
+        12.93,
+        12.93,
+        12.94,
+        12.94,
+        13.16
+      ],
+      "sagemaker_s_per_step": "13-14.5 (ml.p4d.24xlarge, auto mode, docs/progress.md 2026-10-24)",
+      "seed": 0,
+      "wall_s": 344.1
+    },
+    "layout": "SGLang on p4d.24xlarge: 1 replica(s) of 8 GPUs (video: each job over every GPU of its replica; FSDP shards the 72.0 GB DiT over the 8 GPUs, one replica); the pod asks 8 nvidia.com/gpu, 72 CPU and 864Gi; Karpenter picks the node, not gpubox; price unknown (the cluster's)",
+    "note": "session 3 (2026-11-11), the StatefulSet render on one p4d through gpubox; its 2-node try timed out in serve-deploy (rank 1 adapter /ping 503: fixed, rank > 0 pings ready)",
+    "phases_s": {
+      "apply": null,
+      "bundle": null,
+      "consent": null,
+      "smoke": 0.2,
+      "stage-weights": null
+    },
+    "start_s": 369.6
+  },
+  "eks_sglang_step1": {
+    "date": "2026-11-11",
+    "deploy_first": {
+      "gb": 144.12,
+      "init_copy_and_image_pull_s": 52,
+      "note": "the node was already up from the root-pipeline try; a cold node took 81 s to schedule and 62 s to copy 210 GB from S3 in the first try",
+      "pods_scheduled_s": 1,
+      "sglang_load_s": 314,
+      "smoke_s": 0.2,
+      "stage_weights_s": 1255
+    },
+    "deploy_second_copy_weights_reused": {
+      "image_pull_s": 145,
+      "node_s": 68,
+      "sglang_load_s": 314,
+      "total_s": 587
+    },
+    "down_s": 30,
+    "job_single": {
+      "body": {
+        "aspect_ratio": "16:9",
+        "duration_seconds": 15,
+        "num_inference_steps": 20,
+        "seed": 0,
+        "short_edge": 768,
+        "size": "1344x768",
+        "task": "t2va"
+      },
+      "bytes": 4292748,
+      "decode_s": 66.4,
+      "denoise_s": 264.0,
+      "job_s": 343.4,
+      "s_per_step_mean": 13.2,
+      "s_per_step_steady": 12.9,
+      "sagemaker_s_per_step": "13-14.5 (ml.p4d.24xlarge, auto mode, docs/progress.md 2026-10-24)"
+    },
+    "layout": "1 replica of 8 GPUs, FSDP over 8 (72.0 GB DiT), Ulysses 8 (SGLang's own), performance_mode auto (layerwise offload of text_encoder and vae)",
+    "ltx": "Lightricks/LTX-2.5-Diffusers not run: gated, and the test Hub token can't read it (GatedRepoError 403 on model_index.json)",
+    "model": "MiniMaxAI/MiniMax-H3 @0919fb684102ef115126612f3fbb84d1027e7317, model_variant FL2VA, model_files *.json *.txt FL2VA/* LICENSE (144.1 GB)",
+    "root_pipeline": "the repo root (MiniMaxH3ModularPipeline, 210.4 GB) planned but SGLang 0.5.22 crash-looped: model_index.json._minimax_h3 must be an object",
+    "start_s": 374,
+    "stop_s": 21,
+    "throughput_10_steps": {
+      "jobs": "2 at once on each copy (the adapter queues 2 a replica)",
+      "note": "each copy its own gpubox deployment and port-forward: no job router across copies yet",
+      "one_copy": {
+        "job_s": [
+          204.9,
+          397.6
+        ],
+        "jobs_per_hour": 18.1
+      },
+      "two_copies": {
+        "job_s": [
+          204.9,
+          397.6,
+          212.0,
+          407.4
+        ],
+        "jobs_per_hour": 35.0,
+        "wall_s": 411
+      }
+    },
+    "where": "gpubox-made private EKS Auto Mode cluster, test account, us-east-1b, p4d.24xlarge from the targeted capacity reservation (capacity type reserved)"
+  },
+  "nodes_layouts_efa": {
+    "cold_vs_warm": "jobs_s/denoise_s/decode_s are per request in order; warmup is off in the spike, so the first request is cold (kernel JIT, caches): compare the last ones (runs named -w). Runs without -w sent one request (cold).",
+    "date": "2026-11-11",
+    "efa": "Auto Mode attaches EFA (4 efa interfaces on p4d) when a pod asks vpc.amazonaws.com/efa; the node then advertises it (its own device manager; the eks-charts EFA device plugin DaemonSet excludes eks.amazonaws.com/compute-type=auto and is not needed). No hugepages request: Karpenter cannot launch a node for one. NCCL needs NCCL_NET_PLUGIN=/opt/amazon/ofi-nccl/lib/libnccl-net-ofi.so in the SGLang DLC (it looks for libnccl-net.so; the image LD path names a missing subdir), else it falls back to Socket (run h3-n2-efa-unused). Env: FI_PROVIDER=efa, FI_EFA_USE_DEVICE_RDMA=1, FI_EFA_USE_HUGE_PAGE=0, IPC_LOCK (memlock is 8 MiB without it). NCCL took OFI SENDRECV, 4 NICs.",
+    "four_nodes": "4-node warm runs could not be scheduled: the shared reservation had 0 free p4d at 07:58 UTC (InsufficientInstanceCapacity); the 4-node numbers are first (cold) requests only. VAE decode over 4 nodes took 479 s on TCP and EFA alike, and --vae-config.use-parallel-decode false did not change it",
+    "h3_job": "MiniMaxAI/MiniMax-H3 FL2VA, t2va, 15 s 1344x768 (short_edge 768, 16:9), seed 0, 10 steps",
+    "hardware": "p4d.24xlarge (8x A100 40GB) from the test capacity reservation, EKS Auto Mode, us-east-1b",
+    "ltx_gpubox_one_node": {
+      "deploy": "gpubox plan/deploy/approve, S3 mode: 48 files 81.2 GB staged (only the 4-shard transformer set and the 2-shard connectors set its *.safetensors.index.json names), stage 12.7 min, node 1.4 min, image 2.2 min, SGLang load + warmup 4.0 min, smoke 4 s",
+      "job": "image-to-video (--image 960x544 first frame), 960x544, 121 frames, seed 0, default 8 steps: job_s 14.6, 14.2, 14.2; denoise 4.90/4.46/4.49 s (0.61/0.56/0.56 s a step); decode 2.6 s; peak 27.9 GB a GPU; 841 KB mp4",
+      "stop_s": 26
+    },
+    "ltx_job": "Lightricks/LTX-2.5-Diffusers (distilled, 8 steps), t2v 960x544 121 frames, seed 0",
+    "outputs": "byte-identical across EFA and TCP for the same layout (fea90d.., 6445ec.., c0b425..); each layout and node count differs from the others, as SGLang says sequence parallel changes numerics; LTX outputs differ run to run on one node too",
+    "runs": [
+      {
+        "decode_s": [
+          57.2185
+        ],
+        "denoise_s": [
+          238.7804
+        ],
+        "efa": true,
+        "flags": "--num-gpus 16 --performance-mode manual --layerwise-offload-components default --warmup-mode off --model-variant FL2VA --ulysses-degree 8 --ring-degree 2 --use-fsdp-inference true --hsdp-shard-dim 8 --hsdp-replicate-dim 2 --nnodes 2 --node-rank $RANK --dist-init-addr h3-n2-efa-0.h3-n2-efa.gpubox-test.svc.cluster.local:5000 --encoder-parallel replicate",
+        "jobs_s": [
+          309.6
+        ],
+        "model": "MiniMaxAI/MiniMax-H3",
+        "name": "h3-n2-efa-unused",
+        "nccl_net": "Socket",
+        "nodes": 2,
+        "note": "EFA attached (4 per pod) but NCCL fell back to Socket: the DLC names its aws-ofi-nccl plugin libnccl-net-ofi.so and NCCL looks for libnccl-net.so",
+        "sha256_12": [
+          "fea90d88dec1"
+        ],
+        "steps": 10,
+        "up_s": 420
+      },
+      {
+        "decode_s": [
+          478.3674
+        ],
+        "denoise_s": [
+          303.1603
+        ],
+        "efa": false,
+        "flags": "--num-gpus 32 --performance-mode manual --layerwise-offload-components default --warmup-mode off --model-variant FL2VA --ulysses-degree 8 --ring-degree 4 --use-fsdp-inference true --hsdp-shard-dim 8 --hsdp-replicate-dim 4 --nnodes 4 --node-rank $RANK --dist-init-addr h3-n4-tcp-0.h3-n4-tcp.gpubox-test.svc.cluster.local:5000 --encoder-parallel replicate",
+        "jobs_s": [
+          793.3
+        ],
+        "model": "MiniMaxAI/MiniMax-H3",
+        "name": "h3-n4-tcp",
+        "nccl_net": "Socket",
+        "nodes": 4,
+        "sha256_12": [
+          "c0b425ba22c9"
+        ],
+        "steps": 10,
+        "up_s": 357
+      },
+      {
+        "decode_s": [
+          84.4337
+        ],
+        "denoise_s": [
+          189.1085
+        ],
+        "efa": false,
+        "flags": "--num-gpus 8 --performance-mode manual --layerwise-offload-components default --warmup-mode off --model-variant FL2VA --ulysses-degree 8 --use-fsdp-inference true",
+        "jobs_s": [
+          282.1
+        ],
+        "model": "MiniMaxAI/MiniMax-H3",
+        "name": "h3-n1-u8",
+        "nccl_net": "Socket",
+        "nodes": 1,
+        "sha256_12": [
+          "cfa13ad42795"
+        ],
+        "steps": 10,
+        "up_s": 180
+      },
+      {
+        "decode_s": [
+          84.5365
+        ],
+        "denoise_s": [
+          186.1202
+        ],
+        "efa": false,
+        "flags": "--num-gpus 8 --performance-mode manual --layerwise-offload-components default --warmup-mode off --model-variant FL2VA --tp-size 2 --ulysses-degree 4 --use-fsdp-inference true",
+        "jobs_s": [
+          277.0
+        ],
+        "model": "MiniMaxAI/MiniMax-H3",
+        "name": "h3-n1-tp2u4",
+        "nccl_net": "Socket",
+        "nodes": 1,
+        "sha256_12": [
+          "442aa15a368e"
+        ],
+        "steps": 10,
+        "up_s": 262
+      },
+      {
+        "decode_s": [
+          52.1999
+        ],
+        "denoise_s": [
+          99.2455
+        ],
+        "efa": true,
+        "flags": "--num-gpus 16 --performance-mode manual --layerwise-offload-components default --warmup-mode off --model-variant FL2VA --ulysses-degree 8 --ring-degree 2 --use-fsdp-inference true --hsdp-shard-dim 8 --hsdp-replicate-dim 2 --nnodes 2 --node-rank $RANK --dist-init-addr h3-n2-efa-0.h3-n2-efa.gpubox-test.svc.cluster.local:5000 --encoder-parallel replicate",
+        "jobs_s": [
+          162.2
+        ],
+        "model": "MiniMaxAI/MiniMax-H3",
+        "name": "h3-n2-efa",
+        "nccl_net": "OFI (libfabric efa)",
+        "nodes": 2,
+        "sha256_12": [
+          "fea90d88dec1"
+        ],
+        "steps": 10,
+        "up_s": 358
+      },
+      {
+        "decode_s": [
+          85.0068
+        ],
+        "denoise_s": [
+          144.536
+        ],
+        "efa": false,
+        "flags": "--num-gpus 8 --performance-mode manual --layerwise-offload-components default --warmup-mode off --model-variant FL2VA --tp-size 8 --use-fsdp-inference true",
+        "jobs_s": [
+          256.0
+        ],
+        "model": "MiniMaxAI/MiniMax-H3",
+        "name": "h3-n1-tp8",
+        "nccl_net": "Socket",
+        "nodes": 1,
+        "sha256_12": [
+          "5469ef5d3d76"
+        ],
+        "steps": 10,
+        "up_s": 260
+      },
+      {
+        "decode_s": [
+          84.4212
+        ],
+        "denoise_s": [
+          189.5715
+        ],
+        "efa": false,
+        "flags": "--num-gpus 8 --performance-mode manual --layerwise-offload-components default --warmup-mode off --model-variant FL2VA --ulysses-degree 8 --use-fsdp-inference true --dit-cpu-offload false --text-encoder-cpu-offload false --image-encoder-cpu-offload false --vae-cpu-offload false",
+        "jobs_s": [
+          282.5
+        ],
+        "model": "MiniMaxAI/MiniMax-H3",
+        "name": "h3-n1-res",
+        "nccl_net": "Socket",
+        "nodes": 1,
+        "sha256_12": [
+          "cfa13ad42795"
+        ],
+        "steps": 10,
+        "up_s": 292
+      },
+      {
+        "decode_s": [
+          null
+        ],
+        "denoise_s": [
+          null
+        ],
+        "efa": false,
+        "failed": "ValueError: MiniMaxH3PipelineConfig does not support CFG parallelism",
+        "flags": "--num-gpus 8 --performance-mode manual --layerwise-offload-components default --warmup-mode off --model-variant FL2VA --enable-cfg-parallel true --ulysses-degree 4 --use-fsdp-inference true",
+        "jobs_s": [
+          null
+        ],
+        "model": "MiniMaxAI/MiniMax-H3",
+        "name": "h3-n1-cfg",
+        "nccl_net": null,
+        "nodes": 1,
+        "sha256_12": [
+          ""
+        ],
+        "steps": 10,
+        "up_s": null
+      },
+      {
+        "decode_s": [
+          55.4499
+        ],
+        "denoise_s": [
+          96.4825
+        ],
+        "efa": true,
+        "flags": "--num-gpus 16 --performance-mode manual --layerwise-offload-components default --warmup-mode off --model-variant FL2VA --tp-size 8 --ring-degree 2 --use-fsdp-inference true --hsdp-shard-dim 8 --hsdp-replicate-dim 2 --nnodes 2 --node-rank $RANK --dist-init-addr h3-n2-efa-tp8r2-0.h3-n2-efa-tp8r2.gpubox-test.svc.cluster.local:5000 --encoder-parallel replicate",
+        "jobs_s": [
+          162.2
+        ],
+        "model": "MiniMaxAI/MiniMax-H3",
+        "name": "h3-n2-efa-tp8r2",
+        "nccl_net": "OFI (libfabric efa)",
+        "nodes": 2,
+        "sha256_12": [
+          "36d26a90ed27"
+        ],
+        "steps": 10,
+        "up_s": 440
+      },
+      {
+        "decode_s": [
+          478.7461
+        ],
+        "denoise_s": [
+          77.7254
+        ],
+        "efa": true,
+        "flags": "--num-gpus 32 --performance-mode manual --layerwise-offload-components default --warmup-mode off --model-variant FL2VA --ulysses-degree 8 --ring-degree 4 --use-fsdp-inference true --hsdp-shard-dim 8 --hsdp-replicate-dim 4 --nnodes 4 --node-rank $RANK --dist-init-addr h3-n4-efa-0.h3-n4-efa.gpubox-test.svc.cluster.local:5000 --encoder-parallel replicate",
+        "jobs_s": [
+          569.5
+        ],
+        "model": "MiniMaxAI/MiniMax-H3",
+        "name": "h3-n4-efa",
+        "nccl_net": "OFI (libfabric efa)",
+        "nodes": 4,
+        "sha256_12": [
+          "c0b425ba22c9"
+        ],
+        "steps": 10,
+        "up_s": 407
+      },
+      {
+        "decode_s": [
+          84.3061
+        ],
+        "denoise_s": [
+          255.9865
+        ],
+        "efa": false,
+        "flags": "--num-gpus 8 --performance-mode auto --warmup-mode off --model-variant FL2VA",
+        "jobs_s": [
+          345.5
+        ],
+        "model": "MiniMaxAI/MiniMax-H3",
+        "name": "h3-n1-auto",
+        "nccl_net": "Socket",
+        "nodes": 1,
+        "sha256_12": [
+          "cfa13ad42795"
+        ],
+        "steps": 10,
+        "up_s": 212
+      },
+      {
+        "decode_s": [
+          60.5292
+        ],
+        "denoise_s": [
+          231.2138
+        ],
+        "efa": false,
+        "flags": "--num-gpus 16 --performance-mode manual --layerwise-offload-components default --warmup-mode off --model-variant FL2VA --tp-size 8 --ring-degree 2 --use-fsdp-inference true --hsdp-shard-dim 8 --hsdp-replicate-dim 2 --nnodes 2 --node-rank $RANK --dist-init-addr h3-n2-tcp-tp8r2-0.h3-n2-tcp-tp8r2.gpubox-test.svc.cluster.local:5000 --encoder-parallel replicate",
+        "jobs_s": [
+          303.1
+        ],
+        "model": "MiniMaxAI/MiniMax-H3",
+        "name": "h3-n2-tcp-tp8r2",
+        "nccl_net": "Socket",
+        "nodes": 2,
+        "sha256_12": [
+          "36d26a90ed27"
+        ],
+        "steps": 10,
+        "up_s": 262
+      },
+      {
+        "decode_s": [
+          479.0046
+        ],
+        "denoise_s": [
+          77.7532
+        ],
+        "efa": true,
+        "flags": "--num-gpus 32 --performance-mode manual --layerwise-offload-components default --warmup-mode off --model-variant FL2VA --ulysses-degree 8 --ring-degree 4 --use-fsdp-inference true --hsdp-shard-dim 8 --hsdp-replicate-dim 4 --vae-config.use-parallel-decode false --nnodes 4 --node-rank $RANK --dist-init-addr h3-n4-efa-nopd-0.h3-n4-efa-nopd.gpubox-test.svc.cluster.local:5000 --encoder-parallel replicate",
+        "jobs_s": [
+          569.9
+        ],
+        "model": "MiniMaxAI/MiniMax-H3",
+        "name": "h3-n4-efa-nopd",
+        "nccl_net": "OFI (libfabric efa)",
+        "nodes": 4,
+        "sha256_12": [
+          "c0b425ba22c9"
+        ],
+        "steps": 10,
+        "up_s": 214
+      },
+      {
+        "decode_s": [
+          84.3302,
+          66.3858
+        ],
+        "denoise_s": [
+          190.3447,
+          128.5468
+        ],
+        "efa": false,
+        "flags": "--num-gpus 8 --performance-mode manual --layerwise-offload-components default --warmup-mode off --model-variant FL2VA --ulysses-degree 8 --use-fsdp-inference true",
+        "jobs_s": [
+          282.2,
+          199.3
+        ],
+        "model": "MiniMaxAI/MiniMax-H3",
+        "name": "h3-n1-u8-w",
+        "nccl_net": "Socket",
+        "nodes": 1,
+        "sha256_12": [
+          "cfa13ad42795",
+          "6ddf59b09ae3"
+        ],
+        "steps": 10,
+        "up_s": 180
+      },
+      {
+        "decode_s": [
+          4.4815,
+          2.5642,
+          2.6296
+        ],
+        "denoise_s": [
+          82.8118,
+          4.4435,
+          5.0693
+        ],
+        "efa": false,
+        "flags": "--num-gpus 8 --performance-mode manual --layerwise-offload-components default --warmup-mode off --ulysses-degree 8 --use-fsdp-inference true",
+        "jobs_s": [
+          94.8,
+          16.1,
+          16.1
+        ],
+        "model": "Lightricks/LTX-2.5-Diffusers",
+        "name": "ltx-n1",
+        "nccl_net": "Socket",
+        "nodes": 1,
+        "sha256_12": [
+          "43c0c932c644",
+          "3952cd56828e",
+          "ac3826461dcd"
+        ],
+        "steps": 8,
+        "up_s": 164
+      },
+      {
+        "decode_s": [
+          3.3498,
+          2.7,
+          2.697
+        ],
+        "denoise_s": [
+          42.0698,
+          5.8574,
+          5.8854
+        ],
+        "efa": true,
+        "flags": "--num-gpus 16 --performance-mode manual --layerwise-offload-components default --warmup-mode off --ulysses-degree 8 --ring-degree 2 --use-fsdp-inference true --hsdp-shard-dim 8 --hsdp-replicate-dim 2 --nnodes 2 --node-rank $RANK --dist-init-addr ltx-n2-efa-0.ltx-n2-efa.gpubox-test.svc.cluster.local:5000 --encoder-parallel replicate",
+        "jobs_s": [
+          52.6,
+          16.1,
+          16.1
+        ],
+        "model": "Lightricks/LTX-2.5-Diffusers",
+        "name": "ltx-n2-efa",
+        "nccl_net": "OFI (libfabric efa)",
+        "nodes": 2,
+        "sha256_12": [
+          "2e6aac434341",
+          "3f1a3b22bd4e",
+          "62172f3d5c48"
+        ],
+        "steps": 8,
+        "up_s": 340
+      },
+      {
+        "decode_s": [
+          52.3539,
+          33.7506
+        ],
+        "denoise_s": [
+          99.2549,
+          65.2369
+        ],
+        "efa": true,
+        "flags": "--num-gpus 16 --performance-mode manual --layerwise-offload-components default --warmup-mode off --model-variant FL2VA --ulysses-degree 8 --ring-degree 2 --use-fsdp-inference true --hsdp-shard-dim 8 --hsdp-replicate-dim 2 --nnodes 2 --node-rank $RANK --dist-init-addr h3-n2-efa-w-0.h3-n2-efa-w.gpubox-test.svc.cluster.local:5000 --encoder-parallel replicate",
+        "jobs_s": [
+          162.7,
+          110.3
+        ],
+        "model": "MiniMaxAI/MiniMax-H3",
+        "name": "h3-n2-efa-w",
+        "nccl_net": "OFI (libfabric efa)",
+        "nodes": 2,
+        "sha256_12": [
+          "fea90d88dec1",
+          "6445ec9136bb"
+        ],
+        "steps": 10,
+        "up_s": 214
+      },
+      {
+        "decode_s": [
+          55.4495,
+          37.1941
+        ],
+        "denoise_s": [
+          96.9068,
+          68.1616
+        ],
+        "efa": true,
+        "flags": "--num-gpus 16 --performance-mode manual --layerwise-offload-components default --warmup-mode off --model-variant FL2VA --tp-size 8 --ring-degree 2 --use-fsdp-inference true --hsdp-shard-dim 8 --hsdp-replicate-dim 2 --nnodes 2 --node-rank $RANK --dist-init-addr h3-n2-efa-tp8r2-w-0.h3-n2-efa-tp8r2-w.gpubox-test.svc.cluster.local:5000 --encoder-parallel replicate",
+        "jobs_s": [
+          162.3,
+          109.9
+        ],
+        "model": "MiniMaxAI/MiniMax-H3",
+        "name": "h3-n2-efa-tp8r2-w",
+        "nccl_net": "OFI (libfabric efa)",
+        "nodes": 2,
+        "sha256_12": [
+          "36d26a90ed27",
+          "827d228d10a3"
+        ],
+        "steps": 10,
+        "up_s": 264
+      },
+      {
+        "decode_s": [
+          4.5169,
+          2.7449,
+          2.7766
+        ],
+        "denoise_s": [
+          42.3806,
+          4.9748,
+          5.0106
+        ],
+        "efa": false,
+        "flags": "--num-gpus 8 --performance-mode manual --layerwise-offload-components default --warmup-mode off --tp-size 8 --use-fsdp-inference true",
+        "jobs_s": [
+          52.6,
+          16.1,
+          16.2
+        ],
+        "model": "Lightricks/LTX-2.5-Diffusers",
+        "name": "ltx-n1-tp8",
+        "nccl_net": "Socket",
+        "nodes": 1,
+        "sha256_12": [
+          "0380cbd9051c",
+          "08b6bcf6e99f",
+          "b49935b51426"
+        ],
+        "steps": 8,
+        "up_s": 245
+      },
+      {
+        "decode_s": [
+          85.1091,
+          66.4798
+        ],
+        "denoise_s": [
+          145.3877,
+          117.5782
+        ],
+        "efa": false,
+        "flags": "--num-gpus 8 --performance-mode manual --layerwise-offload-components default --warmup-mode off --model-variant FL2VA --tp-size 8 --use-fsdp-inference true",
+        "jobs_s": [
+          256.5,
+          203.7
+        ],
+        "model": "MiniMaxAI/MiniMax-H3",
+        "name": "h3-n1-tp8-w",
+        "nccl_net": "Socket",
+        "nodes": 1,
+        "sha256_12": [
+          "5469ef5d3d76",
+          "b02664b96238"
+        ],
+        "steps": 10,
+        "up_s": 277
+      },
+      {
+        "decode_s": [
+          57.4071,
+          39.0978
+        ],
+        "denoise_s": [
+          229.4402,
+          212.4719
+        ],
+        "efa": false,
+        "flags": "--num-gpus 16 --performance-mode manual --layerwise-offload-components default --warmup-mode off --model-variant FL2VA --ulysses-degree 8 --ring-degree 2 --use-fsdp-inference true --hsdp-shard-dim 8 --hsdp-replicate-dim 2 --nnodes 2 --node-rank $RANK --dist-init-addr h3-n2-tcp-w-0.h3-n2-tcp-w.gpubox-test.svc.cluster.local:5000 --encoder-parallel replicate",
+        "jobs_s": [
+          297.9,
+          261.0
+        ],
+        "model": "MiniMaxAI/MiniMax-H3",
+        "name": "h3-n2-tcp-w",
+        "nccl_net": "Socket",
+        "nodes": 2,
+        "sha256_12": [
+          "fea90d88dec1",
+          "6445ec9136bb"
+        ],
+        "steps": 10,
+        "up_s": 373
+      }
+    ],
+    "shape": "hand-made spike (scratch mn.py, not shipped): a StatefulSet of N pods (podManagementPolicy Parallel) + headless Service from a gpubox SGLang deployment pod template (its S3 copy), sglang serve on each pod, rank from the ordinal, --dist-init-addr pod 0; HTTP on pod 0 by kubectl port-forward only",
+    "summary_warm": {
+      "h3_1node_tp8": {
+        "decode_s": 66.5,
+        "denoise_s": 117.6,
+        "job_s": 203.7
+      },
+      "h3_1node_u8": {
+        "decode_s": 66.4,
+        "denoise_s": 128.5,
+        "job_s": 199.3
+      },
+      "h3_2node_efa_tp8r2": {
+        "decode_s": 37.2,
+        "denoise_s": 68.2,
+        "job_s": 109.9
+      },
+      "h3_2node_efa_u8r2": {
+        "decode_s": 33.8,
+        "denoise_s": 65.2,
+        "job_s": 110.3,
+        "vs_1node": "1.81x job, 1.97x denoise, 1.11x node-seconds a job"
+      },
+      "h3_2node_tcp_u8r2": {
+        "decode_s": 39.1,
+        "denoise_s": 212.5,
+        "job_s": 261.0,
+        "vs_1node": "0.76x job"
+      },
+      "h3_4node_efa_u8r4_cold": {
+        "decode_s": 478.7,
+        "denoise_s": 77.7,
+        "job_s": 569.5,
+        "vs_1node_cold": "0.50x job (1-node cold 282.1 s), 2.43x denoise"
+      },
+      "ltx_1node_tp8": {
+        "denoise_s": 4.97,
+        "job_s": 16.1
+      },
+      "ltx_1node_u8": {
+        "denoise_s": 4.44,
+        "job_s": 16.1
+      },
+      "ltx_2node_efa": {
+        "denoise_s": 5.86,
+        "job_s": 16.1,
+        "vs_1node": "no gain"
+      }
+    }
+  },
+  "ray_serve_video": {
+    "cluster_run": {
+      "autoscaling": {
+        "config": {
+          "downscale_delay_s": 120,
+          "idleTimeoutSeconds": 300,
+          "max_replicas": 2,
+          "min_replicas": 1,
+          "target_ongoing_requests": 1.0,
+          "upscale_delay_s": 30
+        },
+        "kuberay_deletes_the_idle_pod_s": 300,
+        "min_zero_first_job": "not run on its own (idle_after cannot go below 15 min): it is the same 6-14 min, held in the router's queue",
+        "new_replica_ready_min": "6.6 on a node whose images were cached (weights under 2 min, SGLang 300 s), about 9-10 with the node and the image pull",
+        "queued_job_to_new_worker_pod_s": 55,
+        "serve_drops_the_replica_s": 120
+      },
+      "cross_replica_ops_from_s3": {
+        "delete_then_status": "deleted, then status says unknown",
+        "fetch_q4_0": "4 at once, 2 from each replica: the same 3957998 bytes, the same sha256, an mp4 header",
+        "status_q4_0": "6 at once: 3 answered by the replica that ran it, 3 by the one that did not, all done/3957998 bytes"
+      },
+      "four_jobs_two_replicas": {
+        "jobs": [
+          {
+            "bytes": 3957998,
+            "id": "q4-0",
+            "inference_time_s": 196.2,
+            "job_s": 198.2,
+            "replica": "r7am0ywa",
+            "wall_s": 396.8
+          },
+          {
+            "bytes": 3957998,
+            "id": "q4-1",
+            "inference_time_s": 210.8,
+            "job_s": 212.2,
+            "replica": "s85lb39c",
+            "wall_s": 212.5
+          },
+          {
+            "bytes": 3957998,
+            "id": "q4-2",
+            "inference_time_s": 196.6,
+            "job_s": 198.3,
+            "replica": "r7am0ywa",
+            "wall_s": 198.5
+          },
+          {
+            "bytes": 3957998,
+            "id": "q4-3",
+            "inference_time_s": 203.1,
+            "job_s": 204.2,
+            "replica": "s85lb39c",
+            "wall_s": 417.1
+          }
+        ],
+        "jobs_per_h": 34.5,
+        "per_replica": {
+          "r7am0ywa": 2,
+          "s85lb39c": 2
+        },
+        "vs_statefulset_jobs_per_h": 34.7,
+        "wall_s": 417.1
+      },
+      "in_cluster_caller": "one POST from a pod to gpubox-<id>-serve-svc.<namespace>.svc.cluster.local:8000 answered; no copy list, no queue:false probe",
+      "job": {
+        "num_inference_steps": 10,
+        "prompt": "a 15 s 1344x768 t2va clip",
+        "seed": 0
+      },
+      "model": "MiniMaxAI/MiniMax-H3 @0919fb684102ef115126612f3fbb84d1027e7317, model_variant FL2VA, model_files *.json *.txt FL2VA/* LICENSE (144.1 GB), as tests/integration/hyperpod/test_eks_sglang.py",
+      "queueing_one_replica": {
+        "finding": "the router held job 2 for the whole of job 1 (3 min 25 s) and submitted it about 5 s after job 1 ended",
+        "jobs": 2,
+        "sglang_post_times": [
+          "23:15:00",
+          "23:18:25"
+        ]
+      },
+      "replica": {
+        "constructor_wait_for_sglang_s": 300.4,
+        "ping": {
+          "num_gpus": 8,
+          "output": "video",
+          "pipeline": "MiniMaxH3Pipeline",
+          "replicas": 1,
+          "task_types": [
+            "TI2V"
+          ]
+        },
+        "restart_after_a_config_change_ready_s": 0.0
+      },
+      "replica_death_mid_job": {
+        "caller_got": "its own request answered 2 s later with {'error': {'error': 'sglang-error', 'message': \"SGLang didn't answer: URLError\"}}",
+        "not_measured": "a dead Ray actor, where the router retries the request on another replica",
+        "serve": "UNHEALTHY within 17 s (the replica's check_health), a replacement pod created 18 s after the delete",
+        "what": "the worker pod deleted 50 s into a job (denoise step 3 of 10)"
+      },
+      "shape": "a RayService whose worker group pod runs the Ray container (the pinned Ray image, no GPU) beside the StatefulSet's own sglang container (8 GPUs, the adapter on 8099), one Serve replica a pod through rayStartParams.resources sglang_node, max_ongoing_requests 1, the result in S3 under the caller's job id; the manifest is gpubox's own two renders merged (a patch script in the session's scratch, deleted with it)",
+      "statefulset_baseline_same_cluster": {
+        "note": "the same job through gpubox invoke --job on the StatefulSet copy; 2026-11-11 measured 212.7 s and 34.7 jobs/h for 4 jobs on 2 copies",
+        "one_job_s": 223.4
+      },
+      "statefulset_deploy_phases_s": {
+        "apply": 17,
+        "image_pull": 138,
+        "pods_scheduled": 93,
+        "serve_deploy_sglang_load": 328,
+        "smoke": 4,
+        "stage_weights": 1860
+      },
+      "teardown": {
+        "gpubox_down": "5 removed, 0 left",
+        "s3_jobs_prefix": "empty",
+        "weights_prefix": "0 bytes (down removed the staged weights)"
+      },
+      "traps": [
+        "rayStartParams.resources must carry its own quotes ('\"{\\\"sglang_node\\\": 1}\"'): the Ray autoscaler drops the first and last character before parsing, else its container crash-loops on JSONDecodeError and the head never becomes ready",
+        "the adapter's port must avoid Ray's: 8000 is the Serve proxy and 8080 Ray's metrics export, so sglang serve died with 'Address already in use' until it moved to 8099",
+        "a Serve deployment's module-level globals are the controller's (the head imports the app and the class travels with its globals), so the replica read an empty bucket name; read the environment in __init__",
+        "KubeRay creates the <name>-serve-svc only once the RayService is Ready",
+        "a rolling update of a deployment with one custom resource a node has nowhere to put the new replica until another pod exists"
+      ],
+      "where": "a gpubox-made private EKS Auto Mode cluster in the test account, us-east-1b, p4d.24xlarge from the targeted capacity reservation"
+    },
+    "date": "2026-11-13",
+    "image": {
+      "combined_image": {
+        "needed_for_the_shipped_shape": false,
+        "new_packages": [
+          "ray==2.59.0",
+          "ray-haproxy==2.8.25",
+          "aiohttp-cors",
+          "colorful",
+          "httptools",
+          "mmh3",
+          "opencensus",
+          "opencensus-context",
+          "opentelemetry-exporter-prometheus",
+          "smart_open"
+        ],
+        "pip_dry_run": "resolves with 10 new packages and no change to an installed one",
+        "ray_runs_in_it": "Ray 2.59.0 on python 3.12.15 started Serve and served requests (serve_semantics below)",
+        "recipe": "FROM <sglang digest>; RUN pip install --no-cache-dir \"ray[serve]==2.59.0\"",
+        "size_gb": {
+          "base": 38.6,
+          "built": 38.8
+        }
+      },
+      "has_ray": false,
+      "notable": {
+        "boto3": "1.43.114",
+        "fastapi": "0.143.2",
+        "grpcio": "1.84.0",
+        "numpy": "2.3.5",
+        "protobuf": "7.36.2",
+        "pydantic": "2.14.1",
+        "torch": "2.14.1+cu130"
+      },
+      "python": "3.12.15",
+      "python_mismatch_is_fatal": "ray/_private/utils.py check_version_info raises on a Ray or Python version mismatch (match level patch by default), so a py3.12 worker cannot join a py3.13 head",
+      "ray_images": {
+        "ray-cpu/ray-cuda": "2.59.0 on python 3.13",
+        "ray-llm": "2.58.0"
+      },
+      "sglang_dlc": "public.ecr.aws/deep-learning-containers/sglang (lock entry sglang, 0.5.22)",
+      "sglang_dlc_digest": "sha256:a06e65cab2acbc14fbede521a8b2939a3504849ae7fe2c6e6526810d6967daad"
+    },
+    "question": "can Ray Serve replace the StatefulSet copies of an SGLang video app on EKS: autoscaling, one address, one job a replica",
+    "serve_semantics_local": {
+      "autoscale": {
+        "calls": [
+          {
+            "end": 10.32,
+            "i": 0,
+            "replica": "4kd6w7vh",
+            "sent": 0.01,
+            "start": 5.32,
+            "wall_s": 10.32
+          },
+          {
+            "end": 5.02,
+            "i": 1,
+            "replica": "4kd6w7vh",
+            "sent": 0.01,
+            "start": 0.02,
+            "wall_s": 5.01
+          },
+          {
+            "end": 12.14,
+            "i": 2,
+            "replica": "o0r688i2",
+            "sent": 0.01,
+            "start": 7.14,
+            "wall_s": 12.14
+          },
+          {
+            "end": 15.44,
+            "i": 3,
+            "replica": "4kd6w7vh",
+            "sent": 0.01,
+            "start": 10.44,
+            "wall_s": 15.44
+          }
+        ],
+        "down_to_1_s_after_idle": 22.2,
+        "replicas_at_start": 1,
+        "up_to_2_s": 7.1
+      },
+      "blocking": {
+        "calls": [
+          {
+            "end": 5.01,
+            "i": 0,
+            "replica": "p863vs95",
+            "sent": 0.0,
+            "start": 0.01,
+            "wall_s": 5.02
+          },
+          {
+            "end": 5.02,
+            "i": 1,
+            "replica": "y1jg427q",
+            "sent": 0.0,
+            "start": 0.02,
+            "wall_s": 5.02
+          },
+          {
+            "end": 10.33,
+            "i": 2,
+            "replica": "y1jg427q",
+            "sent": 0.0,
+            "start": 5.33,
+            "wall_s": 10.33
+          },
+          {
+            "end": 10.33,
+            "i": 3,
+            "replica": "p863vs95",
+            "sent": 0.0,
+            "start": 5.33,
+            "wall_s": 10.33
+          }
+        ],
+        "per_replica": {
+          "p863vs95": 2,
+          "y1jg427q": 2
+        },
+        "wall_s": 10.33,
+        "work_s": 5.0
+      },
+      "detached": {
+        "calls": [
+          {
+            "end": 0.01,
+            "i": 0,
+            "replica": "e6we4upd",
+            "sent": 0.0,
+            "start": 0.01,
+            "wall_s": 0.01
+          },
+          {
+            "end": 0.01,
+            "i": 1,
+            "replica": "1rcttfng",
+            "sent": 0.0,
+            "start": 0.01,
+            "wall_s": 0.01
+          },
+          {
+            "end": 0.02,
+            "i": 2,
+            "replica": "e6we4upd",
+            "sent": 0.0,
+            "start": 0.02,
+            "wall_s": 0.02
+          },
+          {
+            "end": 0.02,
+            "i": 3,
+            "replica": "1rcttfng",
+            "sent": 0.0,
+            "start": 0.02,
+            "wall_s": 0.02
+          }
+        ],
+        "per_replica": {
+          "1rcttfng": 2,
+          "e6we4upd": 2
+        },
+        "wall_s": 0.02,
+        "work_s": 5.0
+      },
+      "finding": "max_ongoing_requests=1 queues and routes to a free replica only while the job is inside the request; a handler that answers at once (today's submit) frees the slot and the next job lands on a busy replica",
+      "max_ongoing_requests": 1,
+      "python": "3.12.15",
+      "ray": "2.59.0",
+      "replicas": 2,
+      "request_timeout_default": "RAY_SERVE_REQUEST_PROCESSING_TIMEOUT_S = 0.0 (no timeout), so a 200-400 s request is fine",
+      "where": "the built image, loopback only, no Kubernetes",
+      "work_s": 5
+    }
+  },
+  "two_nodes_one_job_tcp": {
+    "efa": false,
+    "flags": "--num-gpus 16 --nnodes 2 --ulysses-degree 8 --ring-degree 2 --encoder-parallel replicate --use-fsdp-inference true --hsdp-shard-dim 8 --hsdp-replicate-dim 2 --performance-mode manual --layerwise-offload-components default --warmup-mode off --model-variant FL2VA",
+    "job": {
+      "decode_s": 59.7,
+      "denoise_s": 442.0,
+      "duration_seconds": 15,
+      "num_inference_steps": 20,
+      "s_per_step_mean": 21.2,
+      "s_per_step_steady": 20.3
+    },
+    "matches_one_node": false,
+    "nccl": "NCCL_NET=Socket over eth0 (the Auto Mode p4d nodes had no vpc.amazonaws.com/efa: no EFA device plugin, and no pod asked EFA)",
+    "repeat_identical": true,
+    "shape": "hand-made spike: 2-pod StatefulSet (podManagementPolicy Parallel) + headless Service, sglang serve on both, rank from the pod ordinal, --dist-init-addr pod 0",
+    "upstream_bugs": [
+      "performance_mode auto probes num_gpus (16) local devices: AssertionError Invalid device id",
+      "FL2VA's server warmup fails on node 1 (its condition image is node 0's file) and hangs node 0"
+    ],
+    "vs_one_node": "0.62x (13.2 s/step on one node): slower over TCP"
+  }
+}

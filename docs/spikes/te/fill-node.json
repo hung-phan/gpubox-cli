@@ -1,0 +1,679 @@
+{
+  "deploy": {
+    "burst_errors": {},
+    "first_copy_s": 447.1,
+    "identities": 8,
+    "k_after_return_s": 0.4,
+    "kth_copy_s": 452.5,
+    "ok_of_k": 8,
+    "p50_s": 1.36,
+    "p95_s": 1.39,
+    "placement": {
+      "AvailabilityZoneBalance": {
+        "EnforcementMode": "PERMISSIVE"
+      },
+      "PlacementStrategy": "BINPACK"
+    },
+    "seconds": 475.2
+  },
+  "down": {
+    "endpoint_hours": 1.7609,
+    "instances": 2,
+    "usd_upper_bound": 88.9283
+  },
+  "findings": [],
+  "instance_type": "ml.p4d.24xlarge",
+  "k": 8,
+  "measured": "2026-10-23",
+  "p4d_up_before": 1,
+  "start": {
+    "copies_at_return": [
+      8,
+      8
+    ],
+    "first_copy_s": 368.7,
+    "kth_copy_s": 374.1,
+    "scaled_in_before_k": [],
+    "seconds": 410.4,
+    "stop_to_zero_instances_s": 601.4
+  },
+  "tail": {
+    "desired_between": [],
+    "idle_alarm_after_last_call_s": 1063.7,
+    "idle_alarm_after_zero": [
+      [
+        1.2,
+        "ALARM"
+      ],
+      [
+        441.9,
+        "OK"
+      ]
+    ],
+    "idle_alarm_at_min_0": "ALARM",
+    "idle_on_after_done_s": 1082.2,
+    "idle_release": {
+      "activities": 3,
+      "alarm": true,
+      "first_alarm_s": 1077.5,
+      "history": [
+        [
+          57.5,
+          "Alarm updated from INSUFFICIENT_DATA to OK"
+        ],
+        [
+          1077.5,
+          "Alarm updated from OK to ALARM"
+        ]
+      ],
+      "not_scaled": [
+        "AlreadyAtMinCapacity",
+        "TargetServicePutResourceAsUnscalable"
+      ]
+    },
+    "min_0_after_idle_on_s": 826.6,
+    "part_filled": [],
+    "per_copy_points": [],
+    "planned": {
+      "basis": "estimate, carried over from ml.g6.xlarge",
+      "to_zero_copies_s": 762,
+      "to_zero_instances_s": 1523
+    },
+    "release_after_min_0_s": 176.8,
+    "story": [
+      {
+        "by": "idle",
+        "not_scaled": [
+          "AlreadyAtMinCapacity"
+        ],
+        "status": "Failed",
+        "t": 1077.7,
+        "to": null
+      },
+      {
+        "by": "hold-end",
+        "not_scaled": [],
+        "status": "Successful",
+        "t": 1899.0,
+        "to": null
+      },
+      {
+        "by": "idle",
+        "not_scaled": [],
+        "status": "Successful",
+        "t": 1917.7,
+        "to": 0
+      },
+      {
+        "by": "idle",
+        "not_scaled": [
+          "TargetServicePutResourceAsUnscalable"
+        ],
+        "status": "Failed",
+        "t": 1977.7,
+        "to": null
+      }
+    ],
+    "to_zero_copies_s": 2085.6,
+    "to_zero_instances_s": 2763.9
+  },
+  "timeline": [
+    {
+      "copies": [
+        0,
+        8
+      ],
+      "endpoint": "InService",
+      "ic": "Creating",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 322.5
+    },
+    {
+      "copies": [
+        3,
+        8
+      ],
+      "endpoint": "InService",
+      "ic": "Creating",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 458.2
+    },
+    {
+      "copies": [
+        8,
+        8
+      ],
+      "endpoint": "InService",
+      "ic": "Creating",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 463.6
+    },
+    {
+      "copies": [
+        8,
+        8
+      ],
+      "endpoint": "InService",
+      "ic": "InService",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 469.0
+    },
+    {
+      "copies": [
+        8,
+        0
+      ],
+      "endpoint": "InService",
+      "ic": "Updating",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 2406.5
+    },
+    {
+      "copies": [
+        0,
+        0
+      ],
+      "endpoint": "InService",
+      "ic": "Updating",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 2412.0
+    },
+    {
+      "copies": [
+        0,
+        0
+      ],
+      "endpoint": "InService",
+      "ic": "InService",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 2564.0
+    },
+    {
+      "copies": [
+        0,
+        0
+      ],
+      "endpoint": "Updating",
+      "ic": "InService",
+      "instances": [
+        1,
+        0
+      ],
+      "t": 3236.4
+    },
+    {
+      "copies": [
+        0,
+        0
+      ],
+      "endpoint": "Updating",
+      "ic": "InService",
+      "instances": [
+        0,
+        0
+      ],
+      "t": 3252.6
+    },
+    {
+      "copies": [
+        0,
+        8
+      ],
+      "endpoint": "Updating",
+      "ic": "Updating",
+      "instances": [
+        0,
+        0
+      ],
+      "t": 3258.0
+    },
+    {
+      "copies": [
+        0,
+        8
+      ],
+      "endpoint": "InService",
+      "ic": "Updating",
+      "instances": [
+        0,
+        0
+      ],
+      "t": 3312.1
+    },
+    {
+      "copies": [
+        0,
+        8
+      ],
+      "endpoint": "Updating",
+      "ic": "Updating",
+      "instances": [
+        0,
+        1
+      ],
+      "t": 3328.2
+    },
+    {
+      "copies": [
+        0,
+        8
+      ],
+      "endpoint": "Updating",
+      "ic": "Updating",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 3463.7
+    },
+    {
+      "copies": [
+        0,
+        8
+      ],
+      "endpoint": "InService",
+      "ic": "Updating",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 3479.9
+    },
+    {
+      "copies": [
+        8,
+        8
+      ],
+      "endpoint": "InService",
+      "ic": "Updating",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 3637.0
+    },
+    {
+      "copies": [
+        8,
+        8
+      ],
+      "endpoint": "InService",
+      "ic": "InService",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 3642.5
+    },
+    {
+      "copies": [
+        8,
+        0
+      ],
+      "endpoint": "InService",
+      "ic": "Updating",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 3664.1
+    },
+    {
+      "copies": [
+        0,
+        0
+      ],
+      "endpoint": "InService",
+      "ic": "Updating",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 3680.6
+    },
+    {
+      "copies": [
+        0,
+        0
+      ],
+      "endpoint": "InService",
+      "ic": "InService",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 3832.3
+    },
+    {
+      "copies": [
+        0,
+        0
+      ],
+      "endpoint": "Updating",
+      "ic": "InService",
+      "instances": [
+        1,
+        0
+      ],
+      "t": 4424.3
+    },
+    {
+      "copies": [
+        0,
+        0
+      ],
+      "endpoint": "Updating",
+      "ic": "InService",
+      "instances": [
+        0,
+        0
+      ],
+      "t": 4435.2
+    },
+    {
+      "copies": [
+        0,
+        8
+      ],
+      "endpoint": "Updating",
+      "ic": "Updating",
+      "instances": [
+        0,
+        0
+      ],
+      "t": 4446.0
+    },
+    {
+      "copies": [
+        0,
+        8
+      ],
+      "endpoint": "InService",
+      "ic": "Updating",
+      "instances": [
+        0,
+        0
+      ],
+      "t": 4500.3
+    },
+    {
+      "copies": [
+        0,
+        8
+      ],
+      "endpoint": "Updating",
+      "ic": "Updating",
+      "instances": [
+        0,
+        1
+      ],
+      "t": 4516.7
+    },
+    {
+      "copies": [
+        0,
+        8
+      ],
+      "endpoint": "Updating",
+      "ic": "Updating",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 4652.6
+    },
+    {
+      "copies": [
+        0,
+        8
+      ],
+      "endpoint": "InService",
+      "ic": "Updating",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 4674.6
+    },
+    {
+      "copies": [
+        4,
+        8
+      ],
+      "endpoint": "InService",
+      "ic": "Updating",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 4804.9
+    },
+    {
+      "copies": [
+        8,
+        8
+      ],
+      "endpoint": "InService",
+      "ic": "Updating",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 4810.3
+    },
+    {
+      "copies": [
+        8,
+        8
+      ],
+      "endpoint": "InService",
+      "ic": "InService",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 4837.5
+    },
+    {
+      "copies": [
+        8,
+        8
+      ],
+      "endpoint": "InService",
+      "ic": "Updating",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 4886.4
+    },
+    {
+      "copies": [
+        8,
+        8
+      ],
+      "endpoint": "Updating",
+      "ic": "Updating",
+      "instances": [
+        1,
+        2
+      ],
+      "t": 4902.6
+    },
+    {
+      "copies": [
+        8,
+        8
+      ],
+      "endpoint": "Updating",
+      "ic": "Updating",
+      "instances": [
+        2,
+        2
+      ],
+      "t": 5039.0
+    },
+    {
+      "copies": [
+        8,
+        8
+      ],
+      "endpoint": "InService",
+      "ic": "Updating",
+      "instances": [
+        2,
+        2
+      ],
+      "t": 5055.3
+    },
+    {
+      "copies": [
+        8,
+        8
+      ],
+      "endpoint": "InService",
+      "ic": "InService",
+      "instances": [
+        2,
+        2
+      ],
+      "t": 5486.3
+    },
+    {
+      "copies": [
+        8,
+        8
+      ],
+      "endpoint": "Updating",
+      "ic": "InService",
+      "instances": [
+        2,
+        1
+      ],
+      "t": 6083.3
+    },
+    {
+      "copies": [
+        8,
+        8
+      ],
+      "endpoint": "Updating",
+      "ic": "InService",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 6121.4
+    },
+    {
+      "copies": [
+        8,
+        8
+      ],
+      "endpoint": "InService",
+      "ic": "InService",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 6159.5
+    },
+    {
+      "copies": [
+        8,
+        8
+      ],
+      "endpoint": "InService",
+      "ic": "Deleting",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 6176.0
+    },
+    {
+      "copies": [
+        0,
+        8
+      ],
+      "endpoint": "InService",
+      "ic": "Deleting",
+      "instances": [
+        1,
+        1
+      ],
+      "t": 6181.5
+    }
+  ],
+  "unmeasured": "a model-free app: host CPU and RAM contention across k real models' copies, and a Ray head's memory monitor reading host-wide use, stay unmeasured (plan Risk 6)",
+  "update": {
+    "hold_min": 8,
+    "idle_release": {
+      "activities": 0,
+      "alarm": false,
+      "first_alarm_s": null,
+      "history": [],
+      "not_scaled": []
+    },
+    "live_copies_at_plan": [
+      8,
+      8
+    ],
+    "most_instances": 2,
+    "placement": {
+      "AvailabilityZoneBalance": {
+        "EnforcementMode": "PERMISSIVE"
+      },
+      "PlacementStrategy": "BINPACK"
+    },
+    "rolling": false,
+    "seconds": 631.0,
+    "to_one_instance_s": 1300.1
+  },
+  "wake": {
+    "activities": 1,
+    "alarm": true,
+    "burst_errors": {},
+    "desired_k_s": 0.5,
+    "first_200_s": 397.2,
+    "first_alarm_s": 157.7,
+    "first_copy_s": 386.5,
+    "history": [
+      [
+        157.7,
+        "Alarm updated from INSUFFICIENT_DATA to ALARM"
+      ]
+    ],
+    "identities": 8,
+    "idle_alarm_at_wake": "OK",
+    "kth_copy_s": 386.5,
+    "not_scaled": [
+      "TargetServicePutResourceAsUnscalable"
+    ],
+    "ok_of_k": 8,
+    "p50_s": 1.37,
+    "p95_s": 1.38,
+    "raw_call": "Inference Component has no capacity to process this request. ApplicationAutoScaling may be in-progress (if configured) or try to increase the capacity by invoking UpdateInferenceComponentRuntimeConfig API."
+  }
+}

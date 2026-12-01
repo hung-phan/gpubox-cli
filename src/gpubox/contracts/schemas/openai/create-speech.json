@@ -1,0 +1,109 @@
+{
+ "$defs": {
+  "VoiceID": {
+   "description": "Custom voice reference.",
+   "properties": {
+    "id": {
+     "description": "The custom voice ID, e.g. `voice_1234`.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "title": "VoiceID",
+   "type": "object"
+  }
+ },
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "properties": {
+  "input": {
+   "description": "The text to generate audio for. The maximum length is 4096 characters.",
+   "maxLength": 4096,
+   "type": "string"
+  },
+  "instructions": {
+   "description": "Control the voice of your generated audio with additional instructions.\n\nDoes not work with `tts-1` or `tts-1-hd`.",
+   "maxLength": 4096,
+   "type": "string"
+  },
+  "model": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "enum": [
+      "tts-1",
+      "tts-1-hd",
+      "gpt-4o-mini-tts",
+      "gpt-4o-mini-tts-2025-12-15"
+     ],
+     "type": "string"
+    }
+   ],
+   "description": "One of the available\n[TTS models](https://developers.openai.com/api/docs/guides/text-to-speech):\n`tts-1`, `tts-1-hd`, `gpt-4o-mini-tts`, or `gpt-4o-mini-tts-2025-12-15`."
+  },
+  "response_format": {
+   "description": "The format to audio in.\n\nSupported formats are `mp3`, `opus`, `aac`, `flac`, `wav`, and `pcm`.",
+   "enum": [
+    "mp3",
+    "opus",
+    "aac",
+    "flac",
+    "wav",
+    "pcm"
+   ],
+   "type": "string"
+  },
+  "speed": {
+   "description": "The speed of the generated audio.\n\nSelect a value from `0.25` to `4.0`. `1.0` is the default.",
+   "maximum": 4.0,
+   "minimum": 0.25,
+   "type": "number"
+  },
+  "stream_format": {
+   "description": "The format to stream the audio in.\n\nSupported formats are `sse` and `audio`. `sse` is not supported for `tts-1` or\n`tts-1-hd`.",
+   "enum": [
+    "sse",
+    "audio"
+   ],
+   "type": "string"
+  },
+  "voice": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "enum": [
+      "alloy",
+      "ash",
+      "ballad",
+      "coral",
+      "echo",
+      "sage",
+      "shimmer",
+      "verse",
+      "marin",
+      "cedar",
+      "fable",
+      "onyx",
+      "nova"
+     ],
+     "type": "string"
+    },
+    {
+     "$ref": "#/$defs/VoiceID"
+    }
+   ],
+   "description": "The voice to use when generating the audio.\n\nSupported built-in voices are `alloy`, `ash`, `ballad`, `coral`, `echo`,\n`fable`, `onyx`, `nova`, `sage`, `shimmer`, `verse`, `marin`, and `cedar`. You\nmay also provide a custom voice object with an `id`, for example\n`{ \"id\": \"voice_1234\" }`. Previews of the voices are available in the\n[Text to speech guide](https://developers.openai.com/api/docs/guides/text-to-speech#voice-options).\nCustom voices must be created from audio samples."
+  }
+ },
+ "required": [
+  "input",
+  "voice"
+ ],
+ "title": "SpeechCreateParams",
+ "type": "object"
+}

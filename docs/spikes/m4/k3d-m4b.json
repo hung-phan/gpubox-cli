@@ -1,0 +1,908 @@
+{
+  "B1": {
+    "a_head_pod": {
+      "automountServiceAccountToken": false,
+      "mounts": {
+        "autoscaler": [
+          "autoscaler-token:/var/run/secrets/kubernetes.io/serviceaccount",
+          "ray-logs:/tmp/ray"
+        ],
+        "ray-head": [
+          "code:/gpubox/app",
+          "ray-tmp:/tmp/ray",
+          "shared-mem:/dev/shm"
+        ]
+      },
+      "serviceAccountName": "spike-glbdn"
+    },
+    "a_made_by_kuberay": {
+      "rolebindings": [
+        {
+          "labels": {
+            "app.kubernetes.io/created-by": "kuberay-operator",
+            "app.kubernetes.io/name": "kuberay",
+            "ray.io/cluster": "spike-glbdn"
+          },
+          "name": "spike-glbdn",
+          "ownerReferences": [
+            {
+              "controller": true,
+              "kind": "RayCluster",
+              "name": "spike-glbdn"
+            }
+          ],
+          "roleRef": {
+            "apiGroup": "rbac.authorization.k8s.io",
+            "kind": "Role",
+            "name": "spike-glbdn"
+          },
+          "subjects": [
+            {
+              "kind": "ServiceAccount",
+              "name": "spike-glbdn",
+              "namespace": "gpubox-test"
+            }
+          ]
+        }
+      ],
+      "roles": [
+        {
+          "labels": {
+            "app.kubernetes.io/created-by": "kuberay-operator",
+            "app.kubernetes.io/name": "kuberay",
+            "ray.io/cluster": "spike-glbdn"
+          },
+          "name": "spike-glbdn",
+          "ownerReferences": [
+            {
+              "controller": true,
+              "kind": "RayCluster",
+              "name": "spike-glbdn"
+            }
+          ],
+          "rules": [
+            {
+              "apiGroups": [
+                ""
+              ],
+              "resources": [
+                "pods"
+              ],
+              "verbs": [
+                "get",
+                "list",
+                "watch",
+                "patch"
+              ]
+            },
+            {
+              "apiGroups": [
+                ""
+              ],
+              "resources": [
+                "pods/resize"
+              ],
+              "verbs": [
+                "patch"
+              ]
+            },
+            {
+              "apiGroups": [
+                "ray.io"
+              ],
+              "resources": [
+                "rayclusters"
+              ],
+              "verbs": [
+                "get",
+                "patch"
+              ]
+            }
+          ]
+        }
+      ],
+      "serviceaccounts": [
+        {
+          "labels": {
+            "app.kubernetes.io/created-by": "kuberay-operator",
+            "app.kubernetes.io/name": "kuberay",
+            "ray.io/cluster": "spike-glbdn"
+          },
+          "name": "spike-glbdn",
+          "ownerReferences": [
+            {
+              "controller": true,
+              "kind": "RayCluster",
+              "name": "spike-glbdn"
+            }
+          ]
+        }
+      ]
+    },
+    "a_ssa_unchanged_reapply": {
+      "exit": 1,
+      "finalizers": [
+        "ray.io/rayservice-finalizer"
+      ],
+      "stderr": "error: Apply failed with 1 conflict: conflict with \"kuberay-operator\" using ray.io/v1: .spec.rayClusterConfig.workerGroupSpecs\nPlease review the fields above--they currently have other managers. Here\nare the ways you can resolve this warning:\n* If you intend to manage all of these fields, please re-run the apply\n  command with the `--force-conflicts` flag.\n* If you do not intend to manage all of t",
+      "worker_groups_live_vs_manifest": [
+        "[0].numOfHosts: live 1, manifest null",
+        "[0].priority: live 0, manifest null",
+        "[0].scaleStrategy: live {}, manifest null"
+      ]
+    },
+    "b_autoscaler_log": {
+      "actions": [
+        "2026-10-23 18:04:21,342\tINFO event_logger.py:77 -- Adding 1 node(s) of type cpu.",
+        "2026-10-23 18:07:22,425\tINFO event_logger.py:97 -- Removing 1 nodes of type cpu (idle).",
+        "2026-10-23 18:07:42,554\tINFO event_logger.py:77 -- Adding 1 node(s) of type cpu."
+      ],
+      "denied": [],
+      "lines": 227
+    },
+    "b_token_test_exit": {
+      "autoscaler": 0,
+      "ray-head": 1
+    },
+    "c_ready_s": 191.7,
+    "d_last_call": {
+      "body": null,
+      "s": 0.1,
+      "status": 200,
+      "v": "v1"
+    },
+    "d_worker_deleted_s": 161.9,
+    "d_zero_s": 62.5,
+    "e_raycluster_status": {
+      "after_call": {
+        "availableWorkerReplicas": 1,
+        "desiredWorkerReplicas": 1,
+        "maxWorkerReplicas": 1,
+        "minWorkerReplicas": null,
+        "readyWorkerReplicas": null,
+        "state": "ready"
+      },
+      "applied": {
+        "availableWorkerReplicas": null,
+        "desiredWorkerReplicas": null,
+        "maxWorkerReplicas": null,
+        "minWorkerReplicas": null,
+        "readyWorkerReplicas": null,
+        "state": null
+      },
+      "ready": {
+        "availableWorkerReplicas": 1,
+        "desiredWorkerReplicas": 1,
+        "maxWorkerReplicas": 1,
+        "minWorkerReplicas": null,
+        "readyWorkerReplicas": null,
+        "state": "ready"
+      },
+      "woken": {
+        "availableWorkerReplicas": 1,
+        "desiredWorkerReplicas": 1,
+        "maxWorkerReplicas": 1,
+        "minWorkerReplicas": null,
+        "readyWorkerReplicas": null,
+        "state": "ready"
+      },
+      "worker_deleted": {
+        "availableWorkerReplicas": null,
+        "desiredWorkerReplicas": null,
+        "maxWorkerReplicas": 1,
+        "minWorkerReplicas": null,
+        "readyWorkerReplicas": null,
+        "state": "ready"
+      },
+      "worker_running": {
+        "availableWorkerReplicas": 1,
+        "desiredWorkerReplicas": 1,
+        "maxWorkerReplicas": 1,
+        "minWorkerReplicas": null,
+        "readyWorkerReplicas": null,
+        "state": "ready"
+      },
+      "zero_replicas": {
+        "availableWorkerReplicas": 1,
+        "desiredWorkerReplicas": 1,
+        "maxWorkerReplicas": 1,
+        "minWorkerReplicas": null,
+        "readyWorkerReplicas": 1,
+        "state": "ready"
+      }
+    },
+    "e_status_keys": [
+      "availableWorkerReplicas",
+      "conditions",
+      "desiredCPU",
+      "desiredGPU",
+      "desiredMemory",
+      "desiredTPU",
+      "desiredWorkerReplicas",
+      "endpoints",
+      "head",
+      "lastUpdateTime",
+      "maxWorkerReplicas",
+      "observedGeneration",
+      "state",
+      "stateTransitionTimes"
+    ],
+    "f_at_zero": {
+      "counts_while_waking": [
+        {
+          "availableWorkerReplicas": null,
+          "desiredWorkerReplicas": null,
+          "maxWorkerReplicas": 1,
+          "minWorkerReplicas": null,
+          "readyWorkerReplicas": null,
+          "state": "ready"
+        },
+        {
+          "availableWorkerReplicas": null,
+          "desiredWorkerReplicas": 1,
+          "maxWorkerReplicas": 1,
+          "minWorkerReplicas": null,
+          "readyWorkerReplicas": null,
+          "state": "ready"
+        },
+        {
+          "availableWorkerReplicas": 1,
+          "desiredWorkerReplicas": 1,
+          "maxWorkerReplicas": 1,
+          "minWorkerReplicas": null,
+          "readyWorkerReplicas": null,
+          "state": "ready"
+        }
+      ],
+      "endpoints": [
+        "spike-glbdn-head-7cwqn ready=True"
+      ],
+      "post": {
+        "first": [
+          {
+            "body": null,
+            "s": 37.7,
+            "status": 200,
+            "v": "v1"
+          }
+        ],
+        "first_2xx_s": 37.7,
+        "tries": 1
+      },
+      "ready": {
+        "message": "Number of serve endpoints is greater than 0",
+        "reason": "NonZeroServeEndpoints",
+        "status": "True"
+      },
+      "ready_while_waking": [
+        "True"
+      ]
+    },
+    "kuberay": "1.7.0",
+    "worker_running_s": 187.2
+  },
+  "B2": {
+    "a_after": {
+      "cluster": "spike-glbdn",
+      "uid": "a3c9e7e4-3b97-4064-83bd-5817f9846119"
+    },
+    "a_before": {
+      "cluster": "spike-glbdn",
+      "uid": "a3c9e7e4-3b97-4064-83bd-5817f9846119"
+    },
+    "b_restart_s": 4.3,
+    "c_served_after_restart": "v1",
+    "d_head_v2_s": 70.6,
+    "d_worker_v2_s": 4.3,
+    "e_second_restart_s": 75.0,
+    "e_served_after_second_restart": "v2",
+    "f_new_file": {
+      "active": "spike-msj8c",
+      "conditions": {
+        "Ready": "True",
+        "UpgradeInProgress": "True"
+      },
+      "old": "spike-glbdn",
+      "old_deleted_s": 108.0,
+      "pending": "spike-msj8c",
+      "pending_s": 0.0,
+      "ready_seen": [
+        "True"
+      ],
+      "switch_s": 47.1
+    },
+    "g_tolerations": {
+      "with_annotation": {
+        "active": "spike-l8rlk",
+        "conditions": {
+          "Ready": "True",
+          "UpgradeInProgress": "True"
+        },
+        "old": "spike-msj8c",
+        "old_deleted_s": 108.0,
+        "pending": "spike-l8rlk",
+        "pending_s": 0.1,
+        "ready_seen": [
+          "True"
+        ],
+        "switch_s": 47.1
+      },
+      "without_annotation": {
+        "active_worker_tolerations": null,
+        "old": "spike-msj8c",
+        "ready_seen": [
+          "True"
+        ]
+      }
+    },
+    "h_failures": {},
+    "i_moq_after_restart": 3,
+    "i_moq_after_second_restart": 4,
+    "sample_period_s": 1.0,
+    "samples": 77,
+    "second_apply_s": 70.8,
+    "timeline": [
+      {
+        "app": "RUNNING",
+        "deployment": "HEALTHY",
+        "head": "v1",
+        "moq": null,
+        "replicas": null,
+        "reply": "v1",
+        "t": 0.5,
+        "worker": "v1"
+      },
+      {
+        "app": "RUNNING",
+        "deployment": "HEALTHY",
+        "head": "v1",
+        "moq": 3,
+        "replicas": {
+          "03nxmtlt": "STOPPING",
+          "7acvqki5": "STARTING"
+        },
+        "reply": "v1",
+        "t": 3.3,
+        "worker": "v1"
+      },
+      {
+        "app": "DEPLOYING",
+        "deployment": "UPDATING",
+        "head": "v1",
+        "moq": 3,
+        "replicas": {
+          "7acvqki5": "RUNNING"
+        },
+        "reply": "v1",
+        "t": 4.3,
+        "worker": "v2"
+      },
+      {
+        "app": "RUNNING",
+        "deployment": "HEALTHY",
+        "head": "v1",
+        "moq": 3,
+        "replicas": {
+          "7acvqki5": "RUNNING"
+        },
+        "reply": "v1",
+        "t": 5.2,
+        "worker": "v2"
+      },
+      {
+        "app": "RUNNING",
+        "deployment": "HEALTHY",
+        "head": "v2",
+        "moq": 3,
+        "replicas": {
+          "7acvqki5": "RUNNING"
+        },
+        "reply": "v1",
+        "t": 70.6,
+        "worker": "v2"
+      },
+      {
+        "app": "RUNNING",
+        "deployment": "HEALTHY",
+        "head": "v2",
+        "moq": null,
+        "replicas": null,
+        "reply": "v1",
+        "t": 71.8,
+        "worker": "v2"
+      },
+      {
+        "app": "RUNNING",
+        "deployment": "HEALTHY",
+        "head": "v2",
+        "moq": 4,
+        "replicas": {
+          "7acvqki5": "STOPPING",
+          "g34tmy0i": "STARTING"
+        },
+        "reply": "v2",
+        "t": 74.0,
+        "worker": "v2"
+      },
+      {
+        "app": "DEPLOYING",
+        "deployment": "UPDATING",
+        "head": "v2",
+        "moq": 4,
+        "replicas": {
+          "g34tmy0i": "RUNNING"
+        },
+        "reply": "v2",
+        "t": 75.0,
+        "worker": "v2"
+      }
+    ]
+  },
+  "B3": {
+    "default": {
+      "container_log": {
+        "json_stderr": false,
+        "lines": [],
+        "print": false
+      },
+      "container_log_lines": 10,
+      "files_with_marker": {
+        "worker-2409d4dc837b696afbe3a5c0b276e5efc25fd1c1ee7e968c403fbc86-01000000-510.err": {
+          "line": "{\"gpubox\": \"gpubox-spike-marker\"}",
+          "tail_1m_marker_lines": 1
+        },
+        "worker-2409d4dc837b696afbe3a5c0b276e5efc25fd1c1ee7e968c403fbc86-01000000-510.out": {
+          "line": "gpubox-spike-marker",
+          "tail_1m_marker_lines": 1
+        }
+      },
+      "probe_failure_last_lines": [
+        "urllib.error.HTTPError: HTTP Error 503: Service Unavailable"
+      ],
+      "probe_failures": 3,
+      "replica_log_format": [
+        "INFO 2026-10-23 18:14:13,598 app_App vwp428in -- Started initializing replica.",
+        "INFO 2026-10-23 18:14:13,598 app_App vwp428in -- Finished initializing replica.",
+        "INFO 2026-10-23 18:12:59,535 app_App yc35bp6z -- Started initializing replica.",
+        "INFO 2026-10-23 18:12:59,535 app_App yc35bp6z -- Finished initializing replica."
+      ],
+      "reply_first_2xx_s": 11.4,
+      "ruling_32_replica_log_read_shows_marker": false,
+      "serve_log_files": [
+        "/serve/replica_app_App_vwp428in.log"
+      ],
+      "worker_ready_after_2xx_s": 2.5
+    },
+    "with_env": {
+      "container_log": {
+        "json_stderr": true,
+        "lines": [
+          "gpubox-spike-marker",
+          "{\"gpubox\": \"gpubox-spike-marker\"}"
+        ],
+        "print": true
+      },
+      "container_log_lines": 946,
+      "dashboard_api_version_http": "200",
+      "files_with_marker": {},
+      "head_container_log_lines": 2051,
+      "probe_failure_last_lines": [
+        "urllib.error.HTTPError: HTTP Error 503: Service Unavailable"
+      ],
+      "probe_failures": 4,
+      "replica_log_format": [
+        "INFO 2026-10-23 18:15:01,656 app_App 29dd4om7 -- Started initializing replica.",
+        "INFO 2026-10-23 18:15:01,656 app_App 29dd4om7 -- Finished initializing replica.",
+        "INFO 2026-10-23 18:16:16,245 app_App 4xkht1mw -- Started initializing replica.",
+        "INFO 2026-10-23 18:16:16,245 app_App 4xkht1mw -- Finished initializing replica."
+      ],
+      "reply_first_2xx_s": 11.4,
+      "restarts": {
+        "head": {
+          "autoscaler": 0,
+          "ray-head": 0
+        },
+        "worker": {
+          "ray-worker": 0
+        }
+      },
+      "ruling_32_replica_log_read_shows_marker": false,
+      "serve_log_files": [
+        "/serve/replica_app_App_4xkht1mw.log"
+      ],
+      "upgrade": {
+        "active": "spike-6kfdz",
+        "conditions": {
+          "Ready": "True",
+          "UpgradeInProgress": "True"
+        },
+        "old": "spike-l8rlk",
+        "old_deleted_s": 108.3,
+        "pending": "spike-6kfdz",
+        "pending_s": 0.0,
+        "ready_seen": [
+          "True"
+        ],
+        "switch_s": 47.4
+      },
+      "worker_ready_after_2xx_s": 2.5
+    }
+  },
+  "B4": {
+    "aws_version": "aws-cli/1.46.1 Python/3.13.12 Linux/6.12.111-136.204.amzn2023.x86_64 botocore/1.43.62",
+    "command": [
+      "aws"
+    ],
+    "container_s": 1.0,
+    "exit_code": 1,
+    "message": [
+      "fatal error: Unable to locate credentials"
+    ],
+    "observed_s": 3.3,
+    "python_m_awscli_version": "aws-cli/1.46.1 Python/3.13.12 Linux/6.12.111-136.204.amzn2023.x86_64 botocore/1.43.62",
+    "reason": "Error",
+    "which_aws": "/usr/local/bin/aws"
+  },
+  "B5": {
+    "clusters_gone_s": 0.1,
+    "configmap_resource_version_unchanged": true,
+    "new_uid": true,
+    "no_pods_s": 31.7,
+    "not_found_s": 0.1,
+    "ready_after_apply_s": 48.3,
+    "round_trip": {
+      "changed_group_dry_run_exit": 0,
+      "finalizers": [
+        "ray.io/rayservice-finalizer"
+      ],
+      "stderr": "",
+      "worker_groups_live_vs_manifest": []
+    }
+  },
+  "B6": {
+    "B1": {
+      "a_head_pod": {
+        "automountServiceAccountToken": false,
+        "mounts": {
+          "autoscaler": [
+            "autoscaler-token:/var/run/secrets/kubernetes.io/serviceaccount",
+            "ray-logs:/tmp/ray"
+          ],
+          "ray-head": [
+            "code:/gpubox/app",
+            "ray-tmp:/tmp/ray",
+            "shared-mem:/dev/shm"
+          ]
+        },
+        "serviceAccountName": "spike-w9529"
+      },
+      "a_made_by_kuberay": {
+        "rolebindings": [
+          {
+            "labels": {
+              "app.kubernetes.io/created-by": "kuberay-operator",
+              "app.kubernetes.io/name": "kuberay",
+              "ray.io/cluster": "spike-w9529"
+            },
+            "name": "spike-w9529",
+            "ownerReferences": [
+              {
+                "controller": true,
+                "kind": "RayCluster",
+                "name": "spike-w9529"
+              }
+            ],
+            "roleRef": {
+              "apiGroup": "rbac.authorization.k8s.io",
+              "kind": "Role",
+              "name": "spike-w9529"
+            },
+            "subjects": [
+              {
+                "kind": "ServiceAccount",
+                "name": "spike-w9529",
+                "namespace": "gpubox-test"
+              }
+            ]
+          }
+        ],
+        "roles": [
+          {
+            "labels": {
+              "app.kubernetes.io/created-by": "kuberay-operator",
+              "app.kubernetes.io/name": "kuberay",
+              "ray.io/cluster": "spike-w9529"
+            },
+            "name": "spike-w9529",
+            "ownerReferences": [
+              {
+                "controller": true,
+                "kind": "RayCluster",
+                "name": "spike-w9529"
+              }
+            ],
+            "rules": [
+              {
+                "apiGroups": [
+                  ""
+                ],
+                "resources": [
+                  "pods"
+                ],
+                "verbs": [
+                  "get",
+                  "list",
+                  "watch",
+                  "patch"
+                ]
+              },
+              {
+                "apiGroups": [
+                  ""
+                ],
+                "resources": [
+                  "pods/resize"
+                ],
+                "verbs": [
+                  "patch"
+                ]
+              },
+              {
+                "apiGroups": [
+                  "ray.io"
+                ],
+                "resources": [
+                  "rayclusters"
+                ],
+                "verbs": [
+                  "get",
+                  "patch"
+                ]
+              }
+            ]
+          }
+        ],
+        "serviceaccounts": [
+          {
+            "labels": {
+              "app.kubernetes.io/created-by": "kuberay-operator",
+              "app.kubernetes.io/name": "kuberay",
+              "ray.io/cluster": "spike-w9529"
+            },
+            "name": "spike-w9529",
+            "ownerReferences": [
+              {
+                "controller": true,
+                "kind": "RayCluster",
+                "name": "spike-w9529"
+              }
+            ]
+          }
+        ]
+      },
+      "a_ssa_unchanged_reapply": {
+        "exit": 1,
+        "finalizers": [
+          "ray.io/rayservice-finalizer"
+        ],
+        "stderr": "error: Apply failed with 1 conflict: conflict with \"kuberay-operator\" using ray.io/v1: .spec.rayClusterConfig.workerGroupSpecs\nPlease review the fields above--they currently have other managers. Here\nare the ways you can resolve this warning:\n* If you intend to manage all of these fields, please re-run the apply\n  command with the `--force-conflicts` flag.\n* If you do not intend to manage all of t",
+        "worker_groups_live_vs_manifest": [
+          "[0].numOfHosts: live 1, manifest null",
+          "[0].scaleStrategy: live {}, manifest null"
+        ]
+      },
+      "b_autoscaler_log": {
+        "actions": [
+          "2026-10-23 18:34:21,221\tINFO event_logger.py:77 -- Adding 1 node(s) of type cpu.",
+          "2026-10-23 18:37:22,218\tINFO event_logger.py:97 -- Removing 1 nodes of type cpu (idle).",
+          "2026-10-23 18:37:42,344\tINFO event_logger.py:77 -- Adding 1 node(s) of type cpu."
+        ],
+        "denied": [],
+        "lines": 225
+      },
+      "b_token_test_exit": {
+        "autoscaler": 0,
+        "ray-head": 1
+      },
+      "c_ready_s": 199.3,
+      "d_last_call": {
+        "body": null,
+        "s": 0.1,
+        "status": 200,
+        "v": "v1"
+      },
+      "d_worker_deleted_s": 161.9,
+      "d_zero_s": 57.2,
+      "e_raycluster_status": {
+        "after_call": {
+          "availableWorkerReplicas": 1,
+          "desiredWorkerReplicas": 1,
+          "maxWorkerReplicas": 1,
+          "minWorkerReplicas": null,
+          "readyWorkerReplicas": null,
+          "state": "ready"
+        },
+        "applied": {
+          "availableWorkerReplicas": null,
+          "desiredWorkerReplicas": null,
+          "maxWorkerReplicas": null,
+          "minWorkerReplicas": null,
+          "readyWorkerReplicas": null,
+          "state": null
+        },
+        "ready": {
+          "availableWorkerReplicas": 1,
+          "desiredWorkerReplicas": 1,
+          "maxWorkerReplicas": 1,
+          "minWorkerReplicas": null,
+          "readyWorkerReplicas": null,
+          "state": "ready"
+        },
+        "woken": {
+          "availableWorkerReplicas": 1,
+          "desiredWorkerReplicas": 1,
+          "maxWorkerReplicas": 1,
+          "minWorkerReplicas": null,
+          "readyWorkerReplicas": null,
+          "state": "ready"
+        },
+        "worker_deleted": {
+          "availableWorkerReplicas": null,
+          "desiredWorkerReplicas": null,
+          "maxWorkerReplicas": 1,
+          "minWorkerReplicas": null,
+          "readyWorkerReplicas": null,
+          "state": "ready"
+        },
+        "worker_running": {
+          "availableWorkerReplicas": 1,
+          "desiredWorkerReplicas": 1,
+          "maxWorkerReplicas": 1,
+          "minWorkerReplicas": null,
+          "readyWorkerReplicas": null,
+          "state": "ready"
+        },
+        "zero_replicas": {
+          "availableWorkerReplicas": 1,
+          "desiredWorkerReplicas": 1,
+          "maxWorkerReplicas": 1,
+          "minWorkerReplicas": null,
+          "readyWorkerReplicas": 1,
+          "state": "ready"
+        }
+      },
+      "e_status_keys": [
+        "availableWorkerReplicas",
+        "conditions",
+        "desiredCPU",
+        "desiredGPU",
+        "desiredMemory",
+        "desiredTPU",
+        "desiredWorkerReplicas",
+        "endpoints",
+        "head",
+        "lastUpdateTime",
+        "maxWorkerReplicas",
+        "observedGeneration",
+        "state",
+        "stateTransitionTimes"
+      ],
+      "f_at_zero": {
+        "counts_while_waking": [
+          {
+            "availableWorkerReplicas": null,
+            "desiredWorkerReplicas": null,
+            "maxWorkerReplicas": 1,
+            "minWorkerReplicas": null,
+            "readyWorkerReplicas": null,
+            "state": "ready"
+          },
+          {
+            "availableWorkerReplicas": null,
+            "desiredWorkerReplicas": 1,
+            "maxWorkerReplicas": 1,
+            "minWorkerReplicas": null,
+            "readyWorkerReplicas": null,
+            "state": "ready"
+          },
+          {
+            "availableWorkerReplicas": 1,
+            "desiredWorkerReplicas": 1,
+            "maxWorkerReplicas": 1,
+            "minWorkerReplicas": null,
+            "readyWorkerReplicas": null,
+            "state": "ready"
+          }
+        ],
+        "endpoints": [
+          "spike-w9529-head-z6tqm ready=True"
+        ],
+        "post": {
+          "first": [
+            {
+              "body": null,
+              "s": 36.6,
+              "status": 200,
+              "v": "v1"
+            }
+          ],
+          "first_2xx_s": 36.6,
+          "tries": 1
+        },
+        "ready": {
+          "message": "Number of serve endpoints is greater than 0",
+          "reason": "NonZeroServeEndpoints",
+          "status": "True"
+        },
+        "ready_while_waking": [
+          "True"
+        ]
+      },
+      "kuberay": "1.6.2",
+      "worker_running_s": 192.8
+    },
+    "B5": {
+      "clusters_gone_s": 0.1,
+      "configmap_resource_version_unchanged": true,
+      "new_uid": true,
+      "no_pods_s": 31.6,
+      "not_found_s": 0.1,
+      "ready_after_apply_s": 50.4,
+      "round_trip": {
+        "changed_group_dry_run_exit": 0,
+        "finalizers": [
+          "ray.io/rayservice-finalizer"
+        ],
+        "stderr": "",
+        "worker_groups_live_vs_manifest": []
+      }
+    },
+    "kuberay": "1.6.2"
+  },
+  "idle": {
+    "bound_s": 1320,
+    "idle_off_to_worker_running_s": 25.3,
+    "kuberay": "1.7.0",
+    "scaled_to_zero_to_no_worker_pod_s": 0.0,
+    "smoke_to_scaled_to_zero_s": 1249.8
+  },
+  "logs": {
+    "head_lines_5m": 989,
+    "kept_5m_after_deploy": 3,
+    "kuberay": "1.7.0",
+    "raylet_line": "[2026-11-23 08:21:25,702 I 63 63] (raylet) main.cc:281: Setting cluster ID to: 2f43592eaec43745c9b222086f7e91ccdb4eaf5eb4e5d4b7f4f338fa"
+  },
+  "ray_llm": {
+    "cuda_compat": [
+      "libcuda.so",
+      "libcuda.so.1",
+      "libcuda.so.580.178.04",
+      "libcudadebugger.so.1",
+      "libcudadebugger.so.580.178.04",
+      "libnvidia-gpucomp.so.580.178.04",
+      "libnvidia-nvvm.so.4",
+      "libnvidia-nvvm.so.580.178.04",
+      "libnvidia-nvvm70.so.4",
+      "libnvidia-pkcs11-openssl3.so.580.178.04",
+      "libnvidia-ptxjitcompiler.so.1",
+      "libnvidia-ptxjitcompiler.so.580.178.04"
+    ],
+    "hf_missing": false,
+    "image": "ray@sha256:a594ccb027b36d9096a25deb99b61468ad6b177c789b83ca2b8db6f9e6797628",
+    "phase": "Succeeded",
+    "versions": "0.26.0 2.58.0",
+    "which": {
+      "aws": "/opt/venv/bin/aws",
+      "bash": "/usr/bin/bash",
+      "hf": "/opt/venv/bin/hf",
+      "python": "/opt/venv/bin/python",
+      "ray": "/opt/venv/bin/ray"
+    }
+  },
+  "redeploy": {
+    "approval_to_ready_s": 129.6,
+    "bound_s": 181,
+    "kuberay": "1.7.0",
+    "mount_sync_s": 121
+  }
+}

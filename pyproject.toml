@@ -1,0 +1,193 @@
+[build-system]
+requires = ["hatchling>=1.32"]
+build-backend = "hatchling.build"
+
+[project]
+# The command is `gpubox`, and the import package is `gpubox`. The distribution is `gpubox-cli`, because another
+# project holds `gpubox` on PyPI.
+name = "gpubox-cli"
+dynamic = ["version"]
+description = "Agent-driven ML deploys into your own AWS account"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = [
+  "typer>=0.27",
+  "pyyaml>=6",  # target.entrypoint_for parses config.yaml's runtime_env (huggingface_hub already depends on it)
+  "rich>=15",
+  "boto3>=1.43.126",  # SageMaker AcceleratorPartition* (MIG)
+  "huggingface_hub>=2.2",
+  "jinja2>=3.1",
+  "httpx>=0.28",
+  "httpx2>=2,<3",  # detect/hub.py catches its transport errors (huggingface_hub uses it)
+  "starlette>=1.7",
+  "uvicorn>=0.54",
+  "urllib3>=2.3",  # invoke/sagemaker.py Stream.close shuts the read side with HTTPResponse.shutdown() (2.3+)
+  "jsonschema>=4.26",
+  "keyring>=25.7",
+  "tomli>=2.5; python_version < '3.11'",
+  "tomli-w>=1.2",
+  "uv==0.12.13",  # ship/vendor.py resolves requirements with it (ship/uvbin.py finds it)
+  "packaging>=24",  # ship/vendor.py parses requirements (huggingface_hub already depends on it)
+]
+
+[project.urls]
+Homepage = "https://github.com/hung-phan/gpubox"
+Repository = "https://github.com/hung-phan/gpubox"
+Issues = "https://github.com/hung-phan/gpubox/issues"
+
+[project.scripts]
+gpubox = "gpubox.cli:main"
+
+[tool.hatch.version]
+path = "src/gpubox/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gpubox"]
+
+# gpubox cluster create synthesizes the cluster stack with infra/'s CDK app (targets/cluster/synth.py): its sources
+# and lockfile ship; npm installs the runtime packages into ~/.gpubox/cache/infra
+[tool.hatch.build.targets.wheel.force-include]
+"infra/bin" = "gpubox/infra/bin"
+"infra/lib" = "gpubox/infra/lib"
+"infra/package.json" = "gpubox/infra/package.json"
+"infra/package-lock.json" = "gpubox/infra/package-lock.json"
+
+[tool.hatch.build.targets.sdist]
+# An allowlist, not .gitignore: local tools leave untracked folders .gitignore doesn't name, and
+# in a git worktree hatchling applies no .gitignore rule at all. pyproject.toml always goes.
+# What it takes to build and run gpubox from source. `docs` and `tests` stay out: they are 22 MB of the tree, no
+# install reads them, and the repository is where a reader goes for them.
+only-include = ["src", "frontend", "infra", "skills", "scripts", "README.md", "Makefile", "uv.lock", ".python-version"]
+exclude = ["frontend/node_modules", "infra/node_modules", "infra/cdk.out", "**/__pycache__", "**/.env", "**/.env.*"]
+
+[dependency-groups]
+spike = [
+  "boto3>=1.43.126",  # SageMaker AcceleratorPartition* (MIG)
+  "huggingface_hub>=1.0",
+  "pytest>=8",
+  "cfn-lint>=1",
+  "python-dotenv>=1.2.4",
+]
+dev = [
+  "pytest>=8",
+  "pytest-xdist>=3.8.0",
+  "pytest-cov>=7.1.0",
+  "ruff>=0.16.7",
+  "pyrefly>=1.3.0",
+  "types-jsonschema>=4.26",
+  "python-dotenv>=1.2.4",
+  "jsonpatch>=1.33",  # scripts/bump_schemas.py applies the schema overlays (RFC 6902) at bump time, never at run time
+  "openai>=2.0",  # the /r/ proxy's tests call it as the OpenAI SDK does (tests/integration/local/test_proxy_surface.py)
+  "cryptography>=46",  # tests/integration/local/test_proxy_stream.py's TLS-in-TLS socket mints its own loopback cert, so that test never skips
+  # The Ray contract runtime's media decoding (serve_runtime/media.py): its unit tests decode real images and audio, and
+  # resample it. Both pinned Ray images have all four (docs/spikes/ds/a-freeze-ray-cpu.json and -cuda.json: numpy 2.5.3,
+  # pillow 12.3.0, soundfile 0.14.0, scipy 1.18.1).
+  "numpy>=2",
+  "pillow>=11",
+  "soundfile>=0.13",
+  "scipy>=1.14",
+  "pyyaml>=6",
+  "types-PyYAML>=6",
+  # The Ray runtime's request span (serve_runtime/ingress.py): both pinned Ray images have the API and SDK (their
+  # freezes: opentelemetry-api and -sdk 1.45.1); its unit test reads the span from the SDK's in-memory exporter.
+  "opentelemetry-sdk>=1.44",
+]
+models = [  # tests and maintenance scripts only: the reference libraries and the Ray stubs' in-process runtime
+  # The pinned Ray images' torch stack (docs/spikes/ds/a-freeze-ray-cpu.json and -cuda.json), so the stubs' in-process
+  # tests run what the container runs: torchvision, which image processors such as Segformer's require, and
+  # torchaudio, with which the Hub library's audio pipelines resample (Task 15). Exact pins: a `uv lock --upgrade`
+  # can't drift a patch release away from the image's (Task 15 fix 1, N8).
+  "torch==2.10.0",
+  "torchvision==0.25.0",
+  "torchaudio==2.10.0",
+  "transformers==5.19.*",  # the pinned Ray image's (spike A)
+  "sentence-transformers>=5.1",
+  "pillow>=11",
+  "soundfile>=0.13",
+  "starlette>=0.48",
+  "jsonschema>=4.26",
+]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+torchvision = [{ index = "pytorch-cpu" }]
+torchaudio = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.pytest.ini_options]
+markers = [
+  "aws: T2 and the M0 spikes: run against the real AWS test account (need GPUBOX_T2=1, or GPUBOX_SPIKE=1 for the spikes)",
+  "aws_exclusive(reason): a T2 test that runs alone: it holds t2.lock exclusive, so no other T2 test runs beside it (docs/verification.md, The locks that serialize paid runs)",
+  "aws_gpu(reason): a T2 test or spike on a GPU endpoint: it also holds gpu.lock exclusive, one at a time anywhere (some GPU quotas are 1)",
+  "aws_gpu_shared: with aws_gpu, holds gpu.lock shared, not exclusive: only another shared holder runs beside it, and every other GPU test (exclusive) waits for it and it for them; it counts every live GPU instance against the account's cap itself before any create (the layout benchmark)",
+  "aws_instances(n): a T2 test or spike that can hold n SageMaker instances at once takes n of the GPUBOX_AWS_MAX_INSTANCES slots (default 1; docs/verification.md, The locks that serialize paid runs)",
+  "network: calls the real Hugging Face Hub (T1)",
+  "parity: opt-in, never in make test-hub: downloads about 1.3 GB of model weights and loads them in-process; run serially at the end run (docs/verification.md)",
+  "unit: under tests/unit: in-process, offline, never the network (set from the path by tests/conftest.py)",
+  "integration: under tests/integration: real local processes (local), the real Hugging Face Hub (hub) or the real AWS test account (aws) (set from the path by tests/conftest.py)",
+  "container: under tests/integration/containers: T1 engine containers: the pinned engine image in local Docker, the Hub and one read-only ECR login, $0 (set from the path by tests/conftest.py)",
+  "k3d: under tests/integration/k3d: the local k3d cluster gpubox-test with the real KubeRay operator, $0 apart from one read-only ECR token (set from the path)",
+  "hyperpod: under tests/integration/hyperpod: a per-session private HyperPod EKS frame in the SageMaker test account (GPUBOX_TEST_HYPERPOD=1; costs money)",
+  "stack: under tests/integration/stack: the cluster stack alone, synthesized and deployed with CloudFormation in the SageMaker test account, checked read-only, deleted (GPUBOX_TEST_STACK=1; costs money)",
+]
+testpaths = ["tests"]
+xfail_strict = true
+addopts = ["-ra", "--durations=5", "--color=yes"]
+
+[tool.pyrefly]
+project-includes = ["src", "tests"]
+search-path = [".", "src"]
+disable-search-path-heuristics = true
+python-interpreter-path = ".venv/bin/python"
+python-platform = "linux"
+python-version = "3.10"
+preset = "legacy"
+check-unannotated-defs = true
+infer-return-types = "never"
+enabled-ignores = ["pyrefly"]
+# the app skeleton and the test-fixture and spike apps import ray/gliner2/diffusers/torch (installed only in the
+# deployed container); tomli is a py<3.11 dependency and the dev venv may run newer Python
+ignore-missing-imports = ["ray", "ray.*", "gliner2", "gliner2.*", "diffusers", "diffusers.*", "torch", "torch.*", "tomli", "tomli.*", "gpubox_serve", "gpubox_serve.*", "sentence_transformers", "sentence_transformers.*"]
+
+# ray's @serve.deployment adds `.bind` to the decorated class at runtime; pyrefly cannot see that.
+[[tool.pyrefly.sub-config]]
+matches = "src/gpubox/templates/apps/**"
+[tool.pyrefly.sub-config.errors]
+missing-attribute = false
+
+[[tool.pyrefly.sub-config]]
+matches = "tests/fixtures/apps/**"
+[tool.pyrefly.sub-config.errors]
+missing-attribute = false
+
+[[tool.pyrefly.sub-config]]
+matches = "tests/spike/apps/**"
+[tool.pyrefly.sub-config.errors]
+missing-attribute = false
+
+[tool.coverage.run]
+branch = true
+parallel = true
+patch = ["subprocess"]
+sigterm = true  # a child stopped by SIGTERM (the cluster tier's `gpubox cluster tunnel`) still writes its data
+source = ["gpubox"]
+data_file = "build/.coverage"
+
+# The SGLang adapter's lines recorded inside the DLC, where it is gpubox_sglang: the container tier's
+# (tests/integration/containers/test_t1_sglang.py) and the GPU run's (tests/integration/aws/test_t2_sglang_gpu.py)
+[tool.coverage.paths]
+sglang_adapter = ["src/gpubox/sglang_adapter/", "/opt/ml/model/gpubox_sglang/", "/tmp/gpubox-code/gpubox_sglang/"]
+gpubox = ["src/gpubox/", "*/.worktrees/*/src/gpubox/", ".worktrees/*/src/gpubox/"]  # data a worktree recorded, joined on main
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 81
+
+[tool.coverage.html]
+directory = "build/coverage"

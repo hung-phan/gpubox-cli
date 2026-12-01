@@ -1,0 +1,53 @@
+[
+  {
+    "at": "2026-10-12T09:21:01Z",
+    "events": [
+      {
+        "ensure": {
+          "RequireNetworkIsolation": "true",
+          "AllowedInstanceTypes": "ml.c6i.xlarge,ml.c7i.xlarge,ml.g6.xlarge"
+        },
+        "seconds": 62.8
+      }
+    ],
+    "delete": {
+      "stack": "deleted",
+      "roles_left": []
+    },
+    "delete_s": 31.9
+  },
+  {
+    "at": "2026-10-12T09:40:34Z",
+    "events": [
+      {
+        "ensure": {
+          "RequireNetworkIsolation": "true",
+          "AllowedInstanceTypes": "ml.c6i.xlarge,ml.c7i.xlarge,ml.g6.xlarge"
+        },
+        "seconds": 62.9
+      }
+    ],
+    "delete": {
+      "stack": "deleted",
+      "roles_left": []
+    },
+    "delete_s": 32.0
+  },
+  {
+    "at": "2026-10-12T09:58:51Z",
+    "events": [
+      {
+        "ensure": {
+          "RequireNetworkIsolation": "true",
+          "AllowedInstanceTypes": "ml.c6i.xlarge,ml.c7i.xlarge,ml.g6.xlarge"
+        },
+        "seconds": 62.9
+      }
+    ],
+    "delete": {
+      "stack": "deleted",
+      "roles_left": []
+    },
+    "delete_s": 32.1
+  }
+]

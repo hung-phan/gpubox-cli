@@ -1,0 +1,44 @@
+{
+  "ClusterArn": "arn:aws:sagemaker:us-east-1:123456789012:cluster/abcdefgh1234",
+  "ClusterName": "gpubox-test-real-0a1b2c",
+  "ClusterStatus": "InService",
+  "CreationTime": "2026-11-26 09:24:45+00:00",
+  "FailureMessage": "",
+  "InstanceGroups": [
+    {
+      "ActiveOperations": {},
+      "CurrentCount": 2,
+      "CurrentImageId": "default",
+      "DesiredImageId": "default",
+      "ExecutionRole": "arn:aws:iam::123456789012:role/gpubox-test-real-0a1b2c-node",
+      "InstanceGroupName": "ml-m5-2xlarge",
+      "InstanceStorageConfigs": [],
+      "InstanceType": "ml.m5.2xlarge",
+      "LifeCycleConfig": {
+        "OnCreate": "on_create.sh",
+        "SourceS3Uri": "s3://sagemaker-gpubox-test-real-0a1b2c/hp/"
+      },
+      "Status": "InService",
+      "TargetCount": 2,
+      "ThreadsPerCore": 2
+    }
+  ],
+  "NodeProvisioningMode": "Continuous",
+  "NodeRecovery": "Automatic",
+  "Orchestrator": {
+    "Eks": {
+      "ClusterArn": "arn:aws:eks:us-east-1:123456789012:cluster/gpubox-test-real-0a1b2c"
+    }
+  },
+  "RestrictedInstanceGroups": [],
+  "VpcConfig": {
+    "SecurityGroupIds": [
+      "sg-0123456789abcdef0",
+      "sg-0123456789abcdef0"
+    ],
+    "Subnets": [
+      "subnet-0123456789abcdef0",
+      "subnet-0123456789abcdef0"
+    ]
+  }
+}

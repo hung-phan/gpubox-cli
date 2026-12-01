@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "app": "gliner2-ray",
+  "iam_changes": [],
+  "stop_s": 159.7,
+  "start_s": 217.3,
+  "deploy_lifecycle": "ok",
+  "exec_role_probe": {
+    "get_secret_value": "ClientError: An error occurred (AccessDeniedException) when calling the GetSecretValue operation: User: arn:aws:sts::<account-id>:assumed-role/gpubox-runtime/SageMaker is not authorized to perform: secretsmanager:",
+    "put_object": "AccessDenied: An error occurred (AccessDenied) when calling the PutObject operation: User: arn:aws:sts::<account-id>:assumed-role/gpubox-runtime/SageMaker is not authorized to perform: s3:PutObject on resource: \"ar"
+  },
+  "foreign_add_tags": "AccessDeniedException",
+  "foreign_delete": "AccessDeniedException",
+  "exec_role_simulated": {
+    "runtime_get_secret_value": "implicitDeny",
+    "runtime_put_own_bucket": "implicitDeny",
+    "runtime_create_model": "implicitDeny",
+    "operator_put_other_bucket": "implicitDeny",
+    "operator_pass_other_role": "implicitDeny"
+  },
+  "require_mfa_with_ada": {
+    "caller": "arn:aws:sts::<account-id>:assumed-role/<admin-role>/<session>",
+    "get_session_token": "AccessDenied"
+  },
+  "leftovers": []
+}

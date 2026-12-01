@@ -1,0 +1,9 @@
+{
+  "attempts": [
+    {
+      "at": "2026-10-14T06:27:44+00:00",
+      "instance": "ml.g6.xlarge",
+      "reason": "endpoint failed: Unable to provision requested ML compute capacity due to InsufficientInstanceCapacity error. Please retry using a different ML instance type or after some time. Consider configuring InstancePools in your EndpointConfig with multiple instance types for priority-based fallback to improve capacity availability."
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "v": 1,
+  "media": {
+    "json": ["application/json"],
+    "image": ["image/png", "image/jpeg", "image/jpg", "image/webp", "image/gif", "image/bmp", "image/tiff", "image/x-image", "application/json"],
+    "audio": ["audio/wav", "audio/x-wav", "audio/wave", "audio/flac", "audio/x-flac", "audio/ogg", "audio/mpeg", "application/json"],
+    "multipart": ["multipart/form-data"],
+    "any": ["*"]
+  },
+  "required": {
+    "openai.chat": ["messages"], "openai.completion": ["prompt"], "openai.embeddings": ["input"],
+    "cohere.rerank": ["query", "documents"], "tei.embed": ["inputs"], "tei.embed_sparse": ["inputs"],
+    "tei.similarity": ["inputs"], "tei.rerank": ["query", "texts"], "tei.predict": ["inputs"]
+  },
+  "tasks": {
+    "chat": {"hub": ["text-generation"], "when": "chat-template", "engines": {"vllm": [
+      {"path": "/v1/chat/completions", "family": "openai", "shape": "openai.chat", "media": "json", "stream": true, "example": "chat.json"},
+      {"path": "/v1/completions", "family": "openai", "shape": "openai.completion", "media": "json", "stream": true, "example": "completion.json"}]}},
+    "completion": {"hub": ["text-generation"], "when": "no-chat-template", "engines": {"vllm": [
+      {"path": "/v1/completions", "family": "openai", "shape": "openai.completion", "media": "json", "stream": true, "example": "completion.json"}]}},
+    "vision-chat": {"hub": ["image-text-to-text", "image-to-text"], "when": "chat-template", "engines": {"vllm": [
+      {"path": "/v1/chat/completions", "family": "openai", "shape": "openai.chat", "media": "json", "stream": true, "example": "vision-chat.json"}]}},
+    "embeddings": {"hub": ["feature-extraction", "sentence-similarity"], "ray": {"stub": "embed", "heads": []}, "engines": {
+      "tei": [
+        {"path": "/embed", "family": "tei", "shape": "tei.embed", "media": "json", "example": "embed.json", "limits": {"max_client_batch_size": 32}},
+        {"path": "/v1/embeddings", "family": "openai", "shape": "openai.embeddings", "media": "json", "example": "embeddings.json", "proxy_only": true, "limits": {"max_client_batch_size": 32}}],
+      "vllm": [{"path": "/v1/embeddings", "family": "openai", "shape": "openai.embeddings", "media": "json", "example": "embeddings.json", "limits": {"max_client_batch_size": 256}}],
+      "ray": [
+        {"path": "/embed", "family": "tei", "shape": "tei.embed", "media": "json", "schema": "hf/feature-extraction.input", "example": "embed.json", "limits": {"max_client_batch_size": 32}},
+        {"path": "/v1/embeddings", "family": "openai", "shape": "openai.embeddings", "media": "json", "example": "embeddings.json", "proxy_only": true, "limits": {"max_client_batch_size": 32}}]}},
+    "sparse-embeddings": {"hub": [], "engines": {
+      "tei": [{"path": "/embed_sparse", "family": "tei", "shape": "tei.embed_sparse", "media": "json", "example": "embed.json", "limits": {"max_client_batch_size": 32}}]}},
+    "sentence-similarity": {"hub": ["sentence-similarity"], "engines": {
+      "tei": [{"path": "/similarity", "family": "tei", "shape": "tei.similarity", "media": "json", "example": "similarity.json", "limits": {"max_client_batch_size": 32}}]}},
+    "text-ranking": {"hub": ["text-ranking"], "ray": {"stub": "rerank", "heads": ["ForSequenceClassification"]}, "engines": {
+      "tei": [
+        {"path": "/rerank", "family": "tei", "shape": "tei.rerank", "media": "json", "example": "rerank-tei.json", "limits": {"max_client_batch_size": 32}},
+        {"path": "/v1/rerank", "family": "rerank", "shape": "cohere.rerank", "media": "json", "example": "rerank-cohere.json", "proxy_only": true, "limits": {"max_client_batch_size": 32}}],
+      "vllm": [
+        {"path": "/v1/rerank", "family": "rerank", "shape": "cohere.rerank", "media": "json", "example": "rerank-cohere.json", "limits": {"max_client_batch_size": 256}},
+        {"path": "/v2/rerank", "family": "rerank", "shape": "cohere.rerank", "media": "json", "example": "rerank-cohere.json", "limits": {"max_client_batch_size": 256}}],
+      "ray": [
+        {"path": "/rerank", "family": "tei", "shape": "tei.rerank", "media": "json", "example": "rerank-tei.json", "limits": {"max_client_batch_size": 32}},
+        {"path": "/v1/rerank", "family": "rerank", "shape": "cohere.rerank", "media": "json", "example": "rerank-cohere.json", "proxy_only": true, "limits": {"max_client_batch_size": 32}}]}},
+    "text-classification": {"hub": ["text-classification"], "ray": {"stub": "pipeline", "pipeline_task": "text-classification", "heads": ["ForSequenceClassification"]}, "engines": {
+      "tei": [{"path": "/predict", "family": "tei", "shape": "tei.predict", "media": "json", "example": "predict-tei.json", "limits": {"max_client_batch_size": 32}}],
+      "ray": [{"path": "/pipeline/text-classification", "family": "hf", "shape": "hf.text-classification", "media": "json", "schema": "hf/text-classification.input", "example": "text-classification.json", "limits": {"max_input_length": 20000}}]}},
+    "token-classification": {"hub": ["token-classification"], "ray": {"stub": "pipeline", "pipeline_task": "token-classification", "heads": ["ForTokenClassification"]}, "engines": {"ray": [
+      {"path": "/pipeline/token-classification", "family": "hf", "shape": "hf.token-classification", "media": "json", "schema": "hf/token-classification.input", "example": "token-classification.json", "limits": {"max_input_length": 20000}}]}},
+    "zero-shot-classification": {"hub": ["zero-shot-classification"], "ray": {"stub": "pipeline", "pipeline_task": "zero-shot-classification", "heads": ["ForSequenceClassification"]}, "engines": {"ray": [
+      {"path": "/pipeline/zero-shot-classification", "family": "hf", "shape": "hf.zero-shot-classification", "media": "json", "schema": "hf/zero-shot-classification.input", "example": "zero-shot-classification.json", "limits": {"max_candidate_labels": 32, "max_input_length": 20000}}]}},
+    "fill-mask": {"hub": ["fill-mask"], "ray": {"stub": "pipeline", "pipeline_task": "fill-mask", "heads": ["ForMaskedLM"]}, "engines": {"ray": [
+      {"path": "/pipeline/fill-mask", "family": "hf", "shape": "hf.fill-mask", "media": "json", "schema": "hf/fill-mask.input", "example": "fill-mask.json", "limits": {"max_input_length": 20000}}]}},
+    "question-answering": {"hub": ["question-answering"], "ray": {"stub": "qa", "heads": ["ForQuestionAnswering"]}, "engines": {"ray": [
+      {"path": "/pipeline/question-answering", "family": "hf", "shape": "hf.question-answering", "media": "json", "schema": "hf/question-answering.input", "example": "question-answering.json", "limits": {"max_question_length": 2000, "max_context_length": 50000, "max_windows": 32}}]}},
+    "summarization": {"hub": ["summarization"], "ray": {"stub": "seq2seq", "heads": ["ForConditionalGeneration"], "generation": true}, "engines": {"ray": [
+      {"path": "/pipeline/summarization", "family": "hf", "shape": "hf.summarization", "media": "json", "schema": "hf/summarization.input", "example": "summarization.json", "limits": {"max_time_s": 55, "max_input_length": 50000}}]}},
+    "text2text-generation": {"hub": ["text2text-generation"], "ray": {"stub": "seq2seq", "heads": ["ForConditionalGeneration"], "generation": true}, "engines": {"ray": [
+      {"path": "/pipeline/text2text-generation", "family": "hf", "shape": "hf.text2text-generation", "media": "json", "schema": "hf/summarization.input", "example": "text2text.json", "limits": {"max_time_s": 55, "max_input_length": 20000}}]}},
+    "image-classification": {"hub": ["image-classification"], "ray": {"stub": "pipeline", "pipeline_task": "image-classification", "heads": ["ForImageClassification"]}, "engines": {"ray": [
+      {"path": "/pipeline/image-classification", "family": "hf", "shape": "hf.image-classification", "media": "image", "schema": "hf/image-classification.input", "example": "image.png"}]}},
+    "zero-shot-image-classification": {"hub": ["zero-shot-image-classification"], "ray": {"stub": "pipeline", "pipeline_task": "zero-shot-image-classification", "heads": []}, "engines": {"ray": [
+      {"path": "/pipeline/zero-shot-image-classification", "family": "hf", "shape": "hf.zero-shot-image-classification", "media": "json", "schema": "hf/zero-shot-image-classification.input", "example": "zero-shot-image.json", "limits": {"max_candidate_labels": 32}}]}},
+    "image-feature-extraction": {"hub": ["image-feature-extraction"], "ray": {"stub": "image-features", "heads": []}, "engines": {"ray": [
+      {"path": "/pipeline/image-feature-extraction", "family": "hf", "shape": "hf.image-feature-extraction", "media": "image", "example": "image.png"}]}},
+    "object-detection": {"hub": ["object-detection"], "ray": {"stub": "pipeline", "pipeline_task": "object-detection", "heads": ["ForObjectDetection"]}, "engines": {"ray": [
+      {"path": "/pipeline/object-detection", "family": "hf", "shape": "hf.object-detection", "media": "image", "schema": "hf/object-detection.input", "example": "image.png"}]}},
+    "image-segmentation": {"hub": ["image-segmentation"], "ray": {"stub": "pipeline", "pipeline_task": "image-segmentation", "heads": []}, "engines": {"ray": [
+      {"path": "/pipeline/image-segmentation", "family": "hf", "shape": "hf.image-segmentation", "media": "image", "schema": "hf/image-segmentation.input", "example": "image.png", "limits": {"max_masks": 32}}]}},
+    "zero-shot-object-detection": {"hub": ["zero-shot-object-detection"], "ray": {"stub": "pipeline", "pipeline_task": "zero-shot-object-detection", "heads": ["ForObjectDetection"]}, "engines": {"ray": [
+      {"path": "/pipeline/zero-shot-object-detection", "family": "hf", "shape": "hf.zero-shot-object-detection", "media": "json", "schema": "hf/zero-shot-object-detection.input", "example": "zero-shot-detection.json", "limits": {"max_candidate_labels": 32}}]}},
+    "image-to-text": {"hub": ["image-to-text"], "when": "no-chat-template", "ray": {"stub": "caption", "heads": [], "generation": true}, "engines": {"ray": [
+      {"path": "/pipeline/image-to-text", "family": "hf", "shape": "hf.image-to-text", "media": "image", "schema": "hf/image-to-text.input", "example": "image.png", "limits": {"max_time_s": 55}}]}},
+    "automatic-speech-recognition": {"hub": ["automatic-speech-recognition"], "ray": {"stub": "asr", "heads": [], "generation": true}, "engines": {
+      "vllm": [{"path": "/v1/audio/transcriptions", "family": "openai", "shape": "openai.transcription", "media": "multipart", "example": "transcription.multipart"}],
+      "ray": [
+        {"path": "/pipeline/automatic-speech-recognition", "family": "hf", "shape": "hf.automatic-speech-recognition", "media": "audio", "schema": "hf/automatic-speech-recognition.input", "example": "audio.wav", "limits": {"max_audio_seconds": 120, "max_time_s": 55}},
+        {"path": "/v1/audio/transcriptions", "family": "openai", "shape": "openai.transcription", "media": "multipart", "example": "transcription.multipart", "limits": {"max_audio_seconds": 120, "max_time_s": 55}}]}},
+    "audio-classification": {"hub": ["audio-classification"], "ray": {"stub": "pipeline", "pipeline_task": "audio-classification", "heads": ["ForAudioClassification", "ForSequenceClassification"]}, "engines": {"ray": [
+      {"path": "/pipeline/audio-classification", "family": "hf", "shape": "hf.audio-classification", "media": "audio", "schema": "hf/audio-classification.input", "example": "audio.wav", "limits": {"max_audio_seconds": 120}}]}},
+    "text-to-speech": {"hub": ["text-to-speech", "text-to-audio"], "ray": {"stub": "tts", "heads": [], "generation": true}, "engines": {"ray": [
+      {"path": "/v1/audio/speech", "family": "openai", "shape": "openai.speech", "media": "json", "accept": "audio/wav", "schema": "openai/create-speech", "example": "speech-openai.json", "limits": {"max_input_length": 2000, "max_time_s": 55}},
+      {"path": "/pipeline/text-to-speech", "family": "hf", "shape": "hf.text-to-speech", "media": "json", "accept": "audio/wav", "schema": "hf/text-to-speech.input", "example": "speech-hf.json", "limits": {"max_input_length": 2000, "max_time_s": 55}}]}},
+    "text-to-video": {"hub": ["text-to-video"], "engines": {"sglang": [
+      {"path": "/jobs", "family": "jobs", "shape": "gpubox.jobs", "media": "json", "example": "jobs-ping.json", "limits": {"part_bytes": 4194304, "max_wait_s": 50, "max_inputs": 16}}]}},
+    "image-to-video": {"hub": ["image-to-video", "image-text-to-video"], "engines": {"sglang": [
+      {"path": "/jobs", "family": "jobs", "shape": "gpubox.jobs", "media": "json", "example": "jobs-ping.json", "limits": {"part_bytes": 4194304, "max_wait_s": 50, "max_inputs": 16}}]}},
+    "text-to-image": {"hub": ["text-to-image"], "engines": {"sglang": [
+      {"path": "/jobs", "family": "jobs", "shape": "gpubox.jobs", "media": "json", "example": "jobs-ping.json", "limits": {"part_bytes": 4194304, "max_wait_s": 50, "max_inputs": 16}}]}},
+    "oip-v2": {"hub": [], "ray": {"stub": "oip", "heads": []}, "engines": {"ray": [
+      {"path": "/v2/models/{deployment}/infer", "family": "oip", "shape": "oip.infer", "media": "json", "schema": "oip/inference-request", "example": "oip-infer.json"},
+      {"path": "/v2/models/{deployment}", "family": "oip", "shape": "oip.metadata", "media": "json", "example": "oip-metadata.json"}]}},
+    "custom": {"hub": [], "ray": {"stub": "custom", "heads": []}, "engines": {"ray": [
+      {"path": "/predict", "family": "raw", "shape": "raw", "media": "any", "accept": "*/*", "example": "predict.json"}],
+    "image": [
+      {"path": "/predict", "family": "raw", "shape": "raw", "media": "any", "accept": "*/*", "example": "predict.json"}]}}
+  },
+  "refused": {
+    "translation": "translation has no catalog app yet (template breadth waits for user interviews). Serve it as your own code: set task = \"custom\", write load and predict, and list sentencepiece and your libraries in requirements.txt (gpubox vendors them)",
+    "image-to-image": "image-to-image has no catalog app yet (template breadth waits for user interviews). Serve it as your own code on a GPU: set task = \"custom\" and instance_type = \"ml.g6.xlarge\", and list the diffusion library you use in requirements.txt (gpubox vendors it against the image's torch)",
+    "audio-text-to-text": "no audio-chat configuration is verified on the allowlisted GPU yet; set task = \"custom\" to serve it with your own code",
+    "any-to-any": "any-to-any models have no engine in gpubox yet; set task = \"custom\" to serve one with your own code",
+    "video-text-to-text": "video chat isn't verified on the allowlisted GPU yet; set task = \"custom\" to serve it with your own code"
+  }
+}

@@ -1,0 +1,612 @@
+{
+ "a": {
+  "fm:models-only": {
+   "converse": {
+    "action": "bedrock:InvokeModel",
+    "code": "AccessDeniedException",
+    "ok": false
+   },
+   "stream": {
+    "action": "bedrock:InvokeModelWithResponseStream",
+    "code": "AccessDeniedException",
+    "ok": false
+   }
+  },
+  "fm:profile-and-models": {
+   "converse": {
+    "ok": true,
+    "usage": {
+     "inputTokens": 69,
+     "outputTokens": 16,
+     "totalTokens": 85
+    }
+   },
+   "stream": {
+    "ok": true
+   }
+  },
+  "fm:profile-only": {
+   "converse": {
+    "action": "bedrock:InvokeModel",
+    "code": "AccessDeniedException",
+    "ok": false
+   },
+   "stream": {
+    "action": "bedrock:InvokeModelWithResponseStream",
+    "code": "AccessDeniedException",
+    "ok": false
+   }
+  },
+  "fm:profile-tagged": {
+   "converse": {
+    "ok": true,
+    "usage": {
+     "inputTokens": 69,
+     "outputTokens": 16,
+     "totalTokens": 85
+    }
+   },
+   "stream": {
+    "ok": true
+   }
+  },
+  "fm:profile-wrong-tag": {
+   "converse": {
+    "action": "bedrock:InvokeModel",
+    "code": "AccessDeniedException",
+    "ok": false
+   },
+   "stream": {
+    "action": "bedrock:InvokeModelWithResponseStream",
+    "code": "AccessDeniedException",
+    "ok": false
+   }
+  },
+  "us:models-only": {
+   "converse": {
+    "action": "bedrock:InvokeModel",
+    "code": "AccessDeniedException",
+    "ok": false
+   },
+   "stream": {
+    "action": "bedrock:InvokeModelWithResponseStream",
+    "code": "AccessDeniedException",
+    "ok": false
+   }
+  },
+  "us:no-system-profile": {
+   "converse": {
+    "ok": true,
+    "usage": {
+     "inputTokens": 17,
+     "outputTokens": 9,
+     "totalTokens": 26
+    }
+   },
+   "stream": {
+    "ok": true
+   }
+  },
+  "us:one-region": {
+   "converse": {
+    "action": "bedrock:InvokeModel",
+    "code": "AccessDeniedException",
+    "ok": false
+   },
+   "stream": {
+    "action": "bedrock:InvokeModelWithResponseStream",
+    "code": "AccessDeniedException",
+    "ok": false
+   }
+  },
+  "us:profile-and-models": {
+   "converse": {
+    "ok": true,
+    "usage": {
+     "inputTokens": 17,
+     "outputTokens": 12,
+     "totalTokens": 29
+    }
+   },
+   "stream": {
+    "ok": true
+   }
+  },
+  "us:profile-only": {
+   "converse": {
+    "action": "bedrock:InvokeModel",
+    "code": "AccessDeniedException",
+    "ok": false
+   },
+   "stream": {
+    "action": "bedrock:InvokeModelWithResponseStream",
+    "code": "AccessDeniedException",
+    "ok": false
+   }
+  },
+  "us:profile-tagged": {
+   "converse": {
+    "ok": true,
+    "usage": {
+     "inputTokens": 17,
+     "outputTokens": 9,
+     "totalTokens": 26
+    }
+   },
+   "stream": {
+    "ok": true
+   }
+  },
+  "us:profile-wrong-tag": {
+   "converse": {
+    "action": "bedrock:InvokeModel",
+    "code": "AccessDeniedException",
+    "ok": false
+   },
+   "stream": {
+    "action": "bedrock:InvokeModelWithResponseStream",
+    "code": "AccessDeniedException",
+    "ok": false
+   }
+  }
+ },
+ "a_create": {
+  "app-and-source": {
+   "foreign-key": {
+    "ok": true
+   },
+   "tagged": {
+    "ok": true
+   },
+   "untagged": {
+    "action": "bedrock:CreateInferenceProfile",
+    "code": "AccessDeniedException",
+    "ok": false
+   }
+  },
+  "app-only": {
+   "foreign-key": {
+    "action": "bedrock:CreateInferenceProfile",
+    "code": "AccessDeniedException",
+    "ok": false
+   },
+   "tagged": {
+    "action": "bedrock:CreateInferenceProfile",
+    "code": "AccessDeniedException",
+    "ok": false
+   },
+   "untagged": {
+    "action": "bedrock:CreateInferenceProfile",
+    "code": "AccessDeniedException",
+    "ok": false
+   }
+  },
+  "no-tag-resource": {
+   "foreign-key": {
+    "action": "bedrock:TagResource",
+    "code": "AccessDeniedException",
+    "ok": false
+   },
+   "tagged": {
+    "action": "bedrock:TagResource",
+    "code": "AccessDeniedException",
+    "ok": false
+   },
+   "untagged": {
+    "action": "bedrock:CreateInferenceProfile",
+    "code": "AccessDeniedException",
+    "ok": false
+   }
+  },
+  "tag-keys": {
+   "foreign-key": {
+    "action": "bedrock:TagResource",
+    "code": "AccessDeniedException",
+    "ok": false
+   },
+   "tagged": {
+    "ok": true
+   },
+   "untagged": {
+    "action": "bedrock:CreateInferenceProfile",
+    "code": "AccessDeniedException",
+    "ok": false
+   }
+  }
+ },
+ "a_delete_tagged": {
+  "after": {
+   "by_arn": {
+    "code": "ResourceNotFoundException",
+    "ok": false
+   },
+   "by_name": {
+    "action": "bedrock:GetInferenceProfile",
+    "code": "AccessDeniedException",
+    "ok": false
+   }
+  },
+  "delete": {
+   "ok": true
+  },
+  "get": {
+   "by_arn": {
+    "ok": true
+   },
+   "by_name": {
+    "action": "bedrock:GetInferenceProfile",
+    "code": "AccessDeniedException",
+    "ok": false
+   }
+  }
+ },
+ "b_fm": {
+  "again": {
+   "ok": true
+  },
+  "create_keys": [
+   "ResponseMetadata",
+   "inferenceProfileArn",
+   "status"
+  ],
+  "get_by_name": {
+   "code": "ResourceNotFoundException",
+   "ok": false
+  },
+  "id": "3xajxx9vul46",
+  "models": [
+   "arn:aws:bedrock:us-east-1::foundation-model/openai.gpt-oss-20b-1:0"
+  ],
+  "status": "ACTIVE",
+  "status_at_create": "ACTIVE",
+  "tags": [
+   {
+    "key": "gpubox:deployment",
+    "value": "bra-4fc286"
+   },
+   {
+    "key": "gpubox:app",
+    "value": "test-bra-4fc286"
+   },
+   {
+    "key": "gpubox:version",
+    "value": "spike"
+   }
+  ],
+  "type": "APPLICATION"
+ },
+ "b_us": {
+  "again": {
+   "ok": true
+  },
+  "create_keys": [
+   "ResponseMetadata",
+   "inferenceProfileArn",
+   "status"
+  ],
+  "delete_by_name": {
+   "code": "ResourceNotFoundException",
+   "ok": false
+  },
+  "get_by_name": {
+   "code": "ResourceNotFoundException",
+   "ok": false
+  },
+  "id": "in54b3dgqyi2",
+  "models": [
+   "arn:aws:bedrock:us-east-1::foundation-model/meta.llama3-1-8b-instruct-v1:0",
+   "arn:aws:bedrock:us-east-2::foundation-model/meta.llama3-1-8b-instruct-v1:0",
+   "arn:aws:bedrock:us-west-2::foundation-model/meta.llama3-1-8b-instruct-v1:0"
+  ],
+  "status": "ACTIVE",
+  "status_at_create": "ACTIVE",
+  "tags": [
+   {
+    "key": "gpubox:deployment",
+    "value": "bra-4fc286"
+   },
+   {
+    "key": "gpubox:app",
+    "value": "test-bra-4fc286"
+   },
+   {
+    "key": "gpubox:version",
+    "value": "spike"
+   }
+  ],
+  "type": "APPLICATION"
+ },
+ "c": {
+  "dimensions": [
+   [
+    {
+     "Name": "ModelId",
+     "Value": "3xajxx9vul46"
+    }
+   ],
+   [
+    {
+     "Name": "ModelId",
+     "Value": "in54b3dgqyi2"
+    }
+   ],
+   [
+    {
+     "Name": "ModelId",
+     "Value": "3xajxx9vul46"
+    }
+   ],
+   [
+    {
+     "Name": "ModelId",
+     "Value": "in54b3dgqyi2"
+    }
+   ]
+  ],
+  "lag_s": 0,
+  "sums": [
+   {
+    "InputTokenCount": 414.0,
+    "OutputTokenCount": 96.0
+   },
+   {
+    "InputTokenCount": 136.0,
+    "OutputTokenCount": 89.0
+   },
+   {
+    "InputTokenCount": 414.0,
+    "OutputTokenCount": 96.0
+   },
+   {
+    "InputTokenCount": 136.0,
+    "OutputTokenCount": 89.0
+   }
+  ]
+ },
+ "d": {
+  "availability-on-model": {
+   "ok": true
+  },
+  "availability-on-star": {
+   "ok": true
+  },
+  "get-model-only": {
+   "action": "bedrock:GetFoundationModelAvailability",
+   "code": "AccessDeniedException",
+   "ok": false
+  }
+ },
+ "d_answer": {
+  "agreementAvailability": {
+   "status": "AVAILABLE"
+  },
+  "authorizationStatus": "AUTHORIZED",
+  "entitlementAvailability": "AVAILABLE",
+  "modelId": "openai.gpt-oss-20b-1",
+  "regionAvailability": "AVAILABLE"
+ },
+ "e_fm": {
+  "converse": {
+   "ok": true,
+   "usage": {
+    "inputTokens": 69,
+    "outputTokens": 16,
+    "totalTokens": 85
+   }
+  },
+  "stream": {
+   "events": [
+    "contentBlockDelta",
+    "contentBlockStop",
+    "messageStart",
+    "messageStop",
+    "metadata"
+   ],
+   "usage": {
+    "inputTokens": 69,
+    "outputTokens": 16,
+    "totalTokens": 85
+   }
+  }
+ },
+ "e_us": {
+  "converse": {
+   "ok": true,
+   "usage": {
+    "inputTokens": 17,
+    "outputTokens": 9,
+    "totalTokens": 26
+   }
+  },
+  "stream": {
+   "events": [
+    "contentBlockDelta",
+    "contentBlockStop",
+    "messageStart",
+    "messageStop",
+    "metadata"
+   ],
+   "usage": {
+    "inputTokens": 17,
+    "outputTokens": 16,
+    "totalTokens": 33
+   }
+  }
+ },
+ "f": {
+  "after_s": 0,
+  "all_listed": true
+ },
+ "fm": "openai.gpt-oss-20b-1:0",
+ "fm_details": {
+  "customizationsSupported": [],
+  "inferenceTypesSupported": [
+   "ON_DEMAND"
+  ],
+  "inputModalities": [
+   "TEXT"
+  ],
+  "modelArn": "arn:aws:bedrock:us-east-1::foundation-model/openai.gpt-oss-20b-1:0",
+  "modelId": "openai.gpt-oss-20b-1:0",
+  "modelLifecycle": {
+   "startOfLifeTime": "2025-08-06 00:00:00+00:00",
+   "status": "ACTIVE"
+  },
+  "modelName": "gpt-oss-20b",
+  "outputModalities": [
+   "TEXT"
+  ],
+  "providerName": "OpenAI",
+  "responseStreamingSupported": true
+ },
+ "g": {
+  "hits": [
+   "gpt-oss-20b"
+  ],
+  "model_name": "gpt-oss-20b",
+  "rows": [
+   {
+    "effective": "2026-10-01T00:00:00Z",
+    "unit": "1K tokens",
+    "usagetype": "USE1-openai.gpt-oss-20b-mantle-output-tokens-flex",
+    "usd": "0.0001500000"
+   },
+   {
+    "effective": "2026-10-01T00:00:00Z",
+    "unit": "1K tokens",
+    "usagetype": "USE1-gpt-oss-20b-input-tokens-priority",
+    "usd": "0.0001225000"
+   },
+   {
+    "effective": "2026-10-01T00:00:00Z",
+    "unit": "1K tokens",
+    "usagetype": "USE1-gpt-oss-20b-output-tokens-priority",
+    "usd": "0.0005250000"
+   },
+   {
+    "effective": "2026-10-01T00:00:00Z",
+    "unit": "1K tokens",
+    "usagetype": "USE1-openai.gpt-oss-20b-mantle-input-tokens-standard",
+    "usd": "0.0000700000"
+   },
+   {
+    "effective": "2026-10-01T00:00:00Z",
+    "unit": "1K tokens",
+    "usagetype": "USE1-gpt-oss-20b-output-tokens",
+    "usd": "0.0003000000"
+   },
+   {
+    "effective": "2026-10-01T00:00:00Z",
+    "unit": "1K tokens",
+    "usagetype": "USE1-gpt-oss-20b-output-tokens-flex",
+    "usd": "0.0001500000"
+   },
+   {
+    "effective": "2026-10-01T00:00:00Z",
+    "unit": "1K tokens",
+    "usagetype": "USE1-openai.gpt-oss-20b-mantle-output-tokens-priority",
+    "usd": "0.0005250000"
+   },
+   {
+    "effective": "2026-10-01T00:00:00Z",
+    "unit": "1K tokens",
+    "usagetype": "USE1-gpt-oss-20b-input-tokens-flex",
+    "usd": "0.0000350000"
+   },
+   {
+    "effective": "2026-10-01T00:00:00Z",
+    "unit": "1K tokens",
+    "usagetype": "USE1-gpt-oss-20b-input-tokens-batch",
+    "usd": "0.0000350000"
+   },
+   {
+    "effective": "2026-10-01T00:00:00Z",
+    "unit": "1K tokens",
+    "usagetype": "USE1-openai.gpt-oss-20b-mantle-input-tokens-priority",
+    "usd": "0.0001225000"
+   },
+   {
+    "effective": "2026-10-01T00:00:00Z",
+    "unit": "1K tokens",
+    "usagetype": "USE1-openai.gpt-oss-20b-mantle-input-tokens-flex",
+    "usd": "0.0000350000"
+   },
+   {
+    "effective": "2026-10-01T00:00:00Z",
+    "unit": "1K tokens",
+    "usagetype": "USE1-openai.gpt-oss-20b-mantle-output-tokens-batch",
+    "usd": "0.0001500000"
+   },
+   {
+    "effective": "2026-10-01T00:00:00Z",
+    "unit": "1K tokens",
+    "usagetype": "USE1-gpt-oss-20b-output-tokens-batch",
+    "usd": "0.0001500000"
+   },
+   {
+    "effective": "2026-10-01T00:00:00Z",
+    "unit": "1K tokens",
+    "usagetype": "USE1-gpt-oss-20b-input-tokens",
+    "usd": "0.0000700000"
+   },
+   {
+    "effective": "2026-10-01T00:00:00Z",
+    "unit": "1K tokens",
+    "usagetype": "USE1-openai.gpt-oss-20b-mantle-output-tokens-standard",
+    "usd": "0.0003000000"
+   },
+   {
+    "effective": "2026-10-01T00:00:00Z",
+    "unit": "1K tokens",
+    "usagetype": "USE1-openai.gpt-oss-20b-mantle-input-tokens-batch",
+    "usd": "0.0000350000"
+   }
+  ]
+ },
+ "passed": true,
+ "run": "bra-4fc286",
+ "teardown": {
+  "all_gone": true,
+  "profiles": [
+   {
+    "after": "ResourceNotFoundException",
+    "delete": {
+     "ok": true
+    }
+   },
+   {
+    "after": "ResourceNotFoundException",
+    "delete": {
+     "ok": true
+    }
+   },
+   {
+    "after": "ResourceNotFoundException",
+    "delete": {
+     "ok": true
+    }
+   },
+   {
+    "after": "ResourceNotFoundException",
+    "delete": {
+     "ok": true
+    }
+   },
+   {
+    "after": "ResourceNotFoundException",
+    "delete": {
+     "ok": true
+    }
+   },
+   {
+    "after": "ResourceNotFoundException",
+    "delete": {
+     "ok": true
+    }
+   }
+  ],
+  "reaper_left": 0,
+  "role_after": "NoSuchEntity"
+ },
+ "us_source": "us.meta.llama3-1-8b-instruct-v1:0"
+}

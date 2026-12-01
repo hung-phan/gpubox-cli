@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "template": "gliner2",
+  "view": "ner",
+  "route": "/predict",
+  "input_schema": {
+    "type": "object",
+    "required": ["text", "labels"],
+    "properties": {"text": {"type": "string"}, "labels": {"type": "array", "items": {"type": "string"}}, "threshold": {"type": "number"}}
+  },
+  "output": {"type": "json", "schema": {"type": "object", "required": ["entities"], "properties": {"entities": {"type": "array"}}}},
+  "examples": [{"text": "Ada Lovelace joined Acme.", "labels": ["person", "company"]}]
+}

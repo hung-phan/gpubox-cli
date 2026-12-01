@@ -1,0 +1,111 @@
+[
+  {
+    "at": "2026-10-12T07:10:23Z",
+    "events": [
+      {
+        "ensure": {
+          "CheckpointDelete": "false",
+          "TrustSourceArn": "true"
+        },
+        "seconds": 62.8
+      },
+      {
+        "ensure": {
+          "CheckpointDelete": "true",
+          "TrustSourceArn": "true"
+        },
+        "seconds": 42.2
+      }
+    ],
+    "delete": {
+      "stack": "deleted",
+      "roles_left": []
+    },
+    "delete_s": 32.1
+  },
+  {
+    "at": "2026-10-12T07:35:00Z",
+    "events": [
+      {
+        "ensure": {
+          "CheckpointDelete": "false",
+          "TrustSourceArn": "true"
+        },
+        "seconds": 63.0
+      },
+      {
+        "ensure": {
+          "CheckpointDelete": "true",
+          "TrustSourceArn": "true"
+        },
+        "seconds": 42.3
+      },
+      {
+        "ensure": {
+          "CheckpointDelete": "false",
+          "TrustSourceArn": "true"
+        },
+        "seconds": 42.2
+      }
+    ],
+    "delete": {
+      "stack": "deleted",
+      "roles_left": []
+    },
+    "delete_s": 32.0
+  },
+  {
+    "at": "2026-10-12T08:17:41Z",
+    "events": [
+      {
+        "ensure": {
+          "CheckpointDelete": "false",
+          "TrustSourceArn": "true",
+          "TrainMaxRuntimeSeconds": "21600"
+        },
+        "seconds": 63.0
+      }
+    ],
+    "delete": {
+      "stack": "deleted",
+      "roles_left": []
+    },
+    "delete_s": 32.1
+  },
+  {
+    "at": "2026-10-12T08:24:53Z",
+    "events": [
+      {
+        "ensure": {
+          "CheckpointDelete": "false",
+          "TrustSourceArn": "true",
+          "TrainMaxRuntimeSeconds": "21600"
+        },
+        "seconds": 62.9
+      }
+    ],
+    "delete": {
+      "stack": "deleted",
+      "roles_left": []
+    },
+    "delete_s": 32.1
+  },
+  {
+    "at": "2026-10-12T09:04:58Z",
+    "events": [
+      {
+        "ensure": {
+          "CheckpointDelete": "false",
+          "TrustSourceArn": "true",
+          "TrainMaxRuntimeSeconds": "21600"
+        },
+        "seconds": 62.9
+      }
+    ],
+    "delete": {
+      "stack": "deleted",
+      "roles_left": []
+    },
+    "delete_s": 32.0
+  }
+]

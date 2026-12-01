@@ -1,0 +1,158 @@
+{
+  "passed": true,
+  "run_id": "ft-s2-b2cf57",
+  "cap_s": 3600,
+  "image": {
+    "uri": "763104351884.dkr.ecr.us-east-1.amazonaws.com/pytorch@sha256:6cc1023a3a99fe323224b04023d19c5013ececc6b442aea570e6ba5eeafaf6fd",
+    "tag": "2.14.0-cpu-amzn2023-sagemaker",
+    "digest": "sha256:6cc1023a3a99fe323224b04023d19c5013ececc6b442aea570e6ba5eeafaf6fd"
+  },
+  "good": {
+    "wall_s": 136.8,
+    "name": "gpubox-ft-s2-b2cf57-good",
+    "arn": "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s2-b2cf57-good",
+    "status": "Completed",
+    "secondary_status": "Completed",
+    "failure_reason": null,
+    "transitions": [
+      {
+        "status": "Starting",
+        "start": "2026-10-12T07:31:16.548000+00:00",
+        "end": "2026-10-12T07:32:00.236000+00:00",
+        "message": "Preparing the instances for training"
+      },
+      {
+        "status": "Downloading",
+        "start": "2026-10-12T07:32:00.236000+00:00",
+        "end": "2026-10-12T07:32:46.055000+00:00",
+        "message": "Downloading the training image"
+      },
+      {
+        "status": "Training",
+        "start": "2026-10-12T07:32:46.055000+00:00",
+        "end": "2026-10-12T07:33:06.457000+00:00",
+        "message": "Training image download completed. Training in progress."
+      },
+      {
+        "status": "Uploading",
+        "start": "2026-10-12T07:33:06.457000+00:00",
+        "end": "2026-10-12T07:33:18.845000+00:00",
+        "message": "Uploading generated training model"
+      },
+      {
+        "status": "Completed",
+        "start": "2026-10-12T07:33:18.845000+00:00",
+        "end": "2026-10-12T07:33:18.845000+00:00",
+        "message": "Training job completed"
+      }
+    ],
+    "creation_time": "2026-10-12T07:31:16.548000+00:00",
+    "training_start_time": "2026-10-12T07:32:00.236000+00:00",
+    "training_end_time": "2026-10-12T07:33:18.845000+00:00",
+    "last_modified_time": "2026-10-12T07:33:18.845000+00:00",
+    "wall_seconds": 122.3,
+    "training_time_s": 78,
+    "billable_time_s": 21,
+    "spot": true,
+    "instance_type": "ml.m5.xlarge",
+    "keep_alive_s": 0,
+    "warm_pool": null,
+    "retained_billable_s": null,
+    "network_isolation": true,
+    "model_artifacts": "s3://gpubox-<account-id>-us-east-1/runs/test-ft-s2-b2cf57/good/output/gpubox-ft-s2-b2cf57-good/output/model",
+    "output_config": {
+      "KmsKeyId": "",
+      "S3OutputPath": "s3://gpubox-<account-id>-us-east-1/runs/test-ft-s2-b2cf57/good/output/",
+      "CompressionType": "NONE"
+    },
+    "final_metrics": [],
+    "cost_usd": 0.00134,
+    "rate_per_h": 0.23
+  },
+  "bad": {
+    "runtime_over_cap": {
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ft-spike-operator/gpubox-ft-ft-s2-b2cf57 is not authorized to perform: sagemaker:CreateTrainingJob on resource: arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s2-b2cf57-bad-runtime because no identity-based policy allows the sagemaker:CreateTrainingJob action",
+      "job_exists": false
+    },
+    "isolation_off": {
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ft-spike-operator/gpubox-ft-ft-s2-b2cf57 is not authorized to perform: sagemaker:CreateTrainingJob on resource: arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s2-b2cf57-bad-iso-off because no identity-based policy allows the sagemaker:CreateTrainingJob action",
+      "job_exists": false
+    },
+    "instance_off_list": {
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ft-spike-operator/gpubox-ft-ft-s2-b2cf57 is not authorized to perform: sagemaker:CreateTrainingJob on resource: arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s2-b2cf57-bad-c52x because no identity-based policy allows the sagemaker:CreateTrainingJob action",
+      "job_exists": false
+    },
+    "no_app_tag": {
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ft-spike-operator/gpubox-ft-ft-s2-b2cf57 is not authorized to perform: sagemaker:AddTags on resource: arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s2-b2cf57-bad-no-app-tag because no identity-based policy allows the sagemaker:AddTags action",
+      "job_exists": false
+    },
+    "no_tags": {
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ft-spike-operator/gpubox-ft-ft-s2-b2cf57 is not authorized to perform: sagemaker:CreateTrainingJob on resource: arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s2-b2cf57-bad-no-tags because no identity-based policy allows the sagemaker:CreateTrainingJob action",
+      "job_exists": false
+    },
+    "empty_app_tag": {
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ft-spike-operator/gpubox-ft-ft-s2-b2cf57 is not authorized to perform: sagemaker:AddTags on resource: arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s2-b2cf57-bad-empty-tag because no identity-based policy allows the sagemaker:AddTags action",
+      "job_exists": false
+    },
+    "keepalive_600": {
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ft-spike-operator/gpubox-ft-ft-s2-b2cf57 is not authorized to perform: sagemaker:CreateTrainingJob on resource: arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s2-b2cf57-bad-ka600 because no identity-based policy allows the sagemaker:CreateTrainingJob action",
+      "job_exists": false
+    },
+    "keepalive_absent": {
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ft-spike-operator/gpubox-ft-ft-s2-b2cf57 is not authorized to perform: sagemaker:CreateTrainingJob on resource: arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s2-b2cf57-bad-ka-absent because no identity-based policy allows the sagemaker:CreateTrainingJob action",
+      "job_exists": false
+    },
+    "remote_debug_on": {
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ft-spike-operator/gpubox-ft-ft-s2-b2cf57 is not authorized to perform: sagemaker:CreateTrainingJob on resource: arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s2-b2cf57-bad-rdebug because no identity-based policy allows the sagemaker:CreateTrainingJob action",
+      "job_exists": false
+    },
+    "serverless_no_instance_type": {
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ft-spike-operator/gpubox-ft-ft-s2-b2cf57 is not authorized to perform: sagemaker:CreateTrainingJob on resource: arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s2-b2cf57-bad-serverless because no identity-based policy allows the sagemaker:CreateTrainingJob action",
+      "job_exists": false
+    },
+    "preferences_one_bad": {
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ft-spike-operator/gpubox-ft-ft-s2-b2cf57 is not authorized to perform: sagemaker:CreateTrainingJob on resource: arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s2-b2cf57-bad-pref-bad because no identity-based policy allows the sagemaker:CreateTrainingJob action",
+      "job_exists": false
+    },
+    "preferences_all_listed": {
+      "code": "allowed",
+      "arn": "arn:aws:sagemaker:us-east-1:<account-id>:training-job/gpubox-ft-s2-b2cf57-bad-pref-ok",
+      "stopped": "allowed",
+      "job_exists": true
+    },
+    "pass_runtime_role": {
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ft-spike-operator/gpubox-ft-ft-s2-b2cf57 is not authorized to perform: iam:PassRole on resource: arn:aws:iam::<account-id>:role/gpubox-runtime because no identity-based policy allows the iam:PassRole action",
+      "job_exists": false
+    },
+    "pass_admin_role": {
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ft-spike-operator/gpubox-ft-ft-s2-b2cf57 is not authorized to perform: iam:PassRole on resource: arn:aws:iam::<account-id>:role/<admin-role> because no identity-based policy allows the iam:PassRole action",
+      "job_exists": false
+    },
+    "name_outside_gpubox": {
+      "code": "AccessDeniedException",
+      "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ft-spike-operator/gpubox-ft-ft-s2-b2cf57 is not authorized to perform: sagemaker:AddTags on resource: arn:aws:sagemaker:us-east-1:<account-id>:training-job/spike-ft-s2-b2cf57-noprefix because no identity-based policy allows the sagemaker:AddTags action",
+      "job_exists": false
+    }
+  },
+  "extra": {
+    "update_training_job_own": "AccessDeniedException",
+    "describe_foreign_job": "AccessDeniedException",
+    "list_training_jobs": "allowed",
+    "delete_own_job": "allowed"
+  },
+  "leftovers": [],
+  "cost_usd": 0.00134
+}

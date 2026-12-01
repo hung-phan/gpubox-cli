@@ -1,0 +1,31 @@
+{
+    "name": "gpubox-infra",
+    "private": true,
+    "type": "module",
+    "engines": {
+        "node": ">=22.18"
+    },
+    "scripts": {
+        "test": "tsc && jest",
+        "synth": "tsc && jest test/cluster.test.ts test/bootstrap.test.ts && node bin/synth.ts",
+        "lint": "prettier --check . && eslint --max-warnings 0 .",
+        "format": "prettier --write . && eslint --fix ."
+    },
+    "dependencies": {
+        "aws-cdk-lib": "2.275.0",
+        "constructs": "10.8.1",
+        "js-yaml": "5.5.0"
+    },
+    "devDependencies": {
+        "@types/jest": "30.0.0",
+        "@types/node": "22.20.5",
+        "aws-cdk": "2.1146.1",
+        "eslint": "10.13.0",
+        "eslint-config-prettier": "10.1.8",
+        "jest": "30.5.2",
+        "prettier": "3.9.10",
+        "ts-jest": "29.4.15",
+        "typescript": "5.9.3",
+        "typescript-eslint": "8.72.1"
+    }
+}

@@ -1,0 +1,7 @@
+{
+  "passed": false,
+  "app": "gliner2-ray",
+  "iam_changes": [],
+  "error": "ValidationException: An error occurred (ValidationException) when calling the RegisterScalableTarget operation: User is missing the following permissions: cloudwatch:PutMetricAlarm, sagemaker:UpdateInferenceComponentRuntimeConfig, cloudwatch:DeleteAlarms",
+  "leftovers": []
+}

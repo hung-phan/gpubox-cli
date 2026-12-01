@@ -1,0 +1,583 @@
+{
+  "passed": true,
+  "run_id": "ds-c-590b83",
+  "params": {
+    "RequireNetworkIsolation": "true",
+    "AllowedInstanceTypes": "ml.c6i.xlarge,ml.c7i.xlarge,ml.g6.xlarge"
+  },
+  "build": {
+    "root": {
+      "tag": "gpubox-ds-byoc:ds-c-590b83-root",
+      "build_s": 0.5,
+      "local_bytes": 118321073
+    },
+    "nonroot": {
+      "tag": "gpubox-ds-byoc:ds-c-590b83-nonroot",
+      "build_s": 0.4,
+      "local_bytes": 118321073
+    }
+  },
+  "repos": {
+    "gpubox/test-byoc-ds-c-590b83": {
+      "mutability": "IMMUTABLE",
+      "encryption": {
+        "encryptionType": "AES256"
+      }
+    },
+    "gpubox-test-foreign-ds-c-590b83": {
+      "mutability": "IMMUTABLE",
+      "encryption": {
+        "encryptionType": "AES256"
+      }
+    }
+  },
+  "push": {
+    "root": {
+      "ref": "<account-id>.dkr.ecr.us-east-1.amazonaws.com/gpubox/test-byoc-ds-c-590b83:v1",
+      "push_s": 7.2,
+      "pushed_digest": "sha256:68d94ecfeca680551064aa8052ac3aebd567f513976ea67f5d0dd5f865d22370"
+    },
+    "nonroot": {
+      "ref": "<account-id>.dkr.ecr.us-east-1.amazonaws.com/gpubox/test-byoc-ds-c-590b83:v1-nonroot",
+      "push_s": 2.4,
+      "pushed_digest": "sha256:9a07119faa032ef7da12979ac90847ee8f1fd7fe99019d946f14fcf77acf8f15"
+    },
+    "foreign": {
+      "ref": "<account-id>.dkr.ecr.us-east-1.amazonaws.com/gpubox-test-foreign-ds-c-590b83:v1",
+      "push_s": 7.9,
+      "pushed_digest": "sha256:68d94ecfeca680551064aa8052ac3aebd567f513976ea67f5d0dd5f865d22370"
+    }
+  },
+  "index_push": {
+    "ref": "<account-id>.dkr.ecr.us-east-1.amazonaws.com/gpubox/test-byoc-ds-c-590b83:v1-index",
+    "digest": "sha256:7508916d52187d134017a301ea08b6db7ebe36b6346707ec0711788dda8fd7c5"
+  },
+  "plan_foreign": {
+    "result": "denied",
+    "code": "AccessDeniedException",
+    "message": "User: arn:aws:sts::<account-id>:assumed-role/gpubox-ds-spike-operator/ds-c-590b83 is not authorized to perform: ecr:DescribeImages on resource: arn:aws:ecr:us-east-1:<account-id>:repository/gpubox-test-foreign-ds-c-590b83 because no identity-based policy allows the ecr:DescribeImages action"
+  },
+  "plans": {
+    "root": {
+      "steps": {
+        "describe_images": {
+          "imageDigest": "sha256:68d94ecfeca680551064aa8052ac3aebd567f513976ea67f5d0dd5f865d22370",
+          "imageSizeInBytes": 44081099,
+          "imagePushedAt": "2026-10-12 09:43:33.466000+00:00",
+          "imageManifestMediaType": "application/vnd.docker.distribution.manifest.v2+json"
+        },
+        "batch_get_image": {
+          "mediaType": "application/vnd.docker.distribution.manifest.v2+json"
+        },
+        "get_download_url_for_layer": {
+          "config_digest": "sha256:29a1e55c4a74cea2d4414f67895ad976467d63208bc031d773824d1030070c7d",
+          "bytes": 6489
+        }
+      },
+      "pinned_digest": "sha256:68d94ecfeca680551064aa8052ac3aebd567f513976ea67f5d0dd5f865d22370",
+      "compressed_bytes": 44074610,
+      "config": {
+        "architecture": "amd64",
+        "os": "linux",
+        "User": "0",
+        "Entrypoint": [
+          "python",
+          "/opt/byoc/server.py"
+        ],
+        "Cmd": null,
+        "ExposedPorts": [
+          "8080/tcp"
+        ]
+      },
+      "checks": {
+        "amd64": {
+          "result": "ok",
+          "value": "linux/amd64"
+        },
+        "entrypoint": {
+          "result": "ok",
+          "value": [
+            "python",
+            "/opt/byoc/server.py"
+          ]
+        },
+        "port_8080": {
+          "result": "ok",
+          "value": [
+            "8080/tcp"
+          ]
+        },
+        "root": {
+          "result": "ok",
+          "value": "0"
+        },
+        "not_tini": {
+          "result": "ok"
+        }
+      },
+      "result": "ok"
+    },
+    "nonroot": {
+      "steps": {
+        "describe_images": {
+          "imageDigest": "sha256:9a07119faa032ef7da12979ac90847ee8f1fd7fe99019d946f14fcf77acf8f15",
+          "imageSizeInBytes": 44081105,
+          "imagePushedAt": "2026-10-12 09:43:36.594000+00:00",
+          "imageManifestMediaType": "application/vnd.docker.distribution.manifest.v2+json"
+        },
+        "batch_get_image": {
+          "mediaType": "application/vnd.docker.distribution.manifest.v2+json"
+        },
+        "get_download_url_for_layer": {
+          "config_digest": "sha256:2d3712f189efa98002c16dbcb8f280a3b4c04415305499ff46866f586c868538",
+          "bytes": 6495
+        }
+      },
+      "pinned_digest": "sha256:9a07119faa032ef7da12979ac90847ee8f1fd7fe99019d946f14fcf77acf8f15",
+      "compressed_bytes": 44074610,
+      "config": {
+        "architecture": "amd64",
+        "os": "linux",
+        "User": "1000",
+        "Entrypoint": [
+          "python",
+          "/opt/byoc/server.py"
+        ],
+        "Cmd": null,
+        "ExposedPorts": [
+          "7860/tcp"
+        ]
+      },
+      "checks": {
+        "amd64": {
+          "result": "ok",
+          "value": "linux/amd64"
+        },
+        "entrypoint": {
+          "result": "ok",
+          "value": [
+            "python",
+            "/opt/byoc/server.py"
+          ]
+        },
+        "port_8080": {
+          "result": "warn",
+          "value": [
+            "7860/tcp"
+          ]
+        },
+        "root": {
+          "result": "warn",
+          "value": "1000"
+        },
+        "not_tini": {
+          "result": "ok"
+        }
+      },
+      "result": "ok"
+    },
+    "index": {
+      "steps": {
+        "describe_images": {
+          "imageDigest": "sha256:7508916d52187d134017a301ea08b6db7ebe36b6346707ec0711788dda8fd7c5",
+          "imageSizeInBytes": 44081099,
+          "imagePushedAt": "2026-10-12 09:43:49.262000+00:00",
+          "imageManifestMediaType": "application/vnd.docker.distribution.manifest.list.v2+json"
+        },
+        "batch_get_image": {
+          "mediaType": "application/vnd.docker.distribution.manifest.list.v2+json"
+        },
+        "index": {
+          "index_digest": "sha256:7508916d52187d134017a301ea08b6db7ebe36b6346707ec0711788dda8fd7c5",
+          "children": [
+            {
+              "digest": "sha256:68d94ecfeca680551064aa8052ac3aebd567f513976ea67f5d0dd5f865d22370",
+              "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+              }
+            }
+          ]
+        },
+        "get_download_url_for_layer": {
+          "config_digest": "sha256:29a1e55c4a74cea2d4414f67895ad976467d63208bc031d773824d1030070c7d",
+          "bytes": 6489
+        }
+      },
+      "pinned_digest": "sha256:68d94ecfeca680551064aa8052ac3aebd567f513976ea67f5d0dd5f865d22370",
+      "compressed_bytes": 44074610,
+      "config": {
+        "architecture": "amd64",
+        "os": "linux",
+        "User": "0",
+        "Entrypoint": [
+          "python",
+          "/opt/byoc/server.py"
+        ],
+        "Cmd": null,
+        "ExposedPorts": [
+          "8080/tcp"
+        ]
+      },
+      "checks": {
+        "amd64": {
+          "result": "ok",
+          "value": "linux/amd64"
+        },
+        "entrypoint": {
+          "result": "ok",
+          "value": [
+            "python",
+            "/opt/byoc/server.py"
+          ]
+        },
+        "port_8080": {
+          "result": "ok",
+          "value": [
+            "8080/tcp"
+          ]
+        },
+        "root": {
+          "result": "ok",
+          "value": "0"
+        },
+        "not_tini": {
+          "result": "ok"
+        }
+      },
+      "result": "ok"
+    }
+  },
+  "weights": {
+    "uri": "s3://gpubox-<account-id>-us-east-1/weights/test-ds-c-590b83/fastino--gliner2-base-v1/f9634218e53580c56edf0de97ca1a7d3f1c2354e/",
+    "source": "server-side copy of the shared cache",
+    "seconds": 6.4
+  },
+  "images": {
+    "root": "<account-id>.dkr.ecr.us-east-1.amazonaws.com/gpubox/test-byoc-ds-c-590b83@sha256:68d94ecfeca680551064aa8052ac3aebd567f513976ea67f5d0dd5f865d22370",
+    "nonroot": "<account-id>.dkr.ecr.us-east-1.amazonaws.com/gpubox/test-byoc-ds-c-590b83@sha256:9a07119faa032ef7da12979ac90847ee8f1fd7fe99019d946f14fcf77acf8f15",
+    "index": "<account-id>.dkr.ecr.us-east-1.amazonaws.com/gpubox/test-byoc-ds-c-590b83@sha256:7508916d52187d134017a301ea08b6db7ebe36b6346707ec0711788dda8fd7c5",
+    "foreign": "<account-id>.dkr.ecr.us-east-1.amazonaws.com/gpubox-test-foreign-ds-c-590b83@sha256:68d94ecfeca680551064aa8052ac3aebd567f513976ea67f5d0dd5f865d22370"
+  },
+  "create_model_errors": {
+    "foreign": {
+      "code": "ValidationException",
+      "message": "Role arn:aws:iam::<account-id>:role/gpubox-ds-spike-runtime cannot pull <account-id>.dkr.ecr.us-east-1.amazonaws.com/gpubox-test-foreign-ds-c-590b83@sha256:68d94ecfeca680551064aa8052ac3aebd567f513976ea67f5d0dd5f865d22370. Ensure that the role exists and the image was granted pull permission.",
+      "seconds": 0.6
+    }
+  },
+  "describe_model_image": {
+    "root": "<account-id>.dkr.ecr.us-east-1.amazonaws.com/gpubox/test-byoc-ds-c-590b83@sha256:68d94ecfeca680551064aa8052ac3aebd567f513976ea67f5d0dd5f865d22370",
+    "nonroot": "<account-id>.dkr.ecr.us-east-1.amazonaws.com/gpubox/test-byoc-ds-c-590b83@sha256:9a07119faa032ef7da12979ac90847ee8f1fd7fe99019d946f14fcf77acf8f15",
+    "index": "<account-id>.dkr.ecr.us-east-1.amazonaws.com/gpubox/test-byoc-ds-c-590b83@sha256:7508916d52187d134017a301ea08b6db7ebe36b6346707ec0711788dda8fd7c5"
+  },
+  "endpoint_s": 121.3,
+  "root": {
+    "data_cache_requested": true,
+    "ic": "gpubox-ds-c-590b83-root",
+    "create": "accepted",
+    "status": "InService",
+    "seconds": 61.9,
+    "failure_reason": null,
+    "readback": {
+      "ModelName": "gpubox-ds-c-590b83-root",
+      "DataCacheConfig": {
+        "EnableCaching": true
+      },
+      "Container": null,
+      "keys": [
+        "ComputeResourceRequirements",
+        "DataCacheConfig",
+        "ModelName",
+        "StartupParameters"
+      ]
+    },
+    "log_head": [],
+    "probe": {
+      "received_bytes": 15,
+      "content_type": "application/json",
+      "custom_attributes": null,
+      "uid": 0,
+      "argv": [
+        "/opt/byoc/server.py",
+        "serve"
+      ],
+      "model_dir": [
+        {
+          "path": "added_tokens.json",
+          "bytes": 230,
+          "readable": true
+        },
+        {
+          "path": "config.json",
+          "bytes": 236,
+          "readable": true
+        },
+        {
+          "path": "encoder_config/config.json",
+          "bytes": 823,
+          "readable": true
+        },
+        {
+          "path": "model.safetensors",
+          "bytes": 833938108,
+          "readable": true
+        },
+        {
+          "path": "special_tokens_map.json",
+          "bytes": 2414,
+          "readable": true
+        },
+        {
+          "path": "spm.model",
+          "bytes": 2464616,
+          "readable": true
+        },
+        {
+          "path": "tokenizer.json",
+          "bytes": 8650701,
+          "readable": true
+        },
+        {
+          "path": "tokenizer_config.json",
+          "bytes": 3240,
+          "readable": true
+        }
+      ],
+      "model_dir_writable": true,
+      "env": {
+        "GPUBOX_MODEL_ID": "fastino/gliner2-base-v1",
+        "GPUBOX_REVISION": "f9634218e53580c56edf0de97ca1a7d3f1c2354e",
+        "GPUBOX_WEIGHTS": "/opt/ml/model"
+      },
+      "aws_env_names": [
+        "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI",
+        "AWS_DEFAULT_REGION",
+        "AWS_REGION"
+      ],
+      "network": {
+        "dns_sts": "gaierror: [Errno -3] Temporary failure in name resolution",
+        "tcp_1_1_1_1_443": "OSError: [Errno 101] Network is unreachable",
+        "credentials_endpoint": {
+          "status": 200,
+          "keys": [
+            "AccessKeyId",
+            "Expiration",
+            "SecretAccessKey",
+            "Token"
+          ],
+          "RoleArn": null,
+          "Expiration": "2026-10-12T10:45:16Z",
+          "access_key_prefix": "ASIA"
+        }
+      }
+    }
+  },
+  "payloads": {
+    "6291456": {
+      "status": 200,
+      "received_bytes": 6291456
+    },
+    "6291457": {
+      "status": 200,
+      "received_bytes": 6291457
+    },
+    "20000000": {
+      "status": 200,
+      "received_bytes": 20000000
+    }
+  },
+  "nonroot": {
+    "data_cache_requested": true,
+    "ic": "gpubox-ds-c-590b83-nonroot",
+    "create": "accepted",
+    "status": "InService",
+    "seconds": 51.6,
+    "failure_reason": null,
+    "readback": {
+      "ModelName": "gpubox-ds-c-590b83-nonroot",
+      "DataCacheConfig": {
+        "EnableCaching": true
+      },
+      "Container": null,
+      "keys": [
+        "ComputeResourceRequirements",
+        "DataCacheConfig",
+        "ModelName",
+        "StartupParameters"
+      ]
+    },
+    "log_head": [],
+    "probe": {
+      "received_bytes": 15,
+      "content_type": "application/json",
+      "custom_attributes": null,
+      "uid": 1000,
+      "argv": [
+        "/opt/byoc/server.py",
+        "serve"
+      ],
+      "model_dir": [
+        {
+          "path": "added_tokens.json",
+          "bytes": 230,
+          "readable": true
+        },
+        {
+          "path": "config.json",
+          "bytes": 236,
+          "readable": true
+        },
+        {
+          "path": "encoder_config/config.json",
+          "bytes": 823,
+          "readable": true
+        },
+        {
+          "path": "model.safetensors",
+          "bytes": 833938108,
+          "readable": true
+        },
+        {
+          "path": "special_tokens_map.json",
+          "bytes": 2414,
+          "readable": true
+        },
+        {
+          "path": "spm.model",
+          "bytes": 2464616,
+          "readable": true
+        },
+        {
+          "path": "tokenizer.json",
+          "bytes": 8650701,
+          "readable": true
+        },
+        {
+          "path": "tokenizer_config.json",
+          "bytes": 3240,
+          "readable": true
+        }
+      ],
+      "model_dir_writable": false,
+      "env": {
+        "GPUBOX_MODEL_ID": "fastino/gliner2-base-v1",
+        "GPUBOX_REVISION": "f9634218e53580c56edf0de97ca1a7d3f1c2354e",
+        "GPUBOX_WEIGHTS": "/opt/ml/model"
+      },
+      "aws_env_names": [
+        "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI",
+        "AWS_DEFAULT_REGION",
+        "AWS_REGION"
+      ],
+      "network": {
+        "dns_sts": "gaierror: [Errno -3] Temporary failure in name resolution",
+        "tcp_1_1_1_1_443": "OSError: [Errno 101] Network is unreachable",
+        "credentials_endpoint": {
+          "status": 200,
+          "keys": [
+            "AccessKeyId",
+            "Expiration",
+            "SecretAccessKey",
+            "Token"
+          ],
+          "RoleArn": null,
+          "Expiration": "2026-10-12T10:45:16Z",
+          "access_key_prefix": "ASIA"
+        }
+      }
+    }
+  },
+  "index": {
+    "data_cache_requested": false,
+    "ic": "gpubox-ds-c-590b83-index",
+    "create": "accepted",
+    "status": "InService",
+    "seconds": 51.5,
+    "failure_reason": null,
+    "readback": {
+      "ModelName": "gpubox-ds-c-590b83-index",
+      "DataCacheConfig": null,
+      "Container": null,
+      "keys": [
+        "ComputeResourceRequirements",
+        "ModelName",
+        "StartupParameters"
+      ]
+    },
+    "log_head": [
+      "byoc server: argv=['/opt/byoc/server.py', 'serve'] uid=0 port=8080",
+      "169.254.178.30 - - [12/Oct/2026 09:48:22] \"GET /ping HTTP/1.1\" 200 -",
+      "169.254.178.30 - - [12/Oct/2026 09:48:27] \"GET /ping HTTP/1.1\" 200 -",
+      "169.254.178.30 - - [12/Oct/2026 09:48:32] \"GET /ping HTTP/1.1\" 200 -",
+      "169.254.178.30 - - [12/Oct/2026 09:48:37] \"GET /ping HTTP/1.1\" 200 -",
+      "169.254.178.30 - - [12/Oct/2026 09:48:42] \"GET /ping HTTP/1.1\" 200 -",
+      "169.254.178.30 - - [12/Oct/2026 09:48:47] \"GET /ping HTTP/1.1\" 200 -",
+      "169.254.178.30 - - [12/Oct/2026 09:48:52] \"GET /ping HTTP/1.1\" 200 -",
+      "169.254.178.30 - - [12/Oct/2026 09:48:57] \"GET /ping HTTP/1.1\" 200 -"
+    ],
+    "probe": {
+      "received_bytes": 15,
+      "content_type": "application/json",
+      "custom_attributes": null,
+      "uid": 0,
+      "argv": [
+        "/opt/byoc/server.py",
+        "serve"
+      ],
+      "model_dir": [],
+      "model_dir_writable": false,
+      "env": {},
+      "aws_env_names": [
+        "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI",
+        "AWS_DEFAULT_REGION",
+        "AWS_REGION"
+      ],
+      "network": {
+        "dns_sts": "gaierror: [Errno -3] Temporary failure in name resolution",
+        "tcp_1_1_1_1_443": "OSError: [Errno 101] Network is unreachable",
+        "credentials_endpoint": {
+          "status": 200,
+          "keys": [
+            "AccessKeyId",
+            "Expiration",
+            "SecretAccessKey",
+            "Token"
+          ],
+          "RoleArn": null,
+          "Expiration": "2026-10-12T10:45:16Z",
+          "access_key_prefix": "ASIA"
+        }
+      }
+    }
+  },
+  "criteria": {
+    "plan_pins_pushed_digest": true,
+    "config_read_via_get_download_url_for_layer": true,
+    "index_resolves_to_amd64_child": true,
+    "root_serves": true,
+    "data_cache_accepted": true,
+    "ic_deployed_image_readback": null,
+    "nonroot_serves": true,
+    "index_digest_serves": true,
+    "foreign_plan": "denied",
+    "foreign_model": "refused",
+    "foreign_ic": null,
+    "payloads": {
+      "6291456": 200,
+      "6291457": 200,
+      "20000000": 200
+    }
+  },
+  "stuck": [],
+  "leftovers": [],
+  "endpoint_billed_s": 856.9,
+  "cost_usd": 0.0486,
+  "local_images_removed": [
+    "gpubox-ds-byoc:ds-c-590b83-root",
+    "gpubox-ds-byoc:ds-c-590b83-nonroot",
+    "<account-id>.dkr.ecr.us-east-1.amazonaws.com/gpubox/test-byoc-ds-c-590b83:v1",
+    "<account-id>.dkr.ecr.us-east-1.amazonaws.com/gpubox/test-byoc-ds-c-590b83:v1-nonroot",
+    "<account-id>.dkr.ecr.us-east-1.amazonaws.com/gpubox-test-foreign-ds-c-590b83:v1"
+  ]
+}

@@ -1,0 +1,238 @@
+{
+  "checked_at": "2026-10-12T06:21:25Z",
+  "account": "<test-account>",
+  "region": "us-east-1",
+  "profile": "<read-only test profile>",
+  "training": {
+    "ml.c5.xlarge": {
+      "on_demand": {
+        "quota_code": "L-E2BB44FE",
+        "name": "ml.c5.xlarge for training job usage",
+        "value": 30.0,
+        "default": 0.0,
+        "source": "applied",
+        "adjustable": true
+      },
+      "spot": {
+        "quota_code": "L-6FA0D387",
+        "name": "ml.c5.xlarge for spot training job usage",
+        "value": 20.0,
+        "default": 4.0,
+        "source": "applied",
+        "adjustable": true
+      },
+      "warm_pool": {
+        "quota_code": "L-F978BE20",
+        "name": "ml.c5.xlarge for training warm pool usage",
+        "value": 0.0,
+        "default": 0.0,
+        "source": "applied",
+        "adjustable": true
+      }
+    },
+    "ml.m5.xlarge": {
+      "on_demand": {
+        "quota_code": "L-CCE2AFA6",
+        "name": "ml.m5.xlarge for training job usage",
+        "value": 30.0,
+        "default": 0.0,
+        "source": "applied",
+        "adjustable": true
+      },
+      "spot": {
+        "quota_code": "L-4CEE6BA6",
+        "name": "ml.m5.xlarge for spot training job usage",
+        "value": 20.0,
+        "default": 4.0,
+        "source": "applied",
+        "adjustable": true
+      },
+      "warm_pool": {
+        "quota_code": "L-0BEF44E8",
+        "name": "ml.m5.xlarge for training warm pool usage",
+        "value": 0.0,
+        "default": 0.0,
+        "source": "applied",
+        "adjustable": true
+      }
+    },
+    "ml.c6i.xlarge": {
+      "on_demand": {
+        "quota_code": "L-D526E050",
+        "name": "ml.c6i.xlarge for training job usage",
+        "value": 30.0,
+        "default": 0.0,
+        "source": "applied",
+        "adjustable": true
+      },
+      "spot": {
+        "quota_code": "L-6074B0D4",
+        "name": "ml.c6i.xlarge for spot training job usage",
+        "value": 20.0,
+        "default": 0.0,
+        "source": "applied",
+        "adjustable": true
+      },
+      "warm_pool": {
+        "quota_code": "L-75B2C685",
+        "name": "ml.c6i.xlarge for training warm pool usage",
+        "value": 0.0,
+        "default": 0.0,
+        "source": "applied",
+        "adjustable": true
+      }
+    },
+    "ml.g6.xlarge": {
+      "on_demand": {
+        "quota_code": "L-56AE9D73",
+        "name": "ml.g6.xlarge for training job usage",
+        "value": 1.0,
+        "default": 0.0,
+        "source": "applied",
+        "adjustable": true
+      },
+      "spot": {
+        "quota_code": "L-A886A53A",
+        "name": "ml.g6.xlarge for spot training job usage",
+        "value": 0.0,
+        "default": 0.0,
+        "source": "applied",
+        "adjustable": true
+      },
+      "warm_pool": {
+        "quota_code": "L-99881E10",
+        "name": "ml.g6.xlarge for training warm pool usage",
+        "value": 1.0,
+        "default": 0.0,
+        "source": "applied",
+        "adjustable": true
+      }
+    },
+    "ml.g6.2xlarge": {
+      "on_demand": {
+        "quota_code": "L-A1025C0C",
+        "name": "ml.g6.2xlarge for training job usage",
+        "value": 1.0,
+        "default": 0.0,
+        "source": "applied",
+        "adjustable": true
+      },
+      "spot": {
+        "quota_code": "L-BC684567",
+        "name": "ml.g6.2xlarge for spot training job usage",
+        "value": 0.0,
+        "default": 0.0,
+        "source": "applied",
+        "adjustable": true
+      },
+      "warm_pool": {
+        "quota_code": "L-8F92321F",
+        "name": "ml.g6.2xlarge for training warm pool usage",
+        "value": 1.0,
+        "default": 0.0,
+        "source": "applied",
+        "adjustable": true
+      }
+    },
+    "ml.g6e.xlarge": {
+      "on_demand": {
+        "quota_code": "L-1E3225F6",
+        "name": "ml.g6e.xlarge for training job usage",
+        "value": 1.0,
+        "default": 0.0,
+        "source": "applied",
+        "adjustable": true
+      },
+      "spot": {
+        "quota_code": "L-1DE24427",
+        "name": "ml.g6e.xlarge for spot training job usage",
+        "value": 1.0,
+        "default": 0.0,
+        "source": "applied",
+        "adjustable": true
+      },
+      "warm_pool": {
+        "quota_code": "L-BEAEADC8",
+        "name": "ml.g6e.xlarge for training warm pool usage",
+        "value": 1.0,
+        "default": 0.0,
+        "source": "applied",
+        "adjustable": true
+      }
+    }
+  },
+  "sagemaker": {
+    "instances_all_training_jobs": {
+      "quota_code": "L-00C91CB5",
+      "name": "Number of instances across all training jobs",
+      "value": 30.0,
+      "default": 4.0,
+      "source": "applied",
+      "adjustable": true
+    },
+    "instances_all_spot_training_jobs": {
+      "quota_code": "L-93958082",
+      "name": "Number of instances across all spot training jobs",
+      "value": 20.0,
+      "default": 4.0,
+      "source": "applied",
+      "adjustable": true
+    },
+    "longest_training_run_s": {
+      "quota_code": "L-33A961FD",
+      "name": "Longest run time for a training job",
+      "value": 432000.0,
+      "default": 432000.0,
+      "source": "applied",
+      "adjustable": true
+    },
+    "serverless_customization_jobs": {
+      "quota_code": "L-92BDBBEF",
+      "name": "Maximum number of concurrent model customization serverless jobs per Region",
+      "value": 5.0,
+      "default": 0.0,
+      "source": "applied",
+      "adjustable": true
+    }
+  },
+  "bedrock": {
+    "imported_models": {
+      "quota_code": "L-45B04988",
+      "name": "Imported models per account",
+      "value": 3.0,
+      "default": 3.0,
+      "source": "applied",
+      "adjustable": true
+    },
+    "concurrent_import_jobs": {
+      "quota_code": "L-5F098EFA",
+      "name": "Concurrent model import jobs",
+      "value": 1.0,
+      "default": 1.0,
+      "source": "applied",
+      "adjustable": false
+    },
+    "no_commit_pt_units_base": {
+      "quota_code": "L-FE44174A",
+      "name": "Model units no-commitment Provisioned Throughputs across base models",
+      "value": 0.0,
+      "default": 0.0,
+      "source": "applied",
+      "adjustable": true
+    },
+    "no_commit_pt_units_custom": {
+      "quota_code": "L-BE77399C",
+      "name": "Model units no-commitment Provisioned Throughputs across custom models",
+      "value": 0.0,
+      "default": 0.0,
+      "source": "applied",
+      "adjustable": true
+    }
+  },
+  "training_instances_in_use": {},
+  "s1_s3_unblocked": true,
+  "usable_cpu_training_types": [
+    "ml.c5.xlarge",
+    "ml.m5.xlarge"
+  ]
+}

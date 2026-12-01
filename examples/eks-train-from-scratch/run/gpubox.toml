@@ -1,0 +1,24 @@
+v = 3
+deployment = "iris-run-000000"
+app = "iris-run"
+model = ""
+revision = ""
+target = "eks-training"
+
+[eks]
+context = "my-cluster"
+namespace = "gpubox"
+tolerations = []
+
+[eks.node_selector]
+"node.kubernetes.io/instance-type" = "m5.2xlarge"
+
+[code]
+dir = "train"
+
+[train]
+data = "data"
+test = "test.jsonl"
+spot = false
+max_runtime = "30m"
+max_cost_usd = 2.0

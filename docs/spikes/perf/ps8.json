@@ -1,0 +1,2322 @@
+{
+  "auto": {
+    "status": "complete",
+    "run": "perf-ps8-0addc6",
+    "account": "<test-account>",
+    "instance": "ml.c6i.xlarge",
+    "target": 2.0,
+    "load_concurrency": 3,
+    "guard_per_min": 600.0,
+    "max_instance_count": 3,
+    "endpoint_s": 136.6,
+    "ic_s": 213.7,
+    "p0_spend_guard": {
+      "policy": {
+        "policy": "gpubox-perf-ps8-0addc6-tt",
+        "arn": "arn:aws:autoscaling:us-east-1:<account-id>:scalingPolicy:e9b5ee50-aa96-4e35-838b-882b78c017e2:resource/sagemaker/inference-component/gpubox-perf-ps8-0addc6:policyName/gpubox-perf-ps8-0addc6-tt",
+        "alarms": [
+          {
+            "AlarmName": "TargetTracking-inference-component/gpubox-perf-ps8-0addc6-AlarmHigh-7fe413a1-ab71-466a-b915-7d65f89599bc",
+            "MetricName": "ConcurrentRequestsPerCopy",
+            "Statistic": "Maximum",
+            "ExtendedStatistic": null,
+            "Period": 10,
+            "EvaluationPeriods": 3,
+            "DatapointsToAlarm": null,
+            "Threshold": 2.0,
+            "ComparisonOperator": "GreaterThanThreshold",
+            "metrics": null
+          },
+          {
+            "AlarmName": "TargetTracking-inference-component/gpubox-perf-ps8-0addc6-AlarmLow-2bb42e74-f0db-4efc-8b64-0faa2fc8cc64",
+            "MetricName": "ConcurrentRequestsPerCopy",
+            "Statistic": "Maximum",
+            "ExtendedStatistic": null,
+            "Period": 10,
+            "EvaluationPeriods": 90,
+            "DatapointsToAlarm": null,
+            "Threshold": 1.8,
+            "ComparisonOperator": "LessThanThreshold",
+            "metrics": null
+          }
+        ]
+      },
+      "load": {
+        "replies": 1368,
+        "codes": {
+          "200": 1368
+        },
+        "rps": 4.55
+      },
+      "max_desired": 1,
+      "max_instances": 1,
+      "activities": [],
+      "metrics": {
+        "concurrent_per_copy_max_10s": [
+          [
+            -7.9,
+            0.0
+          ],
+          [
+            2.1,
+            0.0
+          ],
+          [
+            12.1,
+            0.0
+          ],
+          [
+            22.1,
+            0.0
+          ],
+          [
+            32.1,
+            3.0
+          ],
+          [
+            42.1,
+            3.0
+          ],
+          [
+            52.1,
+            3.0
+          ],
+          [
+            62.1,
+            3.0
+          ],
+          [
+            72.1,
+            3.0
+          ],
+          [
+            82.1,
+            3.0
+          ],
+          [
+            92.1,
+            3.0
+          ],
+          [
+            102.1,
+            3.0
+          ],
+          [
+            112.1,
+            3.0
+          ],
+          [
+            122.1,
+            3.0
+          ],
+          [
+            132.1,
+            3.0
+          ],
+          [
+            142.1,
+            3.0
+          ],
+          [
+            152.1,
+            3.0
+          ],
+          [
+            162.1,
+            3.0
+          ],
+          [
+            172.1,
+            3.0
+          ],
+          [
+            182.1,
+            3.0
+          ],
+          [
+            192.1,
+            3.0
+          ],
+          [
+            202.1,
+            3.0
+          ],
+          [
+            212.1,
+            3.0
+          ],
+          [
+            222.1,
+            3.0
+          ],
+          [
+            232.1,
+            3.0
+          ],
+          [
+            242.1,
+            3.0
+          ],
+          [
+            252.1,
+            3.0
+          ],
+          [
+            262.1,
+            3.0
+          ],
+          [
+            272.1,
+            3.0
+          ],
+          [
+            282.1,
+            3.0
+          ],
+          [
+            292.1,
+            3.0
+          ],
+          [
+            302.1,
+            3.0
+          ],
+          [
+            312.1,
+            3.0
+          ],
+          [
+            322.1,
+            3.0
+          ]
+        ],
+        "invocations_per_copy_60s": [
+          [
+            2.1,
+            145.0
+          ],
+          [
+            62.1,
+            273.0
+          ],
+          [
+            122.1,
+            273.0
+          ],
+          [
+            182.1,
+            273.0
+          ],
+          [
+            242.1,
+            235.0
+          ]
+        ]
+      }
+    },
+    "one_copy_rps_at_c3": 4.55,
+    "p1": {
+      "label": "cooldown-60",
+      "scale_out_cooldown_s": 60,
+      "policy": {
+        "policy": "gpubox-perf-ps8-0addc6-tt",
+        "arn": "arn:aws:autoscaling:us-east-1:<account-id>:scalingPolicy:e9b5ee50-aa96-4e35-838b-882b78c017e2:resource/sagemaker/inference-component/gpubox-perf-ps8-0addc6:policyName/gpubox-perf-ps8-0addc6-tt",
+        "alarms": [
+          {
+            "AlarmName": "TargetTracking-inference-component/gpubox-perf-ps8-0addc6-AlarmHigh-753a571f-8636-4191-87bf-ac268c02d791",
+            "MetricName": "ConcurrentRequestsPerCopy",
+            "Statistic": "Maximum",
+            "ExtendedStatistic": null,
+            "Period": 10,
+            "EvaluationPeriods": 3,
+            "DatapointsToAlarm": null,
+            "Threshold": 2.0,
+            "ComparisonOperator": "GreaterThanThreshold",
+            "metrics": null
+          },
+          {
+            "AlarmName": "TargetTracking-inference-component/gpubox-perf-ps8-0addc6-AlarmLow-c2c15877-2caf-4118-9398-c531b5347f10",
+            "MetricName": "ConcurrentRequestsPerCopy",
+            "Statistic": "Maximum",
+            "ExtendedStatistic": null,
+            "Period": 10,
+            "EvaluationPeriods": 90,
+            "DatapointsToAlarm": null,
+            "Threshold": 1.8,
+            "ComparisonOperator": "LessThanThreshold",
+            "metrics": null
+          }
+        ]
+      },
+      "t0": 1791828819.6087372,
+      "desired_2_s": 58.9,
+      "instances_2_s": 173.6,
+      "copies_2_s": 391.2,
+      "second_copy_serving_s": 414.2,
+      "desired_3_s": null,
+      "max_desired": 2,
+      "max_instances": 2,
+      "load": {
+        "replies": 4242,
+        "codes": {
+          "200": 4242
+        },
+        "rps": 5.86
+      },
+      "hosts": {
+        "sfjdjzXqWTSOYHBD21tPs06p3ntuhR1pZckb": 3076,
+        "AXJ9FiGGvpBm0iOfqzYAv2dkN6WwpLBUqfoB": 1166
+      },
+      "activities": [
+        {
+          "start": 48.7,
+          "end": 416.8,
+          "status": "Successful",
+          "cause": "monitor alarm TargetTracking-inference-component/gpubox-perf-ps8-0addc6-AlarmHigh-753a571f-8636-4191-87bf-ac268c02d791 in state ALARM triggered policy gpubox-perf-ps8-0addc6-tt",
+          "description": "Setting desired copy count to 2.",
+          "message": "Successfully set desired copy count to 2. Change successfully fulfilled by sagemaker."
+        }
+      ],
+      "metrics": {
+        "concurrent_per_copy_max_10s": [
+          [
+            -9.6,
+            0.0
+          ],
+          [
+            0.4,
+            0.0
+          ],
+          [
+            10.4,
+            0.0
+          ],
+          [
+            20.4,
+            0.0
+          ],
+          [
+            30.4,
+            3.0
+          ],
+          [
+            40.4,
+            3.0
+          ],
+          [
+            50.4,
+            3.0
+          ],
+          [
+            60.4,
+            3.0
+          ],
+          [
+            70.4,
+            3.0
+          ],
+          [
+            80.4,
+            3.0
+          ],
+          [
+            90.4,
+            3.0
+          ],
+          [
+            100.4,
+            3.0
+          ],
+          [
+            110.4,
+            3.0
+          ],
+          [
+            120.4,
+            3.0
+          ],
+          [
+            130.4,
+            3.0
+          ],
+          [
+            140.4,
+            3.0
+          ],
+          [
+            150.4,
+            3.0
+          ],
+          [
+            160.4,
+            3.0
+          ],
+          [
+            170.4,
+            3.0
+          ],
+          [
+            180.4,
+            3.0
+          ],
+          [
+            190.4,
+            3.0
+          ],
+          [
+            200.4,
+            3.0
+          ],
+          [
+            210.4,
+            3.0
+          ],
+          [
+            220.4,
+            3.0
+          ],
+          [
+            230.4,
+            3.0
+          ],
+          [
+            240.4,
+            3.0
+          ],
+          [
+            250.4,
+            3.0
+          ],
+          [
+            260.4,
+            3.0
+          ],
+          [
+            270.4,
+            3.0
+          ],
+          [
+            280.4,
+            3.0
+          ],
+          [
+            290.4,
+            3.0
+          ],
+          [
+            300.4,
+            3.0
+          ],
+          [
+            310.4,
+            3.0
+          ],
+          [
+            320.4,
+            3.0
+          ],
+          [
+            330.4,
+            3.0
+          ],
+          [
+            340.4,
+            3.0
+          ],
+          [
+            350.4,
+            3.0
+          ],
+          [
+            360.4,
+            3.0
+          ],
+          [
+            370.4,
+            3.0
+          ],
+          [
+            380.4,
+            1.5
+          ],
+          [
+            390.4,
+            1.5
+          ],
+          [
+            400.4,
+            1.5
+          ],
+          [
+            410.4,
+            1.5
+          ],
+          [
+            420.4,
+            1.5
+          ],
+          [
+            430.4,
+            1.5
+          ],
+          [
+            440.4,
+            1.5
+          ],
+          [
+            450.4,
+            2.5
+          ],
+          [
+            460.4,
+            2.0
+          ],
+          [
+            470.4,
+            2.0
+          ],
+          [
+            480.4,
+            2.0
+          ],
+          [
+            490.4,
+            2.0
+          ],
+          [
+            500.4,
+            2.5
+          ],
+          [
+            510.4,
+            2.5
+          ],
+          [
+            520.4,
+            2.0
+          ],
+          [
+            530.4,
+            2.0
+          ],
+          [
+            540.4,
+            2.0
+          ],
+          [
+            550.4,
+            2.0
+          ],
+          [
+            560.4,
+            2.0
+          ],
+          [
+            570.4,
+            2.0
+          ],
+          [
+            580.4,
+            2.0
+          ],
+          [
+            590.4,
+            2.0
+          ],
+          [
+            600.4,
+            2.0
+          ],
+          [
+            610.4,
+            2.0
+          ],
+          [
+            620.4,
+            2.0
+          ],
+          [
+            630.4,
+            2.0
+          ],
+          [
+            640.4,
+            2.0
+          ],
+          [
+            650.4,
+            2.0
+          ],
+          [
+            660.4,
+            2.0
+          ],
+          [
+            670.4,
+            2.0
+          ],
+          [
+            680.4,
+            2.0
+          ],
+          [
+            690.4,
+            2.0
+          ],
+          [
+            700.4,
+            2.0
+          ],
+          [
+            710.4,
+            2.0
+          ],
+          [
+            720.4,
+            2.5
+          ],
+          [
+            730.4,
+            1.5
+          ],
+          [
+            740.4,
+            2.0
+          ]
+        ],
+        "invocations_per_copy_60s": [
+          [
+            -9.6,
+            92.0
+          ],
+          [
+            50.4,
+            273.0
+          ],
+          [
+            110.4,
+            275.0
+          ],
+          [
+            170.4,
+            274.0
+          ],
+          [
+            230.4,
+            275.0
+          ],
+          [
+            290.4,
+            274.0
+          ],
+          [
+            350.4,
+            275.0
+          ],
+          [
+            410.4,
+            252.0
+          ],
+          [
+            470.4,
+            226.0
+          ],
+          [
+            530.4,
+            227.0
+          ],
+          [
+            590.4,
+            228.0
+          ],
+          [
+            650.4,
+            216.5
+          ],
+          [
+            710.4,
+            46.5
+          ]
+        ]
+      },
+      "t_end": 1791829544.254264
+    },
+    "p1_scale_in": {
+      "label": "after P1",
+      "t0": 1791829545.1502495,
+      "copies_back_s": 942.6,
+      "instances_back_s": 1690.8,
+      "activities": [
+        {
+          "start": 917.6,
+          "end": 951.5,
+          "status": "Successful",
+          "cause": "monitor alarm TargetTracking-inference-component/gpubox-perf-ps8-0addc6-AlarmLow-c2c15877-2caf-4118-9398-c531b5347f10 in state ALARM triggered policy gpubox-perf-ps8-0addc6-tt",
+          "description": "Setting desired copy count to 1.",
+          "message": "Successfully set desired copy count to 1. Change successfully fulfilled by sagemaker."
+        }
+      ]
+    },
+    "p2": {
+      "label": "cooldown-360",
+      "scale_out_cooldown_s": 360,
+      "policy": {
+        "policy": "gpubox-perf-ps8-0addc6-tt",
+        "arn": "arn:aws:autoscaling:us-east-1:<account-id>:scalingPolicy:e9b5ee50-aa96-4e35-838b-882b78c017e2:resource/sagemaker/inference-component/gpubox-perf-ps8-0addc6:policyName/gpubox-perf-ps8-0addc6-tt",
+        "alarms": [
+          {
+            "AlarmName": "TargetTracking-inference-component/gpubox-perf-ps8-0addc6-AlarmHigh-27905ea7-e3ea-4246-9733-ca3e86958d8d",
+            "MetricName": "ConcurrentRequestsPerCopy",
+            "Statistic": "Maximum",
+            "ExtendedStatistic": null,
+            "Period": 10,
+            "EvaluationPeriods": 3,
+            "DatapointsToAlarm": null,
+            "Threshold": 2.0,
+            "ComparisonOperator": "GreaterThanThreshold",
+            "metrics": null
+          },
+          {
+            "AlarmName": "TargetTracking-inference-component/gpubox-perf-ps8-0addc6-AlarmLow-a9791cbb-bb66-46c1-8513-3d0c0495edf8",
+            "MetricName": "ConcurrentRequestsPerCopy",
+            "Statistic": "Maximum",
+            "ExtendedStatistic": null,
+            "Period": 10,
+            "EvaluationPeriods": 90,
+            "DatapointsToAlarm": null,
+            "Threshold": 1.8,
+            "ComparisonOperator": "LessThanThreshold",
+            "metrics": null
+          }
+        ]
+      },
+      "t0": 1791831237.4601922,
+      "desired_2_s": 58.7,
+      "instances_2_s": 161.8,
+      "copies_2_s": 403.1,
+      "second_copy_serving_s": 414.6,
+      "desired_3_s": null,
+      "max_desired": 2,
+      "max_instances": 2,
+      "load": {
+        "replies": 4073,
+        "codes": {
+          "200": 4073
+        },
+        "rps": 5.62
+      },
+      "hosts": {
+        "AXJ9FiGGvpBm0iOfqzYAv2dkN6WwpLBUqfoB": 2733,
+        "5JjbSK3eUUF7DQR4vMsI2yQiAC2MmAr71FFx": 1340
+      },
+      "activities": [
+        {
+          "start": 48.2,
+          "end": 406.3,
+          "status": "Successful",
+          "cause": "monitor alarm TargetTracking-inference-component/gpubox-perf-ps8-0addc6-AlarmHigh-27905ea7-e3ea-4246-9733-ca3e86958d8d in state ALARM triggered policy gpubox-perf-ps8-0addc6-tt",
+          "description": "Setting desired copy count to 2.",
+          "message": "Successfully set desired copy count to 2. Change successfully fulfilled by sagemaker."
+        }
+      ],
+      "metrics": {
+        "concurrent_per_copy_max_10s": [
+          [
+            -7.5,
+            0.0
+          ],
+          [
+            2.5,
+            0.0
+          ],
+          [
+            12.5,
+            0.0
+          ],
+          [
+            22.5,
+            0.0
+          ],
+          [
+            32.5,
+            3.0
+          ],
+          [
+            42.5,
+            3.0
+          ],
+          [
+            52.5,
+            3.0
+          ],
+          [
+            62.5,
+            3.0
+          ],
+          [
+            72.5,
+            3.0
+          ],
+          [
+            82.5,
+            3.0
+          ],
+          [
+            92.5,
+            3.0
+          ],
+          [
+            102.5,
+            3.0
+          ],
+          [
+            112.5,
+            3.0
+          ],
+          [
+            122.5,
+            3.0
+          ],
+          [
+            132.5,
+            3.0
+          ],
+          [
+            142.5,
+            3.0
+          ],
+          [
+            152.5,
+            3.0
+          ],
+          [
+            162.5,
+            3.0
+          ],
+          [
+            172.5,
+            3.0
+          ],
+          [
+            182.5,
+            3.0
+          ],
+          [
+            192.5,
+            3.0
+          ],
+          [
+            202.5,
+            3.0
+          ],
+          [
+            212.5,
+            3.0
+          ],
+          [
+            222.5,
+            3.0
+          ],
+          [
+            232.5,
+            3.0
+          ],
+          [
+            242.5,
+            3.0
+          ],
+          [
+            252.5,
+            3.0
+          ],
+          [
+            262.5,
+            3.0
+          ],
+          [
+            272.5,
+            3.0
+          ],
+          [
+            282.5,
+            3.0
+          ],
+          [
+            292.5,
+            3.0
+          ],
+          [
+            302.5,
+            3.0
+          ],
+          [
+            312.5,
+            3.0
+          ],
+          [
+            322.5,
+            3.0
+          ],
+          [
+            332.5,
+            3.0
+          ],
+          [
+            342.5,
+            3.0
+          ],
+          [
+            352.5,
+            3.0
+          ],
+          [
+            362.5,
+            3.0
+          ],
+          [
+            372.5,
+            3.0
+          ],
+          [
+            382.5,
+            3.0
+          ],
+          [
+            392.5,
+            1.5
+          ],
+          [
+            402.5,
+            1.5
+          ],
+          [
+            412.5,
+            1.5
+          ],
+          [
+            422.5,
+            1.5
+          ],
+          [
+            432.5,
+            1.5
+          ],
+          [
+            442.5,
+            1.5
+          ],
+          [
+            452.5,
+            2.5
+          ],
+          [
+            462.5,
+            2.5
+          ],
+          [
+            472.5,
+            2.5
+          ],
+          [
+            482.5,
+            2.0
+          ],
+          [
+            492.5,
+            2.0
+          ],
+          [
+            502.5,
+            1.5
+          ],
+          [
+            512.5,
+            2.0
+          ],
+          [
+            522.5,
+            1.5
+          ],
+          [
+            532.5,
+            1.5
+          ],
+          [
+            542.5,
+            1.5
+          ],
+          [
+            552.5,
+            1.5
+          ],
+          [
+            562.5,
+            2.0
+          ],
+          [
+            572.5,
+            2.0
+          ],
+          [
+            582.5,
+            2.0
+          ],
+          [
+            592.5,
+            1.5
+          ],
+          [
+            602.5,
+            1.5
+          ],
+          [
+            612.5,
+            2.0
+          ],
+          [
+            622.5,
+            2.0
+          ],
+          [
+            632.5,
+            1.5
+          ],
+          [
+            642.5,
+            1.5
+          ],
+          [
+            652.5,
+            1.5
+          ],
+          [
+            662.5,
+            2.0
+          ],
+          [
+            672.5,
+            1.5
+          ],
+          [
+            682.5,
+            2.0
+          ],
+          [
+            692.5,
+            2.0
+          ],
+          [
+            702.5,
+            2.0
+          ],
+          [
+            712.5,
+            1.5
+          ],
+          [
+            722.5,
+            2.0
+          ],
+          [
+            732.5,
+            2.0
+          ],
+          [
+            742.5,
+            1.5
+          ]
+        ],
+        "invocations_per_copy_60s": [
+          [
+            -27.5,
+            8.0
+          ],
+          [
+            32.5,
+            233.0
+          ],
+          [
+            92.5,
+            234.0
+          ],
+          [
+            152.5,
+            232.0
+          ],
+          [
+            212.5,
+            231.0
+          ],
+          [
+            272.5,
+            232.0
+          ],
+          [
+            332.5,
+            231.0
+          ],
+          [
+            392.5,
+            230.5
+          ],
+          [
+            452.5,
+            230.5
+          ],
+          [
+            512.5,
+            240.5
+          ],
+          [
+            572.5,
+            242.5
+          ],
+          [
+            632.5,
+            243.0
+          ],
+          [
+            692.5,
+            129.5
+          ]
+        ]
+      },
+      "t_end": 1791831962.501214
+    },
+    "p3_guard": {
+      "copies_at_start": 2,
+      "paced_rps": 19.0,
+      "guard_policy": {
+        "policy": "gpubox-perf-ps8-0addc6-guard",
+        "arn": "arn:aws:autoscaling:us-east-1:<account-id>:scalingPolicy:e9b5ee50-aa96-4e35-838b-882b78c017e2:resource/sagemaker/inference-component/gpubox-perf-ps8-0addc6:policyName/gpubox-perf-ps8-0addc6-guard",
+        "alarms": [
+          {
+            "AlarmName": "TargetTracking-inference-component/gpubox-perf-ps8-0addc6-AlarmHigh-c581d4b9-7537-4a96-900a-c6ff92fb9096",
+            "MetricName": "InvocationsPerCopy",
+            "Statistic": "Sum",
+            "ExtendedStatistic": null,
+            "Period": 60,
+            "EvaluationPeriods": 3,
+            "DatapointsToAlarm": null,
+            "Threshold": 600.0,
+            "ComparisonOperator": "GreaterThanThreshold",
+            "metrics": null
+          },
+          {
+            "AlarmName": "TargetTracking-inference-component/gpubox-perf-ps8-0addc6-AlarmLow-0e1f9e5f-6b76-40e3-a33a-49910094f0f7",
+            "MetricName": "InvocationsPerCopy",
+            "Statistic": "Sum",
+            "ExtendedStatistic": null,
+            "Period": 60,
+            "EvaluationPeriods": 15,
+            "DatapointsToAlarm": null,
+            "Threshold": 540.0,
+            "ComparisonOperator": "LessThanThreshold",
+            "metrics": null
+          }
+        ]
+      },
+      "load": {
+        "replies": 28712,
+        "codes": {
+          "200": 28712
+        },
+        "rps": 19.0
+      },
+      "copies_after_22_min_with_guard": {
+        "status": "InService",
+        "current": 2,
+        "desired": 2
+      },
+      "guard_held_22_min": true,
+      "scale_in_with_guard_s": null,
+      "control_scale_in_after_guard_deleted_s": 185.6,
+      "concurrency_low_alarm_first_alarm_s": 934.2,
+      "guard_low_alarm_first_alarm_s": 36.0,
+      "activities": [
+        {
+          "start": 1504.6,
+          "end": null,
+          "status": "InProgress",
+          "cause": "monitor alarm TargetTracking-inference-component/gpubox-perf-ps8-0addc6-AlarmLow-a9791cbb-bb66-46c1-8513-3d0c0495edf8 in state ALARM triggered policy gpubox-perf-ps8-0addc6-tt",
+          "description": "Setting desired copy count to 1.",
+          "message": "Successfully set desired copy count to 1. Waiting for change to be fulfilled by sagemaker."
+        }
+      ],
+      "metrics": {
+        "concurrent_per_copy_max_10s": [
+          [
+            -4.8,
+            2.0
+          ],
+          [
+            5.2,
+            2.0
+          ],
+          [
+            15.2,
+            1.5
+          ],
+          [
+            25.2,
+            2.0
+          ],
+          [
+            35.2,
+            1.5
+          ],
+          [
+            45.2,
+            0.5
+          ],
+          [
+            55.2,
+            0.5
+          ],
+          [
+            65.2,
+            1.0
+          ],
+          [
+            75.2,
+            0.5
+          ],
+          [
+            85.2,
+            0.5
+          ],
+          [
+            95.2,
+            1.0
+          ],
+          [
+            105.2,
+            0.5
+          ],
+          [
+            115.2,
+            0.5
+          ],
+          [
+            125.2,
+            0.5
+          ],
+          [
+            135.2,
+            0.5
+          ],
+          [
+            145.2,
+            0.5
+          ],
+          [
+            155.2,
+            0.5
+          ],
+          [
+            165.2,
+            0.5
+          ],
+          [
+            175.2,
+            0.5
+          ],
+          [
+            185.2,
+            0.5
+          ],
+          [
+            195.2,
+            1.0
+          ],
+          [
+            205.2,
+            0.5
+          ],
+          [
+            215.2,
+            0.5
+          ],
+          [
+            225.2,
+            1.0
+          ],
+          [
+            235.2,
+            0.5
+          ],
+          [
+            245.2,
+            1.0
+          ],
+          [
+            255.2,
+            0.5
+          ],
+          [
+            265.2,
+            0.5
+          ],
+          [
+            275.2,
+            0.5
+          ],
+          [
+            285.2,
+            0.5
+          ],
+          [
+            295.2,
+            1.0
+          ],
+          [
+            305.2,
+            1.0
+          ],
+          [
+            315.2,
+            0.5
+          ],
+          [
+            325.2,
+            0.5
+          ],
+          [
+            335.2,
+            1.0
+          ],
+          [
+            345.2,
+            0.5
+          ],
+          [
+            355.2,
+            0.5
+          ],
+          [
+            365.2,
+            0.5
+          ],
+          [
+            375.2,
+            0.5
+          ],
+          [
+            385.2,
+            0.5
+          ],
+          [
+            395.2,
+            1.0
+          ],
+          [
+            405.2,
+            0.5
+          ],
+          [
+            415.2,
+            0.5
+          ],
+          [
+            425.2,
+            0.5
+          ],
+          [
+            435.2,
+            0.5
+          ],
+          [
+            445.2,
+            0.5
+          ],
+          [
+            455.2,
+            1.0
+          ],
+          [
+            465.2,
+            0.5
+          ],
+          [
+            475.2,
+            0.5
+          ],
+          [
+            485.2,
+            0.5
+          ],
+          [
+            495.2,
+            1.5
+          ],
+          [
+            505.2,
+            0.5
+          ],
+          [
+            515.2,
+            1.0
+          ],
+          [
+            525.2,
+            0.5
+          ],
+          [
+            535.2,
+            1.0
+          ],
+          [
+            545.2,
+            0.5
+          ],
+          [
+            555.2,
+            1.0
+          ],
+          [
+            565.2,
+            0.5
+          ],
+          [
+            575.2,
+            0.5
+          ],
+          [
+            585.2,
+            0.5
+          ],
+          [
+            595.2,
+            1.0
+          ],
+          [
+            605.2,
+            1.0
+          ],
+          [
+            615.2,
+            0.5
+          ],
+          [
+            625.2,
+            0.5
+          ],
+          [
+            635.2,
+            0.5
+          ],
+          [
+            645.2,
+            1.0
+          ],
+          [
+            655.2,
+            1.0
+          ],
+          [
+            665.2,
+            1.0
+          ],
+          [
+            675.2,
+            0.5
+          ],
+          [
+            685.2,
+            1.0
+          ],
+          [
+            695.2,
+            0.5
+          ],
+          [
+            705.2,
+            0.5
+          ],
+          [
+            715.2,
+            0.5
+          ],
+          [
+            725.2,
+            1.0
+          ],
+          [
+            735.2,
+            0.5
+          ],
+          [
+            745.2,
+            1.0
+          ],
+          [
+            755.2,
+            0.5
+          ],
+          [
+            765.2,
+            0.5
+          ],
+          [
+            775.2,
+            0.5
+          ],
+          [
+            785.2,
+            0.5
+          ],
+          [
+            795.2,
+            1.0
+          ],
+          [
+            805.2,
+            0.5
+          ],
+          [
+            815.2,
+            0.5
+          ],
+          [
+            825.2,
+            0.5
+          ],
+          [
+            835.2,
+            1.0
+          ],
+          [
+            845.2,
+            0.5
+          ],
+          [
+            855.2,
+            0.5
+          ],
+          [
+            865.2,
+            1.0
+          ],
+          [
+            875.2,
+            1.0
+          ],
+          [
+            885.2,
+            0.5
+          ],
+          [
+            895.2,
+            0.5
+          ],
+          [
+            905.2,
+            1.0
+          ],
+          [
+            915.2,
+            0.5
+          ],
+          [
+            925.2,
+            0.5
+          ],
+          [
+            935.2,
+            1.0
+          ],
+          [
+            945.2,
+            0.5
+          ],
+          [
+            955.2,
+            1.0
+          ],
+          [
+            965.2,
+            1.0
+          ],
+          [
+            975.2,
+            1.0
+          ],
+          [
+            985.2,
+            1.0
+          ],
+          [
+            995.2,
+            0.5
+          ],
+          [
+            1005.2,
+            0.5
+          ],
+          [
+            1015.2,
+            0.5
+          ],
+          [
+            1025.2,
+            0.5
+          ],
+          [
+            1035.2,
+            1.0
+          ],
+          [
+            1045.2,
+            0.5
+          ],
+          [
+            1055.2,
+            1.5
+          ],
+          [
+            1065.2,
+            0.5
+          ],
+          [
+            1075.2,
+            1.0
+          ],
+          [
+            1085.2,
+            1.0
+          ],
+          [
+            1095.2,
+            0.5
+          ],
+          [
+            1105.2,
+            0.5
+          ],
+          [
+            1115.2,
+            0.5
+          ],
+          [
+            1125.2,
+            1.0
+          ],
+          [
+            1135.2,
+            0.5
+          ],
+          [
+            1145.2,
+            1.0
+          ],
+          [
+            1155.2,
+            0.5
+          ],
+          [
+            1165.2,
+            0.5
+          ],
+          [
+            1175.2,
+            0.5
+          ],
+          [
+            1185.2,
+            0.5
+          ],
+          [
+            1195.2,
+            0.5
+          ],
+          [
+            1205.2,
+            0.5
+          ],
+          [
+            1215.2,
+            1.0
+          ],
+          [
+            1225.2,
+            0.5
+          ],
+          [
+            1235.2,
+            0.5
+          ],
+          [
+            1245.2,
+            0.5
+          ],
+          [
+            1255.2,
+            0.5
+          ],
+          [
+            1265.2,
+            0.5
+          ],
+          [
+            1275.2,
+            0.5
+          ],
+          [
+            1285.2,
+            0.5
+          ],
+          [
+            1295.2,
+            0.5
+          ],
+          [
+            1305.2,
+            1.0
+          ],
+          [
+            1315.2,
+            0.5
+          ],
+          [
+            1325.2,
+            0.5
+          ],
+          [
+            1335.2,
+            0.5
+          ],
+          [
+            1345.2,
+            0.5
+          ],
+          [
+            1355.2,
+            0.5
+          ],
+          [
+            1365.2,
+            0.5
+          ],
+          [
+            1375.2,
+            1.0
+          ],
+          [
+            1385.2,
+            0.5
+          ],
+          [
+            1395.2,
+            0.5
+          ],
+          [
+            1405.2,
+            1.0
+          ],
+          [
+            1415.2,
+            0.5
+          ],
+          [
+            1425.2,
+            0.5
+          ],
+          [
+            1435.2,
+            0.5
+          ],
+          [
+            1445.2,
+            0.5
+          ],
+          [
+            1455.2,
+            1.0
+          ],
+          [
+            1465.2,
+            0.5
+          ],
+          [
+            1475.2,
+            1.0
+          ],
+          [
+            1485.2,
+            1.0
+          ],
+          [
+            1495.2,
+            0.5
+          ],
+          [
+            1505.2,
+            0.5
+          ],
+          [
+            1515.2,
+            0.5
+          ],
+          [
+            1525.2,
+            0.5
+          ],
+          [
+            1535.2,
+            0.5
+          ]
+        ],
+        "invocations_per_copy_60s": [
+          [
+            -34.8,
+            240.5
+          ],
+          [
+            25.2,
+            535.0
+          ],
+          [
+            85.2,
+            570.0
+          ],
+          [
+            145.2,
+            570.0
+          ],
+          [
+            205.2,
+            570.0
+          ],
+          [
+            265.2,
+            570.0
+          ],
+          [
+            325.2,
+            570.0
+          ],
+          [
+            385.2,
+            570.0
+          ],
+          [
+            445.2,
+            570.0
+          ],
+          [
+            505.2,
+            569.5
+          ],
+          [
+            565.2,
+            570.0
+          ],
+          [
+            625.2,
+            570.5
+          ],
+          [
+            685.2,
+            570.0
+          ],
+          [
+            745.2,
+            570.0
+          ],
+          [
+            805.2,
+            570.0
+          ],
+          [
+            865.2,
+            570.0
+          ],
+          [
+            925.2,
+            570.0
+          ],
+          [
+            985.2,
+            570.0
+          ],
+          [
+            1045.2,
+            570.0
+          ],
+          [
+            1105.2,
+            570.0
+          ],
+          [
+            1165.2,
+            569.5
+          ],
+          [
+            1225.2,
+            570.5
+          ],
+          [
+            1285.2,
+            569.5
+          ],
+          [
+            1345.2,
+            570.5
+          ],
+          [
+            1405.2,
+            570.0
+          ],
+          [
+            1465.2,
+            476.0
+          ]
+        ]
+      }
+    },
+    "events": [
+      {
+        "t": 3.5,
+        "wall": 1791828389.4,
+        "ic": "InService",
+        "current": 1,
+        "desired": 1,
+        "instances": 1,
+        "alarms": {
+          "tt:High": "INSUFFICIENT_DATA",
+          "tt:Low": "INSUFFICIENT_DATA"
+        }
+      },
+      {
+        "t": 37.9,
+        "wall": 1791828423.8,
+        "ic": "InService",
+        "current": 1,
+        "desired": 1,
+        "instances": 1,
+        "alarms": {
+          "tt:High": "OK",
+          "tt:Low": "OK"
+        }
+      },
+      {
+        "t": 49.4,
+        "wall": 1791828435.3,
+        "ic": "InService",
+        "current": 1,
+        "desired": 1,
+        "instances": 1,
+        "alarms": {
+          "tt:High": "ALARM",
+          "tt:Low": "OK"
+        }
+      },
+      {
+        "t": 339.7,
+        "wall": 1791828725.5,
+        "ic": "InService",
+        "current": 1,
+        "desired": 1,
+        "instances": 1,
+        "alarms": {
+          "tt:High": "OK",
+          "tt:Low": "OK"
+        }
+      },
+      {
+        "t": 435.2,
+        "wall": 1791828821.1,
+        "ic": "InService",
+        "current": 1,
+        "desired": 1,
+        "instances": 1,
+        "alarms": {
+          "tt:High": "INSUFFICIENT_DATA",
+          "tt:Low": "INSUFFICIENT_DATA"
+        }
+      },
+      {
+        "t": 458.1,
+        "wall": 1791828844.0,
+        "ic": "InService",
+        "current": 1,
+        "desired": 1,
+        "instances": 1,
+        "alarms": {
+          "tt:High": "OK",
+          "tt:Low": "INSUFFICIENT_DATA"
+        }
+      },
+      {
+        "t": 492.6,
+        "wall": 1791828878.5,
+        "ic": "Updating",
+        "current": 1,
+        "desired": 2,
+        "instances": 1,
+        "alarms": {
+          "tt:High": "ALARM",
+          "tt:Low": "INSUFFICIENT_DATA"
+        }
+      },
+      {
+        "t": 504.1,
+        "wall": 1791828890.0,
+        "ic": "Updating",
+        "current": 1,
+        "desired": 2,
+        "instances": 1,
+        "alarms": {
+          "tt:High": "ALARM",
+          "tt:Low": "OK"
+        }
+      },
+      {
+        "t": 607.3,
+        "wall": 1791828993.2,
+        "ic": "Updating",
+        "current": 1,
+        "desired": 2,
+        "instances": 2,
+        "alarms": {
+          "tt:High": "ALARM",
+          "tt:Low": "OK"
+        }
+      },
+      {
+        "t": 813.4,
+        "wall": 1791829199.3,
+        "ic": "Updating",
+        "current": 1,
+        "desired": 2,
+        "instances": 2,
+        "alarms": {
+          "tt:High": "OK",
+          "tt:Low": "OK"
+        }
+      },
+      {
+        "t": 825.0,
+        "wall": 1791829210.8,
+        "ic": "Updating",
+        "current": 2,
+        "desired": 2,
+        "instances": 2,
+        "alarms": {
+          "tt:High": "OK",
+          "tt:Low": "OK"
+        }
+      },
+      {
+        "t": 847.9,
+        "wall": 1791829233.8,
+        "ic": "InService",
+        "current": 2,
+        "desired": 2,
+        "instances": 2,
+        "alarms": {
+          "tt:High": "OK",
+          "tt:Low": "OK"
+        }
+      },
+      {
+        "t": 2079.0,
+        "wall": 1791830464.9,
+        "ic": "Updating",
+        "current": 2,
+        "desired": 1,
+        "instances": 2,
+        "alarms": {
+          "tt:High": "OK",
+          "tt:Low": "ALARM"
+        }
+      },
+      {
+        "t": 2101.9,
+        "wall": 1791830487.8,
+        "ic": "Updating",
+        "current": 1,
+        "desired": 1,
+        "instances": 2,
+        "alarms": {
+          "tt:High": "OK",
+          "tt:Low": "ALARM"
+        }
+      },
+      {
+        "t": 2252.9,
+        "wall": 1791830638.8,
+        "ic": "InService",
+        "current": 1,
+        "desired": 1,
+        "instances": 2,
+        "alarms": {
+          "tt:High": "OK",
+          "tt:Low": "ALARM"
+        }
+      },
+      {
+        "t": 2850.1,
+        "wall": 1791831236.0,
+        "ic": "InService",
+        "current": 1,
+        "desired": 1,
+        "instances": 1,
+        "alarms": {
+          "tt:High": "OK",
+          "tt:Low": "ALARM"
+        }
+      },
+      {
+        "t": 2853.1,
+        "wall": 1791831238.9,
+        "ic": "InService",
+        "current": 1,
+        "desired": 1,
+        "instances": 1,
+        "alarms": {
+          "tt:High": "INSUFFICIENT_DATA",
+          "tt:Low": "INSUFFICIENT_DATA"
+        }
+      },
+      {
+        "t": 2898.9,
+        "wall": 1791831284.8,
+        "ic": "InService",
+        "current": 1,
+        "desired": 1,
+        "instances": 1,
+        "alarms": {
+          "tt:High": "OK",
+          "tt:Low": "INSUFFICIENT_DATA"
+        }
+      },
+      {
+        "t": 2910.4,
+        "wall": 1791831296.2,
+        "ic": "Updating",
+        "current": 1,
+        "desired": 2,
+        "instances": 1,
+        "alarms": {
+          "tt:High": "ALARM",
+          "tt:Low": "INSUFFICIENT_DATA"
+        }
+      },
+      {
+        "t": 2921.8,
+        "wall": 1791831307.7,
+        "ic": "Updating",
+        "current": 1,
+        "desired": 2,
+        "instances": 1,
+        "alarms": {
+          "tt:High": "ALARM",
+          "tt:Low": "OK"
+        }
+      },
+      {
+        "t": 3013.5,
+        "wall": 1791831399.3,
+        "ic": "Updating",
+        "current": 1,
+        "desired": 2,
+        "instances": 2,
+        "alarms": {
+          "tt:High": "ALARM",
+          "tt:Low": "OK"
+        }
+      },
+      {
+        "t": 3243.2,
+        "wall": 1791831629.1,
+        "ic": "Updating",
+        "current": 1,
+        "desired": 2,
+        "instances": 2,
+        "alarms": {
+          "tt:High": "OK",
+          "tt:Low": "OK"
+        }
+      },
+      {
+        "t": 3254.7,
+        "wall": 1791831640.6,
+        "ic": "Updating",
+        "current": 2,
+        "desired": 2,
+        "instances": 2,
+        "alarms": {
+          "tt:High": "OK",
+          "tt:Low": "OK"
+        }
+      },
+      {
+        "t": 3266.2,
+        "wall": 1791831652.1,
+        "ic": "InService",
+        "current": 2,
+        "desired": 2,
+        "instances": 2,
+        "alarms": {
+          "tt:High": "OK",
+          "tt:Low": "OK"
+        }
+      },
+      {
+        "t": 3323.7,
+        "wall": 1791831709.6,
+        "ic": "InService",
+        "current": 2,
+        "desired": 2,
+        "instances": 2,
+        "alarms": {
+          "tt:High": "ALARM",
+          "tt:Low": "OK"
+        }
+      },
+      {
+        "t": 3335.3,
+        "wall": 1791831721.2,
+        "ic": "InService",
+        "current": 2,
+        "desired": 2,
+        "instances": 2,
+        "alarms": {
+          "tt:High": "OK",
+          "tt:Low": "OK"
+        }
+      },
+      {
+        "t": 3580.4,
+        "wall": 1791831966.3,
+        "ic": "InService",
+        "current": 2,
+        "desired": 2,
+        "instances": 2,
+        "alarms": {
+          "tt:High": "OK",
+          "guard:High": "INSUFFICIENT_DATA",
+          "guard:Low": "INSUFFICIENT_DATA",
+          "tt:Low": "OK"
+        }
+      },
+      {
+        "t": 3614.9,
+        "wall": 1791832000.8,
+        "ic": "InService",
+        "current": 2,
+        "desired": 2,
+        "instances": 2,
+        "alarms": {
+          "tt:High": "OK",
+          "guard:High": "OK",
+          "guard:Low": "ALARM",
+          "tt:Low": "OK"
+        }
+      },
+      {
+        "t": 3856.8,
+        "wall": 1791832242.7,
+        "ic": "InService",
+        "current": 2,
+        "desired": 2,
+        "instances": 2,
+        "alarms": {
+          "tt:High": "OK",
+          "guard:High": "OK",
+          "guard:Low": "OK",
+          "tt:Low": "OK"
+        }
+      },
+      {
+        "t": 4513.1,
+        "wall": 1791832899.0,
+        "ic": "InService",
+        "current": 2,
+        "desired": 2,
+        "instances": 2,
+        "alarms": {
+          "tt:High": "OK",
+          "guard:High": "OK",
+          "guard:Low": "OK",
+          "tt:Low": "ALARM"
+        }
+      },
+      {
+        "t": 4906.5,
+        "wall": 1791833292.4,
+        "ic": "InService",
+        "current": 2,
+        "desired": 2,
+        "instances": 2,
+        "alarms": {
+          "tt:High": "OK",
+          "tt:Low": "ALARM"
+        }
+      },
+      {
+        "t": 5090.1,
+        "wall": 1791833476.0,
+        "ic": "Updating",
+        "current": 2,
+        "desired": 1,
+        "instances": 2,
+        "alarms": {
+          "tt:High": "OK",
+          "tt:Low": "ALARM"
+        }
+      },
+      {
+        "t": 5399.7,
+        "wall": 1791833785.5,
+        "ic": "InService",
+        "current": 0,
+        "desired": 0,
+        "instances": 2,
+        "alarms": {}
+      },
+      {
+        "t": 5581.7,
+        "wall": 1791833967.5,
+        "ic": "Updating",
+        "current": 0,
+        "desired": 1,
+        "instances": 2,
+        "alarms": {}
+      },
+      {
+        "t": 5788.1,
+        "wall": 1791834174.0,
+        "ic": "Updating",
+        "current": 1,
+        "desired": 1,
+        "instances": 2,
+        "alarms": {}
+      },
+      {
+        "t": 5799.7,
+        "wall": 1791834185.5,
+        "ic": "InService",
+        "current": 1,
+        "desired": 1,
+        "instances": 2,
+        "alarms": {}
+      }
+    ],
+    "teardown_left": [],
+    "leftovers": [],
+    "cost": {
+      "upper_usd": 0.6665,
+      "estimate_usd": 0.6665,
+      "endpoints": {
+        "gpubox-perf-ps8-0addc6": {
+          "type": "ml.c6i.xlarge",
+          "minutes": 108.4,
+          "upper_usd": 0.6665,
+          "estimate_usd": 0.6665
+        }
+      }
+    }
+  }
+}

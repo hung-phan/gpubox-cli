@@ -1,0 +1,17 @@
+v = 3
+deployment = "nemotron-embed-000000"
+app = "Nemotron-3.5-Embed-1B-BF16"
+model = "nvidia/Nemotron-3.5-Embed-1B-BF16"
+revision = "e24ca1e346bcc53572bd7bdc02b3e8ebf66c197c"
+# The model is a multimodal embedder (a mistral3 tower with a pixtral vision encoder). TEI implements no mistral3 and
+# vLLM's pooling table has no Mistral3Model, so gpubox serves it as your own Ray app: app/deployment.py is written.
+task = "custom"
+target = "sagemaker"
+idle = "on"
+warm_window = "4h"
+
+[invoke]
+content_type = "application/json"
+accept = "application/json"
+custom_attributes = "route=/predict"
+example = "examples/embed.json"

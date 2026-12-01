@@ -1,0 +1,194 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  gpubox deployment-spec spikes B-D (2026-10-12): the bootstrap 0.7-draft IAM of
+  docs/research/2026-10-12-deployment-spec.md section 3.6 (PullOwnImages, ReadOwnImages and the optional
+  RequireNetworkIsolation and AllowedInstanceTypes guards) on top of the 0.6-draft operator and runtime statements, as
+  a separate test stack. It uses the shared gpubox bucket and never changes the gpubox stack, its roles or its bucket
+  policy. Deleted at the end of every spike session.
+Parameters:
+  AdminPrincipal: {Type: String, Description: The principal ARN that may assume the draft operator role}
+  BucketName: {Type: String, Description: "The shared gpubox bucket (gpubox-<account>-<region>)"}
+  ImageRepositoryArns:
+    Type: CommaDelimitedList
+    Default: ""
+    Description: "ECR repositories gpubox may pull and read; empty means arn:aws:ecr:<region>:<account>:repository/gpubox/*"
+  RequireNetworkIsolation:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Deny CreateModel and CreateEndpointConfig unless the request sets EnableNetworkIsolation true
+  AllowedInstanceTypes:
+    Type: CommaDelimitedList
+    Default: ""
+    Description: When set, deny CreateEndpointConfig for any other instance type (sagemaker:InstanceTypes)
+  NamePrefix:
+    Type: String
+    Default: "gpubox-ds-"
+    Description: >-
+      The SageMaker names the draft operator may create and change. gpubox uses gpubox-*; the spike narrows it to its
+      own gpubox-ds-* names because the test account is shared.
+Conditions:
+  DefaultRepos: !Equals [!Join ["", !Ref ImageRepositoryArns], ""]
+  RequireIsolation: !Equals [!Ref RequireNetworkIsolation, "true"]
+  HasInstanceTypes: !Not [!Equals [!Join ["", !Ref AllowedInstanceTypes], ""]]
+Resources:
+  RuntimeRole:
+    # gpubox-runtime 0.6 (pull DLC images, read artifacts, write logs and metrics) plus the 0.7 PullOwnImages grant.
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: gpubox-ds-spike-runtime
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: sagemaker.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: gpubox-ds-spike-runtime
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ReadArtifacts
+                Effect: Allow
+                Action: [s3:GetObject, s3:ListBucket]
+                Resource: [!Sub "arn:aws:s3:::${BucketName}", !Sub "arn:aws:s3:::${BucketName}/*"]
+              - Sid: PullImages
+                Effect: Allow
+                Action: [ecr:GetAuthorizationToken]
+                Resource: "*"
+              - Sid: PullDlcImages
+                Effect: Allow
+                Action: [ecr:BatchCheckLayerAvailability, ecr:GetDownloadUrlForLayer, ecr:BatchGetImage]
+                Resource: ["arn:aws:ecr:*:763104351884:repository/*", "arn:aws:ecr:*:683313688378:repository/*"]
+              - Sid: PullOwnImages
+                Effect: Allow
+                Action: [ecr:BatchCheckLayerAvailability, ecr:GetDownloadUrlForLayer, ecr:BatchGetImage]
+                Resource: !If
+                  - DefaultRepos
+                  - !Sub "arn:aws:ecr:${AWS::Region}:${AWS::AccountId}:repository/gpubox/*"
+                  - !Ref ImageRepositoryArns
+              - Sid: Logs
+                Effect: Allow
+                Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents, logs:DescribeLogStreams]
+                Resource: !Sub "arn:aws:logs:*:${AWS::AccountId}:log-group:/aws/sagemaker/*"
+              - Sid: Metrics
+                Effect: Allow
+                Action: [cloudwatch:PutMetricData]
+                Resource: "*"
+  OperatorRole:
+    # The 0.6 operator's deploy, change, read and pass-role statements (no scaling: not under test), scoped to
+    # NamePrefix, plus the 0.7 ReadOwnImages grant and the two optional guards. Assumable by the test admin only.
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: gpubox-ds-spike-operator
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {AWS: !Ref AdminPrincipal}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: gpubox-ds-spike-operator
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: CreateOnlyNamedAndTagged
+                Effect: Allow
+                Action: [sagemaker:CreateModel, sagemaker:CreateEndpointConfig, sagemaker:CreateEndpoint]
+                Resource:
+                  - !Sub "arn:aws:sagemaker:*:${AWS::AccountId}:model/${NamePrefix}*"
+                  - !Sub "arn:aws:sagemaker:*:${AWS::AccountId}:endpoint-config/${NamePrefix}*"
+                  - !Sub "arn:aws:sagemaker:*:${AWS::AccountId}:endpoint/${NamePrefix}*"
+                Condition:
+                  StringLike: {"aws:RequestTag/gpubox:app": "*"}
+                  StringEquals: {"aws:RequestedRegion": "us-east-1"}
+              - Sid: CreateInferenceComponentOwnNames
+                Effect: Allow
+                Action: [sagemaker:CreateInferenceComponent]
+                Resource:
+                  - !Sub "arn:aws:sagemaker:*:${AWS::AccountId}:endpoint/${NamePrefix}*"
+                  - !Sub "arn:aws:sagemaker:*:${AWS::AccountId}:inference-component/${NamePrefix}*"
+                Condition:
+                  StringEquals: {"aws:RequestedRegion": "us-east-1"}
+              - Sid: TagOnlyOwnNames
+                Effect: Allow
+                Action: [sagemaker:AddTags]
+                Resource:
+                  - !Sub "arn:aws:sagemaker:*:${AWS::AccountId}:model/${NamePrefix}*"
+                  - !Sub "arn:aws:sagemaker:*:${AWS::AccountId}:endpoint-config/${NamePrefix}*"
+                  - !Sub "arn:aws:sagemaker:*:${AWS::AccountId}:endpoint/${NamePrefix}*"
+                  - !Sub "arn:aws:sagemaker:*:${AWS::AccountId}:inference-component/${NamePrefix}*"
+              - Sid: ChangeOnlyOwnNamedTagged
+                Effect: Allow
+                Action:
+                  - sagemaker:DeleteModel
+                  - sagemaker:DeleteEndpointConfig
+                  - sagemaker:DeleteEndpoint
+                  - sagemaker:DeleteInferenceComponent
+                  - sagemaker:InvokeEndpoint
+                  - sagemaker:InvokeEndpointWithResponseStream
+                Resource:
+                  - !Sub "arn:aws:sagemaker:*:${AWS::AccountId}:model/${NamePrefix}*"
+                  - !Sub "arn:aws:sagemaker:*:${AWS::AccountId}:endpoint-config/${NamePrefix}*"
+                  - !Sub "arn:aws:sagemaker:*:${AWS::AccountId}:endpoint/${NamePrefix}*"
+                  - !Sub "arn:aws:sagemaker:*:${AWS::AccountId}:inference-component/${NamePrefix}*"
+                Condition: {StringLike: {"aws:ResourceTag/gpubox:app": "*"}}
+              - Sid: Reads
+                Effect: Allow
+                Action:
+                  - sagemaker:Describe*
+                  - sagemaker:List*
+                  - logs:Describe*
+                  - logs:FilterLogEvents
+                  - logs:GetLogEvents
+                  - cloudformation:DescribeStacks
+                Resource: "*"
+              - Sid: PassOnlyRuntimeRole
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !GetAtt RuntimeRole.Arn
+                Condition: {StringEquals: {"iam:PassedToService": sagemaker.amazonaws.com}}
+              - Sid: Artifacts
+                Effect: Allow
+                Action: [s3:PutObject, s3:GetObject, s3:DeleteObject, s3:AbortMultipartUpload]
+                Resource: !Sub "arn:aws:s3:::${BucketName}/bundles/test-ds-*"
+              # 0.7-draft: plan pins digests and reads image configs, read-only (section 3.4).
+              - Sid: ReadOwnImages
+                Effect: Allow
+                Action: [ecr:DescribeImages, ecr:BatchGetImage, ecr:GetDownloadUrlForLayer, ecr:DescribeRepositories]
+                Resource: !If
+                  - DefaultRepos
+                  - !Sub "arn:aws:ecr:${AWS::Region}:${AWS::AccountId}:repository/gpubox/*"
+                  - !Ref ImageRepositoryArns
+              # 0.7-draft optional guard: a plain Bool Deny would miss requests that omit the field.
+              - !If
+                - RequireIsolation
+                - Sid: RequireNetworkIsolation
+                  Effect: Deny
+                  Action: [sagemaker:CreateModel, sagemaker:CreateEndpointConfig]
+                  Resource: "*"
+                  Condition: {BoolIfExists: {"sagemaker:NetworkIsolation": "false"}}
+                - !Ref AWS::NoValue
+              # 0.7-draft optional guard: the instance allowlist as IAM. Null denies a config with no instance type
+              # (serverless), ForAnyValue denies one off-list variant among several.
+              - !If
+                - HasInstanceTypes
+                - Sid: AllowedInstanceTypes
+                  Effect: Deny
+                  Action: sagemaker:CreateEndpointConfig
+                  Resource: "*"
+                  Condition: {"ForAnyValue:StringNotEquals": {"sagemaker:InstanceTypes": !Ref AllowedInstanceTypes}}
+                - !Ref AWS::NoValue
+              - !If
+                - HasInstanceTypes
+                - Sid: AllowedInstanceTypesPresent
+                  Effect: Deny
+                  Action: sagemaker:CreateEndpointConfig
+                  Resource: "*"
+                  Condition: {"Null": {"sagemaker:InstanceTypes": "true"}}
+                - !Ref AWS::NoValue
+Outputs:
+  OperatorRoleArn: {Value: !GetAtt OperatorRole.Arn}
+  RuntimeRoleArn: {Value: !GetAtt RuntimeRole.Arn}
+  BootstrapVersion: {Value: "0.7-draft-spike"}

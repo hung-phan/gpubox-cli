@@ -26,7 +26,7 @@ CAPTIONS = [
     ("$ gpubox invoke --job", "one p4d.24xlarge, your VPC, no public address"),
     ("$ gpubox down", "it deletes what it made, and the billing stops"),
 ]
-TITLE = ("deploy ML into your own cloud", "github.com/hung-phan/gpubox")
+TITLE = ("deploy ML into your own cloud", "github.com/hung-phan/gpubox-cli")
 
 
 def ffmpeg() -> str:

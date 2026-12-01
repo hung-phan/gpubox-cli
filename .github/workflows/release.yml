@@ -7,7 +7,8 @@ name: release
 #
 # PyPI takes the upload through trusted publishing, which signs it with this workflow's own OIDC token, so the
 # repository holds no PyPI token at all. PyPI's publisher for `gpubox-cli` must name this repository, the workflow
-# file `release.yml` and the environment `pypi`, or the upload is refused.
+# file `release.yml` and the environment `pypi`, or the upload is refused. The repository is gpubox-cli, the
+# same name as the distribution.
 on:
   push:
     tags: ["v*"]

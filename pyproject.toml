@@ -33,9 +33,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/hung-phan/gpubox"
-Repository = "https://github.com/hung-phan/gpubox"
-Issues = "https://github.com/hung-phan/gpubox/issues"
+Homepage = "https://github.com/hung-phan/gpubox-cli"
+Repository = "https://github.com/hung-phan/gpubox-cli"
+Issues = "https://github.com/hung-phan/gpubox-cli/issues"
 
 [project.scripts]
 gpubox = "gpubox.cli:main"

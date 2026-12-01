@@ -159,7 +159,7 @@ You need these:
 4. Install the skill into your project. gpubox installs nothing into your agent by itself.
 
    ```
-   npx skills add https://github.com/hung-phan/gpubox --skill gpubox-deploy -a claude-code   # or -a codex, or both
+   npx skills add https://github.com/hung-phan/gpubox-cli --skill gpubox-deploy -a claude-code   # or -a codex, or both
    ```
 
    With `-a claude-code -a codex`, the installer copies the skill into the project's

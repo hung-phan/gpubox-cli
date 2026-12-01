@@ -2,6 +2,22 @@
 
 Newest first. Each entry gives the work, the decisions and what is next.
 
+## 2026-12-01 — The repository is gpubox-cli, and the first upload is still pending
+
+The first release failed at the upload. PyPI answered `invalid-publisher`, because the claims a trusted upload
+sends must match the publisher on PyPI, and the repository was named `gpubox` while the distribution is
+`gpubox-cli`. The human renamed the repository to `gpubox-cli`, so both names and the publisher agree.
+
+The build and the version check had already passed in that run, and nothing was published: no file reached PyPI,
+and the job makes the GitHub release only after the upload.
+
+Every URL that named the old repository now names the new one: the three project URLs in `pyproject.toml`, the
+skill install line in `README.md`, and the promo overlay of the video example. The remote of the local clone
+points at the new name too.
+
+Next: re-run the release once PyPI's publisher for `gpubox-cli` names this repository, the workflow file
+`release.yml` and the environment `pypi`.
+
 ## 2026-12-01 — A tag publishes, and PyPI needs no token
 
 The human linked GitHub to PyPI, so the release goes through trusted publishing.

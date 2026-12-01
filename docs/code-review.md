@@ -78,6 +78,12 @@ being true is a defect. So justify each one before you write it, and delete one 
 - **A doc earns its place the same way.** Add a doc because a reader needs it, not because a change feels worth
   writing up. Put a behaviour change in `docs/product-decisions.md` and the step in `docs/progress.md`, and keep
   neither fact in a second place.
+- **A document is not a chat transcript.** Write what the person decided or asked for, as a requirement, in the
+  document's own voice: "the head must be sized on every deploy, in CPU and in memory", never a pasted line of
+  chat. Say that a decision is the person's where the reader needs to know, with no quoted words. Quote the person
+  only where the exact words are a product string they dictated, and say so in the sentence.
+- **The newest entry goes on top.** `docs/progress.md` and the dated entries of `docs/product-decisions.md` read
+  newest first. Never append at the end.
 
 ## Tests move with the code
 

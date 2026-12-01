@@ -449,7 +449,7 @@ taking an app that was initialized with a deploy awaiting approval.
 
 ### The reference docs hold rules, and nothing else
 
-The human, on `working-rules.md`: "it is not a place to track decision", then "don't include days as well". So the
+The human ruled that `working-rules.md` is not a place to track decisions, and that it must not include days. So the
 four docs a contributor reads to work on gpubox — `working-rules.md`, `verification.md`, `development.md` and
 `code-review.md` — now state rules in the present tense, with no date, no attribution, no quote of anyone, and no
 story of how a rule came to be. `docs/README.md` is a navigation page: a table of "you want to, read this", then the
@@ -470,7 +470,7 @@ materially smaller means deleting the "in practice" narratives, which are a reco
 block (`make help` prints it): 1695 to 1278 est. tokens, with every safety rule and layering convention kept. It now
 sends a session to `docs/progress.md` second, to see where the work stands.
 
-**Paths outside the repo are gone** (human: "those doc live outside of the repo"). Ten references in eight files
+**Paths outside the repo are gone** (the human noted those docs live outside the repo). Ten references in eight files
 named a research or clone directory a reader cannot open. Each kept what it was for — which upstream repo, at which
 tag — and dropped the local path. The raw sandbox evidence in `docs/spikes/p6/` keeps its captured paths, because
 rewriting a captured path would falsify what the run recorded.
@@ -583,8 +583,8 @@ anything from the repo's own requirements files. The README now quotes it.
 
 One note about the loop rather than the product. I held the EKS launch until SageMaker reported, instead of
 starting both, because the same app runs on both targets. A blind launch could have paid for a two-hour
-cluster to learn the same thing twice. That is the opposite call from the human's "don't wait, start the next tier in
-its own worktree". The difference is whether the two runs share an unproven artefact.
+cluster to learn the same thing twice. That is the opposite call from the human's rule to start the next tier in
+its own worktree without a wait. The difference is whether the two runs share an unproven artefact.
 
 ## 2026-11-22 — What publishing would take, measured rather than guessed
 
@@ -880,7 +880,7 @@ for the SageMaker Ray image", so every EKS app gets a docstring that names the w
 
 ## 2026-11-19 — GPU health was switched off on every EFA node, by a taint of ours and a toleration of theirs
 
-The human asked me to "debug the issue of video gen with EFA", and the premise did not survive contact. The session
+The human asked me to debug a video generation problem with EFA, and the premise did not survive contact. The session
 that runs the video work reports **no video failure at all**: staged weights, apply, pods scheduled, image pull,
 serve-deploy, and an EFA smoke at `http_status 200`, `state serving`. What it had reported was one line on **node
 health**, `failed to initialize DCGM: error connecting to nv-hostengine`. That is where the bug was.
@@ -1878,8 +1878,8 @@ means gpubox probably wants both values, not just the new one.
 
 ## 2026-11-18 — `gpubox forget`, because the ledger only ever grew
 
-The human: "i feel like we pollute the .gpubox/index.json and deployment folder for project that we clean up. can we
-somehow control them". They were right. The numbers on their own machine made the case: **7 index records — 6
+The human asked for control over the records left in .gpubox/index.json and the deployment folder after a project
+is removed. They were right. The numbers on their own machine made the case: **7 index records — 6
 taken down, 1 never deployed — and 8 folders, with nothing live.** No command removed any of it. `state.py` had
 no removal function at all, so every deployment a person ever made stayed forever.
 
@@ -1937,7 +1937,7 @@ I swept the other timing assertions in the tiers and left them: `elapsed >= 3.0`
 
 Lint is clean. The offline tests of the two touched files pass (5).
 
-### 2026-11-23 — swept every test for a hard-coded measured value (human: "check all tests to be sure")
+### 2026-11-23 — swept every test for a hard-coded measured value (the human asked for a check of all tests)
 
 An 8-agent sweep read all 534 test files against the rule. It returned 35 candidates. I verified each one by
 a read of its line. I fixed 20 in 15 files, and I kept the rest with a reason. The whole offline gate is green
@@ -1982,8 +1982,8 @@ real defect.
 ### 2026-11-23 — the overnight real-AWS suite, and what the human's question found
 
 `make t2-related BASE=42ecbb5c` ran **9 h 57 m**: **117 passed, 5 failed, 3 skipped**, and
-`reap --verify` ended with `"left": []`. It ran because the human asked "have you re-run all the
-integration tests?" The honest answer was no. The day's changes went in on `make lint` + `make test`
+`reap --verify` ended with `"left": []`. It ran because the human asked whether all the integration
+tests had been re-run. The honest answer was no. The day's changes went in on `make lint` + `make test`
 + review, which is the agreed gate. But several of them (`state.resolve_deployment`, `render._shape`,
 the invoke smoke fix) sit on every command's path, and no real-AWS run covered them.
 
@@ -2017,8 +2017,8 @@ the end of a day's work, not only at the end of a milestone, when the day's chan
 ### 2026-11-23 — measured constants become sensible figures, on 5-minute marks
 
 The human spotted `IDLE_TAIL_CPU = {"to_zero_copies_s": 883, "to_zero_instances_s": 1644}` and called it bad
-design: "you can measure, but then set some value that is high or make more sense", then "can we round it to
-be 5, 10, 15, 20, 30", then "same for others". gpubox does not *set* these timings. It reports AWS's
+design. They asked for a measured value set high or made to read better, rounded to 5, 10, 15, 20 or 30,
+and for the same treatment of the others. gpubox does not *set* these timings. It reports AWS's
 behaviour. But it quotes them to the user before an approval. A figure to the second is therefore false
 precision, and an under-stated figure promises that billing stops sooner than it does (the 2026-11-17 audit
 caught exactly that). `IDLE_ALARM_LAG_S` already had the right shape ("measured 197 s, rounded up to 200").
@@ -2992,7 +2992,7 @@ Tests: `test_cluster_target.py` (delete plan's kubeconfig entry, deleted status)
 proven: the 6 s breakdown on a real cluster.
 ## 2026-11-17 — Foreign EKS cluster harness
 
-The human: "test gpubox on someone else's EKS cluster by creating one outside gpubox". `tests/harness/foreign_eks.py`
+The human asked to test gpubox on someone else's EKS cluster, made outside gpubox. `tests/harness/foreign_eks.py`
 (`make foreign-eks-create|status|tunnel|delete`) makes a private EKS cluster as a person's own admin would. It builds
 from a small CDK app beside infra's (`infra/test-foreign/`, not shipped, jest `infra/test/foreign.test.ts`). See
 docs/verification.md, Foreign EKS cluster.
@@ -3155,7 +3155,7 @@ $25.25/h). Not proven: the real 1.3B on p4d, and ring attention with FlashAttent
 
 ## 2026-11-17 — No g6 in the tests: every GPU T2 on ml.p4d.24xlarge
 
-Human: "keep same integration type in test. I don't have ml.g6.xlarge". The test lists (`testenv.TEST_TYPES`,
+Human: keep the same types in the integration tests. They have no ml.g6.xlarge. The test lists (`testenv.TEST_TYPES`,
 `TEST_TRAIN_TYPES`) drop ml.g6.xlarge, so the test stack allows c6i/c5 and p4d only. The next T2 session updates the
 kept stack's parameters. Moved to p4d: `test_t2_ui_jobs.py` (TYPE), `test_t2_sglang_gpu.py` (INSTANCE, and p4d's plan
 fills the node, so the ping now expects 8 replicas), `test_t2_train_gpu.py` (INSTANCE, still on-demand, because there
@@ -4058,8 +4058,8 @@ it. lint, make test and that k3d test passed. No AWS cost.
 ## 2026-11-12 — how to organize code
 
 - New `docs/code-review.md`: the layers, where new code goes, when to use classes, Protocols, frozen dataclasses and
-  str Enums, the baseline pin, and the review checklist (human: "update AGENTS.md, and link to docs/code-review.md").
-  AGENTS.md has a short "How to organize code" section, and docs/README.md links it.
+  str Enums, the baseline pin, and the review checklist. The human asked to update AGENTS.md and to link
+  docs/code-review.md from it. AGENTS.md has a short "How to organize code" section, and docs/README.md links it.
 
 ## 2026-11-12 — refactor real check
 
@@ -4521,7 +4521,7 @@ it. lint, make test and that k3d test passed. No AWS cost.
 
 ## 2026-11-10 — EKS: S3 mode by default
 
-- Human: "ship from s3 is so fast. we should enable it by default". In `targets/eks/target.py` `ship_mode`, an unset
+- Human: the S3 ship mode is fast, so make it the default. In `targets/eks/target.py` `ship_mode`, an unset
   `[eks] ship` is now `"s3"`, with the refusals `s3-mode-unavailable` and `pod-identity-missing` and the warning
   `pod-identity-unread`. ConfigMap mode runs only with `ship = "configmap"`. Each refusal's fix names that opt-out.
   `ship_reads` is always strict.
@@ -4580,7 +4580,7 @@ it. lint, make test and that k3d test passed. No AWS cost.
 
 ## 2026-11-09 — Tests that read source: replaced (audit rows 1, 2, 4, 5, 6)
 
-- Human: "Delete the 11 trivial ones and do the REPLACE list, planner first." Audit:
+- Human: delete the 11 trivial ones and do the REPLACE list, the planner first. Audit:
   `docs/research/2026-11-09-source-reading-tests.md`.
 - Row 1: SageMaker apply's step order is pure planners in `apply.py` (`hold_steps`, `tail_steps`, `floor_steps`,
   `smoke_steps`, `armed_steps`, `roll_steps`, `apply.outcome`) that the same code runs. About 20 getsource pins
@@ -4765,7 +4765,7 @@ it. lint, make test and that k3d test passed. No AWS cost.
 - Real run of `tests/integration/hyperpod/test_train_eks_cpu.py` (one m5.2xlarge on a gpubox-made private Auto Mode cluster, 53 min). The CPU run trained, the gate passed, and `deploy --from-run` served `{"tuned": true, "x": 1}` from S3 on the CPU image. The second run's file reached S3 by the periodic sync, `gpubox stop` deleted its RayJob, and the file stayed. One failure: `status` after the stop said `trained`, because it read the first run's RayJob, which stays live until down. Fixed: after a stop, status reports the newest RayJob the ledger recorded (unit test on the same ledger shape). `reap --verify`: nothing left.
 - Rerun for real (human, 2026-11-08): passed in 54 min, with status after the stop reporting `stopped` and what the run kept. `reap --verify`: nothing left.
 
-## 2026-11-06 — Distributed training (human: "i want you to support for both"): built, first real run
+## 2026-11-06 — Distributed training (the human asked for both targets): built, first real run
 
 - **Part A, SageMaker (a0343e46):** `[train] nodes = N` runs one training job on N EFA instances. gpubox's launcher runs torchrun on each. The template's `main()` scores and writes `eval.json` on rank 0 only. Price and quota count N. A type without EFA stops `train-nodes-need-efa`.
 - **Part B, EKS (f01a28f3, 3aa58755):** the new target `eks-training` runs Ray Train on a KubeRay RayJob (K8sJobMode) in S3 mode. Rank 0 uploads to `runs/<dep>/<job>/output/model/`, `deploy --from-run` works on EKS, and the k3d tier test passed. The real 2 x p4d EKS test is written.
@@ -4785,38 +4785,38 @@ Target `eks-training`: config, `train init --on eks`, the Pod Identity role's Pu
 - montage asked how to make MiniMax-H3 Ref2VA jobs faster on ml.p4d.24xlarge (50 steps at about 28.6 s/step, about 24 min a clip). The advice, in order: fewer `num_inference_steps` (a top-level job field, passed through, and time is linear in it), a smaller `short_edge`, a distilled 8-step checkpoint if one supports the variant, then ml.p5.48xlarge (about 2.5-3x per step, est.). Leave `performance_mode` at auto, because the GPUs already have about 2.7 GB free. ml.p4de is the same compute. One clip can't split across instances.
 - Gap: `[engine_args]` for SGLang passes only `model_variant`, `model_id`, `performance_mode`, `use_fsdp_inference`, `ulysses_degree` and `ring_degree`. SGLang's own speed options (`enable_torch_compile`, `cache_dit_config`, `attention_backend`) aren't allowed yet. Add them if a user wants to try them.
 
-## 2026-11-05 — Video and audio inputs for `gpubox invoke --job` (asked by session montage for the human; human: "the invoke needs to be flexible and adapt to different model")
+## 2026-11-05 — Video and audio inputs for `gpubox invoke --job` (asked by session montage for the human, who asked for an invoke that adapts to each model)
 
 - `--video` (MP4, WebM) and `--audio` (WAV, MP3, FLAC, OGG, M4A), each repeatable, beside `--image`. The body's `videos` and `audios` are base64. The adapter writes each as a file of its kind and puts its path wherever `extra` names `gpubox:video:<i>` or `gpubox:audio:<i>`, so any model's own request shape works (for example a `conditions` list of `{"type", "uri"}`).
 - Limits by count and bytes, not by kind: at most 16 files together (was 4 images) and 4.4 MiB raw together (SageMaker's 6 MB payload after base64). Bigger files would need an S3 input path, which is not built.
 - Unit and local tests cover it, and make lint and make test pass.
 - **Real run (reported by session montage).** First a code-only redeploy of its SGLang Ref2VA deployment on ml.p4d.24xlarge. Then a job with 1 `--image`, 1 `--video` (6 s MP4, 436 KB) and 1 `--audio` (10 s MP3, 161 KB), named by `gpubox:<kind>:0` in `extra.conditions[].uri`. The deployment accepted it and returned a 15 s MP4 with audio that used the references. `job_s` was 1601 s, against about 750-880 s with image references only. No errors or warnings.
 
-## 2026-11-04 — The gpubox-deploy skill in Simplified Technical English Simplified Technical English (human: "write in simple term like Simplified Technical English")
+## 2026-11-04 — The gpubox-deploy skill in Simplified Technical English (the human asked for simple terms, like Simplified Technical English)
 
 - All 22 skill files rewritten. The rules: instructions at most 20 words and descriptions at most 25, one instruction per sentence, the imperative, active voice, one word for one thing ("the person", "deployment", "plan"), and simple words. Technical names, commands, flags, keys, codes, numbers and links stay exactly as they were.
 - No file grew (SKILL.md 12284 -> 12282 bytes, under its 12 KiB cap). A fact checker compared each file with HEAD and found no command, flag, code, number or link lost. Two independent reviewers compared the meaning and fixed five places where it had slipped.
 - Exceptions: phrases the tests pin word for word (the Never list, the consent rules and a few others) and some compact lists stay as they were, because full sentences would take a file past its byte limit.
 - make lint and make test pass. Installed with `npx skills add <repo> -g -y`.
 
-## 2026-11-04 — Part F's two gaps fixed (human: "Fix the two known gaps, then report again")
+## 2026-11-04 — Part F's two gaps fixed (the human asked for the two known gaps fixed and a new report)
 
 - **Idle off restores each deployment's own floor (EKS):** the deploy records every listed deployment's own `min_replicas` (1 at least) in the RayService annotation `gpubox/own-min-copies`, by `<app>/<deployment>`. `gpubox idle off` restores them, and `[scale]`'s floor for the rest, within each max. gpubox reads an annotation that is not its own map as none.
 - **HyperPod head picked for the summed ceiling:** `render.worker_ceiling` gives the worker group's maxReplicas that the render asks for. That is the deployments' maxes summed, once one has its own. The head pick uses it, so the picked group fits the head that the render sizes.
 - Unit tests cover both, and make lint and make test pass.
-- **Real EKS rerun (human: "Rerun idle on/off with an own floor on a real EKS cluster first").** It ran on a gpubox-made private Auto Mode cluster, namespace gpubox-test, with App on `[scale]` and Slow with its own `{min_replicas: 2, max_replicas: 3}`. Deployed: Slow 2 replicas and App 1, on 2 workers, annotation `{"app/Slow": 2}`. `gpubox idle on` set both mins to 0, and both reached 0 replicas in about 16 minutes. `gpubox idle off` from zero restored the mins to Slow 2 and App 1, and both were running again about 80 s after approval. Down: 2 removed, 0 left. The hold cluster was deleted, and reap --verify was clean.
+- **Real EKS rerun (the human asked for a rerun of idle on and off with an own floor on a real EKS cluster first).** It ran on a gpubox-made private Auto Mode cluster, namespace gpubox-test, with App on `[scale]` and Slow with its own `{min_replicas: 2, max_replicas: 3}`. Deployed: Slow 2 replicas and App 1, on 2 workers, annotation `{"app/Slow": 2}`. `gpubox idle on` set both mins to 0, and both reached 0 replicas in about 16 minutes. `gpubox idle off` from zero restored the mins to Slow 2 and App 1, and both were running again about 80 s after approval. Down: 2 removed, 0 left. The hold cluster was deleted, and reap --verify was clean.
 - **Fixed from the rerun:** the idle off, deploy and start lines said "one worker and the head stay up", which are the defaults' words. The CLI now reads the applied plan's RayService, and own floors say "up to N workers". A deployment without max_replicas_per_node can share a worker, as App shared one of Slow's here.
 
-## 2026-11-04 — Part F: each model scales on its own (human: "it should be able to scale separately as well")
+## 2026-11-04 — Part F: each model scales on its own (the human asked for separate scaling)
 
 - **F2, `[models]` on SageMaker (cf77b71d):** `[models.<name>] scale` gives each inference component its own bounds. The endpoint's instance ceiling is max(max_i, ceil(sum of max_i x GPUs_i / GPUs per instance)) + surge. The ledger keeps each slot's bounds, so stop and start restore them.
 - **F1, pipeline apps (a80f9d2c):** each Serve deployment in a pipeline app can carry its own `autoscaling_config` (or `num_replicas: "auto"`). On EKS the worker group's maxReplicas is the sum of the deployments' maxes. On SageMaker the plan prints `pipeline-replicas` and refuses with `pipeline-dont-fit` when the maxes don't fit the instance.
 - **Real F2 run:** BAAI/bge-small-en-v1.5 (TEI embeddings, m0) + `[models.rerank]` BAAI/bge-reranker-v2-m3 with `scale = { preset = "auto", min = 0, max = 3 }` (m1) on one ml.p4d.24xlarge. Under load on the reranker alone, m1 went 1 -> 3 copies in about 10 minutes while m0 stayed at 1. It answered at 3 copies, with the scores right. The first load body sent 32 texts, over TEI's batch limit of 27 (a 422 error), and the failed calls still drove the scaling. Down: 22 removed, $73.60 upper bound. reap --verify clean.
 - **k3d:** `test_k3d_pipeline_scale.py` (two deployments, each with its own autoscaling_config, only one loaded) passed.
 - **Real F1 run on EKS:** it ran on a gpubox-made private Auto Mode cluster (the hold frame, namespace gpubox-test), with a blank app of two Serve deployments. App was on `[scale]` (max 1), and Slow on its own `autoscaling_config` (0 to 2, target 1). The plan read "App 0 to 1 replicas, Slow 0 to 2, 0 to 3 workers". Under 8 callers on /predict through the port-forward, Slow went 1 -> 2 replicas in about 4.5 minutes, the autoscaler added the second worker, and App stayed at 1. Throughput rose from about 75 to about 125 answers per 30 s, with 1,435 answered and no errors. Down: 2 removed, 0 left. The hold cluster was deleted.
-- Known gaps (fixed next, human: "Fix the two known gaps"). After idle off, an EKS deployment came back at the `[scale]` floor, not its own. The HyperPod head pick used the `[scale]` max, not the sum.
+- Known gaps (fixed next, as the human asked). After idle off, an EKS deployment came back at the `[scale]` floor, not its own. The HyperPod head pick used the `[scale]` max, not the sum.
 
-## 2026-11-04 — The new features on a real EKS cluster (human: "did you test with eks as well?")
+## 2026-11-04 — The new features on a real EKS cluster (the human asked whether EKS was tested too)
 
 On gpubox-made private Auto Mode clusters in the test account (the hold frame), namespace gpubox-test, called through gpubox invoke's port-forward:
 - **Remote-code embedder:** jinaai/jina-embeddings-v5-text-nano-retrieval with `init --on eks --trust-remote-code` on the embeddings Ray app (CPU): the card's similarities within 0.0012, the same as SageMaker.
@@ -4833,7 +4833,7 @@ All in the test account, each deleted with nothing left (reap --verify clean):
 - **Reranker, own code:** nvidia/llama-nemotron-rerank-1b-v2 on the rerank Ray app on ml.p4d.24xlarge ranked the card's passages right, but on another scale with the tokenizer's pair (6.06/-1.20/-7.78). With the card's `rerank_template` it gave 20.625/-0.338/-23.0 against the card's 20.625/-0.2617/-23.125.
 - **Fixed from these runs:** sentence-similarity falls back to the embeddings task when TEI can't run the model (26f7d9a0). With the opt-in, the repo's own code wins over an engine that refuses it for any reason (8508f583). init leaves an unused opt-in out (`trust-remote-code-unused`, e3566411). `rerank_template` landed too (2f8ca21a).
 
-## 2026-11-04 — Part E: remote-code embedders and rerankers without --custom (human: "address gap before you can call it is done")
+## 2026-11-04 — Part E: remote-code embedders and rerankers without --custom (the human asked to fix the gap first)
 
 - **E1:** Ray task apps for embeddings and text-ranking, taken last, only when TEI and vLLM refuse `remote-code` or `architecture-unsupported`. They serve TEI's `/embed` and `/rerank` bodies, and `/v1/embeddings` and `/v1/rerank` through `gpubox ui`. They pool as sentence-transformers does: cls, mean, max, mean_sqrt_len_tokens, weightedmean and lasttoken, with Normalize, prompts and `prompt_name`, checked against the library on tiny models in the hub tier. Without a Pooling config they warn `embeddings-pooling-guessed`. Rerank uses a 1-label sequence head, TEI's sigmoid or `raw_scores`, and the tokenizer's (query, text) pair. A card-specific prompt template still needs `--custom`.
 - **E2:** with `trust_remote_code`, `[code_repos]` pins `auto_map` code in another repo, and init writes the sha (otherwise `code-repo-unpinned`). gpubox stages that code and links it into a local folder at load, with `auto_map` rewritten and nothing fetched. `runs-repo-code` names the repo, sha and files, and `remote-code-clash` refuses colliding names. Also fixed: EKS's render lint refused the opt-in's own `HF_MODULES_CACHE`.
@@ -4985,8 +4985,8 @@ Trial 6's agent couldn't tell whether the training image had the library it impo
 
 ## 2026-11-03 — The shared EKS test cluster retired
 
-- **Why:** the human, 2026-11-03: "don't run in the share cluster please", and remove the EKS account and cluster
-  settings. The human also said "Only use the GPUBOX_AWS_ACCOUNT". EKS tests now run only on a gpubox-made private
+- **Why:** on 2026-11-03 the human forbade every run on the shared cluster, and asked to remove the EKS account and
+  cluster settings. The human also asked for GPUBOX_AWS_ACCOUNT alone. EKS tests now run only on a gpubox-made private
   cluster in the test account, in the cluster tiers (`make test-cluster`, `make test-cluster-hyperpod`,
   `tests/integration/hyperpod/test_hold.py`).
 - **Removed:** the shared-cluster tier `tests/integration/eks` (M4a's e2e, M4b's CPU checks and its GPU session), its
@@ -5094,14 +5094,14 @@ Found on the S3 spike's hold: the namespace didn't exist, the cluster's dry run 
 
 ## 2026-11-02 — The SageMaker GPU tests default to p4d; HyperPod testing stops
 
-- **The human:** every GPU test runs on p4d ("p4dn", read as p4d.24xlarge). HyperPod then refused p4d on its quota of 0, because ML capacity isn't EC2 capacity. After that the human said no more HyperPod testing is needed. The research doc keeps HyperPod as not measured.
+- **The human's call:** every GPU test runs on p4d, which the human wrote as p4dn, read as p4d.24xlarge. HyperPod then refused p4d on its quota of 0, because ML capacity isn't EC2 capacity. After that the human said no more HyperPod testing is needed. The research doc keeps HyperPod as not measured.
 - **SageMaker endpoints:** `GPUBOX_AWS_LLM_INSTANCE` defaults to ml.p4d.24xlarge, which was ml.g6.xlarge, at endpoint quota 61. `test_t2_ray_cuda` pins it. A read-only check came first.
 - **Not moved:** training jobs stay on ml.g6.xlarge, because the account's p4d training-job quota is 0 and no request was made. The shared EKS cluster's GPU tests stay on g6.xlarge. Its rule is the spot `gpu-mixed-node-pool` with at most 1 GPU. gpubox's own cluster tier already runs on p4d.
 - Unit and local gates only. The moved T2s run real at the end (e2e at the end).
 
 ## 2026-11-02 — HyperPod on p4d: refused on quota; the plan now reads default quotas
 
-- **The human:** "you can just launch with hyperpod", which means no quota pre-check, and "use p4dn for all gpu test". AWS has no p4dn, so this reads as p4d.24xlarge. The HyperPod frame's GPU group is now ml.p4d.24xlarge, which was ml.g5.xlarge. Its GPU limit is 3 h, and its zones follow the GPU type. The frame no longer pre-checks the GPU group's quota. `test_hp_gpu.py` gets `test_3b`, the cross-target LLM benchmark with 8 one-GPU copies held. HyperPod doesn't fill a node by itself, because the group's other GPUs may be a teammate's.
+- **The human's call:** launch with HyperPod directly, which means no quota pre-check, and use p4dn for every GPU test. AWS has no p4dn, so this reads as p4d.24xlarge. The HyperPod frame's GPU group is now ml.p4d.24xlarge, which was ml.g5.xlarge. Its GPU limit is 3 h, and its zones follow the GPU type. The frame no longer pre-checks the GPU group's quota. `test_hp_gpu.py` gets `test_3b`, the cross-target LLM benchmark with 8 one-GPU copies held. HyperPod doesn't fill a node by itself, because the group's other GPUs may be a teammate's.
 - **Run (15:53–16:12):** `gpubox cluster create` built the stack and add-ons. CreateCluster then refused: "ml.p4d.24xlarge for cluster usage is 0 Instances". All 5 tests errored at setup, and `reap --verify` left nothing. The account's p4d capacity reservation is an EC2 ODCR. EKS Auto Mode launches into it, but HyperPod takes only on-demand, spot or a SageMaker training plan, as SageMaker endpoints do. A quota increase request (desired 1) is pending. The human: let it run, and rerun HyperPod on p4d when it is granted.
 - **Product fixes:** (1) the cluster plan read only ListServiceQuotas' applied values. So a quota never changed from its default, here 0, went unchecked, and the apply failed 17 minutes in. `quotas_of` now reads ListAWSDefaultServiceQuotas too, and the applied value wins. A live check gave p4d cluster usage 0. (2) A ResourceLimitExceeded error's fix now says to request the quota, not to check the profile.
 - **Next:** the HyperPod p4d leg when the quota is granted. Then move the SageMaker, EKS and training GPU test defaults to p4d.
@@ -5339,11 +5339,11 @@ The run used a new held cluster with branch `efa`. Auto Mode launched the p4ds w
 
 ## 2026-10-30 — Trace ids in plain-text logs, checked live
 
-Asked: "why don't i see associated log with the trace". A spike ran on the held cluster with the CPU echo app. No log line carried a trace id. The injected SDK's OTel handler dropped every app `logging` line. The LLM's only spans were vLLM's jinja2 renders. The logging instrumentation's own correlation (`OTEL_PYTHON_LOG_CORRELATION`) worked, but it printed the Ray dashboard's access line for every health probe. Fix: the runtime's replicas stamp trace_id= and span_id= on the app's log lines in plain text (human: no JSON). They also log one line per request inside its span, and jinja2 spans are off. Live, both lines reached CloudWatch with the trace id, and there was no probe noise. FastAPI's instrumentor stays off, as the proven cause of the pickle failure. Threading stays on, because it carries the span to the model thread. Next: a request span for the LLM path.
+The human asked why no log appeared with the trace. A spike ran on the held cluster with the CPU echo app. No log line carried a trace id. The injected SDK's OTel handler dropped every app `logging` line. The LLM's only spans were vLLM's jinja2 renders. The logging instrumentation's own correlation (`OTEL_PYTHON_LOG_CORRELATION`) worked, but it printed the Ray dashboard's access line for every health probe. Fix: the runtime's replicas stamp trace_id= and span_id= on the app's log lines in plain text (human: no JSON). They also log one line per request inside its span, and jinja2 spans are off. Live, both lines reached CloudWatch with the trace id, and there was no probe noise. FastAPI's instrumentor stays off, as the proven cause of the pickle failure. Threading stays on, because it carries the span to the model thread. Next: a request span for the LLM path.
 
 ## 2026-10-30 — Large LLM spike, step 5: the TP/PP matrix on 8 reserved p4ds
 
-Asked: "test with more node. it is ok, 8 nodes. different pp". The 470 GB model ran on 8 p4d.24xlarge from the reservation, with every layout on all 8 nodes. A patch of the live serveConfigV2 switched layouts, with no new download. At 64 clients: 4 x (TP8·PP2) 1991 tok/s, 2 x (TP8·PP4) 1790, 1 x (TP8·PP8) 1518, 4 x (TP16·PP1) 416, and 2 x (TP16·PP2) 336. All 3,208 calls gave 0 errors. Write-up: `research/2026-10-30-multi-node-llm-layouts.md`. Findings: PP across nodes costs little, TP across nodes over TCP is 4-5x slower, and more copies beat bigger ones, which is gpubox's current pick. The run also found the multi-node readiness bug (fixed a4ea03db). It found that a layout change can't roll on a full cluster, because Serve holds the old copy's GPUs. That is still to check against gpubox's own redeploy. A tracing spike on the same cluster found three things. The LLM's only spans are vLLM's jinja2 template renders, with no request span. No log line has a trace id, because `OTEL_PYTHON_LOG_CORRELATION` is unset and Serve's text formatter takes only standard LogRecord fields. With tracing on, ADOT's root LoggingHandler with logs export off drops an app's `logging` lines. FastAPI's instrumentor is the proven cause of Serve's pickle failure, because `_InstrumentedFastAPI` holds a WeakSet and locks. Threading is not the cause. The human: keep fastapi off, keep threading on, because it carries the span into the model thread. Next: EFA for TP 16 on a new cluster, and the tracing fixes in plain-text logs (human: no JSON logs).
+The human asked for a test on more nodes, 8 are fine, with different pp. The 470 GB model ran on 8 p4d.24xlarge from the reservation, with every layout on all 8 nodes. A patch of the live serveConfigV2 switched layouts, with no new download. At 64 clients: 4 x (TP8·PP2) 1991 tok/s, 2 x (TP8·PP4) 1790, 1 x (TP8·PP8) 1518, 4 x (TP16·PP1) 416, and 2 x (TP16·PP2) 336. All 3,208 calls gave 0 errors. Write-up: `research/2026-10-30-multi-node-llm-layouts.md`. Findings: PP across nodes costs little, TP across nodes over TCP is 4-5x slower, and more copies beat bigger ones, which is gpubox's current pick. The run also found the multi-node readiness bug (fixed a4ea03db). It found that a layout change can't roll on a full cluster, because Serve holds the old copy's GPUs. That is still to check against gpubox's own redeploy. A tracing spike on the same cluster found three things. The LLM's only spans are vLLM's jinja2 template renders, with no request span. No log line has a trace id, because `OTEL_PYTHON_LOG_CORRELATION` is unset and Serve's text formatter takes only standard LogRecord fields. With tracing on, ADOT's root LoggingHandler with logs export off drops an app's `logging` lines. FastAPI's instrumentor is the proven cause of Serve's pickle failure, because `_InstrumentedFastAPI` holds a WeakSet and locks. Threading is not the cause. The human: keep fastapi off, keep threading on, because it carries the span into the model thread. Next: EFA for TP 16 on a new cluster, and the tracing fixes in plain-text logs (human: no JSON logs).
 
 ## 2026-10-30 — a copy over several nodes is ready, not waking
 
@@ -5395,7 +5395,7 @@ The `gpubox-gpu` NodeClass reached Ready with `CapacityReservationsReady`, and i
 
 ## 2026-10-29 — `gpubox cluster create --capacity-reservation`
 
-- The human has a targeted ODCR for p4d.24xlarge in one zone: "make it works with capacity-reservation". `--capacity-reservation cr-<id>` is repeatable, refused with `--no-gpu`, and saved in cluster.json. The plan reads each one with DescribeCapacityReservations, in the person's own session. It refuses a reservation not found in the region, not active, not Linux/UNIX, not a g or p type, or in a zone EKS can't use. The cluster's zones, in its own VPC or with `--vpc`, always include its zone. The pools step copies Auto Mode's live `default` NodeClass into `gpubox-gpu` with `capacityReservationSelectorTerms`. Both GPU pools use it with `reserved` first. Without the flag nothing changes. The card names each reservation (type, zone, size), says whether it is paid used or not, and carries the open-ODCR warning.
+- The human has a targeted ODCR for p4d.24xlarge in one zone, and asked for gpubox to work with a capacity reservation. `--capacity-reservation cr-<id>` is repeatable, refused with `--no-gpu`, and saved in cluster.json. The plan reads each one with DescribeCapacityReservations, in the person's own session. It refuses a reservation not found in the region, not active, not Linux/UNIX, not a g or p type, or in a zone EKS can't use. The cluster's zones, in its own VPC or with `--vpc`, always include its zone. The pools step copies Auto Mode's live `default` NodeClass into `gpubox-gpu` with `capacityReservationSelectorTerms`. Both GPU pools use it with `reserved` first. Without the flag nothing changes. The card names each reservation (type, zone, size), says whether it is paid used or not, and carries the open-ODCR warning.
 - Unit tests only, on the pure parts, with no AWS. The cluster tier passes `--capacity-reservation` when the git-ignored `.env` sets `GPUBOX_TEST_CAPACITY_RESERVATION`. Next: a real `make test-cluster` with it, to see the p4d node reach `reserved`.
 
 ## 2026-10-29 — LLM head root cause found on a held spike cluster; fixed
@@ -5482,14 +5482,14 @@ The LLM head's dashboard exited 30.1 s after it started its 9 module processes. 
 - **Open question:** why only 1a, when both of the cluster's zones were picked for offering g4dn. The next run records the default NodeClass's status (its subnets and zones) on a failure. The gpu-pool branch widens the pool to any NVIDIA type. The test still pins g4dn.xlarge for cost.
 ## 2026-10-28 — Prettier and ESLint for frontend/ and infra/ (branch ts-lint; offline gates only)
 
-- **Human:** "for the frontend and infra since we write in typescript. can you add formatter and prettier to it so we have good styling and lint".
+- **Human:** the frontend and infra are TypeScript, so add a formatter and prettier for good styling and lint.
 - **Done:** both packages get the maintainer's production setup CDK's `.prettierrc` (120 wide, single quotes, trailing commas) and `eslint.config.mjs`, in today's flat-config form. The ESLint config is typescript-eslint `recommended` plus `eslint-config-prettier`, with `any` and unused vars as warnings. The frontend adds `eslint-plugin-react-hooks`. Each package has `npm run lint` and `format`, and `make lint` and `make format` run both. Every file was formatted once.
 - **Fixes the lint asked for:** the two mount effects (`Home`, `Overview`) run through `useEffectEvent`, so they no longer skip their dependencies. Their mount read sets busy before the first await, and a targeted `set-state-in-effect` disable says so. The JSON `any`s carry a disable with the reason. infra's tests turn `no-explicit-any` off.
 - **TypeScript 7:** typescript-eslint supports TS < 6.1, and TS 7 has no JS API. So the frontend installs `typescript` as `npm:@typescript/typescript6` and TS 7 as `@typescript/native`, which is the TS 7 release notes' side-by-side recipe. `tsc` is still 7.0.2.
 - **Bundle:** rebuilt. Formatting alone changes only `index.html`'s whitespace. The JS hash changes with `useEffectEvent`.
 ## 2026-10-28 — no GPU cap; two models on one cluster (branch gpu-pool; offline gates only)
 
-- **Human:** "don't do gpu cap. it is up to the account to do that". The human likes that each `gpubox deploy --on eks` is its own RayService, so test two at once (product-decisions, "No GPU cap").
+- **Human:** no GPU cap, because the account decides that. The human likes that each `gpubox deploy --on eks` is its own RayService, so test two at once (product-decisions, "No GPU cap").
 - **Done:** the GPU pools have no `limits`. `--gpu` is removed, and it raises a UsageError if given. The pools are on by default, and `--no-gpu` is kept. Old cluster.json `gpu` dicts read as on. Removed: the card's ceiling, `pool_ceiling`, `GPU_MAX`, `GPU_DEFAULT`, status `gpu_pool` and the excludes warning's cap branch. The EC2 quota checks stay as warnings. `cluster delete` refuses `cluster-in-use` at its plan too. The skill's `references/eks.md`, `docs/verification.md` and the Makefile comment are updated. `test_auto.py` keeps echo and the spot echo up together, in test_2c: both RayServices, both invoke, and delete refused with both named. The frame creates with no GPU flag.
 - **Next:** `make test-cluster` proves the uncapped pools launch the g4dn and test_2c on a real cluster.
 
@@ -5513,7 +5513,7 @@ The LLM head's dashboard exited 30.1 s after it started its 9 module processes. 
 
 ## 2026-10-28 (three AZs: the cluster stack synthesized at create, in the user's account; branch azs3; offline gates only)
 
-- **Human:** the cluster VPC takes `ec2.Vpc`'s default AZ count. Nothing is pinned to SubnetA/SubnetB. `--vpc` chooses a layout. The human also said "can we make synth work in our favor. we have access to the account anyway" (product-decisions, "The cluster stack is synthesized at create").
+- **Human:** the cluster VPC takes `ec2.Vpc`'s default AZ count. Nothing is pinned to SubnetA/SubnetB. `--vpc` chooses a layout. The human also asked to use synth in our favour, because we have access to the account anyway (product-decisions, "The cluster stack is synthesized at create").
 - **Built:**
   - `targets/cluster/synth.py` runs a Node.js preflight, then `npm ci --omit=dev --ignore-scripts` into `~/.gpubox/cache/infra/<lock hash>`, or into `infra/node_modules` in a checkout. It then runs `infra/bin/synth-cluster.ts` in a temp work dir there. The wheel ships infra's sources and lockfile. `src/gpubox/cfn/cluster.yaml` is gone.
   - The plan reads the zones (`target.network_of`: `spec.cluster_zones`, or `spec.vpc_subnets` with `--vpc`), keeps them in `cluster.json`, synthesizes, and hashes the body. `Create` deploys the approved body.
@@ -5523,7 +5523,7 @@ The LLM head's dashboard exited 30.1 s after it started its 9 module processes. 
 
 ## 2026-10-28 (both stacks on CDK's defaults, one construct per concern; branch cdk-vpc; offline gates only)
 
-- **Human:** "just use the default", "the default value from the high-level construct is good blueprint", "event s3 bucket CfnBucket, please avoid low-level construct", "remember to not touch or config it. Only add new pool on top", "avoid function like this", "check how i do the maintainer's production setupInfrastructureCDK and learn".
+- **Human:** use the defaults. A high-level construct's default value is a good blueprint. Avoid a low-level construct, such as CfnBucket for the event S3 bucket. Never touch or configure the default pool, and only add a new pool on top. Avoid a function like that one. Learn from the maintainer's production setupInfrastructureCDK.
 - **Built:**
   - `cluster.ts` now composes small constructs (`Network`, `Cluster`, `SsmHost`, `Cache`, `Observability`, `HyperPodParts`, `PodIdentity`).
   - The VPC is CDK's default with the S3 gateway and no ELB tag on public subnets. EKS Auto Mode runs with its default pools and roles.
@@ -5536,7 +5536,7 @@ The LLM head's dashboard exited 30.1 s after it started its 9 module processes. 
 
 ## 2026-10-28 (the cluster stack on high-level CDK constructs; branch cdk-vpc; offline gates only)
 
-- **Human:** "your infra/lib/cluster.ts are too primitive ... use high level construct for vpc", "See, how i do role, vpc, eks etc", "for podAssociation, i also write sth on high level too", and "we disable the default node pool in eks auto, i think you can just leave it".
+- **Human:** `infra/lib/cluster.ts` is too primitive. Use a high-level construct for the VPC, and follow how the human writes a role, a VPC and EKS. podAssociation also gets a high-level construct. The human disables the default node pool in EKS Auto Mode, and gpubox can leave it alone.
 - **Built:** `infra/lib/cluster.ts` now uses one `ec2.Vpc`. It has two AZs from the parameters, a NAT-only public group with no public IPs, a private-with-egress group, and a NAT per AZ. The CIDRs are unchanged, and the S3 gateway sits on the private tables with no policy. The stack also adds VPC flow logs to `/aws/vpc/flowlogs/gpubox-<id>` (30 days, deleted with the stack), `aws-eks-v2`'s `Cluster` (Auto Mode with `general-purpose` and `system`, private API), `iam.Role` throughout, and a `PodIdentity` construct (`infra/lib/pod-identity.ts`). It stays asset-free and Lambda-free. `restrictDefaultSecurityGroup` is off, because CDK needs a Lambda for it. There is no KMS secrets key. Decision entry: "High-level CDK constructs for the cluster stack".
 - **Python:** `OWN_NETWORK` gains `AWS::EC2::FlowLog` and `spec.FLOW_LOG` names the flow log's group, role and policy, so `--vpc` drops them. `template_for` removes `DependsOn` entries on dropped resources. The flow log group joins delete's log-group sweep, the verify and the reaper. The card gains `CARD_FLOW_LOGS`, and the pools line now says both built-in pools stay. The unit tests and the stack tier no longer read the network's old logical IDs.
 - **Gates:** `make lint` and `make test` (with jest) pass, and `make synth` is deterministic. Next: `make test-stack` for real.
@@ -5591,7 +5591,7 @@ The LLM head's dashboard exited 30.1 s after it started its 9 module processes. 
 
 ## 2026-10-28 (M4g: GCS fault tolerance on an ElastiCache Serverless cache from the cluster stack, branch m4g-gcs; offline gates only)
 
-- **Stack (human: "for ray deployment on eks, we would need cdk to config gcs too"):** `infra/lib/cluster.ts` adds `Cache` (`AWS::ElastiCache::ServerlessCache`, Valkey, `gpubox-<id>`), in SubnetA and SubnetB, which are the person's own with `--vpc`. It adds that cache's group `CacheSg`, with TCP 6379-6380 only from EKS's cluster group and FrameSg. It sets caps of 1 GB and 10000 ECPU/s with no floors, and the outputs `CacheAddress` and `CachePort`. Existing logical IDs are unchanged. jest, the Python template tests and the stack tier check it. Delete's verify recognises a cache that is still `deleting`, and the reaper sweeps a frame's `serverless-cache`.
+- **Stack (the human asked for CDK to configure the GCS too, for a Ray deployment on EKS):** `infra/lib/cluster.ts` adds `Cache` (`AWS::ElastiCache::ServerlessCache`, Valkey, `gpubox-<id>`), in SubnetA and SubnetB, which are the person's own with `--vpc`. It adds that cache's group `CacheSg`, with TCP 6379-6380 only from EKS's cluster group and FrameSg. It sets caps of 1 GB and 10000 ECPU/s with no floors, and the outputs `CacheAddress` and `CachePort`. Existing logical IDs are unchanged. jest, the Python template tests and the stack tier check it. Delete's verify recognises a cache that is still `deleting`, and the reaper sweeps a frame's `serverless-cache`.
 - **Render:** on a gpubox-made cluster, the plan reads the stack's outputs (read-only) and the RayService sets `gcsFaultToleranceOptions.redisAddress: rediss://<address>:<port>`. Lint accepts only an ElastiCache `rediss://` address there. With a stack that has no cache, the plan warns `gcs-off`. Clusters gpubox didn't make, and k3d, are unchanged.
 - **Card:** `GCS cache ... its 100 MB minimum: $0.0084/h` among the hourly parts, plus `CARD_CACHE` for the ECPUs. The skill says it in one line.
 - **Real tier written, not run:** `test_auto.py`'s CPU rung checks the address, deletes the head pod and needs `gpubox invoke` to answer within 5 min. Next: `make test-stack` and `make test-cluster` on this branch.
@@ -5630,7 +5630,7 @@ The LLM head's dashboard exited 30.1 s after it started its 9 module processes. 
 
 ## 2026-10-28 (M4h: no ECR endpoints or copies; tunnel-failure evidence; branch m4h-network, offline gates only)
 
-- **ECR (human: "with nats i think ecr would be unnecessary"):** `cluster.yaml` drops the ECR api/dkr interface endpoints. The S3 gateway stays, so ECR's layers still skip the NAT. `gpubox cluster create` no longer copies the KubeRay operator or HyperPod's device plugin into ECR. The nodes pull them upstream over the NAT, and the post-renderer (`targets/cluster/pin.py`) still pins each by digest. Gone with them: the `ecr-mirror` request, docker as a create tool, the delete's ECR step, and the card's endpoint line. The default cluster now bills about $0.31/h. The reaper still sweeps old `gpubox-test-*-operator` repositories.
+- **ECR (the human decided ECR is unnecessary with the NATs in place):** `cluster.yaml` drops the ECR api/dkr interface endpoints. The S3 gateway stays, so ECR's layers still skip the NAT. `gpubox cluster create` no longer copies the KubeRay operator or HyperPod's device plugin into ECR. The nodes pull them upstream over the NAT, and the post-renderer (`targets/cluster/pin.py`) still pins each by digest. Gone with them: the `ecr-mirror` request, docker as a create tool, the delete's ECR step, and the card's endpoint line. The default cluster now bills about $0.31/h. The reaper still sweeps old `gpubox-test-*-operator` repositories.
 - **Tunnel evidence:** when a frame kubectl fails with `Unable to connect`, `EOF` or `TLS handshake timeout`, the harness records `facts["tunnel_failure"]` once per run, scrubbed. It holds the host's SSM sessions (status and times), its instance status, and whether the tunnel process lives. It also holds the tails of `tunnel.out` and the forward's `tunnel.log`, and a second forward's `kubectl version` (60 s).
 
 ## 2026-10-28 (M4h: test-cluster try 1 on the NAT network, 4 passed / 2 failed / 6 errors; cleanup clean)
@@ -5729,7 +5729,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 
 ## 2026-10-26 (M4c: the HyperPod layer on EKS, proven on a private HyperPod cluster)
 - **What works on HyperPod now** (one private cluster per test run in the SageMaker test account, us-east-1, nothing
-  public. Human, 2026-10-26: "only 1 cluster for the entire test run ... private vpc, no public subnets"):
+  public. The human asked on 2026-10-26 for one cluster per test run, in a private VPC with no public subnets):
   - gpubox finds the HyperPod cluster by read-only calls. It puts the worker on the cheapest instance group that fits
     and the head on a CPU group, and keeps both on Schedulable nodes. The card says what the nodes bill
     (`hyperpod-static`, `hyperpod-karpenter`) and when Kueue is there (`kueue-not-used`, `hyperpod-quota`). `status`
@@ -5763,16 +5763,16 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 - **Next:** M4c, the HyperPod layer (plan docs/plans/2026-10-25-m4c-hyperpod.md, reviewed and revised); its real run waits on the human's three answers.
 
 ## 2026-10-25 (gpubox ui on Tailwind CSS; merged into main)
-- **Human, 2026-10-25:** "the UI is really primitive. can you at least use tailwind css".
+- **Human, 2026-10-25:** the UI is too primitive, so use Tailwind CSS at least.
 - **Done (742e49c):** Tailwind v4.3.3 (build-time only, exact pins) restyles the dashboard: a top bar, the deployments table with a coloured pill per state, the overview as cards (status and cost, commands, events, logs in mono blocks), loading and empty states, dark mode by the system setting, and visible focus rings. The information and the behaviour are the same. The bundle stays offline (system fonts, no url(), no links), and licenses.md now lists Tailwind. The consent page's own style block matches. Its markup, JS, CSP and headers are unchanged. Screenshots: docs/ui/.
 - **Left:** no screenshot was taken of a live plan card on /approve. Approve is not styled as the primary button, because that needs the consent page's JS.
 
 ## 2026-10-25 (keep-warm: keep a minimum, hold for a while, or scale to zero after a set idle time)
-- **What a user can choose now** (human, 2026-10-24: "so we should have option to keep min, or hold like you mention"):
+- **What a user can choose now** (the human asked on 2026-10-24 for a keep-min option and a hold option):
   - `[scale] min = N` keeps N instances up (preset auto).
   - `[scale] hold = "3h"` or `gpubox start --hold 3h` keeps one copy until the hold ends. The idle tail then runs.
   - `[scale] idle_after = "45m"` (15m to 24h) scales to zero after that long with no calls.
-  - The deploy question offers keep-min, hold and scale-to-zero with the plan's numbers. The card prices the hold ("about $X, the 3h hold included"). The skill documents every option in `references/keep-warm.md` (human: "document those option to skill so client will be aware of them").
+  - The deploy question offers keep-min, hold and scale-to-zero with the plan's numbers. The card prices the hold ("about $X, the 3h hold included"). The skill documents every option in `references/keep-warm.md` (the human asked for every option in the skill, so a client knows them).
 - **Task 0 finding:** the plain idle alarm undid a wake from 0 copies. The FILL metric-math alarm lets the wake stand. FILL is now rendered at every k, which also fixes main's latent k > 1 traffic-wake undo.
 - **A bug the T2 found, fixed (58f83d9):** a start from 0 copies asked for its copy before it held the copy. Target tracking's scale-in alarm was still in ALARM from the idle tail, so it took the copy back mid-start and the start waited 30 min. The bug is not hold-specific: any plain start within about 25 min of a scale to zero hit it. A floor-0 start now holds first, and its wait fails at once (`copies-taken`) if the copy is taken. The test stack lock also ignored only full-line comments, so two workers of one checkout clashed. That is fixed too.
 - **Measured (ml.c6i.xlarge, us-east-1, both T2s in parallel, 82 min, about $0.53, cleanup verified in both regions):** deploy hold 1,500 s, then release in 41 s. Start hold 1,199 s, release in 31 s. A plain start held 882 s (the idle tail only). With `idle_after = "20m"` the copy stayed 1,689 s after the call, a lag of 189 s. That lag is under `IDLE_ALARM_LAG_S` (200), so it stays. The plain alarm upgraded to FILL in place. The wake from 0 copies landed in 198 s and stood.
@@ -5826,7 +5826,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 - **Next:** the human asked for an SGLang diffusion engine (video and image generation, all GPUs through sequence parallel and FSDP). It is planned and in review. Its real test on p4d is approved up to about $44.
 
 ## 2026-10-23 (the best layout for any LLM: a measured vLLM layout picker; merged into main)
-- **Why (human):** "the idea of gpubox is to host any model with best config". For LLMs, "measure, then pick".
+- **Why:** the human wants gpubox to host any model with the best config, and for LLMs to measure, then pick.
 - **What:**
   - One picker (`target.vllm_layout`) chooses the GPUs per copy (tensor parallel) for each multi-GPU type. It also chooses whether expert parallel is on for an MoE, and so the copies per instance.
   - Inputs: vLLM's 0.90-utilization fit, head and quantization-block divisibility, NVLink against PCIe, and the goal. `gpus` overrides it.
@@ -5851,7 +5851,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 ## 2026-10-23 (M4a: a CPU Ray app on the user's own EKS namespace, private; merged into main)
 - **What:** `gpubox deploy --on eks` renders a KubeRay RayService plus a code ConfigMap into the person's namespace, under their own kube context and credentials.
   - Only a ClusterIP. `gpubox invoke` reaches it through a supervised `kubectl port-forward` on 127.0.0.1.
-  - No ingress, no RBAC, no gate key and no Ray auth (human, 2026-10-22: "no ingress = private").
+  - No ingress, no RBAC, no gate key and no Ray auth (the human's rule on 2026-10-22: no ingress means private).
   - The plan pins the cluster by name, server and CA hash. Rights are checked before any create. Down deletes the two exact names and then verifies.
   - `key rotate`, the last stub, is gone.
 - **Plan and reviews:** `docs/plans/2026-10-22-m4-eks-hyperpod.md`, 8 tasks, each reviewed and fixed. The final whole-branch review found 2 Important items and 11 Minor ones, all fixed. The worst: a missing right was found only after the RayService already existed and billed. The re-review approved with nothing open.
@@ -5885,26 +5885,26 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 - **Next:** the combined T0+T1+T2 coverage on main gets refreshed with the next SageMaker T2 pass.
 
 ## 2026-10-23 (fill the node: k copies per multi-GPU instance; merged into main)
-- **Why (human):** "ideally, we should be able to fully utilize the whole node. like A100, not just 1 GPU on the node".
+- **Why:** the human asked for full use of a whole node, an A100 node included, not one GPU on it.
 - **What:** on a GPU type a copy takes the fewest GPUs it needs: vLLM's tensor parallel, TEI and Ray 1, or the `gpus` key. gpubox then runs k = GPUs // GPUs-per-copy copies on each instance, which is 8 one-GPU copies on ml.p4d.24xlarge. CPU types stay k = 1. Presets, `[scale]` min/max, the warm hold, the wake, start and rolling updates move in units of instances, k copies each. Every floor derived from k is capped at the Max it is sent under. Waits for a rising count settle at least at that floor. Packed ICs get `SchedulingConfig.PlacementStrategy = "BINPACK"`. Every cost (card, benchmark, receipts, status) prices instances, not copies. A `gpus` change that moves k recreates the IC (`gpus-changed`). A type change replaces the endpoint.
 - **Plan and reviews:** `docs/plans/2026-10-23-fill-the-node.md`. The opus plan review found 1 Critical item: a deploy waking at 0 copies would wait out 3600 s of billing. It found 4 Important items too. All were folded in before code. Four tasks followed, each reviewed and fixed. The final whole-branch review found the update hold scaling to k right before UpdateInferenceComponent, which gave busy refusals. That is fixed. Its re-review caught a start/deploy refusal loop the first fix added, and that loop is removed. k = 1 behaviour is unchanged, apart from two corrected texts and start no longer hanging on an overshoot.
 - **Checks:** lint, unit 3685, local 581. It merged on unit and local tests plus review (e2e at the end). The real p4d T2 is being written, and it is the gate before release. That T2 runs at k = 8: BINPACK accepted and read back, 8 copies on one instance, MinCapacity 8 through the hold, the wake's CopyCount 8, scale to zero and back, an in-place update, and teardown verified. Combined T0+T1+T2 coverage is measured after it.
 
 ## 2026-10-23 (multi-GPU copies beyond vLLM: the `gpus` key; merged into main)
-- **Why (human, via the trial session):** an own image of a ~144 GB model on ml.p4d.24xlarge needs one copy to reserve every GPU. The human's words: "ideally, we should be able to fully utilize the whole node. like A100, not just 1 GPU on the node".
+- **Why (human, via the trial session):** an own image of a ~144 GB model on ml.p4d.24xlarge needs one copy to reserve every GPU. The human asked for full use of a whole node, an A100 node included, not one GPU on it.
 - **What:** `gpus` in gpubox.toml (a positive int or `"all"`) works for an own image and a Ray app. The IC reserves that many GPUs, with CPU and memory in proportion (`render.gpu_ic`). Ray apps get `GPUBOX_GPUS`/`num_gpus` to match. The fit check counts the reserved GPUs' memory, and its fix lists only types with enough GPUs. gpubox refuses `gpus` on vLLM and TEI apps (`gpus-not-for-engine`), on a CPU type (`gpus-on-cpu`), above the type's count (`too-many-gpus`), and off SageMaker. The card already says that the instance is billed whole, and how many GPUs the copy reserves.
 - **Docs:** own-images.md holds the key and a long-jobs procedure: job id, status and fetch, results over the size limit to S3, and one copy or shared state. calling.md confirms the 60 s reply and the 8 min stream. AWS's guide says 25 MB payloads and its FAQ says 6 MB, so stay under 6 MB. The interfaces spec is updated too.
 - **Checks:** lint, and the unit and local tiers. Review found two faults: the fit fix offered CPU types with `"all"`, and the refusals were untested at plan level. Both are fixed, because the check now runs in the render functions the unit tests reach. No T2 ran: an N-device IC is the shape vLLM tensor parallel already ran on p4d.
 - **Next:** fill the node with copies, k = GPUs // GPUs per copy on one instance, priced per instance. It is planned on branch multi-gpu, with one packing GPU T2.
 
 ## 2026-10-22 (`gpubox config`: config.toml from a command; merged into main)
-- **Why (human, trying gpubox from main):** "i think it is better to have a command to create or modify config.toml".
+- **Why (the human, trying gpubox from main):** a command should create or change config.toml.
 - **What:** `gpubox config show [--json]` prints each value and where it comes from. `gpubox config set <key> <value>` and `gpubox config unset <key>` take exactly `aws.profile`, `aws.region`, `aws.stack` and `eks.context`. A profile must exist in the person's AWS config files (read only, no AWS call). A region must be one gpubox pins images in. The new file must pass `load_user` before it replaces the old one, through a temp file, fsync and `os.replace`, at mode 0600 in a 0700 folder. A file gpubox already refuses is never rewritten. `set` prints the resulting file.
 - **Who runs it:** the person. The skill lets the agent run `config show` only and relay the `config set` line, since the profile decides which AWS identity every gated command uses. Fix texts that said "set [aws] profile in ~/.gpubox/config.toml" now name `gpubox config set aws.profile <profile>`.
 - **Checks:** lint, unit 3637, local 581. Review found one bug: the file printed on one escaped line. It also found a test that patched gpubox's loader. Both are fixed with real-file tests.
 
 ## 2026-10-22 (HyperPod on EKS: research)
-- **The human:** "Can you research and do eks hyperpod".
+- **The human's request:** research EKS HyperPod, then build it.
 - **Research:** `docs/research/2026-10-22-hyperpod-eks.md`, from five lenses: the platform, serving, the open-source code, fit with gpubox, and real testing. It has a synthesis and a fact-check pass. That pass tried to refute 15 claims and fixed 7 sentences. The clones sit in a read-only clone directory outside the repo (sagemaker-hyperpod-cli, sagemaker-hyperpod-cluster-setup, ai-on-sagemaker-hyperpod, awsome-distributed-training).
 - **What it found:**
   - A HyperPod EKS cluster is an EKS cluster the user owns, with SageMaker-run nodes. AWS documents Ray Serve on it through the stock KubeRay operator.
@@ -5915,7 +5915,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 - **Next:** the M4 + HyperPod plan, then build M4 on k3d and the shared EKS test cluster. A real HyperPod test cluster waits for the human.
 
 ## 2026-10-22 (the stack's default caps confirmed)
-- **Human:** "Keep ml.* as the default; document the exposure (as now)". Recorded under decision A in `docs/product-decisions.md`.
+- **Human:** keep ml.* as the default, and document the exposure as it is now. Recorded under decision A in `docs/product-decisions.md`.
 - **Already documented:** the README, `skills/gpubox-deploy/references/setup.md`, the interfaces doc (section 7) and the template's cap comment say two things. A session with no session policy can create billable endpoints and training jobs of any allowed type, bounded only by quotas. An admin narrows the caps with patterns. No code change.
 
 ## 2026-10-22 (instance catalog: any SageMaker instance type; merged into main)
@@ -5967,7 +5967,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
     - The wheel test checks the bundle.
   - **`deploy --from-run`** keeps the person's comments.
 - **Reviews:** each task had a review. The final whole-branch review (opus) asked for one fix wave. It named the from-run fallback, a real-run check of a replace's order, the Bedrock token dedupe test, the waiting-plans wording, and 4 stale doc and skill lines. A scoped re-review found it clean. `make test` is green: frontend 27, unit 3496, local 581, tooling 227, ray-python 3491.
-- **T2s at the branch's end:** only the files the changes touch (human, "only run test for related file"): endpoint replace, Bedrock, the train CLI and `--from-run`. 8 passed in 70 min, in 4 workers, CPU and Bedrock only. The replace T2 now asserts that the new endpoint config is created before the endpoint is deleted. The verify sweep and the count (SageMaker and Bedrock profiles, both regions) left nothing.
+- **T2s at the branch's end:** only the files the changes touch (the human asked for tests of the related files only): endpoint replace, Bedrock, the train CLI and `--from-run`. 8 passed in 70 min, in 4 workers, CPU and Bedrock only. The replace T2 now asserts that the new endpoint config is created before the endpoint is deleted. The verify sweep and the count (SageMaker and Bedrock profiles, both regions) left nothing.
 - **Rulings I made, each with its cost if wrong:**
   - **A ledger from before this change keeps the newest-rate fallback** (shortcut comment). No such ledger exists before launch. If wrong: a mixed old ledger shows a low receipt once.
   - **pytest's /tmp cleanup warnings are left as they are:** they come from the environment, and rm in /tmp is denied by policy.
@@ -5988,7 +5988,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 - The verify sweep and the gpubox-/test- count (us-east-1, us-west-2) left nothing.
 
 ## 2026-10-22 (vllm bumped to v2.7, vLLM 0.31.1; GPU T2 passed; merged into main)
-- **The human's direction:** "Yes: plan the vLLM v2.7 bump and run its GPU test (about $1.60)". Plan: docs/plans/2026-10-21-vllm-v2-7.md.
+- **The human's direction:** plan the vLLM v2.7 bump and run its GPU test (about $1.60). Plan: docs/plans/2026-10-21-vllm-v2-7.md.
 - **Merged** at 94fa04a. 6df19c6 is the bump through `bump_engines.py propose vllm --write`, to server-sagemaker-cuda-v2.7. The AMI is unchanged, because the CUDA major holds. The review fixes come after it.
   - The probe now reads `add_api_route`, `path=`, non-literal paths, any receiver, `add_route` and `@api_route`. `vllm.json` was regenerated: 79 routes, sealed.
   - `probe_engines.py check --image` re-derives `vllm.json` from the image, because a plain `check` never does.
@@ -6009,7 +6009,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 - **Lesson kept in the run scripts:** pytest runs in the foreground under `timeout --signal=INT`. A background `&` job ignores SIGINT, and TERM kills pytest with no cleanup.
 
 ## 2026-10-21 (ray-cpu bumped to v1.5.2 through `bump_engines.py propose`; merged into main)
-- **The human's direction:** "Bump both Ray images and run the two Ray GPU tests (about $0.50-1.00)". Plan: docs/plans/2026-10-21-engine-bumps.md.
+- **The human's direction:** bump both Ray images and run the two Ray GPU tests (about $0.50-1.00). Plan: docs/plans/2026-10-21-engine-bumps.md.
 - **Merged** at 672deed. `propose ray-cpu --write` built the lock entry and the freeze. Ray stays 2.59.0 and the AMI is unchanged (CPU). The freeze moves only uv (0.12.24 to 0.13.4) and wcwidth (0.9.2 to 0.9.3): no torch or CUDA library moves.
 - **CPU T2s:** the selector's lock-change set, 83 tests with `-m "aws and not aws_gpu"`: 80 passed, 2 skipped, 1 failed. The failure was a stale test, not the bump: test_t2_plan.py still unpacked two CPU serving types after c7i left the allowlist. It was fixed on main (5c9d480) and rerun: passed. The verify sweep and the gpubox- count check left nothing.
 - **Evidence:** the TEI CPU IC rate from this run, 1.958 inputs/s (682823b).
@@ -6023,7 +6023,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 - **Checked:** built from main and from a worktree, both sdists list the same 781 files (4.7 MB, down from 7.3 MB). A unit test pins the allowlist and the excludes.
 
 ## 2026-10-21 (the dashboard: a React home and a deployment Overview; merged into main)
-- **The human's direction:** "Make the dashboard better". On the question whether static pages would do: "Keep React + Vite + TypeScript as decided; build the dashboard as that app".
+- **The human's direction:** make the dashboard better. Asked whether static pages would do, the human kept React + Vite + TypeScript as decided, and asked for the dashboard as that app.
 - **Merged** at 30d4f85. Plan: docs/plans/2026-10-21-dashboard.md. `make test` on main is green. The counts: frontend 26 (100% of lines and functions in every file), unit 3485, local 578 (including the Chromium tests), tooling 227, and ray-python 3480.
 - **What a person sees in `gpubox ui`:**
   - `/` is the home. Plans waiting for approval come first, each linking straight to its card on `/approve`. Below them is every deployment: its state (read live), instance, region, what it bills now, and any damaged plan records.
@@ -6106,7 +6106,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 
 ## 2026-10-21 (M3b: the skill is a plain procedure, tried by hand; merged into main)
 - **Merged** `m3b-plain-skill` into main at b71ea11 (a fast-forward). `make lint` and `make test` on main are green: unit 3467, local 559, tooling 227, ray-python 3462.
-- **The human's direction:** "why we have to over engineer? the skill just need to be procedural and guide the agent, no jargon. i think model is smart enought and know what to do from the procedure".
+- **The human's direction:** no over-engineering. The skill must be procedural and guide the agent, with no jargon. The human holds the model smart enough to know what to do from the procedure.
   - The `claude plugin eval` harness plan (docs/plans/2026-10-21-m3b-agent-evals.md) is superseded and wasn't built.
   - SKILL.md is now a short plain procedure, about 8 KB (from 12 KB): a few rules, the first run, six deploy steps, a consent table, and the Never list. The details stay in the references.
   - Exit codes, internal error codes, JSON keys and the long "whose fix" rule left the core.
@@ -6132,7 +6132,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 - **Template 0.13.0-draft:** the kept us-east-1 stack updated in place. A change-set preview showed no replacement, and the three roles kept their CreateDates.
 - **Real-AWS tests (2026-10-21):**
   - us-west-2: the $0 leg passed 16 of 16. The CPU leg passed 8 of 8 (deploy, refusals, TEI, training, Bedrock with the `us.` profile).
-  - The GPU leg was stopped on the human's word ("if it is already working, you don't need to run gpu tast any more"). Its one GPU endpoint was reaped.
+  - The GPU leg was stopped on the human's word: no more GPU tests once the code already works. Its one GPU endpoint was reaped.
   - us-east-1: the $0 leg passed 19, with 1 skip.
   - Spend, from CloudTrail: about $0.90 of the $10 cap.
   - The us-west-2 stack, bucket and roles are torn down and verified gone, read-only.
@@ -6206,7 +6206,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 - **Merged** `m2a-bedrock` into main at 4e0ae33. `make lint` and `make test` on main are green: unit 3375, local 557, tooling 227, ray-python 3370.
 - **What M2a gives an agent:**
   - `gpubox init <bedrock-model-id> --on bedrock`, then `plan` and `deploy`, serve a Bedrock model with no infrastructure. The one resource is a free application inference profile, tagged like every gpubox resource.
-  - Deploy and down are consent-gated, as every spending command is (human: "Keep approval required for Bedrock deploys").
+  - Deploy and down are consent-gated, as every spending command is (the human required approval for Bedrock deploys).
   - `gpubox invoke`, gpubox ui's `/r/` OpenAI chat route, the page and the snippets all call Converse.
   - The plan checks the admin's allowlist (`BedrockModelArns`), the model's availability and `us.` cross-region routing, and prices tokens from the Pricing API when one exact rate exists.
   - `down` deletes the profile by its ARN and writes a receipt: CloudWatch's token counts times the rates.
@@ -6347,14 +6347,14 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 
 ## 2026-10-19 (quality audit fixes merged)
 - **Audit:** `docs/research/2026-10-19-quality audit.md`. 44 findings were confirmed by adversarial verifiers and 20 were reported; none was a must-fix.
-- **Fixed all 20 with offline tests only** (human: "fix all if you can test them offline"). Five agents worked in parallel worktrees, and their patches were combined at 55f0120. A review found one Important gap: `--run R --prefix spike/` could still sweep every session's spike keys. That was fixed in 3412fe6, along with the wav transpose for channel-first audio only. Merged into main at f2788f5. `make test` is green: unit 3050, local 523, tooling 200, ray-python 3045, and the Hub tier 232.
+- **Fixed all 20 with offline tests only** (the human asked for every fix that an offline test can cover). Five agents worked in parallel worktrees, and their patches were combined at 55f0120. A review found one Important gap: `--run R --prefix spike/` could still sweep every session's spike keys. That was fixed in 3412fe6, along with the wav transpose for channel-first audio only. Merged into main at f2788f5. `make test` is green: unit 3050, local 523, tooling 200, ray-python 3045, and the Hub tier 232.
 - **Not run on AWS:** the AWS-only paths of #2 (down's wait), #7 (ledger blob carry) and #19 (the reaper and stacks) are proven offline only. A redeploy whose type an admin has since removed from the stack is now refused, which is the admin's intent. Nothing bills.
 - **Next:** plans for M1c `gpubox train` and `gpubox recommend --benchmark`, run in parallel. Then the test-time savings: T2 tags by code path, and one shared deployment for read-only T2s.
 
 ## 2026-10-19 (M1b merged into main)
 - **Merged** `m1b-own-code` into main at 341921b (Tasks 1-20). `make test` on main: green (unit 3039, local 518, tooling 199, ray-python 3037).
 - **Final review:** 5 area reviewers, each checked by an adversarial verifier. 28 findings confirmed (9 Important, none Critical) and fixed in 1028264 and 0f5751e. 13 parked items were accepted as known limits (product-decisions, "M1b known limits").
-- **Last AWS runs:** only the CPU T2 files whose paths changed (human: "why don't you only run test for related file"): 18 of 19 passed. The vendored failure was an older receipt bug: a down that deletes nothing re-reported the previous holders. It was fixed in 2e9da41, and vendored and teardown were rerun (3 passed). Cleanup was verified after every run.
+- **Last AWS runs:** only the CPU T2 files whose paths changed (the human asked for tests of the related files only): 18 of 19 passed. The vendored failure was an older receipt bug: a down that deletes nothing re-reported the previous holders. It was fixed in 2e9da41, and vendored and teardown were rerun (3 passed). Cleanup was verified after every run.
 - **Coverage:** line 98.56%, function 99.94%, no file below 95% (docs/verification.md, "The gate at merge").
 - **Next:** the whole-repo `/quality audit`, read-only. Then one cleanup branch. Then M1c `gpubox train` and `gpubox recommend --benchmark` in parallel. The audit's cleanup should look at two test-time savings: tagging T2s by the code paths they cover, and one shared deployment for read-only T2s.
 
@@ -6414,7 +6414,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 - **Next:** Task 10 (`gpubox doctor`), then Block C (network isolation by default, the 0.10.0-draft bootstrap).
 
 ## 2026-10-16 (spike L: AWS Inference Recommender and CreateAIBenchmarkJob)
-- **Why:** the human asked for SageMaker Inference Recommender ("Spike it, then add opt-in"). The decision is recorded on `m1b-own-code`'s `product-decisions.md`.
+- **Why:** the human asked for SageMaker Inference Recommender, with a spike first and an opt-in after. The decision is recorded on `m1b-own-code`'s `product-decisions.md`.
 - **Results** (`docs/spikes/2026-10-16-benchmark-spike-results.md` and `docs/spikes/m1b/benchmark.json`, from two runs, the second after two harness fixes):
   - **IR on gpubox's Model:** IR accepted a role with a plain sagemaker.amazonaws.com trust. The job then failed after 71 s with `INVALID_INPUT: instances provided [ml.c6i.xlarge] are not compatible with image` (gpubox's TEI CPU image). IR created nothing.
   - **IR on a live gpubox IC endpoint:** IR accepted the job, with no refusal for autoscaling or ICs, then failed with the same image error. No traffic reached the IC.
@@ -6483,7 +6483,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 - **Sizing bugs it caught:** CPU copies run in float32, but sizing read the staged bytes, so a half-precision model counted at half and a quantized one at its scales alone. CPU run bytes now come from the Hub's tensor counts at 4 bytes each, and the CPU fit takes the larger of that and the staged bytes. A quantized speech checkpoint is no longer refused by both engines. The speech CPU-or-GPU bound comes from a recorded decode against a 50 s target (400 MB today).
 - **For Task 19:** each copy logs its cgroup memory limit once at load. That log never raises, and under cgroup v2 it takes the smallest limit up the path. So the real run can tell whether SageMaker enforces the per-copy reservation. The T2 for Ray representatives is written, at about $0.1: a classifier, an image model, speech in, and speech out. It records its timings as findings after cleanup.
 - **Tests:** `make lint`, `make test` (unit 1578, local 330, tooling 115, ray-python 1576), `make test-containers` (14), `make test-hub` (198). 1 review + 3 re-reviews.
-- **Next:** Task 17 (UI: route picker, media input, typed responses), Task 18 (the skill, with the human's 2026-10-15 "guide the agent" section and playbooks), Task 19 (the full real-AWS run).
+- **Next:** Task 17 (UI: route picker, media input, typed responses), Task 18 (the skill, with the section and playbooks the human asked for on 2026-10-15), Task 19 (the full real-AWS run).
 
 ## 2026-10-15 (production plan, task-endpoints: Task 15)
 - **A working default app for every Ray task:** `init <model>` now writes a complete Ray app for the 19 catalog tasks vLLM and TEI don't serve. The app is load + predict on the Hugging Face pipelines, about 800 lines shared across 7 modules, not a skeleton to complete. The coding agent edits `app/deployment.py` only for a model the defaults refuse.
@@ -6527,7 +6527,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 - **Next:** T3 (a small `gpubox doctor`), T4 (skill, install via `npx skills add`, docs), T5 (the final real-AWS run and the merge into main).
 
 ## 2026-10-15 (P6 salvage T1: subtract the box)
-- **The human's direction:** "i don't want to have gpubox agent setup etc", "We should not do anything funny with gpubox cli", "we also don't need MFA. you can remove it too". The coding agent runs the plain CLI with the skill. There is one operator role plus the runtime role. Consent is a check a cooperating agent respects, never a lock. Plan: `plans/2026-10-15-p6-salvage.md`.
+- **The human's direction:** no gpubox agent setup, nothing unusual in the gpubox CLI, and no MFA, which the human asked to remove. The coding agent runs the plain CLI with the skill. There is one operator role plus the runtime role. Consent is a check a cooperating agent respects, never a lock. Plan: `plans/2026-10-15-p6-salvage.md`.
 - **Removed (about 41,000 lines):** `gpubox agent`, the sandbox box and its broker, the spool, snapshot, mirror and layout migration, the gpubox-agent role, every MFA path (RequireMfa, `mfa_serial`, the code prompt) and the gate's terminal prompt. Gated commands file a plan and exit. The person approves with `gpubox approve` or in `gpubox ui`.
 - **Kept:** approve's binding to the exact plan (hash and nonce, TTL, claim under the lock), card escaping, the capped no-follow readers (now `fsops.py` and `safe_read.py`), the instance-type cap and the session policy. Main's `ndjson`, `ids`, `invoke/output` and playground are back.
 - **Found and fixed in review (one review, two re-reviews):**
@@ -6684,7 +6684,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 - **New T2 test, not run:** `test_t2_skeleton.py` deploys the generic skeleton itself with a written slow `load` and an echo `predict` (one ml.c6i.xlarge, about $0.05).
 
 ## 2026-10-13 (gpubox is model-agnostic: GLiNER2 is a test fixture; branch `generic-models`)
-- **The human:** "seems like we favor gliner2. It is just a model, so we shouldn't have any thing special. the idea is gpubox should be generic enough and allow us to deploy any model in production grade". Recorded in product-decisions with the rule: no product code, skill or product doc names or special-cases a model or model library.
+- **The human's call:** gpubox must not favour GLiNER2. It is only a model, so it gets nothing special. gpubox must be generic enough to deploy any model at production grade. Recorded in product-decisions with the rule: no product code, skill or product doc names or special-cases a model or model library.
 - **`gpubox init <model-id>`** writes the same generic Ray Serve app for every model (the `--blank` skeleton, `templates/apps/skeleton/`): honest loading, `load(weights)` and `predict(model, payload)` marked EDIT, `route=` handlers in `ROUTES`, an empty `app/code/requirements.txt`. It writes `task` (the Hub's `pipeline_tag`, a hint) and generic `[invoke]` defaults with `examples/request.json`, and prints the files to edit and a hardware hint. `--template` is gone.
 - **Detection** returns a task kind and a hardware hint, and refuses only on real constraints (gated or private, no weights, too large for every allowed type), each classified with a fix. No library is refused or special (`gliner2` and the diffusers refusal are gone).
 - **Plan** picks Ray CPU or Ray CUDA by instance family (no `templates` map in `engines.lock.json`). A GPU task, or weights too large for CPU, plan ml.g6.xlarge. The deploy's smoke request is the app's `[invoke]` default call, carried in the plan (hashed) and forward through stop and start.
@@ -6695,7 +6695,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 - **Next:** the T2 run. Then the task-keyed endpoint design study (OpenAI-compatible chat for text-generation, embeddings, entities), keyed on the task kind.
 
 ## 2026-10-13 (`gpubox ui` on localhost, ::1 and an opt-in `--host`)
-- **Human:** "i test the gpubox ui, can you support localhost and 127.0.0.1 or just allow it to bind to 0.0.0.0 if user wants".
+- **Human:** after a test of the gpubox UI, support localhost and 127.0.0.1, or let a user bind 0.0.0.0 on request.
 - **Default: both loopbacks.** `gpubox ui` now listens on 127.0.0.1 and ::1 on one port (`--port 0`: one free port both share, retried on a clash). So `http://localhost:<port>` connects even where `localhost` resolves to ::1 first. It answers the Hosts `127.0.0.1`, `localhost` and `[::1]` with the port. It prints a 127.0.0.1 link and a localhost link, each with the token. The session cookie is per host, so either one signs in. With no IPv6 loopback it listens on 127.0.0.1 alone and says so. A port that ::1 already has is `port-in-use`.
 - **Opt-in: `--host <addr>`** (`0.0.0.0`, `::` or an interface IP. Loopback values keep the default). It binds, prints a loud warning (your AWS credentials, the token link, plain HTTP, `ssh -L` instead), then listens. The Host allowlist adds the machine's FQDN, hostname and interface addresses, plus `--allow-host <name>` (repeatable, on either bind). It never adds an arbitrary Host. The token, cookie, Origin, Sec-Fetch-Site and CSRF checks are unchanged. New refusals: `bad-address`, `bad-allow-host`, `address-not-local`. `gpubox ui --json` prints `{v, port, listening, exposed, allowed_hosts, links}`, with no token in its links.
 - **Review fix:** on `--host 0.0.0.0` or `::` the first link named this machine's FQDN from `getfqdn` without checking where it resolves. That link was the one gpubox ui's browser opened with the token, the playground links' base and the `ssh -L` hint's host. So a hostile resolver, PTR record or mDNS answer could send the token to another machine. Now gpubox answers and links a machine name only where every address it resolves to is one of this machine's, and one of them is an address the bind serves that another machine can open. gpubox ui's own browser opens 127.0.0.1 on a wildcard and the bound address otherwise, never a name. Off Linux, an address counts as this machine's only if a socket can be bound to it. Tested in the namespace with a private `/etc/hosts` pointing the hostname at 203.0.113.9.
@@ -6704,7 +6704,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 - Code: `src/gpubox/ui/listen.py` (new), `ui/server.py`, `cli.py` (`ui`), `events.py` (the `ui` schema). Specs: interfaces doc sections 1, 2, 3 and 6.3. Design spec section 6. `product-decisions.md`. `verification.md`. README.
 
 ## 2026-10-13 (a the maintainer's production setup-style dev setup)
-- **Human:** "i want sth like the maintainer's production setup so i can test and build the project easily".
+- **Human:** gpubox needs something like the maintainer's production setup, to test and build the project easily.
 - `make` alone now does what the maintainer's production `a full release build` does: `setup`, `lint`, `test`, `build` (wheel and sdist in `dist/`). New targets: `setup` (`uv sync --all-groups`, the pre-commit hook, `.env` from `.env.example`), `build`, `clean`, `clean-install`.
 - `source venv` activates `.venv` (it was there, hidden, made by uv). `.python-version` pins 3.14 for uv. `.mise.toml` activates `.venv` on `cd` with mise, as the maintainer's production `.rtx.toml` does. README has a Development section.
 - Checked: `make` from scratch passes (440 unit, 162 local, 51 tooling, and the wheel builds). `source venv` works in zsh and bash.
@@ -6730,7 +6730,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 - **Verify sweep:** "no test-* resources left". Every endpoint, config, model, IC, alarm, scaling target, log group and spike object was gone. The kept `gpubox` stack and the weights cache stay.
 
 ## 2026-10-13 (the real-AWS tests in parallel, with a verify sweep; SSO profiles in the CLI children)
-- **`make test-aws` runs in parallel** (the human: "try your best to run test in parallel and finish quickly. we only need to make sure clean them up after"). pytest-xdist runs `GPUBOX_AWS_WORKERS` workers (default 6, under the test account's 8 ml.c6i.xlarge endpoint quota) with `--dist loadgroup`, each worker a session of its own. `make coverage`'s aws step does the same, and pytest-cov combines the workers' data. Expected wall time: about an hour instead of 100 minutes. It's bound by the longest test (33 min) plus the exclusive tests, which run alone at the end (about 27 min). The cost is unchanged (the same endpoints, overlapped in time).
+- **`make test-aws` runs in parallel** (the human asked for parallel tests that finish fast, with the resources removed after). pytest-xdist runs `GPUBOX_AWS_WORKERS` workers (default 6, under the test account's 8 ml.c6i.xlarge endpoint quota) with `--dist loadgroup`, each worker a session of its own. `make coverage`'s aws step does the same, and pytest-cov combines the workers' data. Expected wall time: about an hour instead of 100 minutes. It's bound by the longest test (33 min) plus the exclusive tests, which run alone at the end (about 27 min). The cost is unchanged (the same endpoints, overlapped in time).
 - **Locks:** `t2.lock` is now a readers-writer lock. An ordinary test holds it shared. A test marked `aws_exclusive` holds it exclusive and runs alone, with a turnstile so a waiting one isn't starved. `aws_gpu` adds `gpu.lock`, which no test uses yet.
   - Six tests are exclusive, each with its reason in the marker: the endpoint counts in `test_t2_preflight_paths.py`, both quota tests in `test_t2_plan.py`, the deploy and the changed-plan refusal in `test_t2_deploy.py`, and the text plan in `test_t2_cli_text.py`. All of them assert account-wide state or the shared hero weights and bundle.
   - The conftest starts the long tests first and the exclusive ones last.
@@ -6767,21 +6767,21 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 - **Lines no real test reaches on demand stay recorded** in `.scratch/archive/coverage-95/`: the GPU placement retry, the 35-minute IC deadline, and a preflight race.
 
 ## 2026-10-13 (integration tests: your AWS profile, account and region in .env)
-- **Any contributor can run the integration tests** (the human: "you need sth to make it easy for everyone", then "it is better to let user control AWS profile and account, region"). `.env` names your own AWS profile, made any way you like, plus the account and region. `docs/verification.md` opens with a three-step "Running the integration tests".
-- **Where the profiles live:** the standard AWS SDK chain, nothing generated. `tests/testenv.py` `aws_config()` is `GPUBOX_AWS_CONFIG_FILE`, else `AWS_CONFIG_FILE`, else the real home's `~/.aws/config`, and `aws_credentials_file()` is the same for credentials. A relative path is from the main checkout. To keep test profiles out of `~/.aws/config` (the human: "i don't want to polute .aws/config"), name any file, such as `.integration/aws-config`. Nothing writes to `~/.aws`. `GPUBOX_TEST_AWS_CONFIG` and the hand-kept-file default are gone.
+- **Any contributor can run the integration tests** (the human asked for a setup that is easy for everyone, and for the user to control the AWS profile, the account and the region). `.env` names your own AWS profile, made any way you like, plus the account and region. `docs/verification.md` opens with a three-step "Running the integration tests".
+- **Where the profiles live:** the standard AWS SDK chain, nothing generated. `tests/testenv.py` `aws_config()` is `GPUBOX_AWS_CONFIG_FILE`, else `AWS_CONFIG_FILE`, else the real home's `~/.aws/config`, and `aws_credentials_file()` is the same for credentials. A relative path is from the main checkout. To keep test profiles out of `~/.aws/config` (the human's requirement), name any file, such as `.integration/aws-config`. Nothing writes to `~/.aws`. `GPUBOX_TEST_AWS_CONFIG` and the hand-kept-file default are gone.
 - **The harness, the spikes and the reaper** give both files to botocore, and the CLI children get them as `AWS_CONFIG_FILE` and `AWS_SHARED_CREDENTIALS_FILE`. The harness still copies the config and runs each `credential_process` under the real HOME.
 - **Clear skips:** a profile that isn't in your AWS files skips the AWS suite with "profile '<name>' isn't in <path>; create it (any method, e.g. `aws configure sso`) or set GPUBOX_AWS_CONFIG_FILE in .env". The read-only profile is optional for T2.
-- **AWS settings renamed to `GPUBOX_AWS_*`** (the human: "put the prefix GPUBOX_AWS, we may want to support more platform in the future"), with no aliases. `GPUBOX_TEST_PROTECTED_NAMESPACES` became `GPUBOX_AWS_EKS_PROTECTED_NAMESPACES`. `GPUBOX_TEST_PROTECTED_K3D`, `GPUBOX_TEST_LOCAL`, `GPUBOX_T2` and `GPUBOX_SPIKE` stay. The account-info guard checks both prefixes.
+- **AWS settings renamed to `GPUBOX_AWS_*`** (the human asked for the GPUBOX_AWS prefix, because more platforms may come later), with no aliases. `GPUBOX_TEST_PROTECTED_NAMESPACES` became `GPUBOX_AWS_EKS_PROTECTED_NAMESPACES`. `GPUBOX_TEST_PROTECTED_K3D`, `GPUBOX_TEST_LOCAL`, `GPUBOX_T2` and `GPUBOX_SPIKE` stay. The account-info guard checks both prefixes.
 - **Next:** rename the keys in every checkout's `.env`.
 
 ## 2026-10-13 (integration-test files in the repo; ui on port 8000)
-- **Integration-test files moved into the repo,** per the human ("it is better to have local config in the repo, we can ignore it by default and don't commit it", and "remove the ~/.gpubox*").
+- **Integration-test files moved into the repo,** per the human: the local config belongs in the repo, ignored by default and never committed, and ~/.gpubox* must go.
   - The test-only AWS config and the T2/spike lock files now live in `<main checkout>/.integration/`, which is git-ignored. `tests/testenv.local_dir()` finds that folder through git's common dir, so every worktree shares it.
   - `.env` no longer names the config file.
   - `~/.gpubox-test`, `~/.gpubox-spike-locks` and `~/.gpubox-spike.lock` were removed.
   - A unit test now fails if test code builds a `~/.gpubox*` path.
-  - The product's own state stays in `~/.gpubox` (the human: "yeah").
-- **`gpubox ui` defaults to 127.0.0.1:8000** (the human: "use default port 8000"). `--port 0` still picks a free port. A busy port gives `port-in-use`, and its fix names `--port`.
+  - The product's own state stays in `~/.gpubox` (the human agreed).
+- **`gpubox ui` defaults to 127.0.0.1:8000** (the human asked for port 8000 as the default). `--port 0` still picks a free port. A busy port gives `port-in-use`, and its fix names `--port`.
   - Note for M4: the EKS port-forward of Ray Serve's 8000 must use another local port.
 - **Carried to P6:** the box policy should deny `.integration/` the way it denies `.env`. Its aws-config holds credential_process commands, not keys.
 
@@ -6789,7 +6789,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 - **Unit and integration are separate suites** (human, 2026-10-13). `tests/local` moved to `tests/integration/local`, `tests/aws` to `tests/integration/aws`, and every `network` test to `tests/integration/hub` (`test_detect_hub.py`, and the Hub tests of `test_sagemaker_preflight.py` and `test_cli_core.py`). `tests/conftest.py` marks `unit` and `integration` by path. New targets: `make test-unit`, `test-local`, `test-hub` (= `test-network`), `test-integration` and `test-tooling`. `make test` runs unit and local as two coverage runs and gates them combined with `fail_under`. `make coverage` prints unit, integration and combined lines before the 95% gate.
 
 ## 2026-10-13 (coverage to 95%)
-- **The human's floor:** "i need everything is above 95% for both file, line and function coverage". The AWS-account tests are integration tests, kept apart from unit tests, and the gate runs on unit and integration combined (the human's choice).
+- **The human's floor:** everything above 95%, for file, line and function coverage. The AWS-account tests are integration tests, kept apart from unit tests, and the gate runs on unit and integration combined (the human's choice).
 - **Gate:** `make covgate`, and `make coverage` across all four suites (15c96da). The split into `tests/unit` and `tests/integration/{local,hub,aws}` landed in c5790df. A runtime guard keeps unit tests off the network.
 - **Baseline across all four suites:** 93.65% lines and 98.37% functions, with 12 of 46 files below 95%. The real-AWS part took 73 minutes, and every endpoint was torn down.
 - **Gap tests (1b89d0f):** five agents wrote real tests for the gaps, one module group each, and a second agent reviewed each group and fixed what it found: asserts that couldn't fail, a coverage-only test.
@@ -6845,12 +6845,12 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
   - **Still open:** `stop` and `start` hitting AccessDenied still say "deploy again". A browser's `JSON.parse` may refuse very deep input before `pretty()` runs.
 
 ## 2026-10-12 (late night, P6 spikes and the account-info rule)
-- **The human's rule** "remember to use https://pypi.org/project/python-dotenv/. also don't commit any credentials and info related to account":
+- **The human's rule:** use https://pypi.org/project/python-dotenv/, and commit no credentials and no account information:
   - Test config now comes from a git-ignored `.env`, loaded with python-dotenv (33c1d95). `.env.example` is committed.
   - 63 files now use placeholders.
   - A guard in `make lint` refuses account IDs, `.env` values and home paths.
   - One slip: an in-progress plan file was committed by mistake and amended out at once (cba69d3, local only).
-  - Old history: the human chose "decide later".
+  - Old history: the human chose to decide later.
 - **P6 spikes S1 (Linux), S6 and S7 passed for $0** (merged 9d0e55d):
   - srt 0.0.79 boxes Claude Code and Codex, and passes 80 of 80 box-contract probes, each with an unboxed positive control.
   - The agent role's guard Deny holds against a `*:*` policy.
@@ -6860,7 +6860,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 - **Next:** the P6 plan, which folds these corrections in, then execute. S4, S5 and S8 run after the performance spikes finish. S1's sign-in check is waiting for the human.
 
 ## 2026-10-12 (late night, merges)
-- **Merged into main** (human: "Merge m1a-part-b into main locally, then clean up the worktree and branch", and "Merge both spike branches after Part B, resolving the reaper conflict"):
+- **Merged into main** (the human asked to merge m1a-part-b locally, then remove the worktree and branch, and to merge both spike branches after Part B, with the reaper conflict resolved):
   - `m1a-part-b` → 2c3ba27. M1a is complete on main.
   - `ft-spikes` → 4ae81b8.
   - `ds-spikes` → ed1904f.
@@ -6905,7 +6905,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
 - **M1a Part B done on branch `m1a-part-b`** (commits e2671fa..ee1b4af, plus Task 16's commit). Task 16 wrote the `gpubox-deploy` skill, brought the docs up to the code, and ran T2 end to end.
   - **Tests:** T0 414 passed (coverage 76.07%, gate 76). T1 18 passed (real Hub). T2 15 passed in 74 min, about $0.23 (receipt upper bounds, CPU only). The 3 offline harness tests run in T0.
   - **Measured on ml.c6i.xlarge (T2, 2026-10-12):** deploy to `ready` in 359 to 422 s (endpoint 139 to 185 s, container start 190 to 205 s, smoke 1.3 s), and a resumed deploy in 226 s. `stop` took 172 to 188 s (about 3 min) and `start` 220 s (3.7 min) (Task 10's runs: about 2.9 and 3.7 min). The alarm-driven wake took about 7 min from the raw call (the alarm fired after 3.5 min, and a copy served about 3.8 min later) with the instance still up (Task 10: 6.5 to 7 min). `down` 3.1 to 3.4 min (the IC and endpoint deletes are most of it), and 45 s endpoint-first with the new IC still Creating. The exit check through the CLI, a pty and `gpubox ui` took 17 min.
-  - **vLLM:** Part B's Task 15 is skipped (human: "Apply all three gates"). The skill sends LLMs to Bedrock where the model is there, else to Hugging Face or the user's EKS, and the human picks.
+  - **vLLM:** Part B's Task 15 is skipped (the human asked for all three gates applied). The skill sends LLMs to Bedrock where the model is there, else to Hugging Face or the user's EKS, and the human picks.
   - **Bootstrap 0.6-draft:** Task 8 Step 20's fallback wasn't needed (the operator's DeleteInferenceComponent is allowed under `ChangeOnlyOwnNamedTagged`). Step 24 kept no scaling action on `*`. A standalone TagResource is denied even with `gpubox:app`, so the scaling residual is a tagged RegisterScalableTarget only.
   - **`DataCacheConfig` didn't hold on CPU:** AWS refuses it next to `AdditionalModelDataSources`, so gpubox sets it only on Models without them, and no Ray template caches.
   - **Docs:** `skills/gpubox-deploy/SKILL.md`. The interfaces doc's sections 1 to 7 at the code. The design spec's sections 4 to 13 with Part B's rulings. `verification.md`'s T2 section with the cost of each test. The plans list.
@@ -6944,10 +6944,10 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
   - Backends stay flexible: SageMaker is the default for most tasks. LLMs go to Bedrock where available, else Hugging Face or the user's EKS.
   - "Apply all three gates": Part B Task 15 (vLLM) skipped for now. M1b template breadth waits for 8 interviews, and M1b is reordered around own code. M4 (EKS) waits for two design-partner asks.
   - P6 approved: after Part B's current tasks, design consent as a real boundary (the agent's profile can plan, observe and invoke only).
-- **Fine-tuning requested** ("since i want to finetune model too, there may need sth like unsloth, bedrock or sagemaker fine-tuning etc"). Research workflow running: SageMaker training jobs and managed fine-tuning, Bedrock customization and Custom Model Import, Unsloth and other trainers, and the agent fine-tuning landscape, each adversarially verified, then an options doc with a proposed design, spikes and questions.
+- **Fine-tuning requested** (the human wants to fine-tune models too, with something like unsloth, Bedrock or SageMaker fine-tuning). Research workflow running: SageMaker training jobs and managed fine-tuning, Bedrock customization and Custom Model Import, Unsloth and other trainers, and the agent fine-tuning landscape, each adversarially verified, then an options doc with a proposed design, spikes and questions.
 
 - **Part B Task 10 (stop, start, status, logs) complete** (a4693f5, 08726dc). Real AWS: stop about 2.9 min to 0 copies (scaling capped first), start about 3.7 min with a smoke request, a refused start when scale to zero was disarmed, and a deploy on a stopped app that points to `gpubox start`. Stop and start plan from the deployed state, so an undeployed `gpubox.toml` edit can't reach them. `status` never says "serving" for a broken endpoint. The stop result says when the instance is released (about 12.7 min on CPU). Three T2 sessions, about $0.31. The account is clean, and the stack is kept.
-- **Fine-tuning options researched** (`docs/research/2026-10-12-finetuning-options.md`, 4 lenses, each adversarially verified, plus an `/ml-review` pass, per the human's "remember to use /ml-review skill").
+- **Fine-tuning options researched** (`docs/research/2026-10-12-finetuning-options.md`, 4 lenses, each adversarially verified, plus an `/ml-review` pass, per the human's rule to use the /ml-review skill).
   - **Recommendation:** one `gpubox train` verb on SageMaker training jobs (AWS containers, vendored trainer deps, no network, IAM-capped runtime and instance). First use case: GLiNER2 LoRA on the user's own entity types on CPU spot, deployed into the hero template with a base-vs-tuned compare. Tuned LLMs are route-only (SageMaker serverless customization or Bedrock) until a serving path exists.
   - **ML review:** a CRITICAL split leak and a HIGH missing deploy gate. Both fixes are adopted: train/val/test with dedup and grouping, a machine-checked gate on strict entity F1 with a paired bootstrap, a size floor and a regression slice, synthetic-data provenance, and adapter switching under concurrency.
   - **Next:** the human reviews it (19 questions). Spikes S0–S3 cost under $1. Proposed M1c slot: after M1b's own-code work and P6.
@@ -6979,19 +6979,19 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
   - **Waiting on the human:** 13 questions (the key ones are in the marker).
 
 - **Human direction on scope** (recorded in `product-decisions.md`, 9421bbe):
-  - "the idea is to host any model, and the UI is to allow us to build a simple script to invoke them … don't build anything that is too specific."
-  - "It would be really similar to huggingface spaces, inference endpoint, sagemaker, etc. the idea is to make it simple, allow user to specify container, dependencies etc".
+  - gpubox hosts any model, and the UI lets a user build a simple script to invoke it. Nothing too specific gets built.
+  - gpubox is close to Hugging Face Spaces, Inference Endpoints and SageMaker. It stays simple, and a user names the container, the dependencies and the rest.
   - **Effect on Task 12:** it now builds one generic invoke page for any deployment: a request editor through the SigV4 proxy, the raw response, and a script panel that generates boto3, AWS CLI and SageMaker SDK code from a new target-agnostic `snippets` module. There's no NER-specific view. Spec 6 is relaxed for the script panel only: it may show the endpoint and IC names and the region, but still no ARNs, account IDs or credentials.
   - **New design study:** a workflow is designing the deployment spec (`gpubox.toml` v2: container or engine, custom image, dependencies, system packages, hardware, scaling, env and secrets). It draws on HF Spaces and Inference Endpoints, SageMaker, Truss, Cog and BentoML. Three research lenses, each adversarially verified, then a design and a critic pass. It feeds M1b's own-code block.
 
 
 
 ## 2026-10-12 (later)
-- **Market fit re-tested** for the current shape (human: "don't think about launching yet, but market fit. i will help review"). Workflow: 4 research lenses (competitors, demand and ICP, willingness to pay, distribution and risk), each adversarially verified (2 refuted and 32 weakened claims corrected), then a synthesis: `docs/research/2026-10-12-gpubox-market-fit.md`.
+- **Market fit re-tested** for the current shape (the human asked for market fit instead of a launch, and offered to review). Workflow: 4 research lenses (competitors, demand and ICP, willingness to pay, distribution and risk), each adversarially verified (2 refuted and 32 weakened claims corrected), then a synthesis: `docs/research/2026-10-12-gpubox-market-fit.md`.
   - **Verdict:** weak fit as a general "agent deploys an HF model to SageMaker" tool. HF's free skills already do inference-component scale to zero, plan-then-approve and teardown, and every SageMaker endpoint is private anyway. Plausible fit as a narrow wedge: non-LLM, non-transformers and own-code models, often GPU or over 6 GB, that must run in the user's own account. Biggest risk: nobody seen asking for the job yet.
   - **Proposals (for the human):** finish Part B Tasks 10–13 and 16, and make Task 15 (vLLM) optional. Gate M1b template breadth on 8 interviews and reorder it around own code + network isolation. Add an honest "do you need an endpoint?" step in `plan`. Make consent a real boundary without MFA (agent profile can't apply). Route LLMs to HF/AWS/Bedrock. Gate EKS on two design-partner asks.
   - **Waiting on the human:** the employer outside-activity question before any outreach, the wedge/ICP choice, and the build-plan gates. Part B continues meanwhile (P1).
-- **pmtui launch research removed** from `research/` (human: "i already launch. but keep details on market and good research"). The market parts stay in `research/agent-supervisor-market.md`.
+- **pmtui launch research removed** from `research/` (the human had launched already, and asked to keep the market details and the good research). The market parts stay in `research/agent-supervisor-market.md`.
 - **Task 10 (stop, start, status, logs)** committed on the branch (a4693f5). The review found two real issues: stop/start planned from gpubox.toml instead of the deployed state, and status could say "serving" for a non-serving endpoint. The fix round is running. Found: the alarm-driven wake took 6.5–7 min with the instance warm vs 41 s for an explicit copy update — a candidate for `invoke`/ui to set copies itself (M1b, human's call).
 
 ## 2026-10-12
@@ -7036,7 +7036,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
     - Corrections: the HF vLLM image ignores `route=`. Set `HF_ENABLE_LMCACHE=0` on g6.xlarge. Per-image AMIs. InstancePools for GPU capacity.
     - ECR check: all four new tags exist, and M0's Ray digests are exactly v1.5.0.
   - **Next:** fold the technical corrections into the spec once the Part B plan workflow lands. Then ask the human about the scope adds.
-- **All AWS tests moved to <test-account>** (human: "for gpu, use this account <test-account>", then "you can move all the test to <test-account>").
+- **All AWS tests moved to <test-account>** (the human asked for GPU work in <test-account>, then for every test to move there).
   - **Harness:** `sm.py` and the reaper pin <test-account> (`<admin test profile>` profiles). The `aws_stack` session fixture creates the `gpubox` stack when the first session starts. The last session out reaps everything, including `weights/`, then deletes the stack and verifies. A shared and an exclusive file lock keep a parallel session's stack from being deleted under it. `reap --delete-stack` refuses outside the test account, and refuses if the bucket isn't empty. `gpu_quota_ok` is now a live, read-only check.
   - **Proof:** (c) vLLM passed again in the fresh account, which also exercised a from-scratch bootstrap: IC 397 s, invoke 200. Afterwards the stack, roles, bucket, endpoints, models, ICs, alarms and log groups were all gone. `test_pin` + `test_bootstrap` passed through the new fixture (6 passed, stack created then deleted). T0 159 passed.
   - **Old account cleaned:** in <retired-account>, the 5.2 GB `weights/` cache, the `gpubox` stack, the bucket and both roles were deleted and verified gone. Its GPU evidence is kept as `docs/spikes/m0/*-acct-sm.json`.
@@ -7055,7 +7055,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
     - The allowlist is c6i, then c7i, then g6, per M0 step 0.
     - typer 0.27 vendors its own Click, so the CLI uses an injected `typer.Context` and Typer's exception types instead of `import click`.
     - One test asserts on `.fix`, not on the message.
-- **M0 underway (human: "I approve the spec; write the M0 + M1a plan and start the M0 spike").**
+- **M0 underway (the human approved the spec, and asked for the M0 + M1a plan and the start of the M0 spike).**
   - **Plans:**
     - M0 plan is `docs/plans/2026-10-11-m0-sagemaker-spike.md`, executed natively.
     - M1a Part A (the core that doesn't depend on M0) is being drafted to `docs/plans/2026-10-11-m1a-part-a-core.md`. Part B (the SageMaker target) follows the M0 results.
@@ -7073,7 +7073,7 @@ Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the 
   - **Running in parallel on AWS:** (b) scale to zero, (a) Ray DLC + GLiNER2, (f) stuck IC, (g) model swap, then (c) vLLM AMI followed by (e) SD 1.5 on the one g6 slot. (d) and (h) wait for (a).
 - **Spec reviewed twice (multi-agent workflows):** pass 1 had 6 lenses, 38 agents and 31 confirmed fixes. Pass 2 covered consistency and implementability, with 15 confirmed fixes and a new `docs/specs/2026-10-11-gpubox-interfaces.md`. Milestones are now M0 spike, M1a hero slice, M1b rest of the alpha, M2 UI and providers, M3 skills and alpha launch, M4 EKS. Human answers recorded in working-rules (credential profiles, Budgets alert, fixtures, EKS spot GPU). **Waiting on the human's spec review** before writing-plans.
 - **Spec drafted:** `docs/specs/2026-10-11-gpubox-design.md` (sections 1-13: UX, architecture, lifecycle, templates, UI, security, errors, real-system testing, skills, layout, milestones M0-M4, risks). A spec-review workflow is running (6 lenses, skeptic verification, then fixes).
-- **Docs restructure (human):** the brief is now a short generic goal. Rules moved to `docs/working-rules.md` and the current product shape to `docs/product-decisions.md`, and `docs/README.md` indexes everything. The human said "continue" to the stuck marker, so I'm writing the full design spec.
+- **Docs restructure (human):** the brief is now a short generic goal. Rules moved to `docs/working-rules.md` and the current product shape to `docs/product-decisions.md`, and `docs/README.md` indexes everything. The human told me to continue at the stuck marker, so I'm writing the full design spec.
 - **EKS amd64 capacity:** answered read-only. The CPU NodePools allow both amd64 and arm64, so amd64 nodes appear when pods select them.
 - **EKS test cluster (human):** account <eks-test-account>, `<EKS test cluster>` (us-east-1), EKS 1.36 Auto Mode, API auth, KubeRay operator v1.7.0 cluster-wide with `RayServiceIncrementalUpgrade=true` (use the `NewCluster` strategy). GPU pools `general-gpu-node-pool` (on-demand) and `gpu-mixed-node-pool` (spot + taint `gpu-mixed-workload`), both tainted `nvidia.com/gpu`, empty now, consolidate after 5 min. CPU pool `general-cpu-node-pool` runs 13 Graviton (arm64) nodes: x86 images need an `amd64` node selector, or use multi-arch Ray images. Tests go only in a new namespace `gpubox-test`, deleted after each test. Touch no existing namespace (including those in `GPUBOX_TEST_PROTECTED_NAMESPACES`) and no other resource.
 - **Human decisions:** v1 targets SageMaker first, then KubeRay on EKS (EC2 box dropped for production simplicity). Hosted LLM providers (Together, Fireworks, Groq, Bedrock) in v1 go through the OpenAI SDK, with LiteLLM only where needed. The wheel bundles the Python library and the JS frontend. A CLI consent prompt plus an optional MFA deploy role. Private-only v1.

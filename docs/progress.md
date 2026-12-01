@@ -2,6 +2,23 @@
 
 Newest first. Each entry gives the work, the decisions and what is next.
 
+## 2026-12-01 — A tag publishes, and PyPI needs no token
+
+The human linked GitHub to PyPI, so the release goes through trusted publishing.
+`.github/workflows/release.yml` runs on a tag that starts with `v` and nothing else runs it, so every published
+version is a tag in the history.
+
+The job refuses a tag that disagrees with `__version__`, then runs CI's own gates (`make lint`,
+`make test-frontend`, `make test-unit`), builds both artifacts, uploads them to PyPI with
+`uv publish --trusted-publishing always`, and creates the GitHub release with the wheel and the sdist attached.
+PyPI goes first, so a failed upload leaves no release pointing at a version nobody can install. The repository
+holds no PyPI token: the job signs the upload with its own OIDC token.
+
+Three values must match the publisher on PyPI, or the upload is refused: this repository, the workflow file
+`release.yml`, and the environment `pypi`. `docs/development.md` says how to cut a release.
+
+Next: the maintainer checks those three on PyPI, then tags v0.1.0.
+
 ## 2026-12-01 — The distribution is gpubox-cli, and the command stays gpubox
 
 The maintainer asked how to publish to PyPI. The name `gpubox` is taken: `pypi.org/project/gpubox` belongs to

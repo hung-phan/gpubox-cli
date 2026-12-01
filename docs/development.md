@@ -199,7 +199,27 @@ The paid tiers never run there. `make test-aws`, `test-cluster*`, `test-hyperpod
 resources and cost money, so a person runs them. `make test-local` stays out too, because it drives a real browser
 and a local Ray. The coverage gate reads the unit and local tiers together, so it stays a local gate as well.
 
-A release workflow does not exist yet. The plan is a tag that publishes to PyPI.
+## Releasing
+
+A tag publishes. `.github/workflows/release.yml` runs on a tag that starts with `v`, and nothing else runs it, so
+every published version is a tag in the history.
+
+The job refuses a tag that disagrees with `__version__` in `src/gpubox/__init__.py`. Then it runs the same gates as
+CI (`make lint`, `make test-frontend`, `make test-unit`), builds the wheel and the sdist with `make build`, uploads
+them to PyPI, and creates the GitHub release with both files attached. PyPI comes first, so a failed upload leaves
+no release pointing at a version nobody can install.
+
+PyPI takes the upload through **trusted publishing**: the job signs it with its own OIDC token, and the repository
+holds no PyPI token. The publisher on PyPI must name this repository, the workflow file `release.yml` and the
+environment `pypi`. A mismatch in any of the three is refused at the upload step.
+
+To cut a release:
+
+1. Set the new version in `src/gpubox/__init__.py`, in its own pull request, and merge it.
+2. `git tag v<version>` on the merge commit, then `git push origin v<version>`.
+3. Watch the run. Nothing else is needed, and nothing local is published.
+
+The distribution is `gpubox-cli` and the command is `gpubox`, because another project holds `gpubox` on PyPI.
 
 ## No account info
 

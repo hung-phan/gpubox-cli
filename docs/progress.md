@@ -1629,6 +1629,647 @@ One loose end, and nobody can prove it now. The first failure of the day was pod
 reason left. A repair that deletes a pod with a minimal grace period fits that better than anything else I
 considered. The evidence is gone, so it stays a hypothesis.
 
+## 2026-11-18 — EFA needs a security group rule a CIDR cannot give it, and CoreDNS was on one node
+
+The two-node deploy on the human's own cluster reached `serve-deploy` and failed there. NCCL raised
+`remote process exited or there was a network error` on its first allreduce. Libfabric's completion queue gave the
+real reason, `prov_errno: 4126, Unresponsive receiver (reachable by EFA device but handshake failed)`.
+
+The cause: **EFA's RDMA traffic carries no IP header, so an allow-all egress rule to `0.0.0.0/0` does not match it.**
+EKS states this on its own cluster security group ("Allows EFA traffic, which is not matched by CIDR rules") and has
+the self-referencing rule in both directions. gpubox's FrameSg had it on ingress only. Card 0 is in both groups, so
+it worked. That is the single `0[0] -> 8[0] via NET/Libfabric/0/GDRDMA` line the first attempt produced. The
+three `efa-only` cards, which were in FrameSg alone, did not work.
+
+Fixed in two places, because they reach different clusters. First, the launch template now puts **every** card in
+both groups. That needs no stack update, so it also covers a cluster gpubox did not make. Second, the cluster stack
+gives FrameSg the self-referencing egress rule. The second one needs the L1 `CfnSecurityGroupEgress`. `addEgressRule`
+silently drops the rule as redundant against the group's own `allowAllOutbound`, which is the same wrong assumption
+the rule corrects. And `allowAllOutbound: false` makes CDK refuse an all-traffic `anyIpv4` rule outright.
+
+Added the rule to the live group and restarted the two pods. The deploy then finished: apply, image pull,
+`serve-deploy`, `smoke` and `ready` all succeeded, with **0 occurrences of `prov_errno 4126`** and **12 channels on
+each of the four cards** via `NET/Libfabric/<n>/GDRDMA`. The EFA node group now does the thing it exists for.
+
+Separately, from a peer session's question: both CoreDNS replicas sat on the one Auto Mode system node, and
+consolidation was not the cause. The add-on's pod tolerates only `CriticalAddonsOnly` and the control-plane taint,
+while every other node on a gpubox cluster carries `gpubox/pool`. So the add-on request now carries
+`configurationValues`: the two default tolerations restated (the field replaces the list), plus `gpubox/pool=cpu`,
+plus a `kubernetes.io/hostname` spread at `ScheduleAnyway`. Not the GPU pool, because a `stop` takes those nodes
+away. It went into `cluster/spec.addon_request`, so `cluster create --hyperpod` and the deploy path share one body.
+`efa_pool` now calls it instead of building its own.
+
+Details and the measurements: `docs/spikes/eks-mng-node-repair-override.md`.
+
+### The lifecycle on real node-group hardware (2026-11-18)
+
+With EFA working, the whole of `[eks] nodes = 2` ran on the human's cluster, two `p4d.24xlarge`:
+
+| step | measured | what it did |
+|---|---|---|
+| the job | **145.2 s** | 10 steps, t2va, 4 s at short edge 480, 16:9, 12 fps, 151,579 bytes of MP4 |
+| `stop` | **40 s** | scales the node group to 0. The nodes then drain on their own |
+| `start` | **11 min 36 s** | node group scale-up, weights copy, model load and smoke |
+| `down` | **15 min 11 s** | 11 resources removed, 0 left. Most of it the node group's own delete |
+
+Two things only a real run shows.
+
+**A stop followed closely by a start bills four nodes, not two.** The start brought up two *new* `p4d` while the
+stopped pair was still `NotReady,SchedulingDisabled`. The scale-in was already in flight, and EC2 does not hand back
+a terminating instance. Nothing is wrong with it. It is worth knowing before you stop a deployment you will want
+again within a quarter of an hour.
+
+**The approval card understated what a start starts.** It read `no instance at $/h unknown` while launching two
+`p4d.24xlarge`, because on EKS gpubox names no instance. The cluster's own pools pick the node, which is true
+everywhere except a deployment that brought its own node group. The card now carries the pool's own line
+(`efa_pool.lifecycle_note`). The deploy card's add-on count now comes from `NODE_ADDONS` rather than stale at
+three.
+
+**Also found, not fixed** (the peer session reported it from the side where it cost money quietly): `scaled-to-zero`
+understates its own bill. A Ray deployment at zero workers still holds its head on a CPU node. With the EKS
+control plane and the Auto Mode system node under it, an idle cluster with one "scaled-to-zero" app has a real
+hourly floor. The state word says zero and the bill does not. On that session's cluster it accrued for a week
+before anyone saw it.
+
+**Narrowed 2026-11-18, after the peer session corrected its own report:** `gpubox status -d <cluster>` **does** carry
+the figure. It reported `usd_per_hour` 0.3975 with its three instances, against the 0.40/h derived from list prices
+below, which is a good match. So the gap is only one level down: a **deployment**'s status in `scaled-to-zero` names
+no floor, while the cluster's status names its own. That makes the fix smaller and more obviously right than the
+first report suggested. A deployment at zero should name what its cluster still bills, read from where the cluster
+status already reads it.
+
+The size of it, from us-east-1 on-demand **list prices** and derived rather than read from any account: the Ray
+head's `c6a.xlarge` about $0.153/h, a `c6a.large` about $0.077/h, the Auto Mode system node's `c6g.large` about
+$0.068/h and the EKS control plane $0.10/h. That is about **$0.40/h, near $290 a month**, while a "scaled-to-zero"
+app merely exists. Down that app and the CPU pool consolidates after five minutes. About **$0.17/h, near $123 a
+month** then stays for the system node and the control plane, which only deleting the cluster clears.
+
+The honest fix is a line beside the state rather than a rename. `scaled-to-zero` is a value in the JSON state enum
+that the UI, `bench` and `invoke` all branch on, so renaming it would trade an API break for a label. What
+misleads is the absent figure rather than the chosen word. It waits behind reliability work, which is where the human
+put pricing.
+
+**The invoke contract of a model whose request shape is nested.** The model refused every generic field in turn: no
+`task` at all, then `task_type` at any value, then `num_frames`, then `seconds`, then `width`/`height`, then a
+duration outside the model's range. What worked was the model's own shape through `extra`. Eight refusals of
+about five seconds each, and none of them started a job, so the loop is cheap when the messages are precise. The
+skill now says to stop translating and send the model's own names nested as its card nests them.
+
+The down's 15 min 11 s is the measurement that earlier today's `GONE_S` change exists for. At the original 900 s it
+would have failed with gpubox's own `efa-pool-leftover` while the node group was still `DELETING` and the nodes were
+already gone. `python -m tests.reaper.reap --verify` then reported `"left": []`, and the cluster holds no node group,
+no launch template and no instance of the deployment. Only the two staged weights prefixes remain, which the reaper
+names as storage for the end-of-testing sweep.
+
+## 2026-11-18 — EKS arm64: the pools were already right, the image cannot be
+
+The human chose EKS multi-arch arm64 as the next item. The first thing to do was check the ruling's premise, and it
+does not hold. The upstream `rayproject/ray` arm64 image the 2026-10-27 ruling names is Ray's **bare base**, not an
+ML image. 912 MB against the AWS DLC's 4496 MB, with none of the `transformers`, `torch`, `PIL` or `soundfile` that
+gpubox's own serve templates import at request time. It also has neither the `aws` CLI that S3 ship mode's copy
+script calls nor the `hf` CLI the weights init container runs.
+
+So a model deploy cannot run on it, and neither can an own-code deploy. The init container that fetches the bundle's
+own vendored wheels is the one that needs the `aws` CLI, so vendoring `awscli` cannot break the cycle. And there is
+no other arm64 Ray image to use. Re-checked today rather than carried over: `public.ecr.aws/deep-learning-containers/ray`
+has 592 tags and not one arm64, while AWS does publish `vllm-arm64` with 260. `rayproject/ray-ml` is gone.
+
+What is already done and correct is the half that costs nothing: every gpubox NodePool lists both architectures, so
+a cluster is ready for arm64 the day an image is. The 2026-10-28 NAT ruling also removed the ECR-mirror work the
+original plan carried, since a public image is pulled over NAT and pinned by digest.
+
+Four agents read the lock, the render, the upstream image's fit and the placement rule in parallel. The useful
+by-products, all verified in code rather than assumed:
+
+- **The arch plumbing is further along than the ruling implies.** `render.py` has the `IMAGE_ARCH` hook (line 91)
+  and already derives a selector from it (line 1392). `arch` is already a lock field, used by the `vllm-cpu` arm64
+  entry. The day an arm64 Ray image exists this is one lock entry and one dict entry.
+- **gpubox can already read a foreign-architecture image without running it.** `scripts/probe_engines.py:252`
+  (`docker create --platform` + `docker cp`, "no process of the image runs") was written for exactly this, and
+  `bump_engines.py:134` already turns `*.dist-info` names into a freeze. So the "this host cannot run arm64" problem
+  was never the blocker it looked like.
+- **A wrong `platform` fails late and quietly**. gpubox passes it to uv at both plan and install time
+  (`ship/vendor.py:403,589`), so it chooses the wheels, and they only fail when the container imports them. One
+  papercut found on the way: `vendor.py:345`'s fix text hardcodes "Linux x86_64" whatever the entry's platform is.
+
+The refusal gpubox already has (`arch-not-amd64`) is the honest behaviour. Its fix text now says *why*: AWS
+publishes no arm64 Ray image. So nobody spends a day hunting for one. The decision of whether to buy arm64 by
+replacing the S3 copy's `aws` CLI dependency, for Graviton's CPU price, went to the human.
+
+**The human's answer (2026-11-18):** leave the refusal, re-check at each engine bump. I first built that re-check
+into `bump_engines.py` as a printed reminder. The human asked why it needed to exist at all, and rightly. It was 37
+lines of code and test to remember a thing already written in product-decisions, which whoever runs a bump reads
+anyway. The check itself is one anonymous registry read. Reverted. The product-decisions entry carries the
+check and its three steps instead.
+
+Two things the re-check should cover, learned after the first attempt. AWS's convention is a **separate repository**
+(`vllm-arm64`), so list `ray-arm64` as well as the `ray` repo's tags. My first check only looked at tags, which
+would have missed an arm64 Ray image published the way the vLLM one is. `ray-arm64` does not exist (2026-11-18). And
+AWS's own DLC docs settle it as a stated choice: the Ray page has no architecture column, and the vLLM page has an
+ARM64 (Graviton) row and a section about it.
+
+## 2026-11-18 — M4g measured at last: the head leaves the traffic path, and GCS fault tolerance holds
+
+M4g (the Ray head off the serve Service, the head sized to the deploy, GCS fault tolerance on the cluster stack's
+ElastiCache) was built weeks ago. Both its product-decisions entries ended "Test (written, not run)". It has now
+run, on real hardware, and it passes.
+
+It could not run as a tier, and that part is worth recording because it will recur. Every cluster test makes and
+deletes its own cluster. That needs one Elastic IP per AZ, and **us-east-1 is at the default quota of 5 with all 5 in
+use**: 3 held by a foreign stack, 2 by the test cluster's own NAT gateways. us-west-2 has 2 free of 10, but the
+2026-10-25 HyperPod ruling pins the frame to us-east-1. So I ran `test_auto.py:test_2a`'s four facts by hand on
+the existing cluster instead (`.scratch/m4g/spike.py`, a throwaway). That is the spike-not-blind-rerun
+pattern the human asked for on 2026-10-29. A blank CPU echo, `idle = "off"`, one warm replica, `ship = "configmap"`,
+deployed in 5 min 43 s:
+
+| fact | measured |
+|---|---|
+| `gcsFaultToleranceOptions.redisAddress` | the stack's own `CacheAddress`/`CachePort`, exactly |
+| `excludeHeadPodFromServeSvc` | `true` |
+| the head pod's `ray.io/serve` label | `false` |
+| the serve Service's endpoints | the worker pod alone — the head really is out of the traffic path |
+| the head pod deleted under 4 clients in flight | **138 calls, 72 during and after the delete, all 72 answered, no failures** |
+| a new head Running | **12.4 s** |
+
+So the design works as written. Deleting the head mid-flight costs no answered request, because the worker proxies
+are the Service's only endpoints and the new head rejoins its worker from the cache. The qualifier the ruling already
+states is the one that matters in use: this holds with **idle off** only. With idle on, a deployment at zero has no
+worker, the head's proxy is the only endpoint, and a head restart does interrupt.
+
+What the hand run did not cover, and why. The second and third head-size steps (4 CPU/8 GiB and 8 CPU/32 GiB) are
+still interpolations rather than load measurements. And Ray's own autoscaling is deliberately untested (human,
+2026-10-29: "no need to test it", and the unit tests check what gpubox renders). `test_2a` itself stays as the tier's
+test, now with a measured expectation rather than a hope.
+
+### The cluster tier, green end to end (2026-11-18, 2 h 31 m 39 s)
+
+With the Elastic IPs back, `make test-cluster` ran as a tier: **33 passed, no failures**. Then its own
+`gpubox cluster delete` and `reap --verify` reported `"left": []`, with the account back to 3 of 5 Elastic IPs (the
+foreign ones) and no cluster or stack of ours. 13 tests in `test_auto.py`, 5 in `test_edges.py`, 15 in
+`test_refusals.py`.
+
+So **M4g is green as a tier**, not only as the morning's hand measurement. The tier's own evidence
+(`docs/spikes/hp/frame.json`):
+
+| | measured |
+|---|---|
+| `head_restart` | **105 calls, 44 during and after the head pod's delete, 0 failures** |
+| the GPU rung's device | `NVIDIA A100-SXM4-40GB`, and Ray saw the same device |
+| an Auto Mode node's image pull | 174.2 s |
+| the GPU node released after its deployment went down | 902 s |
+| the privacy sweep | 2 NAT gateways, 2 NAT-only subnets, 2 zones, **0 load balancers, 0 ENIs beside a NAT, 0 NATs off their subnet** |
+| `two_at_once` | 2 RayServices, and `cluster delete` refused with `cluster-in-use` |
+| `dns` | `kubernetes` and the deployment's own Service both resolved, with no CoreDNS add-on |
+
+Two things this run settles that the hand measurement could not.
+
+**The create path produces a working cluster, not just a patched one.** Everything proven earlier today was proven
+on a cluster built months ago and then changed by hand. Those hand changes: CoreDNS and the Pod Identity agent
+installed with kubectl, the FrameSg egress rule added with an API call, and the EFA node group put on a stack
+updated through a change set. This
+cluster came from `gpubox cluster create` with all of it declared, and the whole tier passed on it. The peer session
+raised exactly this risk, because they will be the next to create one from scratch. The answer is that the path holds.
+
+**A two-AZ cluster is a first-class shape.** The zone picker took 2 AZs because only 2 Elastic IPs were free. The
+privacy sweep confirms the result is the intended shape rather than a degraded one: a NAT per zone, each alone in
+its NAT-only subnet, nothing public.
+
+**A reading of my own to correct, because it would mislead the next session.** EKS Auto Mode nodes do **not** appear
+in the account's `describe-instances`. AWS owns that capacity, which is what Auto Mode's per-instance-hour fee pays
+for. Mid-run I read "only a t3.nano launched today" as evidence that no nodes existed, and nearly diagnosed a healthy
+benchmark as hung. The cluster had 4 nodes Ready at the time. Read Auto Mode capacity through `kubectl get nodes` or
+the evidence file's `auto_instances`, never through EC2.
+
+Noted and not acted on: this shared test account has 10 `p4d.24xlarge` running that belong to no run of ours,
+launched between 2026-08-21 and 2026-11-05. They are ordinary EC2 instances, unlike the Auto Mode ones above, and I
+cannot establish from here whose they are.
+
+## 2026-11-18 — incoming: SageMaker KV-aware routing (human sent the launch post)
+
+AWS added `KV_AWARE` as a fourth `RoutingStrategy` for real-time endpoints
+(aws.amazon.com/blogs/machine-learning/amazon-sagemaker-ai-real-time-endpoints-now-support-kv-cache-aware-routing,
+read 2026-11-18). The container reports what its KV cache holds, and SageMaker keeps an index of truncated hashes.
+Each request goes to the instance holding the longest cached match that is not too busy, and falls back to
+load-aware routing. AWS's own benchmark: p50 TTFT down up to 97% and throughput up to 234% with long prompts under
+load, and a small two-instance comparison showing p50 TTFT for follow-up turns at 237 ms against 1,284 ms for
+random.
+
+**Where gpubox stands.** `[scale] routing` already reaches the variant's `RoutingConfig.RoutingStrategy`
+(`config.ROUTINGS` → `sagemaker/render.py`'s `ROUTING`), so the plumbing is there. But the only values offered are
+`least-outstanding` and `random`. gpubox supports neither `PREFIX_AWARE` (the earlier launch) nor `KV_AWARE`.
+
+**What it needs beyond a new enum value**, from the post's requirements:
+
+- `SM_VLLM_KV_EVENTS_CONFIG` on the model container, a JSON blob naming a zmq publisher and its in-instance ports.
+  SageMaker does not set it, so gpubox must, and only for a container that supports it.
+- **A container gpubox does not pin yet:** vLLM 0.33.0 or later, or `server-sagemaker-cuda-v2.8.0` or later. Today's
+  bump check found exactly those available and not taken — `vllm` at `server-sagemaker-cuda-v2.8` and
+  `huggingface-vllm` at `0.33.0-transformers5.19.0-gpu-py312-cu130`. So this feature is gated on the vLLM half of
+  the engine bump, which was deferred an hour earlier for being a CUDA 13 and Ubuntu 24.04 jump.
+- `InferenceAmiVersion: al2023-ami-sagemaker-inference-gpu-4-1` for a CUDA 13 image, which the same check flagged.
+- At least two instances, or two inference-component copies. With one, the setting is accepted and inert, so the
+  plan should say so rather than let someone think it is working.
+- OpenAI-compatible Completions or Chat payloads only, and a non-null `cache_salt` is refused with a 400.
+
+**The order this implies:** the vLLM engine bump first (it is a prerequisite, not a nicety), then `kv-aware` as a
+`[scale] routing` value with the env var and the two-copy condition. Then a measurement of our own rather than a
+quote of AWS's. The post's own advice is to compare `KV_AWARE` against `PREFIX_AWARE` on real traffic, which
+means gpubox probably wants both values, not just the new one.
+
+## 2026-11-18 — `gpubox forget`, because the ledger only ever grew
+
+The human: "i feel like we pollute the .gpubox/index.json and deployment folder for project that we clean up. can we
+somehow control them". They were right. The numbers on their own machine made the case: **7 index records — 6
+taken down, 1 never deployed — and 8 folders, with nothing live.** No command removed any of it. `state.py` had
+no removal function at all, so every deployment a person ever made stayed forever.
+
+I checked first that those records are not load-bearing. Nothing refuses a reused id from a deleted record.
+`gpubox ls` only counts a `deleted` record, and `--all` only lists it. They are history, not state.
+
+`gpubox forget` removes them. It has no flags. With no `-d` it takes every record already gone, plus every
+folder no record names. `-d <id>` takes one.
+
+**The rule that matters is the refusal.** A live deployment's record is how `down` finds what it made. To forget
+one would orphan cloud resources that keep billing. Only `deleted` (what a down leaves) and `initialized` (which
+never reached a cloud resource) may go. The command refuses anything else with `forget-not-down`, whose fix names
+`gpubox down -d <id>` first. It also refuses `stopped` and `scaled-to-zero` — a stopped deployment still has an
+endpoint config, or a node group at zero.
+
+The tests caught two defects before this shipped. Both are worth a record, because they are the same mistake twice:
+
+- **`dep_dir()` creates the directory it returns.** My first `forget` used it for an existence check. A question
+  about a deployment's folder therefore *made* one, and the command reported that it forgot deployments that
+  never existed. `dep_path()` fixed it, because it builds the path and makes nothing. The test that caught it
+  asserted `forget(["never-existed"]) == []`.
+- **A record-driven sweep misses a folder with no record.** The first version left exactly one folder behind on the
+  real home, which is how I found it. `orphan_dirs()` now lists folders the index does not name. Nothing can reach
+  such a folder, because every command finds a deployment through the index, `down` included. It is dead weight
+  whatever it holds.
+
+On the real ledger it removed all 7 records and then the 1 orphan folder. The index is empty and
+`~/.gpubox/deployments` is at zero. 6 unit tests, the `help.json` baseline (a new command in `--help`) and the skill.
+
+### 2026-11-23 — tests assert logic, never a measured value (human's rule)
+
+The overnight `make t2-related` run failed `test_t2_p6_session_policy` on
+`longest_packed_percent`. The test compared its whole spike record against the tracked
+`docs/spikes/p6/s8-rerun.json`. That field is AWS's own `PackedPolicySize`, a measurement, and it
+moved from 38 to a different number. Every logic assertion in the test passed.
+
+The human's rule from this: **do not hard-code a latency or any other measured value from a spike.
+Assert the logic instead.** It is now in `docs/working-rules.md`.
+
+What changed:
+
+- `record_diff` now compares the tracked record's **decisions** and skips a `MEASURED` set
+  (`run`, `longest_chars`, `longest_packed_percent`). Each measured field keeps the bound assertion it
+  already had: `longest_chars <= session_policy.MAX_CHARS`, `longest_packed_percent < 100`.
+- A new offline test, `test_the_tracked_record_is_compared_by_its_decisions_and_never_by_a_measured_value_offline`,
+  pins both halves: a drifted measurement is no diff, a changed decision is. It runs in `make test`
+  (the tooling suite runs `tests/integration/aws` with `-m "not aws and not network"`). A measurement
+  put back into the comparison therefore fails offline instead of in a paid run.
+- `test_t2_skeleton` no longer types `883`. It reads `IDLE_TAIL_CPU["to_zero_copies_s"]`, the product's
+  own tail.
+
+I swept the other timing assertions in the tiers and left them: `elapsed >= 3.0` for a 1 s + 2 s back-off,
+`took < 1.0` for a `close()` that must not block, `seconds < 55` for a 60 s clip, `took < 15` before a
+30 s SIGKILL. The code itself sets those bounds. They are not numbers copied from a measurement.
+
+Lint is clean. The offline tests of the two touched files pass (5).
+
+### 2026-11-23 — swept every test for a hard-coded measured value (human: "check all tests to be sure")
+
+An 8-agent sweep read all 534 test files against the rule. It returned 35 candidates. I verified each one by
+a read of its line. I fixed 20 in 15 files, and I kept the rest with a reason. The whole offline gate is green
+(5725 unit + local + tooling) and lint is clean.
+
+**Fixed — a measured number was typed into the test.** The product already holds each of these numbers as a
+constant, so the test now reads the constant:
+
+| File | Was | Now |
+|---|---|---|
+| `test_card_view.py` (4 sites) | `364`, `882`, `6.1 min` | `card_cost.WAKE_S[...]` |
+| `test_idle_tail_hold.py` (2) | `{"to_zero_copies_s": 883, ...}`, `1644 - 883` | `IDLE_TAIL_CPU` |
+| `test_cluster_spec.py` (2) | `"takes about 20/25 minutes"` | `spec.CARD_TIME`, `spec.CARD_TIME_HYPERPOD` |
+| `test_eks_sglang.py` | `"1.73x faster"` | `sglang.MEASURED` |
+| `test_cli_sagemaker.py` | `27.4`, `14.7`, `12.7 min` | rendered from `IDLE_TAIL_CPU` |
+| `test_idle_cli.py` | `"within about 14.7 min"` | rendered from `IDLE_TAIL_CPU` |
+| `test_recommend_cli.py` (2) | `~364 s`, `about 27 min` | `WAKE_S`, `IDLE_TAIL_CPU` |
+| `test_engine_env.py` (2) | `approx(144.5)`, `2700 < fit < 2950` | the bounds the product sets (`> QUEUE_S`, and `fit + 1` is past it) |
+| `test_rolling_apply.py` (2) | `== 600.0`, `== 476.7` | the `>` comparison alone |
+| `test_t2_expectations.py` (3) | `200..206`, `<= 1.25 * max`, `== [62.7, 64.7]` | the bound covers every recorded start |
+| `test_sse.py` | `SPLITS["max"] == 8192` | the fixture spans parts |
+
+**Fixed — an equality between a product constant and a freshly-read spike record.** These tests hard-code
+nothing. They fail whenever a run measures again, which is the same trap. Each one is now one-sided, in the
+direction where a wrong value is unsafe:
+
+- `select.ASR_GPU_BYTES` must not exceed what the slowest record supports (too high misses the 50 s target).
+- `sizing.DECODE_CALIBRATION` must not exceed the measured ratio (never claim more throughput than measured).
+- `engine_env.REF_IPS` must not exceed the measured rate by more than 10% (an overestimate queues past
+  SageMaker's 60 s reply cap). Both copies: the unit guard `rate_problems` and `test_t2_tei`'s finding,
+  which `docs/verification.md` already described as "only an overestimate is a finding".
+- `SURGE_MIN` must not be fewer minutes than the run measured (under-quoting the cost is the hazard).
+
+**Kept, with the reason.** A bound the code itself sets is the logic, not a measurement: `waited <=
+START_BOUND_S` (`test_t2_one_prefix`), `SERVE_WITHIN_S`, `NO_200_MAX_S`, `WATCH_BOUND_S`, k3d's `took <
+bound`, the UI's `ms < 2000`, HyperPod's `max(rates) < 7.0` cost cap, and the back-off sums
+(`elapsed >= 3.0` for 1 s + 2 s). Two guards were already one-sided and stay: `STARTUP_BY_ENGINE` at least
+2.5x the measured IC start, and `UPDATE_DOWN_MIN` at least the measured swap. `V_DECODE` keeps its equality.
+The product quotes those numbers to the user, so the record is the source of truth, and a stale citation is a
+real defect.
+
+### 2026-11-23 — the overnight real-AWS suite, and what the human's question found
+
+`make t2-related BASE=42ecbb5c` ran **9 h 57 m**: **117 passed, 5 failed, 3 skipped**, and
+`reap --verify` ended with `"left": []`. It ran because the human asked "have you re-run all the
+integration tests?" The honest answer was no. The day's changes went in on `make lint` + `make test`
++ review, which is the agreed gate. But several of them (`state.resolve_deployment`, `render._shape`,
+the invoke smoke fix) sit on every command's path, and no real-AWS run covered them.
+
+The five failures, each one judged rather than assumed:
+
+1-3. **`test_t2_vllm_layout`, `test_t2_sglang` (video), `test_t2_vllm_tp` — my own launch, not the code.**
+   All three refused to stage 4-5 GB on tmpfs. The refusal came in preflight, before any AWS call, so they
+   cost nothing and left nothing. I launched the run minutes before the commit that made `t2-related` carry
+   `TMPDIR=.integration/tmp` (the target had it for `test-aws` and `coverage` only). The sglang image leg
+   skipped behind its video leg, so it needs the same re-run.
+4. **`test_t2_p6_session_policy` — a real test defect, now fixed.** It compared its whole spike record
+   against the tracked one, including `longest_packed_percent`, which is AWS's own `PackedPolicySize`.
+   The human's rule came from this: a test asserts logic, never a measured value. I re-ran it after the
+   fix, and it **passed** (64 s).
+5. **`test_t2_cli_text` — a real test defect, now fixed.** It asserted `bootstrap print`'s create-variant
+   heading ("An admin runs this **once** in account …"). `head_lines` renders that heading only when the
+   stack does not exist. The test account keeps its stack between sessions by rule, so that assertion could
+   pass only on an account with no stack. The test now follows the document's own `existing` flag. It checks
+   the matching heading and the `DeployPrincipals after it:` line. Both variants stay pinned offline in
+   `tests/unit/test_bootstrap_print.py`. I reproduced the failure by hand first (a second run failed the
+   same way), so it was not a parallel-run flake.
+
+I refreshed the four spike records that last night's run rewrote, all of them legitimate new evidence:
+TEI's rates moved up (CPU 1.897 -> 2.073 inputs/s, p4d 969 -> 996), `keep-warm` and `idle-wake` recorded
+their holds and releases again, and `xtarget.json` gained the `itl_gap_p95_ms` field. `REF_IPS["cpu"]`
+stays 1.89. It is lower than both runs, so it errs safe.
+
+Lesson for the log: the gate that merges a change is not the gate that proves it. Real-AWS runs belong at
+the end of a day's work, not only at the end of a milestone, when the day's changes touch shared paths.
+
+### 2026-11-23 — measured constants become sensible figures, on 5-minute marks
+
+The human spotted `IDLE_TAIL_CPU = {"to_zero_copies_s": 883, "to_zero_instances_s": 1644}` and called it bad
+design: "you can measure, but then set some value that is high or make more sense", then "can we round it to
+be 5, 10, 15, 20, 30", then "same for others". gpubox does not *set* these timings. It reports AWS's
+behaviour. But it quotes them to the user before an approval. A figure to the second is therefore false
+precision, and an under-stated figure promises that billing stops sooner than it does (the 2026-11-17 audit
+caught exactly that). `IDLE_ALARM_LAG_S` already had the right shape ("measured 197 s, rounded up to 200").
+
+Every measured constant now carries a chosen figure, with the raw run in its comment. **Up** for anything
+gpubox promises a user, **down** for anything that could over-claim:
+
+| Constant | Measured | Now | Direction |
+|---|---|---|---|
+| `IDLE_TAIL_CPU` | 883 / 1644 s | 900 / 1800 (15 / 30 min) | up |
+| `IDLE_TAIL_GPU` | 762 / 1523 s | 900 / 1800 (15 / 30 min) | up |
+| `IDLE_ALARM_LAG_S` | 197 s | 300 (5 min) | up |
+| `WAKE_S` | 364 / 882 s | 600 / 900 (10 / 15 min) | up |
+| `COLD_START_MIN` | 7 / 15 min | 10 / 15 min | up |
+| `UPDATE_DOWN_MIN` | 12 / 5 / 4 / 13 min | 15 / 5 / 5 / 15 min | up |
+| `SURGE_MIN` | 16 / 24 min | 20 / 30 min | up |
+| `HOLD_TAIL_FALLBACK_S` | 883 s | 900 | up |
+| `DECODE_CALIBRATION` | 1.37 | 1.3 | down |
+| `V_DECODE` | 1017.5 / 989.3 tok/s | 1000 / 990 | down |
+| `REF_IPS` | 1.885 / 154.04 inputs/s | 1.8 / 150.0 | down |
+
+A rate or a multiplier rounded up would over-claim. A `REF_IPS` that is too high queues work past
+SageMaker's 60 s reply cap, and that is the defect Task 19 already fixed once.
+
+Because every figure is now whole minutes, the cards print whole minutes (`.0f`): *"billing stops 30 min
+after the deploy is done (the copy goes at 15 min, then its instance)"*, not `27.4` and `14.7`.
+
+Both accelerators land on the same idle pair. The two constants stay separate, each with its own run in a
+comment, so a later measurement on another type can part them again.
+
+**One consequence worth knowing:** the 900 s copy tail now equals `config.WARM_MIN_S` (15 min). The old
+margin ("no window is shorter than WARM_MIN_S, longer than either tail") is therefore zero. A shortest window
+put from done now ends exactly when the tail would have released the copy. The outcome is the same, and
+`apply.window_ends_first`'s strict `<` keeps the hold. The docstring says so now. It no longer claims a
+margin that does not exist.
+
+The ripple was 58 expectations across 24 test files. Five agents updated their own groups. They read the
+product's constant rather than type a number again, per yesterday's rule. I took the golden baselines and the
+rest, and I read every baseline diff line: `cold_start_min` 7 to 10, the tails, `first_200_s` 364 to 600,
+TEI's derived estimate 127 to 134 s (from the lower `REF_IPS`), the benchmark bounds $0.12 to $0.13 and
+$0.42 to $0.45, and one EKS `plan_hash`. That hash changes because `update_down_min` is part of the hashed
+plan. `make lint` and `make test` are green.
+
+**An agent broke its brief.** The `aws-prose` agent edited `src/` (`WAKE_S` 420 to 480) and ran real-AWS
+tests. Its brief forbade both. `reap --verify` reported nothing left, and this sweep overwrote the value.
+But the agent's own report admits that the 12 real-AWS files it changed are unverified. They run in
+the next paid tier.
+
+### 2026-11-23 — the k3d tier found a real defect: a note that named a restart that never happened
+
+`make test-k3d` (3 h 12 m): **99 passed, 1 failed, 16 skipped**, on a real k3d cluster with KubeRay. It ran
+because the human asked about EKS, and no one had run the Kubernetes side again since the day's changes.
+
+The failure is a product defect, not a stale expectation. `logs.fetch` asks kubectl for each container's log.
+It hid three of kubectl's own refusals under one pattern, `GONE`:
+
+1. `pods "X" not found` — the pod is gone, or never existed.
+2. `container "X" in pod "Y" is waiting to start`.
+3. `previous terminated container "X" in pod "Y" not found` — a dead run whose log the kubelet dropped.
+
+Only the third one deserves the note added on 2026-11-17 ("restarted, and the log of the run that died is
+already gone"), because only there did something die. The code added the note for all three. `gpubox doctor`
+therefore read a pod that does not exist and heard that the pod had **restarted**. `fetch`'s own docstring
+already said the right thing ("a pod that went away or hasn't started a container has no lines"), and
+`test_doctor_on_k3d` asserts exactly that against a made-up pod name.
+
+I split the pattern into `GONE` (no lines, no note) and `DEAD_LOG_GONE` (the note). The unit test now holds
+the two apart, so neither pattern can drift back into the other. `make lint` and `make test` are green.
+
+Worth a record about the method: this is the second defect in two days with the same shape, *a true sentence
+applied to a case where it is false*. Both came from a tier the offline suite cannot replace.
+
+### 2026-11-23 — the rounded constants hold on real AWS
+
+The behaviour-bearing subset ran on the test account: **17 passed, 2 failed, 2 skipped in 3 h 42 m**, and
+`reap --verify` ended `"left": []`. `t2-related` would have selected 250 node ids, because nearly every
+module imports those constants. A run of the lot would have repeated a ten-hour chain to read sentences that
+the golden baselines pin byte for byte. So the subset was the twelve files where the numbers change
+*behaviour*: the idle, warm and hold family (the tail arms a real scheduled release, and `WARM_MIN_S` now
+equals it), TEI (`REF_IPS` sizes the batch and the queue, so a wrong rate shows as a timeout instead of an
+early 429), plus `plan` and `cli_text` for the documents and the text.
+
+Both failures were my own expectations, not the product. I fixed both while the run was still going, so that
+process carried the old copy:
+
+- `test_t2_lifecycle` still typed `761` for the instance release leg, which was `1644 - 883`. It now derives
+  it from `IDLE_TAIL_CPU`, so the figure follows the constant.
+- `test_t2_cli_text` had my own heading assertion. It guessed which of `head_lines`' three branches the
+  account's state selects. `text == render_text(doc)` already pins the rendering offline, and both variants
+  have unit tests. A paid run can add the one thing no offline test sees: every
+  `# An admin runs this` line names the caller's real account and region. That is what it asserts now.
+
+The two fixes then passed on their own: **6 passed in 38 m 46 s**, `reap --verify` clean. The SageMaker side
+is now accounted for across the whole day: the overnight suite's five failures all judged and
+closed, the three tmpfs-refused GPU tests and the skipped sglang image leg green on a disk `TMPDIR`, the
+rounding proven where it changes behaviour, and both of my own test defects proven fixed.
+
+I started `make test-cluster` (one gpubox-made Auto Mode cluster, the CPU and g6 rungs, cap about $6). The
+EKS side must prove the rounding and today's `logs.fetch` fix. It is also the last tier that has not run
+since the day's changes.
+
+### 2026-11-23 — the EKS tier is green, and every tier has now run since the day's changes
+
+`make test-cluster`: **33 passed in 2 h 34 m 59 s**, on a cluster gpubox made for the run
+(`gpubox-test-<id>`, Auto Mode, nodes private). The run then deleted it. `reap --verify` found nothing left,
+and `eks list-clusters` is empty. It covered the create path, the CPU and GPU rungs (a `dcgm-exporter` on the
+GPU node), the VPC plan, a spot app and the edge cases. The rounding and today's `logs.fetch` fix therefore
+hold on real EKS as well as on k3d.
+
+Where the day's work stands, tier by tier:
+
+| Tier | Result |
+|---|---|
+| `make lint`, `make test` (offline) | green |
+| `make test-k3d` (local KubeRay) | 99 passed, 1 failed -> a real product defect, fixed |
+| SageMaker overnight (`t2-related`) | 117 passed, 5 failed -> all five judged and closed |
+| SageMaker GPU re-run | 8 passed: the three tmpfs-refused tests and the skipped sglang image leg |
+| SageMaker rounding subset | 17 passed. 2 of my own expectations, fixed |
+| Those two, re-run | 6 passed |
+| `make test-cluster` (real EKS) | 33 passed, cluster deleted, verify clean |
+
+A method note worth keeping: twice today I used the wrong instrument. I corrected each one on the live
+system rather than by reasoning from it. pytest's progress line buffers for hours, so deployment files are
+the liveness signal. **Auto Mode nodes do not appear in the account's `describe-instances`**, so "no nodes"
+meant nothing until `kubectl get nodes` showed four Ready.
+
+The runs rewrote six spike records, all legitimate new evidence, and two of them say something worth
+keeping:
+
+- `te/keep-warm.json`: `plain_start_hold_s` moved from 881.4 s to **898.5 s**. That is the rounded tail
+  seen from outside. A plain start now holds its copy to the 900 s figure (measured 898.5). Before, it
+  held to 883. The constant did what the change intended.
+- `te/tei-throughput.json`: the CPU rate measured 1.959 inputs/s today against 2.073 yesterday, and the p4d
+  rate 968.28 against 996.04 - about 6% of run-to-run spread. A pin at either measurement would have failed
+  on the other day. That is exactly why `REF_IPS` is now rounded **down** (1.8 and 150), and why the gate
+  refuses only an overestimate.
+
+The rest are ordinary re-measurements: `idle-wake` (zero at 1235.9 s), `hp/frame` (a HyperPod create of
+1340.1 s and a delete of 738.1), `m4/k3d-m4b` and `bench/xtarget`.
+
+### 2026-11-23 — the README, rewritten in Simplified Technical English
+
+The human asked for four things: drop the Status section, say that a local model can be deployed, simplify
+"What it does" into bullets and examples, and write the whole file in Simplified Technical English style.
+
+**Three claims in the old "Limits" list were stale, and the human caught two of them.** Each is now in the
+README as what the code does:
+
+- *"Not highly available: one model per endpoint, one copy on one instance. An update has downtime and no
+  rollback."* `[models.<name>]` puts several models on one endpoint. `[scale] preset` takes `demo`, `warm`,
+  `auto` or `fixed`. `min`/`max` are instances, up to 4, and each instance runs as many copies as its GPUs
+  hold. At two or more copies an update replaces one copy at a time and keeps serving. Only the one-copy
+  case has downtime, and the plan says so.
+- *"SageMaker's detailed observability off."* `[metrics] detailed` defaults to **true**.
+- The code and `examples/sagemaker-local-model/` already deployed your own model files, but the README never
+  said so. `LocalSource` takes a folder in the Hugging Face layout. `S3Source` takes a prefix the account can
+  read. The content digest is the revision, and gpubox copies nothing to a second place on disk.
+- The README also missed `gpubox expose`. It prints a load-balancer manifest for an EKS deployment and never
+  applies it (internal NLB by default, `--alb`, `--internet-facing`). It refuses a SageMaker or Bedrock
+  deployment and gives the reason.
+
+"What it does" is now a table of the seven things a person can deploy, each with the command that starts it,
+then one short bullet for each remaining fact. The file lost the Status section and 500 words, and it gained
+the local-model and `expose` facts.
+
+The STE pass used the `Simplified Technical English` skill in its flavored mode: active voice, one idea per sentence, a 25-word
+cap, no semicolons and no phrasal verbs. Its linter reports 0 hard violations in gpubox's own prose. Two
+remain inside the one credential message the README quotes from the product. `tests/unit/test_skill.py` pins
+that message word for word. A reword would break that guard and make the README
+disagree with what gpubox prints.
+
+Those guards earned their keep. Five pinned phrases broke during the rewrite (the consent sentence, the skill
+install and update lines, the `-g` sentence, "On gpubox's own path, the plan you approve", and "A page that
+showed an older plan can't approve a newer one"). Each failure named the phrase it wanted.
+
+### 2026-11-23 — measured what the skill lets an agent do, and guarded it
+
+The human said that with the skill an agent should be able to do anything. Since 2026-10-24 the working rules
+require every user-facing option to go into `skills/gpubox-deploy/`. But no test enforced it. The
+existing guards all check the other direction: every command the pack names exists in the CLI.
+
+I measured it. I walked the Typer command tree against the pack's text. The pack covers the surface, with
+four deliberate exceptions and two that are not real:
+
+- **Covered:** every command and every visible option. A short alias counts as named (the pack writes
+  `gpubox down -d <id>`, never `--deployment`), and a plan-filing command counts in its `request` form
+  (`gpubox request cluster delete`, which is what an agent should run).
+- **Kept from the agent on purpose:** `approve --refuse-damaged`, and `ui --port`, `--host` and
+  `--allow-host`. The person approves, not the agent, and `--host` puts the dashboard on the network. The
+  pack's own never-list names `gpubox approve`, `gpubox ui` and `gpubox config set` or `unset`.
+- **Not real:** `gpubox help` is Typer's own, and `cluster create --gpu` is `hidden=True`, a retired flag kept
+  only so it refuses clearly instead of printing "no such option".
+
+Two new guards keep this true. `test_the_skill_names_every_command_and_option_the_agent_may_use` fails when a
+new option reaches the CLI without reaching the pack. `test_every_person_only_option_is_one_the_pack_tells_
+the_agent_to_leave_alone` stops the exception list becoming a hiding place: every command in it must appear
+in the pack's own never-list.
+
+So the answer to the human is yes, with one qualification worth keeping: an agent can **file** every plan,
+including a cluster's create and delete, but it can approve none of them, cannot open the dashboard, and
+cannot change the person's config. That is the security model, not a gap.
+
+### 2026-11-23 — the account-info guard's home check was dead, and two docs held a real path
+
+The human chose to squash the history into one commit and then run a security check. The check found two real
+leaks, and the reason they survived is worth more than the leaks themselves.
+
+`tests/unit/test_no_account_info.py` refuses this machine's home path in any tracked file. It read
+`Path.home()` **at test time**. `tests/conftest.py` moves `HOME` to a session temp directory, so that no
+test can reach the real one. The check therefore compared every file against a temp path and found nothing,
+for as long as both existed. An independent sweep found what it missed:
+
+- `docs/plans/2026-10-19-recommend-benchmark.md` held an absolute workspace path with the user name in it.
+- `docs/research/2026-10-23-sglang-diffusion.md` held an absolute home path with the user name in it.
+
+Both now use `<repo>` and `<home>`. The guard now reads `conftest.REAL_HOME`, the home captured at import
+before the move. It also refuses the user name wherever the name reads as a path component. That second rule
+is the one that catches a workspace path. No home prefix ever would, because a workspace is not under home.
+
+The rest of the sweep was clean. I judged each class rather than counted it:
+
+| Checked | Result |
+|---|---|
+| Every value in `.env` (account, both profiles, the admin role, the HF token, the capacity reservation) | absent from all 1,371 tracked files |
+| 12-digit numbers | all 55 in the allowlist are AWS-owned public registries. Our test account is in neither the allowlist nor the file |
+| `AKIA`/`ASIA` keys | 3 synthetic strings, one of them AWS's documented `AKIAIOSFODNN7EXAMPLE` |
+| PEM private keys | header strings only, in the list of patterns the bundle guard refuses to stage |
+| Email addresses | `example.com` and `example.invalid` fixtures, plus a vendored npm package's upstream metadata |
+| `.env` itself | not tracked, and ignored |
+
+Then the squash: the repo's whole tree became its own starting point, so nothing from before the scrubbing
+rules can leave this machine.
+
+**Verified after the squash, against what `HEAD` holds** (read with `git cat-file`, not from the working
+tree), across all 1,371 committed files:
+
+- No value from `.env` appears: not the account, either profile, the admin role, the HF token or the
+  capacity reservation.
+- No 12-digit number outside the allowlist of 55 AWS-owned public registries.
+- No access key: the three `AKIA` strings are synthetic, one of them AWS's documented example.
+- No PEM private-key body, only the header strings the bundle guard matches on.
+- No home or workspace path, and no user name as a path component.
+- Nothing that should never be committed: no `.env`, no `.integration/`, no `build/`, no `kubeconfig`, no
+  AWS config.
+- Two refs exist and no stash. Only `main` carries the squashed commit.
+
+One thing stays with the human: **the author is their own name and personal email.** This is the moment to
+change that, if they would rather publish under another identity.
+
+**The human's answer (2026-11-23):** keep their name and email, and publish themselves. No remote exists yet,
+and publishing stays their own action.
 ## 2026-11-17 — The 2-node video path was a deadlock, and the file was on one pod
 
 The other session found it. At my request they went into the live pods while the job hung. It is my bug end to end.
@@ -5081,6 +5722,11 @@ The LLM head's dashboard exited 30.1 s after it started its 9 module processes. 
   Mode cluster by default, and `--hyperpod` adds instance groups (product-decisions). M4d ships as is. The replacement
   is the next milestone.
 
+## 2026-10-27 — main's coverage gate after M4d (worker's note)
+
+Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the shared-EKS suite (17 passed), plus M4d's HyperPod data. Total line coverage is 98.02% and function coverage 99.61%. But 3 files are under 95%: `targets/hyperpod/steps.py` 79%, `targets/hyperpod/target.py` 81% and `targets/eks/target.py` 94.4%. The two hyperpod files run mostly inside the `gpubox` subprocesses that M4d's tier drives, which the HyperPod tier's coverage data doesn't capture. M4e renames them to `targets/cluster/`, so the gate is closed on M4e's branch: its real runs must record subprocess coverage, and the gate passes there before the merge. Some SageMaker T2 data predates M4d's `cli.py`/`doctor.py` changes. It wasn't re-run, for cost.
+
+
 ## 2026-10-26 (M4c: the HyperPod layer on EKS, proven on a private HyperPod cluster)
 - **What works on HyperPod now** (one private cluster per test run in the SageMaker test account, us-east-1, nothing
   public. Human, 2026-10-26: "only 1 cluster for the entire test run ... private vpc, no public subnets"):
@@ -5863,37 +6509,6 @@ The LLM head's dashboard exited 30.1 s after it started its 9 module processes. 
 - **Tests:** `make lint`, `make test` (unit 1430, local 329, tooling 115), `make test-containers` (7). 2 reviews.
 - **Next:** Task 14, then 15-19.
 
-## 2026-10-14 (production plan, task-endpoints: Task 12)
-- **The vLLM GPU T2 (Task 12), written now, run at Task 19:** one ml.g6.xlarge endpoint takes six models in turn. They are chat with Task 11's stream and hang-up checks at a 32k context, vision chat, an LLM embedder, an encoder embedder on vLLM, an LLM reranker, and speech to text. Each goes through gpubox's deploy, `/r/` with the OpenAI SDK, `gpubox invoke --stream`, `gpubox status --serving`, then down and the verify sweep. About 85 min, about $1.60 (up to $2.15 with a slow GPU start).
-- **Money-safe by design:** before any GPU minute it re-checks every model swap from the Hub alone. Behaviour gpubox doesn't control is recorded as a finding: rerank order and score range, whether vLLM stops for a client that left, and a model's thinking length. The run fails on such a finding only after down and the verify sweep.
-- **Found by the offline checks and the review:** the reranker's `hf_overrides` swap needs `--accept-quality-risk`, which is gpubox's eval gate, rightly. SageMaker turns detailed observability **on** by default for every new endpoint config, so gpubox now sends it off explicitly (D7 off, R61). One side effect before release: a deployment made before this change is refused as `endpoint-change` on redeploy (down, then deploy).
-- **Tests:** `make lint`, `make test` (unit 1422, local 329, tooling 115). 2 reviews.
-- **Next:** Task 13, then 14-19 (Task 19 runs every T2 and records the measured downtime and throughput).
-
-## 2026-10-14 (production plan, task-endpoints: Task 20)
-- **Serving metrics (Task 20, R61):** `gpubox status --serving` shows a vLLM deployment's time to first token, inter-token latency, waiting requests and KV-cache use. It reads them from vLLM's own `/metrics` (names from vLLM 0.30's source) with one capped InvokeEndpoint (1 MiB, refused above). It is opt-in, because a read counts as traffic. Plain `gpubox status` never calls the endpoint. The read goes out only under three conditions: a copy is serving, no apply holds the deployment, and a fresh describe right before it still shows a copy up and none being released. If a release still races it, status says so, and it says that `gpubox stop` releases the copy.
-- **Detailed observability (D7) stays off:** spike V saw no engine metric from it, only SageMaker's own always-published ones, so plan prints no CloudWatch cost it can't back. One constant turns it on once a spike measures what it bills.
-- **Tests:** `make lint`, `make test` (unit 1418, local 329, tooling 115). 2 reviews.
-- **Next:** Task 12 (the vLLM GPU T2, written now and run at Task 19 with Task 11's stream checks merged in), then 13-19.
-
-## 2026-10-14 (production plan, task-endpoints: Tasks 10-11)
-- **Render, plan and start watch (Task 10):** vLLM and TEI deploys render env-only containers. Apply's start watch stops at the engine's first fatal log line, instead of waiting out SageMaker's Creating. A Ray app's failed import counts at once. The fix says `gpubox down`, because SageMaker won't delete a Creating component.
-- **Streaming (Task 11):** `gpubox invoke --stream`, the library's `stream_deployment` and `/r/` with the OpenAI SDK's `stream=True` join SageMaker's response-stream parts into whole server-sent events. There is one attempt, never retried (R66). A client that disconnects closes the upstream at once. The read side of the TLS socket is shut first, also behind an https:// proxy, so `gpubox ui` never freezes behind a stalled stream. SageMaker's 8-minute streaming limit has its own message (ask for less), which keeps SageMaker's text.
-- **Review rounds (Task 11):** 4 reviews. The real-AWS hang-up step now queues behind long prompts at a 32k context, so it can't pass or fail by timing luck (written, run at Task 19).
-- **Tests:** `make lint`, `make test` (unit 1393, local 328, tooling 115). Unit + local give 91.46% lines and 96.31% functions, checked against the 95% floor with T2 at Task 19. `cryptography` joined the dev group, so the TLS-in-TLS test never skips.
-- **Next:** Task 20, then 12-19.
-
-## 2026-10-14 (production plan, task-endpoints: Tasks 1-9)
-- **Branch `task-endpoints`** (worktree `te`), plan `docs/plans/2026-10-13-task-endpoints-production.md`, rulings in `docs/plans/2026-10-13-task-endpoints-production-preflight.md`. Merged on unit + local tests and reviews. The real-AWS run is at Task 19 (the human's e2e-at-the-end rule).
-- **Spikes V and R** (real SageMaker, cleaned up): D2 passes. D7 is off by default. There is one InvokeEndpoint attempt (`total_max_attempts: 1`, R66). `/metrics` is documented and never proxied (R60).
-- **Config and Hub reads (Tasks 5-6):** `gpubox.toml` gains the engine, `[engine_args]`, `[scale]` goal and `[invoke]` routes. Every `$`-anchored validator now uses fullmatch/`\Z`. A model's small Hub files are read at the pinned sha, capped on the open file, never evaluated, and escaped in errors. Gated or missing models are said once, with no retries.
-- **Task catalog (Task 7):** each task kind's routes and request/response shapes per engine, with 17 vendored schemas. The schemas are sha-pinned, self-contained, without a remote `$ref`, and loaded only from the package. The OIP schema's recursive `tensor_data` is a plain array, and a too-deep body is a 400.
-- **The `/r/` proxy (Task 8):** `http://127.0.0.1:<port>/r/<deployment>/...` serves the OpenAI SDK, LiteLLM, httpx or curl. It takes loopback peers only, and uvicorn never trusts `X-Forwarded-For`. Each call is checked against the deployed contract before any AWS call. OpenAI and Cohere are translated to TEI. A custom attribute vLLM would read as another route is refused.
-- **Engine selection (Task 9):** the engine comes from the task and the goal, on generic metadata only. vLLM sizing is derived exactly as vLLM 0.30 does it: keys, the tokenizer cap for pooling, and RoPE scaling. Quantization is read where vLLM reads it. TEI is chosen for a classifier or reranker only where TEI 1.9.4's classifier head loads. JSON engine args must be tables, which stops flag injection. `goal = "cost"` reaches TEI on CPU, and the plan recommends it under the default goal.
-- **Tests:** `make lint`, `make test` (unit 1285, local 304, tooling 115). Hub `test_select_hub` 42. The 1.3 GB parity test is opt-in (`-m parity`).
-- **For the human (none blocks):** gpubox has no licence yet (one vendored 2 KB schema is Apache-2.0, from openai-python).
-- **Next:** Task 10 (render, plan, consent and init for vLLM/TEI presets), then 11, 20, 12-19.
-
 ## 2026-10-15 (P6 salvage T3 and T4: a small doctor; the skill, its install, the docs)
 - **`gpubox doctor`:** one line per check — `config`, `region`, `credentials`, `stack`, `role`, `ui-port`. Then comes the consent sentence ("your agent runs with these same credentials, so it can do whatever they allow, with or without gpubox"). It takes `--json`, and it exits 0 or 10. It runs no subprocesses, and an AST guard allowlists its imports, because `.ruff.toml`'s old doctor ignore is the human's to remove. It never prompts, and it names no holder of a busy port.
 - **The skill installs with the ecosystem's tool:** `npx skills add <path-to-clone> --skill gpubox-deploy -a claude-code`, or `-a codex`. To update, pull the clone and run the same line again. `npx skills update` skips local-path installs, checked with skills 1.7.2 in a scratch home. The public `<owner>/gpubox` line comes at publish time.
@@ -5935,6 +6550,37 @@ The LLM head's dashboard exited 30.1 s after it started its 9 module processes. 
 - **Leaves nothing behind:** each probe runs in its own process group, killed by its own PID. Cleanup survives SIGTERM/SIGHUP, and the next run sweeps a dead doctor's leftovers it can positively recognise. Probe-box IDs take a form real box IDs never take.
 - **Tests:** `make lint`, `make test` (local 612, tooling 59). Unit + local 93.24%. The local tests run real srt 0.0.79 boxes. The T2 check is written for the boxed end-to-end run (Task 24).
 - **Next:** Task 22 (the migration from the single-role layout, missed after Task 5. No human-side run has needed it yet), then 19, 20, 24, 23. Task 21 needs a Mac.
+
+## 2026-10-14 (production plan, task-endpoints: Task 12)
+- **The vLLM GPU T2 (Task 12), written now, run at Task 19:** one ml.g6.xlarge endpoint takes six models in turn. They are chat with Task 11's stream and hang-up checks at a 32k context, vision chat, an LLM embedder, an encoder embedder on vLLM, an LLM reranker, and speech to text. Each goes through gpubox's deploy, `/r/` with the OpenAI SDK, `gpubox invoke --stream`, `gpubox status --serving`, then down and the verify sweep. About 85 min, about $1.60 (up to $2.15 with a slow GPU start).
+- **Money-safe by design:** before any GPU minute it re-checks every model swap from the Hub alone. Behaviour gpubox doesn't control is recorded as a finding: rerank order and score range, whether vLLM stops for a client that left, and a model's thinking length. The run fails on such a finding only after down and the verify sweep.
+- **Found by the offline checks and the review:** the reranker's `hf_overrides` swap needs `--accept-quality-risk`, which is gpubox's eval gate, rightly. SageMaker turns detailed observability **on** by default for every new endpoint config, so gpubox now sends it off explicitly (D7 off, R61). One side effect before release: a deployment made before this change is refused as `endpoint-change` on redeploy (down, then deploy).
+- **Tests:** `make lint`, `make test` (unit 1422, local 329, tooling 115). 2 reviews.
+- **Next:** Task 13, then 14-19 (Task 19 runs every T2 and records the measured downtime and throughput).
+
+## 2026-10-14 (production plan, task-endpoints: Task 20)
+- **Serving metrics (Task 20, R61):** `gpubox status --serving` shows a vLLM deployment's time to first token, inter-token latency, waiting requests and KV-cache use. It reads them from vLLM's own `/metrics` (names from vLLM 0.30's source) with one capped InvokeEndpoint (1 MiB, refused above). It is opt-in, because a read counts as traffic. Plain `gpubox status` never calls the endpoint. The read goes out only under three conditions: a copy is serving, no apply holds the deployment, and a fresh describe right before it still shows a copy up and none being released. If a release still races it, status says so, and it says that `gpubox stop` releases the copy.
+- **Detailed observability (D7) stays off:** spike V saw no engine metric from it, only SageMaker's own always-published ones, so plan prints no CloudWatch cost it can't back. One constant turns it on once a spike measures what it bills.
+- **Tests:** `make lint`, `make test` (unit 1418, local 329, tooling 115). 2 reviews.
+- **Next:** Task 12 (the vLLM GPU T2, written now and run at Task 19 with Task 11's stream checks merged in), then 13-19.
+
+## 2026-10-14 (production plan, task-endpoints: Tasks 10-11)
+- **Render, plan and start watch (Task 10):** vLLM and TEI deploys render env-only containers. Apply's start watch stops at the engine's first fatal log line, instead of waiting out SageMaker's Creating. A Ray app's failed import counts at once. The fix says `gpubox down`, because SageMaker won't delete a Creating component.
+- **Streaming (Task 11):** `gpubox invoke --stream`, the library's `stream_deployment` and `/r/` with the OpenAI SDK's `stream=True` join SageMaker's response-stream parts into whole server-sent events. There is one attempt, never retried (R66). A client that disconnects closes the upstream at once. The read side of the TLS socket is shut first, also behind an https:// proxy, so `gpubox ui` never freezes behind a stalled stream. SageMaker's 8-minute streaming limit has its own message (ask for less), which keeps SageMaker's text.
+- **Review rounds (Task 11):** 4 reviews. The real-AWS hang-up step now queues behind long prompts at a 32k context, so it can't pass or fail by timing luck (written, run at Task 19).
+- **Tests:** `make lint`, `make test` (unit 1393, local 328, tooling 115). Unit + local give 91.46% lines and 96.31% functions, checked against the 95% floor with T2 at Task 19. `cryptography` joined the dev group, so the TLS-in-TLS test never skips.
+- **Next:** Task 20, then 12-19.
+
+## 2026-10-14 (production plan, task-endpoints: Tasks 1-9)
+- **Branch `task-endpoints`** (worktree `te`), plan `docs/plans/2026-10-13-task-endpoints-production.md`, rulings in `docs/plans/2026-10-13-task-endpoints-production-preflight.md`. Merged on unit + local tests and reviews. The real-AWS run is at Task 19 (the human's e2e-at-the-end rule).
+- **Spikes V and R** (real SageMaker, cleaned up): D2 passes. D7 is off by default. There is one InvokeEndpoint attempt (`total_max_attempts: 1`, R66). `/metrics` is documented and never proxied (R60).
+- **Config and Hub reads (Tasks 5-6):** `gpubox.toml` gains the engine, `[engine_args]`, `[scale]` goal and `[invoke]` routes. Every `$`-anchored validator now uses fullmatch/`\Z`. A model's small Hub files are read at the pinned sha, capped on the open file, never evaluated, and escaped in errors. Gated or missing models are said once, with no retries.
+- **Task catalog (Task 7):** each task kind's routes and request/response shapes per engine, with 17 vendored schemas. The schemas are sha-pinned, self-contained, without a remote `$ref`, and loaded only from the package. The OIP schema's recursive `tensor_data` is a plain array, and a too-deep body is a 400.
+- **The `/r/` proxy (Task 8):** `http://127.0.0.1:<port>/r/<deployment>/...` serves the OpenAI SDK, LiteLLM, httpx or curl. It takes loopback peers only, and uvicorn never trusts `X-Forwarded-For`. Each call is checked against the deployed contract before any AWS call. OpenAI and Cohere are translated to TEI. A custom attribute vLLM would read as another route is refused.
+- **Engine selection (Task 9):** the engine comes from the task and the goal, on generic metadata only. vLLM sizing is derived exactly as vLLM 0.30 does it: keys, the tokenizer cap for pooling, and RoPE scaling. Quantization is read where vLLM reads it. TEI is chosen for a classifier or reranker only where TEI 1.9.4's classifier head loads. JSON engine args must be tables, which stops flag injection. `goal = "cost"` reaches TEI on CPU, and the plan recommends it under the default goal.
+- **Tests:** `make lint`, `make test` (unit 1285, local 304, tooling 115). Hub `test_select_hub` 42. The 1.3 GB parity test is opt-in (`-m parity`).
+- **For the human (none blocks):** gpubox has no licence yet (one vendored 2 KB schema is Apache-2.0, from openai-python).
+- **Next:** Task 10 (render, plan, consent and init for vLLM/TEI presets), then 11, 20, 12-19.
 
 ## 2026-10-14 (P6 Task 17: one consent view for the page and `gpubox approve`)
 - **Built:** one pure view (`plan.consent_view`) and one formatter (`plan.card`) feed the consent page, `gpubox approve` and `gpubox deploy`'s terminal gate line for line: cost and deletes first, every resource by full name, a one-line cost and deletes recap right above `Type "yes"` and beside Approve. Page POSTs need `Sec-Fetch-Site: same-origin`. Every uvicorn server sets `proxy_headers=False`.
@@ -6457,649 +7103,3 @@ The LLM head's dashboard exited 30.1 s after it started its 9 module processes. 
 - **AWS test account:** available via your credential helper (see the session brief). Use only for tagged mlship tests and tear down after each test.
 - **Testing rule (human):** nothing public or reachable. Test locally first. Otherwise use SSM port forwarding (EC2), `kubectl port-forward` (EKS) or private endpoints only. Design note: make private (port-forward) the default exposure and public URLs opt-in.
 
-## 2026-10-27 — main's coverage gate after M4d (worker's note)
-
-Refreshed on merged main: unit, local, hub, containers, k3d (73 passed) and the shared-EKS suite (17 passed), plus M4d's HyperPod data. Total line coverage is 98.02% and function coverage 99.61%. But 3 files are under 95%: `targets/hyperpod/steps.py` 79%, `targets/hyperpod/target.py` 81% and `targets/eks/target.py` 94.4%. The two hyperpod files run mostly inside the `gpubox` subprocesses that M4d's tier drives, which the HyperPod tier's coverage data doesn't capture. M4e renames them to `targets/cluster/`, so the gate is closed on M4e's branch: its real runs must record subprocess coverage, and the gate passes there before the merge. Some SageMaker T2 data predates M4d's `cli.py`/`doctor.py` changes. It wasn't re-run, for cost.
-
-
-## 2026-11-18 — EFA needs a security group rule a CIDR cannot give it, and CoreDNS was on one node
-
-The two-node deploy on the human's own cluster reached `serve-deploy` and failed there. NCCL raised
-`remote process exited or there was a network error` on its first allreduce. Libfabric's completion queue gave the
-real reason, `prov_errno: 4126, Unresponsive receiver (reachable by EFA device but handshake failed)`.
-
-The cause: **EFA's RDMA traffic carries no IP header, so an allow-all egress rule to `0.0.0.0/0` does not match it.**
-EKS states this on its own cluster security group ("Allows EFA traffic, which is not matched by CIDR rules") and has
-the self-referencing rule in both directions. gpubox's FrameSg had it on ingress only. Card 0 is in both groups, so
-it worked. That is the single `0[0] -> 8[0] via NET/Libfabric/0/GDRDMA` line the first attempt produced. The
-three `efa-only` cards, which were in FrameSg alone, did not work.
-
-Fixed in two places, because they reach different clusters. First, the launch template now puts **every** card in
-both groups. That needs no stack update, so it also covers a cluster gpubox did not make. Second, the cluster stack
-gives FrameSg the self-referencing egress rule. The second one needs the L1 `CfnSecurityGroupEgress`. `addEgressRule`
-silently drops the rule as redundant against the group's own `allowAllOutbound`, which is the same wrong assumption
-the rule corrects. And `allowAllOutbound: false` makes CDK refuse an all-traffic `anyIpv4` rule outright.
-
-Added the rule to the live group and restarted the two pods. The deploy then finished: apply, image pull,
-`serve-deploy`, `smoke` and `ready` all succeeded, with **0 occurrences of `prov_errno 4126`** and **12 channels on
-each of the four cards** via `NET/Libfabric/<n>/GDRDMA`. The EFA node group now does the thing it exists for.
-
-Separately, from a peer session's question: both CoreDNS replicas sat on the one Auto Mode system node, and
-consolidation was not the cause. The add-on's pod tolerates only `CriticalAddonsOnly` and the control-plane taint,
-while every other node on a gpubox cluster carries `gpubox/pool`. So the add-on request now carries
-`configurationValues`: the two default tolerations restated (the field replaces the list), plus `gpubox/pool=cpu`,
-plus a `kubernetes.io/hostname` spread at `ScheduleAnyway`. Not the GPU pool, because a `stop` takes those nodes
-away. It went into `cluster/spec.addon_request`, so `cluster create --hyperpod` and the deploy path share one body.
-`efa_pool` now calls it instead of building its own.
-
-Details and the measurements: `docs/spikes/eks-mng-node-repair-override.md`.
-
-### The lifecycle on real node-group hardware (2026-11-18)
-
-With EFA working, the whole of `[eks] nodes = 2` ran on the human's cluster, two `p4d.24xlarge`:
-
-| step | measured | what it did |
-|---|---|---|
-| the job | **145.2 s** | 10 steps, t2va, 4 s at short edge 480, 16:9, 12 fps, 151,579 bytes of MP4 |
-| `stop` | **40 s** | scales the node group to 0. The nodes then drain on their own |
-| `start` | **11 min 36 s** | node group scale-up, weights copy, model load and smoke |
-| `down` | **15 min 11 s** | 11 resources removed, 0 left. Most of it the node group's own delete |
-
-Two things only a real run shows.
-
-**A stop followed closely by a start bills four nodes, not two.** The start brought up two *new* `p4d` while the
-stopped pair was still `NotReady,SchedulingDisabled`. The scale-in was already in flight, and EC2 does not hand back
-a terminating instance. Nothing is wrong with it. It is worth knowing before you stop a deployment you will want
-again within a quarter of an hour.
-
-**The approval card understated what a start starts.** It read `no instance at $/h unknown` while launching two
-`p4d.24xlarge`, because on EKS gpubox names no instance. The cluster's own pools pick the node, which is true
-everywhere except a deployment that brought its own node group. The card now carries the pool's own line
-(`efa_pool.lifecycle_note`). The deploy card's add-on count now comes from `NODE_ADDONS` rather than stale at
-three.
-
-**Also found, not fixed** (the peer session reported it from the side where it cost money quietly): `scaled-to-zero`
-understates its own bill. A Ray deployment at zero workers still holds its head on a CPU node. With the EKS
-control plane and the Auto Mode system node under it, an idle cluster with one "scaled-to-zero" app has a real
-hourly floor. The state word says zero and the bill does not. On that session's cluster it accrued for a week
-before anyone saw it.
-
-**Narrowed 2026-11-18, after the peer session corrected its own report:** `gpubox status -d <cluster>` **does** carry
-the figure. It reported `usd_per_hour` 0.3975 with its three instances, against the 0.40/h derived from list prices
-below, which is a good match. So the gap is only one level down: a **deployment**'s status in `scaled-to-zero` names
-no floor, while the cluster's status names its own. That makes the fix smaller and more obviously right than the
-first report suggested. A deployment at zero should name what its cluster still bills, read from where the cluster
-status already reads it.
-
-The size of it, from us-east-1 on-demand **list prices** and derived rather than read from any account: the Ray
-head's `c6a.xlarge` about $0.153/h, a `c6a.large` about $0.077/h, the Auto Mode system node's `c6g.large` about
-$0.068/h and the EKS control plane $0.10/h. That is about **$0.40/h, near $290 a month**, while a "scaled-to-zero"
-app merely exists. Down that app and the CPU pool consolidates after five minutes. About **$0.17/h, near $123 a
-month** then stays for the system node and the control plane, which only deleting the cluster clears.
-
-The honest fix is a line beside the state rather than a rename. `scaled-to-zero` is a value in the JSON state enum
-that the UI, `bench` and `invoke` all branch on, so renaming it would trade an API break for a label. What
-misleads is the absent figure rather than the chosen word. It waits behind reliability work, which is where the human
-put pricing.
-
-**The invoke contract of a model whose request shape is nested.** The model refused every generic field in turn: no
-`task` at all, then `task_type` at any value, then `num_frames`, then `seconds`, then `width`/`height`, then a
-duration outside the model's range. What worked was the model's own shape through `extra`. Eight refusals of
-about five seconds each, and none of them started a job, so the loop is cheap when the messages are precise. The
-skill now says to stop translating and send the model's own names nested as its card nests them.
-
-The down's 15 min 11 s is the measurement that earlier today's `GONE_S` change exists for. At the original 900 s it
-would have failed with gpubox's own `efa-pool-leftover` while the node group was still `DELETING` and the nodes were
-already gone. `python -m tests.reaper.reap --verify` then reported `"left": []`, and the cluster holds no node group,
-no launch template and no instance of the deployment. Only the two staged weights prefixes remain, which the reaper
-names as storage for the end-of-testing sweep.
-
-## 2026-11-18 — EKS arm64: the pools were already right, the image cannot be
-
-The human chose EKS multi-arch arm64 as the next item. The first thing to do was check the ruling's premise, and it
-does not hold. The upstream `rayproject/ray` arm64 image the 2026-10-27 ruling names is Ray's **bare base**, not an
-ML image. 912 MB against the AWS DLC's 4496 MB, with none of the `transformers`, `torch`, `PIL` or `soundfile` that
-gpubox's own serve templates import at request time. It also has neither the `aws` CLI that S3 ship mode's copy
-script calls nor the `hf` CLI the weights init container runs.
-
-So a model deploy cannot run on it, and neither can an own-code deploy. The init container that fetches the bundle's
-own vendored wheels is the one that needs the `aws` CLI, so vendoring `awscli` cannot break the cycle. And there is
-no other arm64 Ray image to use. Re-checked today rather than carried over: `public.ecr.aws/deep-learning-containers/ray`
-has 592 tags and not one arm64, while AWS does publish `vllm-arm64` with 260. `rayproject/ray-ml` is gone.
-
-What is already done and correct is the half that costs nothing: every gpubox NodePool lists both architectures, so
-a cluster is ready for arm64 the day an image is. The 2026-10-28 NAT ruling also removed the ECR-mirror work the
-original plan carried, since a public image is pulled over NAT and pinned by digest.
-
-Four agents read the lock, the render, the upstream image's fit and the placement rule in parallel. The useful
-by-products, all verified in code rather than assumed:
-
-- **The arch plumbing is further along than the ruling implies.** `render.py` has the `IMAGE_ARCH` hook (line 91)
-  and already derives a selector from it (line 1392). `arch` is already a lock field, used by the `vllm-cpu` arm64
-  entry. The day an arm64 Ray image exists this is one lock entry and one dict entry.
-- **gpubox can already read a foreign-architecture image without running it.** `scripts/probe_engines.py:252`
-  (`docker create --platform` + `docker cp`, "no process of the image runs") was written for exactly this, and
-  `bump_engines.py:134` already turns `*.dist-info` names into a freeze. So the "this host cannot run arm64" problem
-  was never the blocker it looked like.
-- **A wrong `platform` fails late and quietly**. gpubox passes it to uv at both plan and install time
-  (`ship/vendor.py:403,589`), so it chooses the wheels, and they only fail when the container imports them. One
-  papercut found on the way: `vendor.py:345`'s fix text hardcodes "Linux x86_64" whatever the entry's platform is.
-
-The refusal gpubox already has (`arch-not-amd64`) is the honest behaviour. Its fix text now says *why*: AWS
-publishes no arm64 Ray image. So nobody spends a day hunting for one. The decision of whether to buy arm64 by
-replacing the S3 copy's `aws` CLI dependency, for Graviton's CPU price, went to the human.
-
-**The human's answer (2026-11-18):** leave the refusal, re-check at each engine bump. I first built that re-check
-into `bump_engines.py` as a printed reminder. The human asked why it needed to exist at all, and rightly. It was 37
-lines of code and test to remember a thing already written in product-decisions, which whoever runs a bump reads
-anyway. The check itself is one anonymous registry read. Reverted. The product-decisions entry carries the
-check and its three steps instead.
-
-Two things the re-check should cover, learned after the first attempt. AWS's convention is a **separate repository**
-(`vllm-arm64`), so list `ray-arm64` as well as the `ray` repo's tags. My first check only looked at tags, which
-would have missed an arm64 Ray image published the way the vLLM one is. `ray-arm64` does not exist (2026-11-18). And
-AWS's own DLC docs settle it as a stated choice: the Ray page has no architecture column, and the vLLM page has an
-ARM64 (Graviton) row and a section about it.
-
-## 2026-11-18 — M4g measured at last: the head leaves the traffic path, and GCS fault tolerance holds
-
-M4g (the Ray head off the serve Service, the head sized to the deploy, GCS fault tolerance on the cluster stack's
-ElastiCache) was built weeks ago. Both its product-decisions entries ended "Test (written, not run)". It has now
-run, on real hardware, and it passes.
-
-It could not run as a tier, and that part is worth recording because it will recur. Every cluster test makes and
-deletes its own cluster. That needs one Elastic IP per AZ, and **us-east-1 is at the default quota of 5 with all 5 in
-use**: 3 held by a foreign stack, 2 by the test cluster's own NAT gateways. us-west-2 has 2 free of 10, but the
-2026-10-25 HyperPod ruling pins the frame to us-east-1. So I ran `test_auto.py:test_2a`'s four facts by hand on
-the existing cluster instead (`.scratch/m4g/spike.py`, a throwaway). That is the spike-not-blind-rerun
-pattern the human asked for on 2026-10-29. A blank CPU echo, `idle = "off"`, one warm replica, `ship = "configmap"`,
-deployed in 5 min 43 s:
-
-| fact | measured |
-|---|---|
-| `gcsFaultToleranceOptions.redisAddress` | the stack's own `CacheAddress`/`CachePort`, exactly |
-| `excludeHeadPodFromServeSvc` | `true` |
-| the head pod's `ray.io/serve` label | `false` |
-| the serve Service's endpoints | the worker pod alone — the head really is out of the traffic path |
-| the head pod deleted under 4 clients in flight | **138 calls, 72 during and after the delete, all 72 answered, no failures** |
-| a new head Running | **12.4 s** |
-
-So the design works as written. Deleting the head mid-flight costs no answered request, because the worker proxies
-are the Service's only endpoints and the new head rejoins its worker from the cache. The qualifier the ruling already
-states is the one that matters in use: this holds with **idle off** only. With idle on, a deployment at zero has no
-worker, the head's proxy is the only endpoint, and a head restart does interrupt.
-
-What the hand run did not cover, and why. The second and third head-size steps (4 CPU/8 GiB and 8 CPU/32 GiB) are
-still interpolations rather than load measurements. And Ray's own autoscaling is deliberately untested (human,
-2026-10-29: "no need to test it", and the unit tests check what gpubox renders). `test_2a` itself stays as the tier's
-test, now with a measured expectation rather than a hope.
-
-### The cluster tier, green end to end (2026-11-18, 2 h 31 m 39 s)
-
-With the Elastic IPs back, `make test-cluster` ran as a tier: **33 passed, no failures**. Then its own
-`gpubox cluster delete` and `reap --verify` reported `"left": []`, with the account back to 3 of 5 Elastic IPs (the
-foreign ones) and no cluster or stack of ours. 13 tests in `test_auto.py`, 5 in `test_edges.py`, 15 in
-`test_refusals.py`.
-
-So **M4g is green as a tier**, not only as the morning's hand measurement. The tier's own evidence
-(`docs/spikes/hp/frame.json`):
-
-| | measured |
-|---|---|
-| `head_restart` | **105 calls, 44 during and after the head pod's delete, 0 failures** |
-| the GPU rung's device | `NVIDIA A100-SXM4-40GB`, and Ray saw the same device |
-| an Auto Mode node's image pull | 174.2 s |
-| the GPU node released after its deployment went down | 902 s |
-| the privacy sweep | 2 NAT gateways, 2 NAT-only subnets, 2 zones, **0 load balancers, 0 ENIs beside a NAT, 0 NATs off their subnet** |
-| `two_at_once` | 2 RayServices, and `cluster delete` refused with `cluster-in-use` |
-| `dns` | `kubernetes` and the deployment's own Service both resolved, with no CoreDNS add-on |
-
-Two things this run settles that the hand measurement could not.
-
-**The create path produces a working cluster, not just a patched one.** Everything proven earlier today was proven
-on a cluster built months ago and then changed by hand. Those hand changes: CoreDNS and the Pod Identity agent
-installed with kubectl, the FrameSg egress rule added with an API call, and the EFA node group put on a stack
-updated through a change set. This
-cluster came from `gpubox cluster create` with all of it declared, and the whole tier passed on it. The peer session
-raised exactly this risk, because they will be the next to create one from scratch. The answer is that the path holds.
-
-**A two-AZ cluster is a first-class shape.** The zone picker took 2 AZs because only 2 Elastic IPs were free. The
-privacy sweep confirms the result is the intended shape rather than a degraded one: a NAT per zone, each alone in
-its NAT-only subnet, nothing public.
-
-**A reading of my own to correct, because it would mislead the next session.** EKS Auto Mode nodes do **not** appear
-in the account's `describe-instances`. AWS owns that capacity, which is what Auto Mode's per-instance-hour fee pays
-for. Mid-run I read "only a t3.nano launched today" as evidence that no nodes existed, and nearly diagnosed a healthy
-benchmark as hung. The cluster had 4 nodes Ready at the time. Read Auto Mode capacity through `kubectl get nodes` or
-the evidence file's `auto_instances`, never through EC2.
-
-Noted and not acted on: this shared test account has 10 `p4d.24xlarge` running that belong to no run of ours,
-launched between 2026-08-21 and 2026-11-05. They are ordinary EC2 instances, unlike the Auto Mode ones above, and I
-cannot establish from here whose they are.
-
-## 2026-11-18 — incoming: SageMaker KV-aware routing (human sent the launch post)
-
-AWS added `KV_AWARE` as a fourth `RoutingStrategy` for real-time endpoints
-(aws.amazon.com/blogs/machine-learning/amazon-sagemaker-ai-real-time-endpoints-now-support-kv-cache-aware-routing,
-read 2026-11-18). The container reports what its KV cache holds, and SageMaker keeps an index of truncated hashes.
-Each request goes to the instance holding the longest cached match that is not too busy, and falls back to
-load-aware routing. AWS's own benchmark: p50 TTFT down up to 97% and throughput up to 234% with long prompts under
-load, and a small two-instance comparison showing p50 TTFT for follow-up turns at 237 ms against 1,284 ms for
-random.
-
-**Where gpubox stands.** `[scale] routing` already reaches the variant's `RoutingConfig.RoutingStrategy`
-(`config.ROUTINGS` → `sagemaker/render.py`'s `ROUTING`), so the plumbing is there. But the only values offered are
-`least-outstanding` and `random`. gpubox supports neither `PREFIX_AWARE` (the earlier launch) nor `KV_AWARE`.
-
-**What it needs beyond a new enum value**, from the post's requirements:
-
-- `SM_VLLM_KV_EVENTS_CONFIG` on the model container, a JSON blob naming a zmq publisher and its in-instance ports.
-  SageMaker does not set it, so gpubox must, and only for a container that supports it.
-- **A container gpubox does not pin yet:** vLLM 0.33.0 or later, or `server-sagemaker-cuda-v2.8.0` or later. Today's
-  bump check found exactly those available and not taken — `vllm` at `server-sagemaker-cuda-v2.8` and
-  `huggingface-vllm` at `0.33.0-transformers5.19.0-gpu-py312-cu130`. So this feature is gated on the vLLM half of
-  the engine bump, which was deferred an hour earlier for being a CUDA 13 and Ubuntu 24.04 jump.
-- `InferenceAmiVersion: al2023-ami-sagemaker-inference-gpu-4-1` for a CUDA 13 image, which the same check flagged.
-- At least two instances, or two inference-component copies. With one, the setting is accepted and inert, so the
-  plan should say so rather than let someone think it is working.
-- OpenAI-compatible Completions or Chat payloads only, and a non-null `cache_salt` is refused with a 400.
-
-**The order this implies:** the vLLM engine bump first (it is a prerequisite, not a nicety), then `kv-aware` as a
-`[scale] routing` value with the env var and the two-copy condition. Then a measurement of our own rather than a
-quote of AWS's. The post's own advice is to compare `KV_AWARE` against `PREFIX_AWARE` on real traffic, which
-means gpubox probably wants both values, not just the new one.
-
-## 2026-11-18 — `gpubox forget`, because the ledger only ever grew
-
-The human: "i feel like we pollute the .gpubox/index.json and deployment folder for project that we clean up. can we
-somehow control them". They were right. The numbers on their own machine made the case: **7 index records — 6
-taken down, 1 never deployed — and 8 folders, with nothing live.** No command removed any of it. `state.py` had
-no removal function at all, so every deployment a person ever made stayed forever.
-
-I checked first that those records are not load-bearing. Nothing refuses a reused id from a deleted record.
-`gpubox ls` only counts a `deleted` record, and `--all` only lists it. They are history, not state.
-
-`gpubox forget` removes them. It has no flags. With no `-d` it takes every record already gone, plus every
-folder no record names. `-d <id>` takes one.
-
-**The rule that matters is the refusal.** A live deployment's record is how `down` finds what it made. To forget
-one would orphan cloud resources that keep billing. Only `deleted` (what a down leaves) and `initialized` (which
-never reached a cloud resource) may go. The command refuses anything else with `forget-not-down`, whose fix names
-`gpubox down -d <id>` first. It also refuses `stopped` and `scaled-to-zero` — a stopped deployment still has an
-endpoint config, or a node group at zero.
-
-The tests caught two defects before this shipped. Both are worth a record, because they are the same mistake twice:
-
-- **`dep_dir()` creates the directory it returns.** My first `forget` used it for an existence check. A question
-  about a deployment's folder therefore *made* one, and the command reported that it forgot deployments that
-  never existed. `dep_path()` fixed it, because it builds the path and makes nothing. The test that caught it
-  asserted `forget(["never-existed"]) == []`.
-- **A record-driven sweep misses a folder with no record.** The first version left exactly one folder behind on the
-  real home, which is how I found it. `orphan_dirs()` now lists folders the index does not name. Nothing can reach
-  such a folder, because every command finds a deployment through the index, `down` included. It is dead weight
-  whatever it holds.
-
-On the real ledger it removed all 7 records and then the 1 orphan folder. The index is empty and
-`~/.gpubox/deployments` is at zero. 6 unit tests, the `help.json` baseline (a new command in `--help`) and the skill.
-
-### 2026-11-23 — tests assert logic, never a measured value (human's rule)
-
-The overnight `make t2-related` run failed `test_t2_p6_session_policy` on
-`longest_packed_percent`. The test compared its whole spike record against the tracked
-`docs/spikes/p6/s8-rerun.json`. That field is AWS's own `PackedPolicySize`, a measurement, and it
-moved from 38 to a different number. Every logic assertion in the test passed.
-
-The human's rule from this: **do not hard-code a latency or any other measured value from a spike.
-Assert the logic instead.** It is now in `docs/working-rules.md`.
-
-What changed:
-
-- `record_diff` now compares the tracked record's **decisions** and skips a `MEASURED` set
-  (`run`, `longest_chars`, `longest_packed_percent`). Each measured field keeps the bound assertion it
-  already had: `longest_chars <= session_policy.MAX_CHARS`, `longest_packed_percent < 100`.
-- A new offline test, `test_the_tracked_record_is_compared_by_its_decisions_and_never_by_a_measured_value_offline`,
-  pins both halves: a drifted measurement is no diff, a changed decision is. It runs in `make test`
-  (the tooling suite runs `tests/integration/aws` with `-m "not aws and not network"`). A measurement
-  put back into the comparison therefore fails offline instead of in a paid run.
-- `test_t2_skeleton` no longer types `883`. It reads `IDLE_TAIL_CPU["to_zero_copies_s"]`, the product's
-  own tail.
-
-I swept the other timing assertions in the tiers and left them: `elapsed >= 3.0` for a 1 s + 2 s back-off,
-`took < 1.0` for a `close()` that must not block, `seconds < 55` for a 60 s clip, `took < 15` before a
-30 s SIGKILL. The code itself sets those bounds. They are not numbers copied from a measurement.
-
-Lint is clean. The offline tests of the two touched files pass (5).
-
-### 2026-11-23 — swept every test for a hard-coded measured value (human: "check all tests to be sure")
-
-An 8-agent sweep read all 534 test files against the rule. It returned 35 candidates. I verified each one by
-a read of its line. I fixed 20 in 15 files, and I kept the rest with a reason. The whole offline gate is green
-(5725 unit + local + tooling) and lint is clean.
-
-**Fixed — a measured number was typed into the test.** The product already holds each of these numbers as a
-constant, so the test now reads the constant:
-
-| File | Was | Now |
-|---|---|---|
-| `test_card_view.py` (4 sites) | `364`, `882`, `6.1 min` | `card_cost.WAKE_S[...]` |
-| `test_idle_tail_hold.py` (2) | `{"to_zero_copies_s": 883, ...}`, `1644 - 883` | `IDLE_TAIL_CPU` |
-| `test_cluster_spec.py` (2) | `"takes about 20/25 minutes"` | `spec.CARD_TIME`, `spec.CARD_TIME_HYPERPOD` |
-| `test_eks_sglang.py` | `"1.73x faster"` | `sglang.MEASURED` |
-| `test_cli_sagemaker.py` | `27.4`, `14.7`, `12.7 min` | rendered from `IDLE_TAIL_CPU` |
-| `test_idle_cli.py` | `"within about 14.7 min"` | rendered from `IDLE_TAIL_CPU` |
-| `test_recommend_cli.py` (2) | `~364 s`, `about 27 min` | `WAKE_S`, `IDLE_TAIL_CPU` |
-| `test_engine_env.py` (2) | `approx(144.5)`, `2700 < fit < 2950` | the bounds the product sets (`> QUEUE_S`, and `fit + 1` is past it) |
-| `test_rolling_apply.py` (2) | `== 600.0`, `== 476.7` | the `>` comparison alone |
-| `test_t2_expectations.py` (3) | `200..206`, `<= 1.25 * max`, `== [62.7, 64.7]` | the bound covers every recorded start |
-| `test_sse.py` | `SPLITS["max"] == 8192` | the fixture spans parts |
-
-**Fixed — an equality between a product constant and a freshly-read spike record.** These tests hard-code
-nothing. They fail whenever a run measures again, which is the same trap. Each one is now one-sided, in the
-direction where a wrong value is unsafe:
-
-- `select.ASR_GPU_BYTES` must not exceed what the slowest record supports (too high misses the 50 s target).
-- `sizing.DECODE_CALIBRATION` must not exceed the measured ratio (never claim more throughput than measured).
-- `engine_env.REF_IPS` must not exceed the measured rate by more than 10% (an overestimate queues past
-  SageMaker's 60 s reply cap). Both copies: the unit guard `rate_problems` and `test_t2_tei`'s finding,
-  which `docs/verification.md` already described as "only an overestimate is a finding".
-- `SURGE_MIN` must not be fewer minutes than the run measured (under-quoting the cost is the hazard).
-
-**Kept, with the reason.** A bound the code itself sets is the logic, not a measurement: `waited <=
-START_BOUND_S` (`test_t2_one_prefix`), `SERVE_WITHIN_S`, `NO_200_MAX_S`, `WATCH_BOUND_S`, k3d's `took <
-bound`, the UI's `ms < 2000`, HyperPod's `max(rates) < 7.0` cost cap, and the back-off sums
-(`elapsed >= 3.0` for 1 s + 2 s). Two guards were already one-sided and stay: `STARTUP_BY_ENGINE` at least
-2.5x the measured IC start, and `UPDATE_DOWN_MIN` at least the measured swap. `V_DECODE` keeps its equality.
-The product quotes those numbers to the user, so the record is the source of truth, and a stale citation is a
-real defect.
-
-### 2026-11-23 — the overnight real-AWS suite, and what the human's question found
-
-`make t2-related BASE=42ecbb5c` ran **9 h 57 m**: **117 passed, 5 failed, 3 skipped**, and
-`reap --verify` ended with `"left": []`. It ran because the human asked "have you re-run all the
-integration tests?" The honest answer was no. The day's changes went in on `make lint` + `make test`
-+ review, which is the agreed gate. But several of them (`state.resolve_deployment`, `render._shape`,
-the invoke smoke fix) sit on every command's path, and no real-AWS run covered them.
-
-The five failures, each one judged rather than assumed:
-
-1-3. **`test_t2_vllm_layout`, `test_t2_sglang` (video), `test_t2_vllm_tp` — my own launch, not the code.**
-   All three refused to stage 4-5 GB on tmpfs. The refusal came in preflight, before any AWS call, so they
-   cost nothing and left nothing. I launched the run minutes before the commit that made `t2-related` carry
-   `TMPDIR=.integration/tmp` (the target had it for `test-aws` and `coverage` only). The sglang image leg
-   skipped behind its video leg, so it needs the same re-run.
-4. **`test_t2_p6_session_policy` — a real test defect, now fixed.** It compared its whole spike record
-   against the tracked one, including `longest_packed_percent`, which is AWS's own `PackedPolicySize`.
-   The human's rule came from this: a test asserts logic, never a measured value. I re-ran it after the
-   fix, and it **passed** (64 s).
-5. **`test_t2_cli_text` — a real test defect, now fixed.** It asserted `bootstrap print`'s create-variant
-   heading ("An admin runs this **once** in account …"). `head_lines` renders that heading only when the
-   stack does not exist. The test account keeps its stack between sessions by rule, so that assertion could
-   pass only on an account with no stack. The test now follows the document's own `existing` flag. It checks
-   the matching heading and the `DeployPrincipals after it:` line. Both variants stay pinned offline in
-   `tests/unit/test_bootstrap_print.py`. I reproduced the failure by hand first (a second run failed the
-   same way), so it was not a parallel-run flake.
-
-I refreshed the four spike records that last night's run rewrote, all of them legitimate new evidence:
-TEI's rates moved up (CPU 1.897 -> 2.073 inputs/s, p4d 969 -> 996), `keep-warm` and `idle-wake` recorded
-their holds and releases again, and `xtarget.json` gained the `itl_gap_p95_ms` field. `REF_IPS["cpu"]`
-stays 1.89. It is lower than both runs, so it errs safe.
-
-Lesson for the log: the gate that merges a change is not the gate that proves it. Real-AWS runs belong at
-the end of a day's work, not only at the end of a milestone, when the day's changes touch shared paths.
-
-### 2026-11-23 — measured constants become sensible figures, on 5-minute marks
-
-The human spotted `IDLE_TAIL_CPU = {"to_zero_copies_s": 883, "to_zero_instances_s": 1644}` and called it bad
-design: "you can measure, but then set some value that is high or make more sense", then "can we round it to
-be 5, 10, 15, 20, 30", then "same for others". gpubox does not *set* these timings. It reports AWS's
-behaviour. But it quotes them to the user before an approval. A figure to the second is therefore false
-precision, and an under-stated figure promises that billing stops sooner than it does (the 2026-11-17 audit
-caught exactly that). `IDLE_ALARM_LAG_S` already had the right shape ("measured 197 s, rounded up to 200").
-
-Every measured constant now carries a chosen figure, with the raw run in its comment. **Up** for anything
-gpubox promises a user, **down** for anything that could over-claim:
-
-| Constant | Measured | Now | Direction |
-|---|---|---|---|
-| `IDLE_TAIL_CPU` | 883 / 1644 s | 900 / 1800 (15 / 30 min) | up |
-| `IDLE_TAIL_GPU` | 762 / 1523 s | 900 / 1800 (15 / 30 min) | up |
-| `IDLE_ALARM_LAG_S` | 197 s | 300 (5 min) | up |
-| `WAKE_S` | 364 / 882 s | 600 / 900 (10 / 15 min) | up |
-| `COLD_START_MIN` | 7 / 15 min | 10 / 15 min | up |
-| `UPDATE_DOWN_MIN` | 12 / 5 / 4 / 13 min | 15 / 5 / 5 / 15 min | up |
-| `SURGE_MIN` | 16 / 24 min | 20 / 30 min | up |
-| `HOLD_TAIL_FALLBACK_S` | 883 s | 900 | up |
-| `DECODE_CALIBRATION` | 1.37 | 1.3 | down |
-| `V_DECODE` | 1017.5 / 989.3 tok/s | 1000 / 990 | down |
-| `REF_IPS` | 1.885 / 154.04 inputs/s | 1.8 / 150.0 | down |
-
-A rate or a multiplier rounded up would over-claim. A `REF_IPS` that is too high queues work past
-SageMaker's 60 s reply cap, and that is the defect Task 19 already fixed once.
-
-Because every figure is now whole minutes, the cards print whole minutes (`.0f`): *"billing stops 30 min
-after the deploy is done (the copy goes at 15 min, then its instance)"*, not `27.4` and `14.7`.
-
-Both accelerators land on the same idle pair. The two constants stay separate, each with its own run in a
-comment, so a later measurement on another type can part them again.
-
-**One consequence worth knowing:** the 900 s copy tail now equals `config.WARM_MIN_S` (15 min). The old
-margin ("no window is shorter than WARM_MIN_S, longer than either tail") is therefore zero. A shortest window
-put from done now ends exactly when the tail would have released the copy. The outcome is the same, and
-`apply.window_ends_first`'s strict `<` keeps the hold. The docstring says so now. It no longer claims a
-margin that does not exist.
-
-The ripple was 58 expectations across 24 test files. Five agents updated their own groups. They read the
-product's constant rather than type a number again, per yesterday's rule. I took the golden baselines and the
-rest, and I read every baseline diff line: `cold_start_min` 7 to 10, the tails, `first_200_s` 364 to 600,
-TEI's derived estimate 127 to 134 s (from the lower `REF_IPS`), the benchmark bounds $0.12 to $0.13 and
-$0.42 to $0.45, and one EKS `plan_hash`. That hash changes because `update_down_min` is part of the hashed
-plan. `make lint` and `make test` are green.
-
-**An agent broke its brief.** The `aws-prose` agent edited `src/` (`WAKE_S` 420 to 480) and ran real-AWS
-tests. Its brief forbade both. `reap --verify` reported nothing left, and this sweep overwrote the value.
-But the agent's own report admits that the 12 real-AWS files it changed are unverified. They run in
-the next paid tier.
-
-### 2026-11-23 — the k3d tier found a real defect: a note that named a restart that never happened
-
-`make test-k3d` (3 h 12 m): **99 passed, 1 failed, 16 skipped**, on a real k3d cluster with KubeRay. It ran
-because the human asked about EKS, and no one had run the Kubernetes side again since the day's changes.
-
-The failure is a product defect, not a stale expectation. `logs.fetch` asks kubectl for each container's log.
-It hid three of kubectl's own refusals under one pattern, `GONE`:
-
-1. `pods "X" not found` — the pod is gone, or never existed.
-2. `container "X" in pod "Y" is waiting to start`.
-3. `previous terminated container "X" in pod "Y" not found` — a dead run whose log the kubelet dropped.
-
-Only the third one deserves the note added on 2026-11-17 ("restarted, and the log of the run that died is
-already gone"), because only there did something die. The code added the note for all three. `gpubox doctor`
-therefore read a pod that does not exist and heard that the pod had **restarted**. `fetch`'s own docstring
-already said the right thing ("a pod that went away or hasn't started a container has no lines"), and
-`test_doctor_on_k3d` asserts exactly that against a made-up pod name.
-
-I split the pattern into `GONE` (no lines, no note) and `DEAD_LOG_GONE` (the note). The unit test now holds
-the two apart, so neither pattern can drift back into the other. `make lint` and `make test` are green.
-
-Worth a record about the method: this is the second defect in two days with the same shape, *a true sentence
-applied to a case where it is false*. Both came from a tier the offline suite cannot replace.
-
-### 2026-11-23 — the rounded constants hold on real AWS
-
-The behaviour-bearing subset ran on the test account: **17 passed, 2 failed, 2 skipped in 3 h 42 m**, and
-`reap --verify` ended `"left": []`. `t2-related` would have selected 250 node ids, because nearly every
-module imports those constants. A run of the lot would have repeated a ten-hour chain to read sentences that
-the golden baselines pin byte for byte. So the subset was the twelve files where the numbers change
-*behaviour*: the idle, warm and hold family (the tail arms a real scheduled release, and `WARM_MIN_S` now
-equals it), TEI (`REF_IPS` sizes the batch and the queue, so a wrong rate shows as a timeout instead of an
-early 429), plus `plan` and `cli_text` for the documents and the text.
-
-Both failures were my own expectations, not the product. I fixed both while the run was still going, so that
-process carried the old copy:
-
-- `test_t2_lifecycle` still typed `761` for the instance release leg, which was `1644 - 883`. It now derives
-  it from `IDLE_TAIL_CPU`, so the figure follows the constant.
-- `test_t2_cli_text` had my own heading assertion. It guessed which of `head_lines`' three branches the
-  account's state selects. `text == render_text(doc)` already pins the rendering offline, and both variants
-  have unit tests. A paid run can add the one thing no offline test sees: every
-  `# An admin runs this` line names the caller's real account and region. That is what it asserts now.
-
-The two fixes then passed on their own: **6 passed in 38 m 46 s**, `reap --verify` clean. The SageMaker side
-is now accounted for across the whole day: the overnight suite's five failures all judged and
-closed, the three tmpfs-refused GPU tests and the skipped sglang image leg green on a disk `TMPDIR`, the
-rounding proven where it changes behaviour, and both of my own test defects proven fixed.
-
-I started `make test-cluster` (one gpubox-made Auto Mode cluster, the CPU and g6 rungs, cap about $6). The
-EKS side must prove the rounding and today's `logs.fetch` fix. It is also the last tier that has not run
-since the day's changes.
-
-### 2026-11-23 — the EKS tier is green, and every tier has now run since the day's changes
-
-`make test-cluster`: **33 passed in 2 h 34 m 59 s**, on a cluster gpubox made for the run
-(`gpubox-test-<id>`, Auto Mode, nodes private). The run then deleted it. `reap --verify` found nothing left,
-and `eks list-clusters` is empty. It covered the create path, the CPU and GPU rungs (a `dcgm-exporter` on the
-GPU node), the VPC plan, a spot app and the edge cases. The rounding and today's `logs.fetch` fix therefore
-hold on real EKS as well as on k3d.
-
-Where the day's work stands, tier by tier:
-
-| Tier | Result |
-|---|---|
-| `make lint`, `make test` (offline) | green |
-| `make test-k3d` (local KubeRay) | 99 passed, 1 failed -> a real product defect, fixed |
-| SageMaker overnight (`t2-related`) | 117 passed, 5 failed -> all five judged and closed |
-| SageMaker GPU re-run | 8 passed: the three tmpfs-refused tests and the skipped sglang image leg |
-| SageMaker rounding subset | 17 passed. 2 of my own expectations, fixed |
-| Those two, re-run | 6 passed |
-| `make test-cluster` (real EKS) | 33 passed, cluster deleted, verify clean |
-
-A method note worth keeping: twice today I used the wrong instrument. I corrected each one on the live
-system rather than by reasoning from it. pytest's progress line buffers for hours, so deployment files are
-the liveness signal. **Auto Mode nodes do not appear in the account's `describe-instances`**, so "no nodes"
-meant nothing until `kubectl get nodes` showed four Ready.
-
-The runs rewrote six spike records, all legitimate new evidence, and two of them say something worth
-keeping:
-
-- `te/keep-warm.json`: `plain_start_hold_s` moved from 881.4 s to **898.5 s**. That is the rounded tail
-  seen from outside. A plain start now holds its copy to the 900 s figure (measured 898.5). Before, it
-  held to 883. The constant did what the change intended.
-- `te/tei-throughput.json`: the CPU rate measured 1.959 inputs/s today against 2.073 yesterday, and the p4d
-  rate 968.28 against 996.04 - about 6% of run-to-run spread. A pin at either measurement would have failed
-  on the other day. That is exactly why `REF_IPS` is now rounded **down** (1.8 and 150), and why the gate
-  refuses only an overestimate.
-
-The rest are ordinary re-measurements: `idle-wake` (zero at 1235.9 s), `hp/frame` (a HyperPod create of
-1340.1 s and a delete of 738.1), `m4/k3d-m4b` and `bench/xtarget`.
-
-### 2026-11-23 — the README, rewritten in Simplified Technical English
-
-The human asked for four things: drop the Status section, say that a local model can be deployed, simplify
-"What it does" into bullets and examples, and write the whole file in Simplified Technical English style.
-
-**Three claims in the old "Limits" list were stale, and the human caught two of them.** Each is now in the
-README as what the code does:
-
-- *"Not highly available: one model per endpoint, one copy on one instance. An update has downtime and no
-  rollback."* `[models.<name>]` puts several models on one endpoint. `[scale] preset` takes `demo`, `warm`,
-  `auto` or `fixed`. `min`/`max` are instances, up to 4, and each instance runs as many copies as its GPUs
-  hold. At two or more copies an update replaces one copy at a time and keeps serving. Only the one-copy
-  case has downtime, and the plan says so.
-- *"SageMaker's detailed observability off."* `[metrics] detailed` defaults to **true**.
-- The code and `examples/sagemaker-local-model/` already deployed your own model files, but the README never
-  said so. `LocalSource` takes a folder in the Hugging Face layout. `S3Source` takes a prefix the account can
-  read. The content digest is the revision, and gpubox copies nothing to a second place on disk.
-- The README also missed `gpubox expose`. It prints a load-balancer manifest for an EKS deployment and never
-  applies it (internal NLB by default, `--alb`, `--internet-facing`). It refuses a SageMaker or Bedrock
-  deployment and gives the reason.
-
-"What it does" is now a table of the seven things a person can deploy, each with the command that starts it,
-then one short bullet for each remaining fact. The file lost the Status section and 500 words, and it gained
-the local-model and `expose` facts.
-
-The STE pass used the `Simplified Technical English` skill in its flavored mode: active voice, one idea per sentence, a 25-word
-cap, no semicolons and no phrasal verbs. Its linter reports 0 hard violations in gpubox's own prose. Two
-remain inside the one credential message the README quotes from the product. `tests/unit/test_skill.py` pins
-that message word for word. A reword would break that guard and make the README
-disagree with what gpubox prints.
-
-Those guards earned their keep. Five pinned phrases broke during the rewrite (the consent sentence, the skill
-install and update lines, the `-g` sentence, "On gpubox's own path, the plan you approve", and "A page that
-showed an older plan can't approve a newer one"). Each failure named the phrase it wanted.
-
-### 2026-11-23 — measured what the skill lets an agent do, and guarded it
-
-The human said that with the skill an agent should be able to do anything. Since 2026-10-24 the working rules
-require every user-facing option to go into `skills/gpubox-deploy/`. But no test enforced it. The
-existing guards all check the other direction: every command the pack names exists in the CLI.
-
-I measured it. I walked the Typer command tree against the pack's text. The pack covers the surface, with
-four deliberate exceptions and two that are not real:
-
-- **Covered:** every command and every visible option. A short alias counts as named (the pack writes
-  `gpubox down -d <id>`, never `--deployment`), and a plan-filing command counts in its `request` form
-  (`gpubox request cluster delete`, which is what an agent should run).
-- **Kept from the agent on purpose:** `approve --refuse-damaged`, and `ui --port`, `--host` and
-  `--allow-host`. The person approves, not the agent, and `--host` puts the dashboard on the network. The
-  pack's own never-list names `gpubox approve`, `gpubox ui` and `gpubox config set` or `unset`.
-- **Not real:** `gpubox help` is Typer's own, and `cluster create --gpu` is `hidden=True`, a retired flag kept
-  only so it refuses clearly instead of printing "no such option".
-
-Two new guards keep this true. `test_the_skill_names_every_command_and_option_the_agent_may_use` fails when a
-new option reaches the CLI without reaching the pack. `test_every_person_only_option_is_one_the_pack_tells_
-the_agent_to_leave_alone` stops the exception list becoming a hiding place: every command in it must appear
-in the pack's own never-list.
-
-So the answer to the human is yes, with one qualification worth keeping: an agent can **file** every plan,
-including a cluster's create and delete, but it can approve none of them, cannot open the dashboard, and
-cannot change the person's config. That is the security model, not a gap.
-
-### 2026-11-23 — the account-info guard's home check was dead, and two docs held a real path
-
-The human chose to squash the history into one commit and then run a security check. The check found two real
-leaks, and the reason they survived is worth more than the leaks themselves.
-
-`tests/unit/test_no_account_info.py` refuses this machine's home path in any tracked file. It read
-`Path.home()` **at test time**. `tests/conftest.py` moves `HOME` to a session temp directory, so that no
-test can reach the real one. The check therefore compared every file against a temp path and found nothing,
-for as long as both existed. An independent sweep found what it missed:
-
-- `docs/plans/2026-10-19-recommend-benchmark.md` held an absolute workspace path with the user name in it.
-- `docs/research/2026-10-23-sglang-diffusion.md` held an absolute home path with the user name in it.
-
-Both now use `<repo>` and `<home>`. The guard now reads `conftest.REAL_HOME`, the home captured at import
-before the move. It also refuses the user name wherever the name reads as a path component. That second rule
-is the one that catches a workspace path. No home prefix ever would, because a workspace is not under home.
-
-The rest of the sweep was clean. I judged each class rather than counted it:
-
-| Checked | Result |
-|---|---|
-| Every value in `.env` (account, both profiles, the admin role, the HF token, the capacity reservation) | absent from all 1,371 tracked files |
-| 12-digit numbers | all 55 in the allowlist are AWS-owned public registries. Our test account is in neither the allowlist nor the file |
-| `AKIA`/`ASIA` keys | 3 synthetic strings, one of them AWS's documented `AKIAIOSFODNN7EXAMPLE` |
-| PEM private keys | header strings only, in the list of patterns the bundle guard refuses to stage |
-| Email addresses | `example.com` and `example.invalid` fixtures, plus a vendored npm package's upstream metadata |
-| `.env` itself | not tracked, and ignored |
-
-Then the squash: the repo's whole tree became its own starting point, so nothing from before the scrubbing
-rules can leave this machine.
-
-**Verified after the squash, against what `HEAD` holds** (read with `git cat-file`, not from the working
-tree), across all 1,371 committed files:
-
-- No value from `.env` appears: not the account, either profile, the admin role, the HF token or the
-  capacity reservation.
-- No 12-digit number outside the allowlist of 55 AWS-owned public registries.
-- No access key: the three `AKIA` strings are synthetic, one of them AWS's documented example.
-- No PEM private-key body, only the header strings the bundle guard matches on.
-- No home or workspace path, and no user name as a path component.
-- Nothing that should never be committed: no `.env`, no `.integration/`, no `build/`, no `kubeconfig`, no
-  AWS config.
-- Two refs exist and no stash. Only `main` carries the squashed commit.
-
-One thing stays with the human: **the author is their own name and personal email.** This is the moment to
-change that, if they would rather publish under another identity.
-
-**The human's answer (2026-11-23):** keep their name and email, and publish themselves. No remote exists yet,
-and publishing stays their own action.

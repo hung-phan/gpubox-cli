@@ -284,6 +284,59 @@ Spike: `docs/spikes/2026-11-17-instance-pools.md`.
   replaces a live endpoint (d1), as a type change does. The plan shows it.
 - Baseline: `events_schemas.json` only (the status document's `instance_pools`).
 
+## 2026-11-17 — Trial 19: one cost per training job, an honest spot rate, the down plan's lease
+
+First-user trial 19 (fine-tune on SageMaker CPU spot, serve with `from_run`) found four output mismatches:
+
+- **A job has one cost.** `status` priced a job's billed seconds only, while the down receipt added its ML storage
+  volume ($0.0052 against $0.0056 for 91 s). Both use `receipt.job_usd` now, so status's `job.usd` includes the volume
+  (30 GB at least, over the training seconds, as the receipt). The receipt did not change.
+- **A spot plan says its rate is on-demand.** The table holds one training rate per type, so `price_per_hour.source`
+  ends "on-demand; spot bills less". The `train-max-cost` ceiling still counts that rate (spot cannot bill more).
+- **The down plan's `delete weights` row** says "kept if another deployment (a training run too) holds a lease on
+  them". Plan reads the ledger only (no credentials), so it cannot know the lease. The receipt says what happened.
+- **No base weights for a run-only app:** gpubox cannot tell what `load()` reads. A blank app (`init --blank`) has no
+  `model`, so gpubox stages nothing and gives no `layout-copy` warning. The skill says to use it when `load()` reads
+  only the run's files. There is no new option.
+
+## 2026-11-17 — Trial 21: own images' repository, a finished down's plan, the run cost's windows
+
+- **`image-not-found` has two fixes.** `RepositoryNotFoundException`: create the `gpubox/<name>` repository in the
+  deployment's region, push, plan again. `ImageNotFoundException` (or an empty manifest): push the image. gpubox still
+  never creates the repository and never pushes. The skill gives the person the 4 commands.
+- **A down plan with no live endpoint or inference component prices nothing.** It has no instance type and no rate.
+  It carries the `nothing-bills` warning, so the card no longer says the teardown "stops" a rate. The log groups stay
+  in the plan. SageMaker can make them again after a delete, and `down` deletes them. The card says "if SageMaker
+  made it". The plan hash for a down with a live endpoint stays the same.
+- **The `run cost` line says its windows:** "(N min to deploy, then billing stops M min after it is done)". M is the
+  idle tail line's number. With a hold, M is the hold's longer span. No new estimate.
+- **The skill** says two things. An image with other routes needs `/ping` and `/invocations`, and you must ask the
+  person first. `gpubox invoke` reaches only `/invocations` on SageMaker.
+
+## 2026-11-17 — `gpubox expose` prints a load balancer manifest and never applies it
+
+- **gpubox prints exposure. The person applies it** (human, 2026-11-17). `gpubox expose -d <id> [--nlb | --alb]
+  [--internet-facing]` prints one YAML file for an EKS deployment (gpubox-made cluster or not). The file holds an NLB
+  Service (`loadBalancerClass: eks.amazonaws.com/nlb`, the default) or an ALB Ingress with its IngressClass and
+  IngressClassParams. A header in comments says what the file creates. It also names the AWS Load Balancer Controller
+  the file needs (built into EKS Auto Mode), the bill in one line (no cost engine), `kubectl apply -f` / `delete -f`,
+  and that `gpubox down` does not delete it. gpubox never creates a LoadBalancer or Ingress itself, so "nothing
+  public" holds.
+- **Defaults are private.** Internal scheme, TLS on 443 with a certificate placeholder, inbound only from a placeholder
+  source CIDR (`loadBalancerSourceRanges`, or the ALB's `inbound-cidrs`), never `0.0.0.0/0`. The API server refuses an
+  unfilled placeholder (the CIDR), or the controller does, so an unedited file opens nothing. Internet-facing needs
+  `--internet-facing`. The header then says anyone who can reach it can call the model. The ALB carries
+  `auth-type: "<oidc-or-cognito>"` (an unfilled value fails closed), the idp annotations as comments, HTTPS with
+  ssl-redirect and a WAF placeholder. An NLB cannot authenticate. Its header says to use `--alb`. The model API has no
+  authentication of its own, and every variant says so. No auth scheme of gpubox's own.
+- **What it fronts.** The NLB selects the RayService's pods by `gpubox/deployment` and KubeRay's
+  `ray.io/serve: "true"` (what its own serve Service uses). It does not select the RayCluster name, which a redeploy
+  changes. The ALB points at the existing
+  `gpubox-<id>-serve-svc` on 8000. The health path is Ray Serve's `/-/healthz`.
+- **Refused:** SageMaker and Bedrock (IAM-signed calls), training runs, a gpubox-made cluster itself, an SGLang deployment (a
+  StatefulSet, no Serve Service), a deployment never deployed.
+
+
 ## 2026-11-16 — First-user trial 17 fixes: a checked context, the zones' reason, the plan's price, a summary, ready approval lines
 
 Trial 17 (the same ask: "no cluster; set one up cheap and private, a CPU embedding model in our namespace
@@ -450,6 +503,28 @@ delete 10.7 min, reap clean.
 - **Reaper:** EKS test apps carry no test tag, so the session sweep takes a `gpubox-eks-<id>` role when its
   `gpubox:deployment` tag is exactly `<id>` and a test's gpubox marked that ID (`made_role`, `marked_deployments`).
   The association goes with the test cluster.
+
+## 2026-11-16 — The receipt prices the surge instance only while an update in place could run it
+
+First-user trial 18: a one-instance CPU deploy, never updated, got "$0.0691 (upper bound, 0.1694 endpoint hours priced
+at most 2 instances (a ceiling))". The ceiling's second instance is the surge instance for an update in place, and no
+update ran. The receipt and `so_far` (status, `gpubox ui`) now share one formula, in `receipt.compute`:
+
+- **Base instances all the time:** arm_scaling records `instance_base` beside `instance_ceiling`, the instances max
+  copies take (`render.instances_for`). The receipt prices every window at the largest base.
+- **The extra instance (ceiling minus base) only over an update's span:** an update in place writes the hold
+  `scale_hold = held-update` before its call. The span runs from that record to an hour after the next change of the
+  hold (`released`, `held-until`). When no change came, it runs to the window's end (an update that never finished).
+  The hour is margin: SageMaker frees the extra instance a while after an update (10 min in spike K), not measured
+  further. Overlapping spans count once, and a span is cut at its window's end.
+- **A ledger that can't split the ceiling keeps today's price.** Three cases do that: a ledger from before
+  `instance_base`, one with fewer bases than ceilings, and a `[models]` slot (no base recorded). Each prices the
+  whole ceiling all the time.
+- The receipt gains `update_instances` and `update_hours`, and `instances` is now the base. The CLI line says "plus N more
+  for the H hours an update could run". `BASIS` says the same in plain words.
+- Not proven: the hour's tail after a hold ends (measured once, on CPU). An update whose call timed out, and whose
+  hold changed within SageMaker's own rollout, would price its tail from that change. So the receipt could read low by
+  the rest of that rollout, bounded by the hour.
 
 ## 2026-11-15 — First-user trial 15 fixes: commands own their cluster tunnel, plan refuses a missing namespace
 
@@ -1402,17 +1477,17 @@ Ray's dashboard gives its module processes 30 s to start, then exits, and KubeRa
 - **The human:** "may be we should wait until hyperpod works everywhere". So every gpubox cluster stays on 1.35, one version that can always take HyperPod groups.
 - **Revisit** when AWS lists 1.36 for HyperPod.
 
-## 2026-10-28 — The GCS cache sets both floors and caps, as the maintainer's production setup does
-
-- **The human:** "set both minimum and maximum too", with the maintainer's production `elasticache.ts` limits as the model.
-- **Asked about the cost first.** AWS reserves and bills a floor even when the cache is idle: about $0.092/h (1 GB at $0.084/GB-h plus 1,000 ECPU/s at $0.0023/M), instead of $0.0084/h. The human chose "Your values, min and max".
-- **The limits:** storage 1–5000 GB and 1,000–15,000,000 ECPU/s. The plan's rate line and card show the floor.
 ## 2026-10-29 — The GPU pools take the g and p categories, as the maintainer's production setup does
 
 - **The human:** "why do you set gpu nodepool to be g7? use g and p please".
 - **What the pools require:** `eks.amazonaws.com/instance-category In [g, p]`, replacing the NVIDIA-maker label.
 - **g7 was excluded, not chosen.** The pools keep `instance-family NotIn [g7]`. AWS's Auto Mode GPU NodePool guide says Auto Mode can't run g7 yet: it needs NVIDIA driver 595 or later, and Auto Mode's AMI ships 580. Without the exclusion, a pod that fits g7 best would get a node that never becomes ready.
 
+## 2026-10-28 — The GCS cache sets both floors and caps, as the maintainer's production setup does
+
+- **The human:** "set both minimum and maximum too", with the maintainer's production `elasticache.ts` limits as the model.
+- **Asked about the cost first.** AWS reserves and bills a floor even when the cache is idle: about $0.092/h (1 GB at $0.084/GB-h plus 1,000 ECPU/s at $0.0023/M), instead of $0.0084/h. The human chose "Your values, min and max".
+- **The limits:** storage 1–5000 GB and 1,000–15,000,000 ECPU/s. The plan's rate line and card show the floor.
 ## 2026-10-28 — The cluster VPC takes as many zones as the Elastic IP quota allows, never fewer than two
 
 - **Why.** Each NAT gateway holds one Elastic IP. The region's quota is 5 by default and is shared by the whole account. In the test account another team's stack held 3 of 5, so the default 3 NATs could not fit.
@@ -2383,81 +2458,6 @@ them to a private Hub repo.
 - **Refusals:** `not-a-model` (no files, or no config.json and no weight file of any format), `source-unreadable`,
   `source-not-found`, `bad-config` (Bedrock, training, a bad URI). gpubox writes nothing outside the plan's own gpubox bucket.
 - Not yet: `[weights.<name>]`, `[models]`, `--image --model` and `train init` from a folder.
-
-## 2026-11-16 — The receipt prices the surge instance only while an update in place could run it
-
-First-user trial 18: a one-instance CPU deploy, never updated, got "$0.0691 (upper bound, 0.1694 endpoint hours priced
-at most 2 instances (a ceiling))". The ceiling's second instance is the surge instance for an update in place, and no
-update ran. The receipt and `so_far` (status, `gpubox ui`) now share one formula, in `receipt.compute`:
-
-- **Base instances all the time:** arm_scaling records `instance_base` beside `instance_ceiling`, the instances max
-  copies take (`render.instances_for`). The receipt prices every window at the largest base.
-- **The extra instance (ceiling minus base) only over an update's span:** an update in place writes the hold
-  `scale_hold = held-update` before its call. The span runs from that record to an hour after the next change of the
-  hold (`released`, `held-until`). When no change came, it runs to the window's end (an update that never finished).
-  The hour is margin: SageMaker frees the extra instance a while after an update (10 min in spike K), not measured
-  further. Overlapping spans count once, and a span is cut at its window's end.
-- **A ledger that can't split the ceiling keeps today's price.** Three cases do that: a ledger from before
-  `instance_base`, one with fewer bases than ceilings, and a `[models]` slot (no base recorded). Each prices the
-  whole ceiling all the time.
-- The receipt gains `update_instances` and `update_hours`, and `instances` is now the base. The CLI line says "plus N more
-  for the H hours an update could run". `BASIS` says the same in plain words.
-- Not proven: the hour's tail after a hold ends (measured once, on CPU). An update whose call timed out, and whose
-  hold changed within SageMaker's own rollout, would price its tail from that change. So the receipt could read low by
-  the rest of that rollout, bounded by the hour.
-
-## 2026-11-17 — Trial 19: one cost per training job, an honest spot rate, the down plan's lease
-
-First-user trial 19 (fine-tune on SageMaker CPU spot, serve with `from_run`) found four output mismatches:
-
-- **A job has one cost.** `status` priced a job's billed seconds only, while the down receipt added its ML storage
-  volume ($0.0052 against $0.0056 for 91 s). Both use `receipt.job_usd` now, so status's `job.usd` includes the volume
-  (30 GB at least, over the training seconds, as the receipt). The receipt did not change.
-- **A spot plan says its rate is on-demand.** The table holds one training rate per type, so `price_per_hour.source`
-  ends "on-demand; spot bills less". The `train-max-cost` ceiling still counts that rate (spot cannot bill more).
-- **The down plan's `delete weights` row** says "kept if another deployment (a training run too) holds a lease on
-  them". Plan reads the ledger only (no credentials), so it cannot know the lease. The receipt says what happened.
-- **No base weights for a run-only app:** gpubox cannot tell what `load()` reads. A blank app (`init --blank`) has no
-  `model`, so gpubox stages nothing and gives no `layout-copy` warning. The skill says to use it when `load()` reads
-  only the run's files. There is no new option.
-
-## 2026-11-17 — Trial 21: own images' repository, a finished down's plan, the run cost's windows
-
-- **`image-not-found` has two fixes.** `RepositoryNotFoundException`: create the `gpubox/<name>` repository in the
-  deployment's region, push, plan again. `ImageNotFoundException` (or an empty manifest): push the image. gpubox still
-  never creates the repository and never pushes. The skill gives the person the 4 commands.
-- **A down plan with no live endpoint or inference component prices nothing.** It has no instance type and no rate.
-  It carries the `nothing-bills` warning, so the card no longer says the teardown "stops" a rate. The log groups stay
-  in the plan. SageMaker can make them again after a delete, and `down` deletes them. The card says "if SageMaker
-  made it". The plan hash for a down with a live endpoint stays the same.
-- **The `run cost` line says its windows:** "(N min to deploy, then billing stops M min after it is done)". M is the
-  idle tail line's number. With a hold, M is the hold's longer span. No new estimate.
-- **The skill** says two things. An image with other routes needs `/ping` and `/invocations`, and you must ask the
-  person first. `gpubox invoke` reaches only `/invocations` on SageMaker.
-
-## 2026-11-17 — `gpubox expose` prints a load balancer manifest and never applies it
-
-- **gpubox prints exposure. The person applies it** (human, 2026-11-17). `gpubox expose -d <id> [--nlb | --alb]
-  [--internet-facing]` prints one YAML file for an EKS deployment (gpubox-made cluster or not). The file holds an NLB
-  Service (`loadBalancerClass: eks.amazonaws.com/nlb`, the default) or an ALB Ingress with its IngressClass and
-  IngressClassParams. A header in comments says what the file creates. It also names the AWS Load Balancer Controller
-  the file needs (built into EKS Auto Mode), the bill in one line (no cost engine), `kubectl apply -f` / `delete -f`,
-  and that `gpubox down` does not delete it. gpubox never creates a LoadBalancer or Ingress itself, so "nothing
-  public" holds.
-- **Defaults are private.** Internal scheme, TLS on 443 with a certificate placeholder, inbound only from a placeholder
-  source CIDR (`loadBalancerSourceRanges`, or the ALB's `inbound-cidrs`), never `0.0.0.0/0`. The API server refuses an
-  unfilled placeholder (the CIDR), or the controller does, so an unedited file opens nothing. Internet-facing needs
-  `--internet-facing`. The header then says anyone who can reach it can call the model. The ALB carries
-  `auth-type: "<oidc-or-cognito>"` (an unfilled value fails closed), the idp annotations as comments, HTTPS with
-  ssl-redirect and a WAF placeholder. An NLB cannot authenticate. Its header says to use `--alb`. The model API has no
-  authentication of its own, and every variant says so. No auth scheme of gpubox's own.
-- **What it fronts.** The NLB selects the RayService's pods by `gpubox/deployment` and KubeRay's
-  `ray.io/serve: "true"` (what its own serve Service uses). It does not select the RayCluster name, which a redeploy
-  changes. The ALB points at the existing
-  `gpubox-<id>-serve-svc` on 8000. The health path is Ray Serve's `/-/healthz`.
-- **Refused:** SageMaker and Bedrock (IAM-signed calls), training runs, a gpubox-made cluster itself, an SGLang deployment (a
-  StatefulSet, no Serve Service), a deployment never deployed.
-
 
 ## vLLM's Rust frontend is a no-op for gpubox, and Ray's equivalent is already on (2026-11-18)
 

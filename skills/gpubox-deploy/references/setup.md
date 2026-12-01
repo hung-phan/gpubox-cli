@@ -31,7 +31,7 @@ Identity Center, a credential_process, or stored session credentials); or run `g
 
 ## Updating
 The person updates gpubox with `uv tool install --reinstall gpubox-cli`, then runs their `npx skills add` line
-again, which updates this skill.
+again, which reads the repository again and updates this skill.
 
 ## Regions
 Any AWS region works: gpubox uses `--region`, else gpubox.toml's `region`, else `[aws] region`. `init` writes

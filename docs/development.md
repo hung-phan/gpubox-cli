@@ -204,10 +204,12 @@ and a local Ray. The coverage gate reads the unit and local tiers together, so i
 A tag publishes. `.github/workflows/release.yml` runs on a tag that starts with `v`, and nothing else runs it, so
 every published version is a tag in the history.
 
-The job refuses a tag that disagrees with `__version__` in `src/gpubox/__init__.py`. Then it runs the same gates as
-CI (`make lint`, `make test-frontend`, `make test-unit`), builds the wheel and the sdist with `make build`, uploads
-them to PyPI, and creates the GitHub release with both files attached. PyPI comes first, so a failed upload leaves
-no release pointing at a version nobody can install.
+The job refuses a tag that disagrees with `__version__` in `src/gpubox/__init__.py`. Then it builds the wheel and
+the sdist with `make build`, uploads them to PyPI, and creates the GitHub release with both files attached. PyPI
+comes first, so a failed upload leaves no release pointing at a version nobody can install.
+
+It does not run the gates again. `ci.yml` ran them on the pull request that put the commit on `main`, and a tag
+adds no code. The version step is the one check a tag needs.
 
 PyPI takes the upload through **trusted publishing**: the job signs it with its own OIDC token, and the repository
 holds no PyPI token. The publisher on PyPI must name this repository, the workflow file `release.yml` and the

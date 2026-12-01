@@ -1,9 +1,13 @@
 name: release
 
-# A tag `v<version>` publishes that version. Nothing else publishes: there is no manual run, so a release is always
-# a tag in the history. PyPI takes the upload through trusted publishing, which signs it with this workflow's own
-# OIDC token, so the repository holds no PyPI token at all. PyPI's publisher for `gpubox-cli` must name this
-# repository, the workflow file `release.yml` and the environment `pypi`, or the upload is refused.
+# A tag `v<version>` publishes that version. Nothing else publishes: there is no manual run, so a release is
+# always a tag in the history. The gates are not run again here, because ci.yml ran them on the pull request that
+# put this commit on main, and a tag adds no code. The version step is the one check that is new: it refuses a tag
+# that disagrees with the version the wheel will carry.
+#
+# PyPI takes the upload through trusted publishing, which signs it with this workflow's own OIDC token, so the
+# repository holds no PyPI token at all. PyPI's publisher for `gpubox-cli` must name this repository, the workflow
+# file `release.yml` and the environment `pypi`, or the upload is refused.
 on:
   push:
     tags: ["v*"]
@@ -19,11 +23,6 @@ jobs:
     permissions:
       id-token: write # the OIDC token PyPI checks
       contents: write # the GitHub release
-    env:
-      # Rich colourises where it sees CI, and it then puts escape codes inside a word, so a test that reads a
-      # usage error's text finds nothing. The same two variables are in ci.yml, for the same reason.
-      NO_COLOR: "1"
-      TERM: dumb
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,14 +31,6 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: true
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            frontend/package-lock.json
-            infra/package-lock.json
-
       # The wheel takes its version from the code, so a tag that disagrees would publish a surprise.
       - name: The tag is the version in the code
         run: |
@@ -47,20 +38,6 @@ jobs:
           tag="${GITHUB_REF_NAME#v}"
           echo "code $code, tag $tag"
           test "$code" = "$tag"
-
-      - name: Install the dependencies
-        run: |
-          uv sync --all-groups
-          npm --prefix frontend ci --ignore-scripts
-          npm --prefix infra ci --ignore-scripts
-
-      # The same gates as ci.yml, because a tag can be pushed from any commit.
-      - name: Lint, type-check and the account-info guard
-        run: make lint
-      - name: The committed dashboard bundle is frontend/'s build
-        run: make test-frontend
-      - name: Unit tests
-        run: make test-unit
 
       - name: Build the wheel and the sdist
         run: make build

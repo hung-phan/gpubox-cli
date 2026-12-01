@@ -159,14 +159,15 @@ You need these:
 4. Install the skill into your project. gpubox installs nothing into your agent by itself.
 
    ```
-   npx skills add <path-to-clone> --skill gpubox-deploy -a claude-code   # or -a codex, or both
+   npx skills add https://github.com/hung-phan/gpubox --skill gpubox-deploy -a claude-code   # or -a codex, or both
    ```
 
    With `-a claude-code -a codex`, the installer copies the skill into the project's
    `.agents/skills/gpubox-deploy/`, where Codex reads it. It links `.claude/skills/gpubox-deploy` to that copy for
    Claude Code. It records the source in `skills-lock.json`. The flag `-g` installs into your home (~/.claude/skills/,
-   ~/.agents/skills/) for every project, instead of into this one. To update, pull the clone, then run the same
-   `npx skills add` line again: it overwrites the installed copy.
+   ~/.agents/skills/) for every project, instead of into this one. To update, run the same
+   `npx skills add` line again: it reads the repository again and overwrites the installed copy. From a clone, pass the path to it instead of the
+   URL.
 5. Start the agent in the project and ask it to deploy a model. Before the first plan, the agent asks you one
    question: "Will others call this?". Answer no to keep gpubox's default. With the default, only an approved
    `gpubox start` wakes the deployment from zero, and a warm window scales it in. The window is 4 hours unless you

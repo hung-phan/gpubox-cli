@@ -17,7 +17,11 @@ holds no PyPI token: the job signs the upload with its own OIDC token.
 Three values must match the publisher on PyPI, or the upload is refused: this repository, the workflow file
 `release.yml`, and the environment `pypi`. `docs/development.md` says how to cut a release.
 
-Next: the maintainer checks those three on PyPI, then tags v0.1.0.
+The first tag, v0.1.0, ran the version check, the lint and the bundle check, and the human cancelled it inside
+the unit tests: a release does not need the gates again, because CI ran them on the pull request that put the
+commit on main and a tag adds no code. So the workflow now holds the version check, the build, the upload and the
+release, and nothing else. The README also installs the skill straight from the repository URL, because
+`npx skills add` reads GitHub.
 
 ## 2026-12-01 — The distribution is gpubox-cli, and the command stays gpubox
 

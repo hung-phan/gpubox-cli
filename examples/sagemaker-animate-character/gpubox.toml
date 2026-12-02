@@ -1,0 +1,27 @@
+v = 3
+deployment = "animate-character-000000"
+app = "Wan-Animate-2"
+model = "Wan-AI/Wan2.2-Animate-2-14B"
+revision = "6e8f1973bf0abc2aafd517992e8b6d88c3c46e69"
+task = "custom"
+target = "sagemaker"
+instance_type = "ml.p4d.24xlarge"
+# Put your own account and region here, and build and push the image first: see the README. 123456789012 is AWS's
+# documentation account, so this line names no real image.
+image = "123456789012.dkr.ecr.us-east-1.amazonaws.com/gpubox/animate-character:v1"
+# The 14B transformer is sharded over all 8 GPUs with 8-way sequence parallelism, so one copy holds the whole node.
+gpus = "all"
+idle = "on"
+warm_window = "6h"  # longer than any job: a job dies when the window ends
+startup_timeout = "60m"  # one copy reads ~50 GB of weights into 8 processes before it answers
+# The distilled checkpoint needs 10 steps instead of 20, so the other 32.8 GB checkpoint stays unstaged.
+model_files = ["videomodel/*", "wan_animate_2/wan_animate_2_bf16_distillation.safetensors"]
+
+[invoke]
+content_type = "application/json"
+accept = "application/json"
+example = "examples/request.json"
+
+[scale]
+preset = "auto"
+max = 1  # one copy: a second would wait for the same 8 GPUs, and job state lives in the copy that took the job

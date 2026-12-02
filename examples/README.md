@@ -41,6 +41,7 @@ come, and bills nothing at zero.
 | [sagemaker-text-to-image](sagemaker-text-to-image/) | Text to image on SGLang | $25.25/h (ml.p4d.24xlarge) |
 | [sagemaker-image-to-video](sagemaker-image-to-video/) | Image (and audio) to video on SGLang | $25.25/h (ml.p4d.24xlarge) |
 | [sagemaker-own-ray-code](sagemaker-own-ray-code/) | Your own Ray Serve code, no model | $0.20/h (ml.c6i.xlarge) |
+| [sagemaker-animate-character](sagemaker-animate-character/) | Your character in a person's place in a video, in your own container image (Wan-Animate-2) | $25.25/h (ml.p4d.24xlarge) |
 | [bedrock-chat](bedrock-chat/) | A chat model that Amazon Bedrock serves | per token |
 | [eks-llm](eks-llm/) | A chat LLM on your EKS cluster | your nodes |
 | [eks-two-models](eks-two-models/) | Two deployments in one EKS namespace | your nodes |

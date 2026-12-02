@@ -2,6 +2,51 @@
 
 Newest first. Each entry gives the work, the decisions and what is next.
 
+## 2026-12-02 — An example puts your own character into a video, in your own image
+
+`examples/sagemaker-animate-character/` runs Wan-Animate-2 on one `ml.p4d.24xlarge`. It takes one picture of a
+character and one video of a person, and returns the video with the character in the person's place.
+
+It is the first example of an own container image, and the reason it needs one is exact. The model's attention
+layer calls `flash_attn` and falls back to nothing, and `flash_attn` publishes no wheel for the Python and the
+torch that gpubox's Ray image carries. The own image picks Python 3.12 and torch 2.7.1+cu126, for which a wheel
+exists, so nothing builds from source. It carries no CUDA base image either: the torch wheels bring the CUDA
+runtime, the instance's AMI brings the driver, and `NVIDIA_REQUIRE_CUDA=cuda>=12.6` is the hint gpubox reads to
+pick that AMI, so the example needs no `gpu_ami`.
+
+Three more decisions. The model loads once: its launcher spawns one process per GPU, each loads its shard, and the
+processes then wait on queues, so the image loads at container start and every call is a queue round trip. One
+generation outlasts a reply, so the image answers the long-job protocol (`submit`, `status`, `fetch`, `delete`)
+that gpubox's own video deployments use, and `gpus = "all"` with `max = 1` keeps the job and its state on the one
+copy that holds the node. The driving video and the reference images travel inside the image, because the
+container runs without egress and a 6 MB request cannot carry a video.
+
+The staged weights are the distilled checkpoint and the encoders, about 50 GB; `model_files` leaves the other
+32.8 GB checkpoint unstaged, because the distilled one needs 10 steps instead of 20.
+
+It ran. On one `ml.p4d.24xlarge` all 8 ranks joined at `world_size 8` with tensor parallel 8 and `HYBRID_SHARD`,
+read the 50 GB in 277 to 289 s, and turned an 11 second driving video into the mascot performing it: 132 s at
+480x640 and 139 s at 640x800, both at 10 steps. So 8 A100 cards of 40 GB hold this model, which the authors tune
+for cards of 80 GB. The larger frame costs 5% more time and holds the character together, so it is the default,
+and `demo/mascot.mp4` in the example is that result.
+
+The run found three defects in the example, all now fixed:
+
+- The server answered 200 with `{"error": "loading"}`. gpubox reads that body only out of a failed reply, so the
+  deploy's smoke passed and the deployment reported ready while the weights were still loading. It answers 503
+  now, as gpubox's own contract runtime does.
+- Every generation failed with "Failed to find C compiler". The model's second attention path is
+  `flex_attention`, which torch compiles at the first call, and the `python:3.12-slim` base carries no compiler.
+  The image installs `gcc` and `g++` and points the compiler's cache at `/tmp`.
+- A worker that raises puts its own message on the queue in the place of a result path, and the server called
+  `is_file()` on it, so the real error arrived as `OSError: File name too long`. It reads the result before
+  treating it as a path.
+
+The result also shows the model's own limit, which the README now states: `clip_len` is the window, not the
+length, and the carry from window to window drifts, sooner in a smaller frame.
+
+Next: tear the test deployment down, and delete the ECR repository it pulled from.
+
 ## 2026-12-01 — The repository is gpubox-cli, and the first upload is still pending
 
 The first release failed at the upload. PyPI answered `invalid-publisher`, because the claims a trusted upload
